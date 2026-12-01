@@ -115,7 +115,7 @@
       },
       "button": {
         "weight": { "value": "{font.weight.medium}" },
-        "size": { "value": "{font.size.100}" },
+        "size": { "value": "{font.size.125}" },
         "letter_spacing": {
           "value": "{font.letter_spacing.normal}"
         },
