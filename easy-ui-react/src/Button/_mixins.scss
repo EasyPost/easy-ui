@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: design-token("shape.border_radius.md");
+  border-radius: design-token("shape.border_radius.lg");
   cursor: pointer;
 
   // Only keyboard focus gets a ring. `data-focus-visible` comes from
@@ -28,11 +28,12 @@
 
   &[data-focus-visible] {
     background-color: component-token("button", "hover.focus.color");
+    color: component-token("button", "filled.hover.font.color");
   }
 
   &:disabled {
     color: design-token("color.neutral.000");
-    background-color: design-token("color.neutral.200");
+    background-color: design-token("color.neutral.300");
   }
 
   &:link {
@@ -41,7 +42,7 @@
 
   &:not(:disabled):active {
     color: component-token("button", "filled.active.font.color");
-    background-color: component-token("button", "active.color");
+    background-color: component-token("button", "filled.active.color");
     &[data-focus-visible] {
       box-shadow: none;
     }
@@ -49,7 +50,7 @@
 
   &:hover:not(:disabled):not(:active) {
     background-color: component-token("button", "hover.focus.color");
-    color: component-token("button", "filled.font.color");
+    color: component-token("button", "filled.hover.font.color");
   }
 }
 
@@ -66,9 +67,9 @@
   }
 
   &:disabled {
-    color: design-token("color.neutral.300");
+    color: design-token("color.neutral.400");
     border: design-token("shape.border_width.1") solid
-      design-token("color.neutral.300");
+      design-token("color.neutral.400");
   }
 
   &:link {
@@ -103,7 +104,7 @@
   }
 
   &:disabled {
-    color: design-token("color.neutral.300");
+    color: design-token("color.neutral.400");
   }
 
   &:active:not(:disabled) {
@@ -126,7 +127,7 @@
   }
 
   &:disabled {
-    color: design-token("color.neutral.300");
+    color: design-token("color.neutral.400");
   }
 
   &:active:not(:disabled) {
@@ -171,46 +172,58 @@
 // prettier-ignore
 @mixin colorPrimary {
   @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.neutral.000"));
   @include component-token("button", "filled.active.font.color", design-token("color.neutral.000"));
   @include component-token("button", "resting.color", design-token("color.primary.500"));
   @include component-token("button", "hover.focus.color", design-token("color.primary.600"));
-  @include component-token("button", "active.color", design-token("color.primary.700"));
+  @include component-token("button", "active.color", design-token("color.primary.400"));
+  @include component-token("button", "filled.active.color", design-token("color.primary.400"));
 }
 
 // prettier-ignore
 @mixin colorSecondary {
   @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.neutral.000"));
   @include component-token("button", "filled.active.font.color", design-token("color.neutral.000"));
   @include component-token("button", "resting.color", design-token("color.secondary.500"));
   @include component-token("button", "hover.focus.color", design-token("color.secondary.600"));
-  @include component-token("button", "active.color", design-token("color.secondary.700"));
+  @include component-token("button", "active.color", design-token("color.secondary.400"));
+  @include component-token("button", "filled.active.color", design-token("color.secondary.400"));
 }
 
+// Pressed goes a shade darker than hover, unlike the other colors; white text
+// on the lighter positive.500 is unreadable (1.6:1)
 // prettier-ignore
 @mixin colorSuccess {
-  @include component-token("button", "filled.font.color", design-token("color.primary.800"));
+  @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.neutral.000"));
   @include component-token("button", "filled.active.font.color", design-token("color.neutral.000"));
-  @include component-token("button", "resting.color", design-token("color.positive.500"));
-  @include component-token("button", "hover.focus.color", design-token("color.positive.600"));
-  @include component-token("button", "active.color", design-token("color.positive.700"));
+  @include component-token("button", "resting.color", design-token("color.positive.600"));
+  @include component-token("button", "hover.focus.color", design-token("color.positive.700"));
+  @include component-token("button", "active.color", design-token("color.positive.800"));
+  @include component-token("button", "filled.active.color", design-token("color.positive.800"));
 }
 
 // prettier-ignore
 @mixin colorWarning {
-  @include component-token("button", "filled.font.color",design-token("color.primary.800"));
-  @include component-token("button", "filled.active.font.color",design-token("color.primary.800"));
-  @include component-token("button", "resting.color",design-token("color.negative.500"));
-  @include component-token("button", "hover.focus.color",design-token("color.negative.600"));
-  @include component-token("button", "active.color",design-token("color.negative.700"));
+  @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.active.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "resting.color", design-token("color.negative.600"));
+  @include component-token("button", "hover.focus.color", design-token("color.negative.700"));
+  @include component-token("button", "active.color", design-token("color.negative.500"));
+  @include component-token("button", "filled.active.color", design-token("color.negative.500"));
 }
 
 // prettier-ignore
 @mixin colorNeutral {
   @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.neutral.000"));
   @include component-token("button", "filled.active.font.color", design-token("color.neutral.000"));
-  @include component-token("button", "resting.color", design-token("color.primary.800"));
+  @include component-token("button", "resting.color", design-token("color.neutral.800"));
   @include component-token("button", "hover.focus.color", design-token("color.neutral.900"));
-  @include component-token("button", "active.color", design-token("color.primary.700"));
+  @include component-token("button", "active.color", design-token("color.neutral.500"));
+  @include component-token("button", "filled.active.color", design-token("color.neutral.500"));
 }
 
 // prettier-ignore
@@ -223,8 +236,10 @@
 // prettier-ignore
 @mixin colorInverse {
   @include component-token("button", "filled.font.color", design-token("color.primary.800"));
-  @include component-token("button", "filled.active.font.color", design-token("color.primary.800"));
-  @include component-token("button", "resting.color", design-token("color.neutral.000"));
-  @include component-token("button", "hover.focus.color", design-token("color.neutral.100"));
-  @include component-token("button", "active.color", design-token("color.neutral.200"));
+  @include component-token("button", "filled.hover.font.color", design-token("color.primary.900"));
+  @include component-token("button", "filled.active.font.color", design-token("color.primary.900"));
+  @include component-token("button", "resting.color", design-token("color.neutral.025"));
+  @include component-token("button", "hover.focus.color", design-token("color.neutral.050"));
+  @include component-token("button", "active.color", design-token("color.neutral.000"));
+  @include component-token("button", "filled.active.color", design-token("color.neutral.050"));
 }

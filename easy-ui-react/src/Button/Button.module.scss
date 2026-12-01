@@ -90,3 +90,11 @@
 .iconAtEnd {
   margin-right: design-token("space.1");
 }
+
+.sizeSm .iconAtStart {
+  margin-left: design-token("space.0.5");
+}
+
+.sizeSm .iconAtEnd {
+  margin-right: design-token("space.0.5");
+}
