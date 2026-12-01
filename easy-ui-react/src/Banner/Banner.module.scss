@@ -1,70 +1,182 @@
 @use "../styles/common" as *;
 
-.colorSuccess {
-  @include component-token(
-    "banner",
-    "color",
-    design-token("color.primary.800")
-  );
-  @include component-token(
-    "banner",
-    "color.background",
-    design-token("color.positive.500")
-  );
-}
-
-.colorPrimary,
-.colorNeutral {
-  @include component-token(
-    "banner",
-    "color",
-    design-token("color.neutral.000")
-  );
-}
-
-.colorPrimary {
-  @include component-token(
-    "banner",
-    "color.background",
-    design-token("color.primary.500")
-  );
-}
-
-.colorNeutral {
-  @include component-token(
-    "banner",
-    "color.background",
-    design-token("color.primary.800")
-  );
-}
-
 .Banner {
   @include component-token(
     "banner",
     "border_radius",
-    design-token("shape.border_radius.md")
+    design-token("shape.border_radius.lg")
   );
-  @include component-token("banner", "max-width", 1348px);
+  @include component-token("banner", "padding", design-token("space.2"));
+  @include component-token("banner", "gap.content", design-token("space.0.5"));
+  @include component-token("banner", "gap.title", design-token("space.1"));
+  @include component-token(
+    "banner",
+    "color.link",
+    design-token("color.primary.500")
+  );
+
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0;
-  flex-wrap: wrap;
-  white-space: pre-wrap;
+  align-items: flex-start;
+  gap: design-token("space.1");
+  box-sizing: border-box;
   width: 100%;
-  max-width: component-token("banner", "max-width");
-  padding: design-token("space.1") design-token("space.2");
+  padding: component-token("banner", "padding");
+  border: design-token("shape.border_width.1") solid
+    component-token("banner", "color.border");
+  border-radius: component-token("banner", "border_radius");
   color: component-token("banner", "color");
   background-color: component-token("banner", "color.background");
 
-  @include breakpoint-sm-up {
-    flex-direction: row;
-    padding: design-token("space.1") design-token("space.3");
-    border-radius: component-token("banner", "border_radius");
+  // `autoFocus` makes the section programmatically focusable, never tabbable.
+  &:focus {
+    outline: none;
   }
 
-  @include breakpoint-md-up {
-    padding: design-token("space.1") design-token("space.4");
+  &:focus-visible {
+    @include native-focus-ring;
+  }
+}
+
+// Status colors. Text and icon share `color`; only `error` tints its text.
+
+.statusInfo {
+  /* prettier-ignore */
+  @include component-token("banner", "color", design-token("color.primary.800"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.background", design-token("color.primary.025"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.border", design-token("color.primary.300"));
+}
+
+.statusSuccess {
+  /* prettier-ignore */
+  @include component-token("banner", "color", design-token("color.primary.900"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.background", design-token("color.positive.050"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.border", design-token("color.positive.300"));
+}
+
+.statusWarning {
+  /* prettier-ignore */
+  @include component-token("banner", "color", design-token("color.primary.900"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.background", design-token("color.warning.050"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.border", design-token("color.warning.300"));
+}
+
+.statusError {
+  /* prettier-ignore */
+  @include component-token("banner", "color", design-token("color.negative.600"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.background", design-token("color.negative.050"));
+  /* prettier-ignore */
+  @include component-token("banner", "color.border", design-token("color.negative.300"));
+}
+
+// The fill stays the same; only the outline goes.
+.fillStyleSubtleFill {
+  border-color: transparent;
+}
+
+.sizeLg {
+  @include component-token("banner", "gap.content", 5px);
+}
+
+.sizeMd {
+  @include component-token("banner", "gap.content", design-token("space.0.25"));
+}
+
+.sizeSm {
+  /* prettier-ignore */
+  @include component-token("banner", "border_radius", design-token("shape.border_radius.md"));
+  @include component-token("banner", "gap.content", design-token("space.0.25"));
+  @include component-token("banner", "gap.title", design-token("space.0.5"));
+}
+
+.paddingSm {
+  @include component-token("banner", "padding", design-token("space.1"));
+}
+
+.paddingLg {
+  @include component-token("banner", "padding", design-token("space.3"));
+}
+
+// Content and actions share a wrapping row. When the text needs the room, the
+// actions drop below it, left-aligned under the description.
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1") design-token("space.2");
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: component-token("banner", "gap.content");
+  min-width: 0;
+}
+
+.titleRow,
+.descriptionRow {
+  display: flex;
+  align-items: center;
+  gap: component-token("banner", "gap.title");
+}
+
+.titleRow > :is(h1, h2, h3, h4, h5, h6, p, span, strong),
+.descriptionRow > p {
+  margin: 0;
+}
+
+// With the title hidden, the banner is a single row: icon, description,
+// actions, and dismiss button all center on one line. The icon still lines up
+// with the description's first line when it wraps.
+.titleHidden {
+  align-items: center;
+}
+
+.titleHidden .descriptionRow {
+  align-items: flex-start;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: design-token("space.1");
+}
+
+.dismiss {
+  display: flex;
+  flex: none;
+}
+
+// Consumer-supplied links: a plain `<a>` or a router link. Underlined so they
+// don't rely on color alone—the error status's red text and the link blue are
+// too close to tell apart otherwise.
+.content a {
+  color: component-token("banner", "color.link");
+  font-weight: design-token("font.weight.medium");
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  border-radius: design-token("shape.border_radius.sm");
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    @include native-focus-ring;
   }
 }

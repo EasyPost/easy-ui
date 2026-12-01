@@ -1,70 +1,582 @@
-import React from "react";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import { Banner, BannerProps } from "./Banner";
+import OpenInNewIcon from "@easypost/easy-ui-icons/OpenInNew";
+import React, { ReactNode, useState } from "react";
+import { action } from "storybook/actions";
+import { Button } from "../Button";
+import { Card } from "../Card";
+import { Icon } from "../Icon";
+import { Text } from "../Text";
+import { VerticalStack } from "../VerticalStack";
+import {
+  Banner,
+  BannerFillStyle,
+  BannerProps,
+  BannerSize,
+  BannerStatus,
+} from "./Banner";
 
 type Story = StoryObj<typeof Banner>;
 
-const Template = (args: BannerProps) => <Banner {...args} />;
+const STATUSES: BannerStatus[] = ["info", "success", "warning", "error"];
+const SIZES: BannerSize[] = ["lg", "md", "sm"];
+const FILL_STYLES: BannerFillStyle[] = ["border", "subtleFill"];
 
 const meta: Meta<typeof Banner> = {
   title: "Components/Banner",
-  argTypes: {
-    emphasisText: {
-      control: "text",
-    },
-    children: {
-      control: "text",
-    },
-  },
   component: Banner,
+  args: {
+    status: "info",
+    size: "md",
+    padding: "md",
+    fillStyle: "border",
+    hideIcon: false,
+  },
+  argTypes: {
+    onDismiss: { control: false },
+  },
+  parameters: {
+    controls: { exclude: ["children"] },
+  },
 };
 
 export default meta;
 
+function Stack({
+  children,
+  width = 600,
+}: {
+  children: ReactNode;
+  width?: number;
+}) {
+  return (
+    <div style={{ maxWidth: width }}>
+      <VerticalStack gap="2">{children}</VerticalStack>
+    </div>
+  );
+}
+
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+    >
+      <Icon symbol={OpenInNewIcon} size="xs" />
+      {children}
+    </a>
+  );
+}
+
+/**
+ * Every prop, wired to the controls panel.
+ */
 export const Controls: Story = {
-  render: Template.bind({}),
-  args: {
-    emphasisText: "Banner text",
-    children: "Banner text",
-  },
+  render: (args: BannerProps) => (
+    <Stack>
+      <Banner {...withoutDismiss(args)} onDismiss={action("onDismiss")}>
+        <Banner.Title>Message</Banner.Title>
+        <Banner.Description>
+          Supporting description{" "}
+          <ExternalLink href="https://www.easypost.com">
+            External Link
+          </ExternalLink>
+        </Banner.Description>
+        <Banner.PrimaryAction onPress={action("PrimaryAction")}>
+          Button
+        </Banner.PrimaryAction>
+      </Banner>
+    </Stack>
+  ),
 };
 
-export const Success: Story = {
-  render: Template.bind({}),
-  args: {
-    emphasisText: "Success color",
-    children: "Banner text",
-  },
+/**
+ * The four statuses. Pick by meaning, not color: `info` for context,
+ * `success` for an outcome that isn't obvious in the UI, `warning` for a
+ * problem the user should address, `error` for one they must.
+ */
+export const Statuses: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {STATUSES.map((status) => (
+        <Banner key={status} {...withoutDismiss(args)} status={status}>
+          <Banner.Title>{capitalize(status)} message</Banner.Title>
+          <Banner.Description>Supporting description</Banner.Description>
+          <Banner.PrimaryAction onPress={action(status)}>
+            Button
+          </Banner.PrimaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
 };
 
-export const Primary: Story = {
-  render: Template.bind({}),
-  args: {
-    emphasisText: "Primary color",
-    children: "Banner text",
-    color: "primary",
-  },
+/**
+ * `border` outlines the tinted fill; `subtleFill` drops the outline.
+ */
+export const FillStyles: Story = {
+  render: (args: BannerProps) => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 420px))",
+        gap: 16,
+      }}
+    >
+      {STATUSES.flatMap((status) =>
+        FILL_STYLES.map((fillStyle) => (
+          <Banner
+            key={`${status}-${fillStyle}`}
+            {...withoutDismiss(args)}
+            status={status}
+            fillStyle={fillStyle}
+          >
+            <Banner.Title>
+              {capitalize(status)}, {fillStyle}
+            </Banner.Title>
+            <Banner.Description>Supporting description</Banner.Description>
+          </Banner>
+        )),
+      )}
+    </div>
+  ),
 };
 
-export const Neutral: Story = {
-  render: Template.bind({}),
-  args: {
-    emphasisText: "Neutral color",
-    children: "Banner text",
-    color: "neutral",
-  },
+/**
+ * `size` scales text, icon, and buttons together. `lg` for the top of a page,
+ * `md` inside a page, `sm` for modals, cards, and other confined spaces.
+ */
+export const Sizes: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {SIZES.map((size) => (
+        <Banner
+          key={size}
+          {...withoutDismiss(args)}
+          size={size}
+          status="warning"
+        >
+          <Banner.Title>Size {size}</Banner.Title>
+          <Banner.Description>
+            Supporting description{" "}
+            <ExternalLink href="https://www.easypost.com">
+              External Link
+            </ExternalLink>
+          </Banner.Description>
+          <Banner.PrimaryAction onPress={action(size)}>
+            Button
+          </Banner.PrimaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
 };
 
-export const WithoutEmphasisText: Story = {
-  render: Template.bind({}),
-  args: {
-    children: "Banner text",
-  },
+/**
+ * `padding` is independent of `size`: 8px, 16px (default), or 24px.
+ */
+export const Padding: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {(["sm", "md", "lg"] as const).map((padding) => (
+        <Banner key={padding} {...withoutDismiss(args)} padding={padding}>
+          <Banner.Title>Padding {padding}</Banner.Title>
+          <Banner.Description>Supporting description</Banner.Description>
+          <Banner.PrimaryAction onPress={action(padding)}>
+            Button
+          </Banner.PrimaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
 };
 
-export const OnlyEmphasisText: Story = {
-  render: Template.bind({}),
-  args: {
-    emphasisText: "Banner text",
-  },
+/**
+ * Every status × size × fill style, laid out like the Figma component sheet,
+ * for side-by-side comparison.
+ */
+export const SpecSheet: Story = {
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 600px)",
+        gap: 16,
+      }}
+    >
+      {STATUSES.flatMap((status) =>
+        SIZES.flatMap((size) =>
+          FILL_STYLES.map((fillStyle) => (
+            <Banner
+              key={`${status}-${size}-${fillStyle}`}
+              status={status}
+              size={size}
+              fillStyle={fillStyle}
+            >
+              <Banner.Title>
+                {status === "error" ? "Error Message" : "Message"}
+              </Banner.Title>
+              <Banner.Description>
+                {status === "error"
+                  ? "Supporting error description"
+                  : "Supporting description"}{" "}
+                <ExternalLink href="https://www.easypost.com">
+                  External Link
+                </ExternalLink>
+              </Banner.Description>
+              <Banner.PrimaryAction onPress={action("Button")}>
+                Button
+              </Banner.PrimaryAction>
+            </Banner>
+          )),
+        ),
+      )}
+    </div>
+  ),
+  parameters: { layout: "fullscreen" },
 };
+
+/**
+ * One action is the default. It navigates with `href`, or runs a handler with
+ * `onPress`.
+ */
+export const PrimaryAction: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      <Banner {...withoutDismiss(args)} status="warning">
+        <Banner.Title>Your card expires soon</Banner.Title>
+        <Banner.Description>
+          Update it before March 1 to keep buying labels.
+        </Banner.Description>
+        <Banner.PrimaryAction href="#billing">Update card</Banner.PrimaryAction>
+      </Banner>
+    </Stack>
+  ),
+};
+
+/**
+ * At most two actions: the recommended one, and a lesser alternative beside
+ * it.
+ */
+export const PrimaryAndSecondaryActions: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      <Banner {...withoutDismiss(args)}>
+        <Banner.Title>Carrier rates are changing</Banner.Title>
+        <Banner.Description>
+          USPS rates change on January 19. Review how this affects your shipping
+          costs.
+        </Banner.Description>
+        <Banner.PrimaryAction onPress={action("Review rates")}>
+          Review rates
+        </Banner.PrimaryAction>
+        <Banner.SecondaryAction onPress={action("Learn more")}>
+          Learn more
+        </Banner.SecondaryAction>
+      </Banner>
+    </Stack>
+  ),
+};
+
+/**
+ * Links go straight into the description, plain `<a>` or your router's link.
+ * The banner styles them.
+ */
+export const LinksInDescription: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {STATUSES.map((status) => (
+        <Banner key={status} {...withoutDismiss(args)} status={status}>
+          <Banner.Title>{capitalize(status)} with links</Banner.Title>
+          <Banner.Description>
+            Read the <a href="#guide">getting started guide</a> or{" "}
+            <ExternalLink href="https://www.easypost.com/docs">
+              browse the API docs
+            </ExternalLink>
+            .
+          </Banner.Description>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * `onDismiss` adds a dismiss button. The banner doesn't hide itself—the
+ * consumer unmounts it, and should move focus somewhere sensible when it does.
+ */
+export const Dismissible: Story = {
+  render: (args: BannerProps) => <DismissibleStory {...withoutDismiss(args)} />,
+};
+
+function DismissibleStory(args: BannerProps) {
+  const [isDismissed, setIsDismissed] = useState(false);
+  return (
+    <Stack>
+      {isDismissed ? (
+        <Button size="sm" onPress={() => setIsDismissed(false)} autoFocus>
+          Show banner again
+        </Button>
+      ) : (
+        <Banner
+          {...withoutDismiss(args)}
+          onDismiss={() => setIsDismissed(true)}
+        >
+          <Banner.Title>Scheduled maintenance</Banner.Title>
+          <Banner.Description>
+            The dashboard will be unavailable Sunday from 2–4 AM PT.
+          </Banner.Description>
+        </Banner>
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * Dismissible with actions, at each size.
+ */
+export const DismissibleWithActions: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {SIZES.map((size) => (
+        <Banner
+          key={size}
+          {...withoutDismiss(args)}
+          size={size}
+          status="warning"
+          onDismiss={action("onDismiss")}
+        >
+          <Banner.Title>Size {size}</Banner.Title>
+          <Banner.Description>Supporting description</Banner.Description>
+          <Banner.PrimaryAction onPress={action("Primary")}>
+            Button
+          </Banner.PrimaryAction>
+          <Banner.SecondaryAction onPress={action("Secondary")}>
+            Learn more
+          </Banner.SecondaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * When the description says it all, hide the title visually. It still names
+ * the landmark and sits in the heading outline for assistive technology, and
+ * the icon moves up beside the description.
+ */
+export const VisuallyHiddenTitle: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {SIZES.map((size) => (
+        <Banner
+          key={size}
+          {...withoutDismiss(args)}
+          size={size}
+          onDismiss={action("onDismiss")}
+        >
+          <Banner.Title visuallyHidden>Two-factor authentication</Banner.Title>
+          <Banner.Description>
+            EasyPost users are now required to enable two-factor authentication.
+          </Banner.Description>
+          <Banner.PrimaryAction onPress={action("Enable")}>
+            Enable
+          </Banner.PrimaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * `hideIcon` drops the status icon.
+ */
+export const HideIcon: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {STATUSES.map((status) => (
+        <Banner key={status} {...withoutDismiss(args)} status={status} hideIcon>
+          <Banner.Title>{capitalize(status)} without an icon</Banner.Title>
+          <Banner.Description>Supporting description</Banner.Description>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * The spec's "simply information" style: a single line, with no icon, title,
+ * or action.
+ */
+export const InformationOnly: Story = {
+  render: (args: BannerProps) => (
+    <Stack width={916}>
+      <Banner {...withoutDismiss(args)} size="sm" hideIcon>
+        <Banner.Title visuallyHidden>Tracking page</Banner.Title>
+        <Banner.Description>
+          Use the worksheet below to customize the branding of your tracking
+          page.
+        </Banner.Description>
+      </Banner>
+    </Stack>
+  ),
+};
+
+/**
+ * When the text needs the room, actions drop below it. Resize the canvas to
+ * watch them move.
+ */
+export const LongContent: Story = {
+  render: (args: BannerProps) => (
+    <VerticalStack gap="2">
+      <Banner
+        {...withoutDismiss(args)}
+        status="error"
+        onDismiss={action("onDismiss")}
+      >
+        <Banner.Title>Unable to process label</Banner.Title>
+        <Banner.Description>
+          We were unable to complete your label purchase due to insufficient
+          funds in your wallet. Add funds to your account, then try the purchase
+          again. Labels already purchased in this batch are not affected and are
+          available on the shipments page.
+        </Banner.Description>
+        <Banner.PrimaryAction onPress={action("Add funds")}>
+          Add funds
+        </Banner.PrimaryAction>
+        <Banner.SecondaryAction onPress={action("View shipments")}>
+          View shipments
+        </Banner.SecondaryAction>
+      </Banner>
+    </VerticalStack>
+  ),
+};
+
+/**
+ * `sm` is sized for modals, cards, and side panels.
+ */
+export const InConfinedSpace: Story = {
+  render: (args: BannerProps) => (
+    <div style={{ maxWidth: 360 }}>
+      <Card>
+        <VerticalStack gap="2">
+          <Text variant="subtitle1" as="h3">
+            Payment method
+          </Text>
+          <Banner {...withoutDismiss(args)} size="sm" status="error">
+            <Banner.Title>Card declined</Banner.Title>
+            <Banner.Description>
+              Your bank declined the last charge.
+            </Banner.Description>
+            <Banner.PrimaryAction onPress={action("Update")}>
+              Update
+            </Banner.PrimaryAction>
+          </Banner>
+          <Text variant="body2">Visa ending in 4242</Text>
+        </VerticalStack>
+      </Card>
+    </div>
+  ),
+};
+
+/**
+ * `autoFocus` moves focus to a banner the user can't afford to miss. Press the
+ * button, then use a screen reader or Tab to see where focus lands.
+ */
+export const AutoFocus: Story = {
+  render: (args: BannerProps) => <AutoFocusStory {...withoutDismiss(args)} />,
+};
+
+function AutoFocusStory(args: BannerProps) {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  return (
+    <Stack>
+      <Button size="sm" onPress={() => setIsSubmitted(true)}>
+        Submit shipment
+      </Button>
+      {isSubmitted && (
+        <Banner {...withoutDismiss(args)} status="error" autoFocus>
+          <Banner.Title>Shipment not created</Banner.Title>
+          <Banner.Description>
+            The destination address is missing a ZIP code.
+          </Banner.Description>
+          <Banner.PrimaryAction onPress={() => setIsSubmitted(false)}>
+            Fix address
+          </Banner.PrimaryAction>
+        </Banner>
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * The landmark is named by `<Banner.Title />`. Use `aria-label` to name it
+ * something else.
+ */
+export const AriaLabel: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      <Banner {...withoutDismiss(args)} aria-label="Account notice">
+        <Banner.Title>New billing dashboard</Banner.Title>
+        <Banner.Description>
+          Invoices and payment history now live under Billing.
+        </Banner.Description>
+      </Banner>
+    </Stack>
+  ),
+};
+
+/**
+ * The web app's ACH mandate banner, rebuilt on `Banner`.
+ */
+export const AchMandateExample: Story = {
+  render: (args: BannerProps) => <AchMandateStory {...withoutDismiss(args)} />,
+};
+
+function AchMandateStory(args: BannerProps) {
+  const [isDismissed, setIsDismissed] = useState(false);
+  if (isDismissed) {
+    return (
+      <Button size="sm" onPress={() => setIsDismissed(false)} autoFocus>
+        Show banner again
+      </Button>
+    );
+  }
+  return (
+    <Banner
+      {...withoutDismiss(args)}
+      status="warning"
+      size="lg"
+      onDismiss={() => setIsDismissed(true)}
+    >
+      <Banner.Title>Action needed</Banner.Title>
+      <Banner.Description>
+        One or more of your payment methods requires attention.
+      </Banner.Description>
+      <Banner.PrimaryAction href="#billing">
+        Update payment method
+      </Banner.PrimaryAction>
+    </Banner>
+  );
+}
+
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * Storybook fills every `on*` prop with an action handler, which would give
+ * every story a dismiss button. Stories opt in to `onDismiss` explicitly.
+ */
+function withoutDismiss(args: BannerProps): BannerProps {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { onDismiss, ...rest } = args;
+  return rest;
+}
