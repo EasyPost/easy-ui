@@ -4,7 +4,6 @@ import React, { ReactNode, useState } from "react";
 import { action } from "storybook/actions";
 import { Button } from "../Button";
 import { Card } from "../Card";
-import { Icon } from "../Icon";
 import { Text } from "../Text";
 import { VerticalStack } from "../VerticalStack";
 import {
@@ -65,15 +64,19 @@ function ExternalLink({
   return (
     <a href={href} target="_blank" rel="noreferrer">
       {children}
-      <span
+      {/* Sized in `em` so it scales with the banner's text. Material Symbols
+          draw in the middle ~70% of their box; dropping 0.15em puts the
+          glyph's bottom on the baseline and its top at cap height. */}
+      <OpenInNewIcon
+        aria-hidden="true"
+        width="1em"
+        height="1em"
         style={{
-          display: "inline-flex",
+          fill: "currentColor",
           verticalAlign: "-0.15em",
-          marginInlineStart: 2,
+          marginInlineStart: "0.15em",
         }}
-      >
-        <Icon symbol={OpenInNewIcon} size="xs" />
-      </span>
+      />
     </a>
   );
 }
@@ -271,19 +274,21 @@ export const PrimaryAction: Story = {
 export const PrimaryAndSecondaryActions: Story = {
   render: (args: BannerProps) => (
     <Stack>
-      <Banner {...withoutDismiss(args)}>
-        <Banner.Title>Carrier rates are changing</Banner.Title>
-        <Banner.Description>
-          USPS rates change on January 19. Review how this affects your shipping
-          costs.
-        </Banner.Description>
-        <Banner.PrimaryAction onPress={action("Review rates")}>
-          Review rates
-        </Banner.PrimaryAction>
-        <Banner.SecondaryAction onPress={action("Learn more")}>
-          Learn more
-        </Banner.SecondaryAction>
-      </Banner>
+      {STATUSES.map((status) => (
+        <Banner key={status} {...withoutDismiss(args)} status={status}>
+          <Banner.Title>Carrier rates are changing</Banner.Title>
+          <Banner.Description>
+            USPS rates change on January 19. Review how this affects your
+            shipping costs.
+          </Banner.Description>
+          <Banner.PrimaryAction onPress={action("Review rates")}>
+            Review rates
+          </Banner.PrimaryAction>
+          <Banner.SecondaryAction onPress={action("Learn more")}>
+            Learn more
+          </Banner.SecondaryAction>
+        </Banner>
+      ))}
     </Stack>
   ),
 };

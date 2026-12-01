@@ -81,7 +81,7 @@ export type BannerProps = {
 
 export type BannerTitleProps = Omit<TextProps, "id" | "color">;
 export type BannerDescriptionProps = Omit<TextProps, "color">;
-export type BannerActionProps = Omit<ButtonProps, "variant" | "size">;
+export type BannerActionProps = Omit<ButtonProps, "variant" | "color" | "size">;
 
 const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
   info: BookmarkHeartIcon,
@@ -273,9 +273,9 @@ function BannerPrimaryAction(props: BannerActionProps) {
   const { size } = useBannerContext(PRIMARY_ACTION_DISPLAY_NAME);
   return (
     <Button
-      color="support"
       {...props}
-      variant="outlined"
+      color="primary"
+      variant="filled"
       size={BUTTON_SIZES[size]}
     />
   );
@@ -290,9 +290,9 @@ function BannerSecondaryAction(props: BannerActionProps) {
   const { size } = useBannerContext(SECONDARY_ACTION_DISPLAY_NAME);
   return (
     <Button
-      color="primary"
       {...props}
-      variant="text"
+      color="support"
+      variant="outlined"
       size={BUTTON_SIZES[size]}
     />
   );
