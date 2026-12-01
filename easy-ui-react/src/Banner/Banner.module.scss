@@ -1,4 +1,5 @@
 @use "../styles/common" as *;
+@use "../styles/unstyled";
 
 // Anatomy, following Primer and Atlassian:
 //
@@ -188,12 +189,11 @@ $ezui-banner-gap-stack: component-token("banner", "gap.stack");
   margin-top: calc(#{$ezui-banner-gap-actions} - #{$ezui-banner-gap-stack});
 }
 
-// Consumer-supplied links: a plain `<a>` or a router link. Underlined so they
-// don't rely on color alone—next to the error status's red text the link blue
-// is too close to tell apart—but with a light, offset underline that
-// strengthens on hover. Scoped to the text so it never reaches an action with
-// an `href`, which `Button` also renders as an `<a>`.
-.body > :not(.actions) a {
+// One link treatment for description links and link-style actions. Underlined
+// so links don't rely on color alone—next to the error status's red text the
+// link blue is too close to tell apart—but with a light, offset underline that
+// strengthens on hover.
+@mixin banner-link {
   color: component-token("banner", "color.link");
   font-weight: design-token("font.weight.medium");
   text-decoration-line: underline;
@@ -205,8 +205,72 @@ $ezui-banner-gap-stack: component-token("banner", "gap.stack");
   &:hover {
     text-decoration-color: currentcolor;
   }
+}
+
+// Consumer-supplied links: a plain `<a>` or a router link. Scoped to the text
+// so it never reaches a button-style action with an `href`, which `Button`
+// renders as an `<a>`.
+.body > :not(.actions) a {
+  @include banner-link;
 
   &:focus-visible {
     @include native-focus-ring;
   }
+}
+
+// Link-style actions sit closer to the text than buttons do; they're part of
+// the message rather than a toolbar under it.
+.actionStyleLink.sizeLg {
+  @include component-token("banner", "gap.actions", design-token("space.1"));
+}
+
+.actionStyleLink.sizeMd,
+.actionStyleLink.sizeSm {
+  @include component-token("banner", "gap.actions", design-token("space.0.5"));
+}
+
+.actionLink {
+  @include unstyled.button;
+  @include unstyled.link;
+  @include banner-link;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+  }
+
+  &[data-focus-visible] {
+    @include native-focus-ring;
+  }
+
+  &[data-disabled] {
+    color: design-token("color.neutral.400");
+    cursor: default;
+    text-decoration-color: currentcolor;
+  }
+}
+
+// Same type as the description, so actions read as part of the message.
+.sizeLg .actionLink,
+.sizeLg .actionSeparator {
+  @include font-style("body1");
+}
+
+.sizeMd .actionLink,
+.sizeMd .actionSeparator {
+  @include font-style("body2");
+}
+
+.sizeSm .actionLink,
+.sizeSm .actionSeparator {
+  @include font-style("caption");
+}
+
+// Outranks the size rules above, whose type styles carry their own weight.
+.Banner .actionLink {
+  font-weight: design-token("font.weight.medium");
+}
+
+.actionSeparator {
+  color: component-token("banner", "color");
 }

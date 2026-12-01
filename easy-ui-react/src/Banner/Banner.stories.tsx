@@ -268,6 +268,52 @@ export const PrimaryAction: Story = {
 };
 
 /**
+ * **Proof of concept.** Link-style actions (left, the default) next to
+ * button-style actions (right), at each status and size, to decide between
+ * them. `actionStyle` goes away once that's settled.
+ */
+export const ActionStyleComparison: Story = {
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 560px))",
+        gap: 16,
+        alignItems: "start",
+      }}
+    >
+      <Text variant="subtitle1">actionStyle=&quot;link&quot;</Text>
+      <Text variant="subtitle1">actionStyle=&quot;button&quot;</Text>
+      {SIZES.flatMap((size) =>
+        STATUSES.flatMap((status) =>
+          (["link", "button"] as const).map((actionStyle) => (
+            <Banner
+              key={`${size}-${status}-${actionStyle}`}
+              status={status}
+              size={size}
+              actionStyle={actionStyle}
+              onDismiss={action("onDismiss")}
+            >
+              <Banner.Title>Your card expires soon</Banner.Title>
+              <Banner.Description>
+                Update it before March 1 to keep buying labels.
+              </Banner.Description>
+              <Banner.PrimaryAction href="#billing">
+                Update card
+              </Banner.PrimaryAction>
+              <Banner.SecondaryAction onPress={action("Learn more")}>
+                Learn more
+              </Banner.SecondaryAction>
+            </Banner>
+          )),
+        ),
+      )}
+    </div>
+  ),
+  parameters: { layout: "fullscreen" },
+};
+
+/**
  * At most two actions: the recommended one, and a lesser alternative beside
  * it.
  */
