@@ -191,8 +191,9 @@ $ezui-banner-gap-stack: component-token("banner", "gap.stack");
 // Consumer-supplied links: a plain `<a>` or a router link. Underlined so they
 // don't rely on color alone—next to the error status's red text the link blue
 // is too close to tell apart—but with a light, offset underline that
-// strengthens on hover.
-.body a {
+// strengthens on hover. Scoped to the text so it never reaches an action with
+// an `href`, which `Button` also renders as an `<a>`.
+.body > :not(.actions) a {
   color: component-token("banner", "color.link");
   font-weight: design-token("font.weight.medium");
   text-decoration-line: underline;
