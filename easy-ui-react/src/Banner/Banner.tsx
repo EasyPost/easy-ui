@@ -274,7 +274,7 @@ function BannerPrimaryAction(props: BannerActionProps) {
   return (
     <Button
       {...props}
-      color="primary"
+      color="neutral"
       variant="filled"
       size={BUTTON_SIZES[size]}
     />
