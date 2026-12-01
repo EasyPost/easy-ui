@@ -15,6 +15,7 @@ import { Button, ButtonProps } from "../Button";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Text, TextProps } from "../Text";
+import { UnstyledButton } from "../UnstyledButton";
 import { IconSymbol } from "../types";
 import { classNames, variationName } from "../utilities/css";
 import { filterChildrenByDisplayName } from "../utilities/react";
@@ -68,6 +69,12 @@ export type BannerProps = {
    */
   autoFocus?: boolean;
   /**
+   * **Proof of concept only—remove once decided.** Renders actions as links
+   * (the default) or as buttons, for side-by-side comparison.
+   * @default "link"
+   */
+  actionStyle?: BannerActionStyle;
+  /**
    * Overrides the landmark's accessible name, which otherwise comes from
    * `<Banner.Title />`.
    */
@@ -81,7 +88,11 @@ export type BannerProps = {
 
 export type BannerTitleProps = Omit<TextProps, "id" | "color">;
 export type BannerDescriptionProps = Omit<TextProps, "color">;
-export type BannerActionProps = Omit<ButtonProps, "variant" | "color" | "size">;
+export type BannerActionProps = Omit<
+  ButtonProps,
+  "variant" | "color" | "size" | "isBlock" | "iconAtStart" | "iconAtEnd"
+>;
+export type BannerActionStyle = "link" | "button";
 
 const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
   info: BookmarkHeartIcon,
@@ -145,6 +156,7 @@ export function Banner(props: BannerProps) {
     hideIcon = false,
     onDismiss,
     autoFocus = false,
+    actionStyle = "link",
     "aria-label": ariaLabel,
     children,
   } = props;
@@ -187,7 +199,10 @@ export function Banner(props: BannerProps) {
     }
   }, []);
 
-  const context = useMemo(() => ({ size, titleId }), [size, titleId]);
+  const context = useMemo(
+    () => ({ size, titleId, actionStyle }),
+    [size, titleId, actionStyle],
+  );
 
   // The icon and dismiss button sit in their own columns, each centered on the
   // first line of text—the title's, or the description's when it's hidden.
@@ -210,6 +225,7 @@ export function Banner(props: BannerProps) {
           styles[variationName("padding", padding)],
           styles[variationName("fillStyle", fillStyle)],
           isTitleHidden && styles.titleHidden,
+          styles[variationName("actionStyle", actionStyle)],
         )}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel || !title ? undefined : titleId}
@@ -222,6 +238,11 @@ export function Banner(props: BannerProps) {
           {hasActions && (
             <div className={styles.actions}>
               {primaryAction}
+              {actionStyle === "link" && primaryAction && secondaryAction && (
+                <span className={styles.actionSeparator} aria-hidden="true">
+                  ·
+                </span>
+              )}
               {secondaryAction}
             </div>
           )}
@@ -270,15 +291,7 @@ BannerDescription.displayName = DESCRIPTION_DISPLAY_NAME;
  * `onPress`.
  */
 function BannerPrimaryAction(props: BannerActionProps) {
-  const { size } = useBannerContext(PRIMARY_ACTION_DISPLAY_NAME);
-  return (
-    <Button
-      {...props}
-      color="neutral"
-      variant="filled"
-      size={BUTTON_SIZES[size]}
-    />
-  );
+  return <BannerAction {...props} rank="primary" />;
 }
 BannerPrimaryAction.displayName = PRIMARY_ACTION_DISPLAY_NAME;
 
@@ -287,17 +300,43 @@ BannerPrimaryAction.displayName = PRIMARY_ACTION_DISPLAY_NAME;
  * alongside a `<Banner.PrimaryAction />`.
  */
 function BannerSecondaryAction(props: BannerActionProps) {
-  const { size } = useBannerContext(SECONDARY_ACTION_DISPLAY_NAME);
-  return (
-    <Button
-      {...props}
-      color="support"
-      variant="outlined"
-      size={BUTTON_SIZES[size]}
-    />
-  );
+  return <BannerAction {...props} rank="secondary" />;
 }
 BannerSecondaryAction.displayName = SECONDARY_ACTION_DISPLAY_NAME;
+
+/**
+ * Link-style by default: actions read as part of the message, the same as
+ * links in the description, so a banner never competes with the page's own
+ * primary button. Order carries the ranking.
+ */
+function BannerAction({
+  rank,
+  children,
+  ...props
+}: BannerActionProps & { rank: "primary" | "secondary" }) {
+  const { size, actionStyle } = useBannerContext(
+    rank === "primary"
+      ? PRIMARY_ACTION_DISPLAY_NAME
+      : SECONDARY_ACTION_DISPLAY_NAME,
+  );
+  if (actionStyle === "button") {
+    return (
+      <Button
+        {...props}
+        color={rank === "primary" ? "neutral" : "support"}
+        variant={rank === "primary" ? "filled" : "outlined"}
+        size={BUTTON_SIZES[size]}
+      >
+        {children}
+      </Button>
+    );
+  }
+  return (
+    <UnstyledButton {...props} className={styles.actionLink}>
+      {children}
+    </UnstyledButton>
+  );
+}
 
 Banner.Title = BannerTitle;
 Banner.Description = BannerDescription;

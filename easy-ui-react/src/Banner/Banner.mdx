@@ -59,6 +59,12 @@ A banner takes at most two actions. Prefer one.
 
 Either navigates when given `href` and runs a handler when given `onPress`. Actions sit below the description, aligned with the title, primary first.
 
+Actions are styled as links, the same as links in the description. A banner supports the page; it shouldn't compete with the page's own primary button. Order carries the ranking.
+
+> **Proof of concept:** `actionStyle="button"` renders the actions as buttons instead, for comparison. It will be removed once one style is chosen.
+
+<Canvas of={BannerStories.ActionStyleComparison} />
+
 <Canvas of={BannerStories.PrimaryAction} />
 
 <Canvas of={BannerStories.PrimaryAndSecondaryActions} />

@@ -183,4 +183,47 @@ describe("<Banner />", () => {
     );
     error.mockRestore();
   });
+
+  it("renders link-style actions with a decorative separator by default", () => {
+    const { container } = render(
+      <Banner>
+        <Banner.Title>Title</Banner.Title>
+        <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
+        <Banner.SecondaryAction>Secondary</Banner.SecondaryAction>
+      </Banner>,
+    );
+    expect(screen.getByRole("button", { name: "Primary" })).toHaveClass(
+      /actionLink/,
+    );
+    const separator = container.querySelector('[class*="actionSeparator"]');
+    expect(separator).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("omits the separator with a single action", () => {
+    const { container } = render(
+      <Banner>
+        <Banner.Title>Title</Banner.Title>
+        <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
+      </Banner>,
+    );
+    expect(
+      container.querySelector('[class*="actionSeparator"]'),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders buttons without a separator with actionStyle button", () => {
+    const { container } = render(
+      <Banner actionStyle="button">
+        <Banner.Title>Title</Banner.Title>
+        <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
+        <Banner.SecondaryAction>Secondary</Banner.SecondaryAction>
+      </Banner>,
+    );
+    expect(screen.getByRole("button", { name: "Primary" })).toHaveClass(
+      /variantFilled/,
+    );
+    expect(
+      container.querySelector('[class*="actionSeparator"]'),
+    ).not.toBeInTheDocument();
+  });
 });
