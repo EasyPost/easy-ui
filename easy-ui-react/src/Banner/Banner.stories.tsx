@@ -63,14 +63,17 @@ function ExternalLink({
   children: ReactNode;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-    >
-      <Icon symbol={OpenInNewIcon} size="xs" />
+    <a href={href} target="_blank" rel="noreferrer">
       {children}
+      <span
+        style={{
+          display: "inline-flex",
+          verticalAlign: "-0.15em",
+          marginInlineStart: 2,
+        }}
+      >
+        <Icon symbol={OpenInNewIcon} size="xs" />
+      </span>
     </a>
   );
 }
@@ -430,8 +433,8 @@ export const InformationOnly: Story = {
 };
 
 /**
- * When the text needs the room, actions drop below it. Resize the canvas to
- * watch them move.
+ * Long descriptions wrap within the text column, clear of the dismiss button,
+ * and the actions follow underneath.
  */
 export const LongContent: Story = {
   render: (args: BannerProps) => (

@@ -96,7 +96,7 @@ describe("<Banner />", () => {
     expect(container.querySelector("svg")).not.toBeInTheDocument();
   });
 
-  it("renders the secondary action before the primary action", () => {
+  it("renders the primary action before the secondary action", () => {
     render(
       <Banner>
         <Banner.Title>Title</Banner.Title>
@@ -105,7 +105,7 @@ describe("<Banner />", () => {
       </Banner>,
     );
     const buttons = screen.getAllByRole("button");
-    expect(buttons.map((b) => b.textContent)).toEqual(["Secondary", "Primary"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Primary", "Secondary"]);
   });
 
   it("navigates when an action is given href", () => {

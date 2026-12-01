@@ -189,8 +189,10 @@ export function Banner(props: BannerProps) {
 
   const context = useMemo(() => ({ size, titleId }), [size, titleId]);
 
+  // The icon and dismiss button sit in their own columns, each centered on the
+  // first line of text—the title's, or the description's when it's hidden.
   const icon = hideIcon ? null : (
-    <span className={styles.icon} aria-hidden="true">
+    <span className={styles.firstLine} aria-hidden="true">
       <Icon symbol={STATUS_ICONS[status]} size={ICON_SIZES[size]} />
     </span>
   );
@@ -213,32 +215,19 @@ export function Banner(props: BannerProps) {
         aria-labelledby={ariaLabel || !title ? undefined : titleId}
         tabIndex={autoFocus ? -1 : undefined}
       >
-        <div className={styles.main}>
-          <div className={styles.content}>
-            {isTitleHidden ? (
-              title
-            ) : (
-              <div className={styles.titleRow}>
-                {icon}
-                {title}
-              </div>
-            )}
-            {description && (
-              <div className={styles.descriptionRow}>
-                {isTitleHidden && icon}
-                {description}
-              </div>
-            )}
-          </div>
+        {icon}
+        <div className={styles.body}>
+          {title}
+          {description}
           {hasActions && (
             <div className={styles.actions}>
-              {secondaryAction}
               {primaryAction}
+              {secondaryAction}
             </div>
           )}
         </div>
         {onDismiss && (
-          <div className={styles.dismiss}>
+          <div className={styles.firstLine}>
             <IconButton
               icon={CloseIcon}
               accessibilityLabel="Dismiss banner"
