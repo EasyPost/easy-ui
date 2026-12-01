@@ -1,0 +1,70 @@
+@use "../styles/common" as *;
+
+.colorSuccess {
+  @include component-token(
+    "marketing-banner",
+    "color",
+    design-token("color.primary.800")
+  );
+  @include component-token(
+    "marketing-banner",
+    "color.background",
+    design-token("color.positive.500")
+  );
+}
+
+.colorPrimary,
+.colorNeutral {
+  @include component-token(
+    "marketing-banner",
+    "color",
+    design-token("color.neutral.000")
+  );
+}
+
+.colorPrimary {
+  @include component-token(
+    "marketing-banner",
+    "color.background",
+    design-token("color.primary.500")
+  );
+}
+
+.colorNeutral {
+  @include component-token(
+    "marketing-banner",
+    "color.background",
+    design-token("color.primary.800")
+  );
+}
+
+.MarketingBanner {
+  @include component-token(
+    "marketing-banner",
+    "border_radius",
+    design-token("shape.border_radius.md")
+  );
+  @include component-token("marketing-banner", "max-width", 1348px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  flex-wrap: wrap;
+  white-space: pre-wrap;
+  width: 100%;
+  max-width: component-token("marketing-banner", "max-width");
+  padding: design-token("space.1") design-token("space.2");
+  color: component-token("marketing-banner", "color");
+  background-color: component-token("marketing-banner", "color.background");
+
+  @include breakpoint-sm-up {
+    flex-direction: row;
+    padding: design-token("space.1") design-token("space.3");
+    border-radius: component-token("marketing-banner", "border_radius");
+  }
+
+  @include breakpoint-md-up {
+    padding: design-token("space.1") design-token("space.4");
+  }
+}
