@@ -20,7 +20,8 @@ import { classNames, getComponentToken, pxToRem } from "../utilities/css";
 import styles from "./Tooltip.module.scss";
 
 const CONTAINER_PADDING = 12;
-const ARROW_BOUNDARY_OFFSET = 12;
+const ARROW_SIZE = 16;
+const ARROW_BOUNDARY_OFFSET = 8;
 const OFFSET = 12;
 const DEFAULT_PLACEMENT = "top";
 const OPEN_DELAY = 1000;
@@ -162,6 +163,7 @@ function TooltipInner(props: TooltipInnerProps) {
   const { overlayProps, arrowProps, placement, updatePosition } =
     useOverlayPosition({
       arrowBoundaryOffset: ARROW_BOUNDARY_OFFSET,
+      arrowSize: ARROW_SIZE,
       containerPadding: CONTAINER_PADDING,
       isOpen: tooltipTriggerState.isOpen,
       offset: OFFSET,
