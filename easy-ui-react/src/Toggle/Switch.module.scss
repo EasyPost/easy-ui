@@ -4,12 +4,12 @@
   @include component-token(
     "switch",
     "color.track",
-    design-token("color.neutral.100")
+    design-token("color.neutral.300")
   );
   @include component-token(
     "switch",
     "color.thumb",
-    design-token("color.primary.800")
+    design-token("color.primary.900")
   );
   @include component-token("switch", "border_radius", 99px);
 
@@ -33,7 +33,7 @@
   @include component-token(
     "switch",
     "color.track",
-    design-token("color.neutral.200")
+    design-token("color.neutral.400")
   );
 }
 

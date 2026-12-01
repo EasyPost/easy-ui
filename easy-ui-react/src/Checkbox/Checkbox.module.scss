@@ -77,6 +77,11 @@
 .sizeLg {
   @include component-token("checkbox", "size", 24px);
   @include component-token("checkbox", "gap", design-token("space.1.5"));
+  @include component-token(
+    "checkbox",
+    "border-radius",
+    design-token("shape.border_radius.md")
+  );
 }
 
 .standalone,
@@ -100,17 +105,44 @@
   );
 }
 
+// The selected fill for each color variant, at rest and on hover
+.variantPrimary {
+  @include component-token(
+    "checkbox",
+    "color.selected",
+    design-token("color.primary.500")
+  );
+  @include component-token(
+    "checkbox",
+    "color.selected.hover",
+    design-token("color.primary.600")
+  );
+}
+
+.variantSuccess {
+  @include component-token(
+    "checkbox",
+    "color.selected",
+    design-token("color.positive.600")
+  );
+  @include component-token(
+    "checkbox",
+    "color.selected.hover",
+    design-token("color.positive.700")
+  );
+}
+
 .indeterminate:not(.invalid),
 .selected:not(.invalid) {
   @include component-token(
     "checkbox",
     "color.background",
-    design-token("color.primary.500")
+    component-token("checkbox", "color.selected")
   );
   @include component-token(
     "checkbox",
     "color.border",
-    design-token("color.primary.500")
+    component-token("checkbox", "color.selected")
   );
 }
 
@@ -128,12 +160,12 @@
   @include component-token(
     "checkbox",
     "color.border",
-    design-token("color.neutral.400")
+    design-token("color.neutral.300")
   );
   @include component-token(
     "checkbox",
     "color.background",
-    design-token("color.neutral.400")
+    design-token("color.neutral.300")
   );
 }
 
@@ -141,7 +173,7 @@
   @include component-token(
     "checkbox",
     "color.border",
-    design-token("color.primary.400")
+    design-token("color.neutral.600")
   );
 }
 
@@ -150,7 +182,12 @@
   @include component-token(
     "checkbox",
     "color.background",
-    design-token("color.primary.400")
+    component-token("checkbox", "color.selected.hover")
+  );
+  @include component-token(
+    "checkbox",
+    "color.border",
+    component-token("checkbox", "color.selected.hover")
   );
 }
 

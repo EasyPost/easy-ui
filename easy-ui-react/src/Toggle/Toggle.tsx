@@ -11,10 +11,12 @@ import {
 import { useToggleState } from "react-stately";
 import { Text } from "../Text";
 import { classNames } from "../utilities/css";
-import { Switch } from "./Switch";
+import { Switch, SwitchSize } from "./Switch";
 
 import styles from "./Toggle.module.scss";
 import { getTextColorFromProps } from "./utils";
+
+export type ToggleSize = SwitchSize;
 
 export type ToggleProps = AriaLabelingProps & {
   /**
@@ -51,6 +53,12 @@ export type ToggleProps = AriaLabelingProps & {
    * Handler that is called when the toggle's selection state changes.
    */
   onChange?: (isSelected: boolean) => void;
+
+  /**
+   * Size of the toggle.
+   * @default md
+   */
+  size?: ToggleSize;
 
   /**
    * The value of the toggle, used when submitting an HTML form.
@@ -107,6 +115,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
       isSelected: _isSelected,
       name: _name,
       onChange: _onChange,
+      size = "md",
       value: _value,
       ...restProps
     } = props;
@@ -141,6 +150,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
           isFocusVisible={isFocusVisible}
           isHovered={isHovered}
           isSelected={isSelected}
+          size={size}
           variant={variant}
         />
         {children && (

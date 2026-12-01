@@ -127,4 +127,28 @@ describe("<RadioGroup />", () => {
     expect(screen.getAllByRole("radio")[0]).toBeInvalid();
     expect(screen.getByText("This field is required")).toBeInTheDocument();
   });
+
+  it("should default items to the medium size", () => {
+    render(
+      <RadioGroup label="Options">
+        <RadioGroup.Item value="first">First item</RadioGroup.Item>
+      </RadioGroup>,
+    );
+    expect(screen.getByTestId("root")).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeLg"),
+    );
+  });
+
+  it("should apply the group size to its items", () => {
+    render(
+      <RadioGroup label="Options" size="lg">
+        <RadioGroup.Item value="first">First item</RadioGroup.Item>
+        <RadioGroup.Item value="second">Second item</RadioGroup.Item>
+      </RadioGroup>,
+    );
+    for (const root of screen.getAllByTestId("root")) {
+      expect(root).toHaveAttribute("class", expect.stringContaining("sizeLg"));
+    }
+  });
 });

@@ -88,4 +88,19 @@ describe("<Toggle />", () => {
       expect.stringContaining("variantDanger"),
     );
   });
+
+  it("should render a 32x16 switch by default", () => {
+    const { container } = render(<Toggle>Toggle item</Toggle>);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("width", "32");
+    expect(svg).toHaveAttribute("height", "16");
+  });
+
+  it("should support the large size", () => {
+    const { container } = render(<Toggle size="lg">Toggle item</Toggle>);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("width", "48");
+    expect(svg).toHaveAttribute("height", "24");
+    expect(container.querySelector("circle")).toHaveAttribute("r", "9");
+  });
 });

@@ -134,4 +134,20 @@ describe("<Checkbox />", () => {
       expect.stringContaining("sizeLg"),
     );
   });
+
+  it("should apply the primary variant class by default", () => {
+    render(<Checkbox>Checkbox item</Checkbox>);
+    expect(screen.getByTestId("root")).toHaveAttribute(
+      "class",
+      expect.stringContaining("variantPrimary"),
+    );
+  });
+
+  it("should support the success variant", () => {
+    render(<Checkbox variant="success">Checkbox item</Checkbox>);
+    expect(screen.getByTestId("root")).toHaveAttribute(
+      "class",
+      expect.stringContaining("variantSuccess"),
+    );
+  });
 });

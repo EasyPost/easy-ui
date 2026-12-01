@@ -3,7 +3,12 @@ import React, { ReactNode } from "react";
 import { useRadioGroup } from "react-aria";
 import { useRadioGroupState } from "react-stately";
 import { Text } from "../Text";
-import { RadioGroupContext, useRadioGroupContext } from "./RadioGroupContext";
+import {
+  RadioGroupContext,
+  RadioGroupSize,
+  RadioGroupSizeContext,
+  useRadioGroupContext,
+} from "./RadioGroupContext";
 import { RadioGroupItem, RadioGroupItemProps } from "./RadioGroupItem";
 
 import styles from "./RadioGroup.module.scss";
@@ -31,6 +36,12 @@ export type RadioGroupProps<K extends string> = AriaLabelingProps &
      */
     name?: string;
 
+    /**
+     * Size of the radio buttons in the group.
+     * @default md
+     */
+    size?: RadioGroupSize;
+
     /** Handler that is called when the value changes. */
     onChange?: (value: K) => void;
 
@@ -39,7 +50,7 @@ export type RadioGroupProps<K extends string> = AriaLabelingProps &
   };
 
 function RadioGroupContainer<K extends string>(props: RadioGroupProps<K>) {
-  const { children, label } = props;
+  const { children, label, size = "md" } = props;
 
   // hate to do this, but react-aria doesn't support generics, but it would
   // really be ideal to have the select be generic. FIXME when react-aria's
@@ -64,7 +75,9 @@ function RadioGroupContainer<K extends string>(props: RadioGroupProps<K>) {
         </div>
       )}
       <RadioGroupContext.Provider value={state}>
-        {children}
+        <RadioGroupSizeContext.Provider value={size}>
+          {children}
+        </RadioGroupSizeContext.Provider>
       </RadioGroupContext.Provider>
     </fieldset>
   );
@@ -127,4 +140,4 @@ RadioGroup.Container = RadioGroupContainer;
 RadioGroup.Item = RadioGroupItem;
 
 export { useRadioGroupContext };
-export type { RadioGroupItemProps };
+export type { RadioGroupItemProps, RadioGroupSize };

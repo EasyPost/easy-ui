@@ -62,6 +62,27 @@ export const Standalone: Story = {
   },
 };
 
+export const Sizes: Story = {
+  render: (args) => (
+    <VerticalStack gap="2">
+      <Toggle {...args} size="md">
+        Medium
+      </Toggle>
+      <Toggle {...args} size="lg">
+        Large
+      </Toggle>
+    </VerticalStack>
+  ),
+  args: {
+    isSelected: true,
+  },
+  parameters: {
+    controls: {
+      include: ["isSelected", "isDisabled", "variant"],
+    },
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <VerticalStack gap="2">
