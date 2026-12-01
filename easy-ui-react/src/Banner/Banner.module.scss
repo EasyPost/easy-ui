@@ -1,5 +1,13 @@
 @use "../styles/common" as *;
 
+// Anatomy, following Primer and Atlassian:
+//
+//   [icon] [title          ] [dismiss]
+//          [description    ]
+//          [actions        ]
+//
+// The icon and dismiss button each get a column, so the text block keeps one
+// left edge and never runs under the dismiss button.
 .Banner {
   @include component-token(
     "banner",
@@ -7,8 +15,6 @@
     design-token("shape.border_radius.lg")
   );
   @include component-token("banner", "padding", design-token("space.2"));
-  @include component-token("banner", "gap.content", design-token("space.0.5"));
-  @include component-token("banner", "gap.title", design-token("space.1"));
   @include component-token(
     "banner",
     "color.link",
@@ -17,7 +23,7 @@
 
   display: flex;
   align-items: flex-start;
-  gap: design-token("space.1");
+  gap: component-token("banner", "gap.inline");
   box-sizing: border-box;
   width: 100%;
   padding: component-token("banner", "padding");
@@ -80,19 +86,29 @@
   border-color: transparent;
 }
 
+// Rhythm, per size:
+// - `gap.inline` separates the icon, text, and dismiss columns, growing with
+//   the icon.
+// - `gap.stack` separates title and description.
+// - `gap.actions` is the larger step from the text down to the actions.
 .sizeLg {
-  @include component-token("banner", "gap.content", 5px);
+  @include component-token("banner", "gap.inline", design-token("space.1.5"));
+  @include component-token("banner", "gap.stack", design-token("space.0.5"));
+  @include component-token("banner", "gap.actions", design-token("space.2"));
 }
 
 .sizeMd {
-  @include component-token("banner", "gap.content", design-token("space.0.25"));
+  @include component-token("banner", "gap.inline", design-token("space.1"));
+  @include component-token("banner", "gap.stack", design-token("space.0.25"));
+  @include component-token("banner", "gap.actions", design-token("space.1.5"));
 }
 
 .sizeSm {
   /* prettier-ignore */
   @include component-token("banner", "border_radius", design-token("shape.border_radius.md"));
-  @include component-token("banner", "gap.content", design-token("space.0.25"));
-  @include component-token("banner", "gap.title", design-token("space.0.5"));
+  @include component-token("banner", "gap.inline", design-token("space.1"));
+  @include component-token("banner", "gap.stack", design-token("space.0.25"));
+  @include component-token("banner", "gap.actions", design-token("space.1"));
 }
 
 .paddingSm {
@@ -103,77 +119,90 @@
   @include component-token("banner", "padding", design-token("space.3"));
 }
 
-// Content and actions share a wrapping row. When the text needs the room, the
-// actions drop below it, left-aligned under the description.
-.main {
+.body {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: design-token("space.1") design-token("space.2");
-  min-width: 0;
-}
-
-.content {
-  display: flex;
-  flex: 1 1 16rem;
   flex-direction: column;
-  gap: component-token("banner", "gap.content");
-  min-width: 0;
-}
-
-.titleRow,
-.descriptionRow {
-  display: flex;
-  align-items: center;
-  gap: component-token("banner", "gap.title");
-}
-
-.titleRow > :is(h1, h2, h3, h4, h5, h6, p, span, strong),
-.descriptionRow > p {
-  margin: 0;
-}
-
-// With the title hidden, the banner is a single row: icon, description,
-// actions, and dismiss button all center on one line. The icon still lines up
-// with the description's first line when it wraps.
-.titleHidden {
-  align-items: center;
-}
-
-.titleHidden .descriptionRow {
   align-items: flex-start;
+  gap: component-token("banner", "gap.stack");
+  min-width: 0;
+
+  > :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
 }
 
-.icon {
-  display: inline-flex;
+// One line box tall, in the type style of the first visible line of text, so
+// the icon and dismiss button center on that line whatever their own size.
+// Anything taller than the line overflows it evenly instead of pushing the
+// text down.
+.firstLine {
+  display: flex;
   flex: none;
+  align-items: center;
+  height: 1lh;
 }
+
+// `Icon` caps itself at its container's height, which would shrink a 32px icon
+// to fit a 28px line.
+.Banner .firstLine > * {
+  flex: none;
+  max-height: none;
+}
+
+.sizeLg .firstLine {
+  @include font-style("heading5");
+}
+
+.sizeMd .firstLine {
+  @include font-style("subtitle1");
+}
+
+.sizeSm .firstLine {
+  @include font-style("subtitle2");
+}
+
+.titleHidden.sizeLg .firstLine {
+  @include font-style("body1");
+}
+
+.titleHidden.sizeMd .firstLine {
+  @include font-style("body2");
+}
+
+.titleHidden.sizeSm .firstLine {
+  @include font-style("caption");
+}
+
+// Aliased so the `calc()` fits on one line; prettier would otherwise break it
+// after the `-`, which `scss/operator-no-newline-after` rejects.
+$ezui-banner-gap-actions: component-token("banner", "gap.actions");
+$ezui-banner-gap-stack: component-token("banner", "gap.stack");
 
 .actions {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: design-token("space.1");
-}
-
-.dismiss {
-  display: flex;
-  flex: none;
+  // `.body`'s gap already provides `gap.stack`; this tops it up.
+  margin-top: calc(#{$ezui-banner-gap-actions} - #{$ezui-banner-gap-stack});
 }
 
 // Consumer-supplied links: a plain `<a>` or a router link. Underlined so they
-// don't rely on color alone—the error status's red text and the link blue are
-// too close to tell apart otherwise.
-.content a {
+// don't rely on color alone—next to the error status's red text the link blue
+// is too close to tell apart—but with a light, offset underline that
+// strengthens on hover.
+.body a {
   color: component-token("banner", "color.link");
   font-weight: design-token("font.weight.medium");
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: 0.2em;
   border-radius: design-token("shape.border_radius.sm");
 
   &:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentcolor;
   }
 
   &:focus-visible {
