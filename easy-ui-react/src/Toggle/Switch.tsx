@@ -14,6 +14,11 @@ const DIMENSIONS: Record<SwitchSize, { width: number; height: number }> = {
 
 export type SwitchProps = {
   /**
+   * Class name for the switch's root element.
+   */
+  className?: string;
+
+  /**
    * The color variant for the background of the switch when enabled
    */
   variant: "primary" | "success" | "danger";
@@ -50,6 +55,7 @@ export type SwitchProps = {
  */
 export function Switch(props: SwitchProps) {
   const {
+    className: classNameProp,
     isDisabled,
     isFocusVisible,
     isHovered,
@@ -62,6 +68,7 @@ export function Switch(props: SwitchProps) {
   const inset = height / 8;
 
   const className = classNames(
+    classNameProp,
     styles.Switch,
     isDisabled && styles.disabled,
     styles[variationName("variant", variant)],

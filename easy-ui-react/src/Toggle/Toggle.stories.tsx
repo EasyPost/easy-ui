@@ -83,6 +83,27 @@ export const Sizes: Story = {
   },
 };
 
+export const Multiline: Story = {
+  render: (args) => (
+    <span
+      style={{
+        display: "inline-flex",
+        flexDirection: "column",
+        width: "100%",
+        maxWidth: 200,
+        gap: 48,
+      }}
+    >
+      <Toggle {...args} />
+      <Toggle {...args} size="lg" />
+    </span>
+  ),
+  args: {
+    children:
+      "Multi line option for mobile use. Note how the switch is at the top not centered",
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <VerticalStack gap="2">

@@ -10,7 +10,7 @@ import {
 } from "react-aria";
 import { useToggleState } from "react-stately";
 import { Text } from "../Text";
-import { classNames } from "../utilities/css";
+import { classNames, variationName } from "../utilities/css";
 import { Switch, SwitchSize } from "./Switch";
 
 import styles from "./Toggle.module.scss";
@@ -129,7 +129,11 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     const isSelected = state.isSelected;
     const variant = props.variant ?? "primary";
 
-    const className = classNames(styles.Toggle, !children && styles.standalone);
+    const className = classNames(
+      styles.Toggle,
+      styles[variationName("size", size)],
+      !children && styles.standalone,
+    );
     const textColor = getTextColorFromProps({
       variant,
       isDisabled: !!isDisabled,
@@ -146,6 +150,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
       <RootComponent {...rootProps} className={className}>
         <input {...inputProps} className={styles.input} ref={mergedRef} />
         <Switch
+          className={styles.switch}
           isDisabled={isDisabled}
           isFocusVisible={isFocusVisible}
           isHovered={isHovered}

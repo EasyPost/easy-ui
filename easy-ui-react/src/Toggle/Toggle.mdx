@@ -41,6 +41,14 @@ A `<Toggle />` can be colored using the `variant` prop.
 
 <Controls of={ToggleStories.Variants} include={["isSelected"]} />
 
+## Multiline
+
+A `<Toggle />` label will break into multiple lines on smaller screens. The switch will stay aligned to the first line of the label.
+
+<Canvas of={ToggleStories.Multiline} />
+
+<Controls of={ToggleStories.Multiline} include={["children"]} />
+
 ## Standalone
 
 In most cases, a `<Toggle />` should have a visible label.

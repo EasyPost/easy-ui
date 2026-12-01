@@ -1,10 +1,23 @@
 @use "../styles/common" as *;
 
 .Toggle {
+  // Pins the 16px switch to the middle of the label's first 24px line, so it
+  // stays put when the label wraps, as Checkbox and RadioGroup do
+  @include component-token("toggle", "switch-margin-top", 4px);
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: design-token("space.1.5");
   @include overlay-input;
+}
+
+.sizeLg,
+.standalone {
+  @include component-token("toggle", "switch-margin-top", 0);
+}
+
+.switch {
+  flex: 0 0 auto;
+  margin-top: component-token("toggle", "switch-margin-top");
 }
 
 .text,
