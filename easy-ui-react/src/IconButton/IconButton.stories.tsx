@@ -76,13 +76,15 @@ Ghost.argTypes = {
 export const GhostSizes: Story = {
   render: () => (
     <>
-      <IconButton variant="ghost" color="support" {...sharedIconButtonProps} />
-      <IconButton
-        variant="ghost"
-        color="support"
-        size="sm"
-        {...sharedIconButtonProps}
-      />
+      {(["md", "sm", "xs"] as const).map((size) => (
+        <IconButton
+          key={size}
+          variant="ghost"
+          color="support"
+          size={size}
+          {...sharedIconButtonProps}
+        />
+      ))}
     </>
   ),
   decorators: [InlineStoryDecorator],
@@ -105,6 +107,61 @@ export const Inverse: Story = {
 export const Small: Story = {
   render: () => <IconButton size="sm" {...sharedIconButtonProps} />,
   decorators: [InlineStoryDecorator],
+};
+
+export const ExtraSmall: Story = {
+  render: () => (
+    <>
+      <IconButton size="xs" {...sharedIconButtonProps} />
+      <IconButton size="xs" variant="outlined" {...sharedIconButtonProps} />
+      <IconButton
+        size="xs"
+        variant="ghost"
+        color="support"
+        {...sharedIconButtonProps}
+      />
+    </>
+  ),
+  decorators: [InlineStoryDecorator],
+};
+
+/**
+ * Ghost hover and press lay a translucent square of the icon's color over
+ * whatever surface sits beneath, so the states show on white, on a tinted fill,
+ * and on dark chrome. Hover and press each button to compare.
+ */
+export const GhostOnSurfaces: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12 }}>
+      {[
+        { background: "var(--ezui-color-neutral-000)", color: "support" },
+        { background: "var(--ezui-color-warning-050)", color: "support" },
+        { background: "var(--ezui-color-negative-050)", color: "support" },
+        { background: "var(--ezui-color-primary-800)", color: "inverse" },
+      ].map(({ background, color }) => (
+        <div
+          key={background}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            padding: 16,
+            background,
+          }}
+        >
+          {(["md", "sm", "xs"] as const).map((size) => (
+            <IconButton
+              key={size}
+              variant="ghost"
+              color={color as IconButtonProps["color"]}
+              size={size}
+              {...sharedIconButtonProps}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 export const Disabled: Story = {

@@ -81,6 +81,20 @@ describe("<IconButton />", () => {
     );
   });
 
+  it("should apply the extra small size class with a 16px icon", () => {
+    const { container } = render(
+      <IconButton size="xs" icon={ArrowBackIcon} accessibilityLabel="Back" />,
+    );
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeXs"),
+    );
+    // The icon's size rides on an inline custom property, `xs` being 16px.
+    expect(
+      container.querySelector("span[style*='--ezui-c-icon-size']"),
+    ).toHaveAttribute("style", expect.stringContaining("size-icon-xs"));
+  });
+
   describe("ghost variant", () => {
     let warn: ReturnType<typeof vi.spyOn>;
 
@@ -158,6 +172,22 @@ describe("<IconButton />", () => {
       expect(screen.getByRole("button")).toHaveAttribute(
         "class",
         expect.stringContaining("sizeSm"),
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it("should apply the extra small size class", () => {
+      render(
+        <IconButton
+          variant="ghost"
+          size="xs"
+          icon={ArrowBackIcon}
+          accessibilityLabel="Back"
+        />,
+      );
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "class",
+        expect.stringContaining("sizeXs"),
       );
       expect(warn).not.toHaveBeenCalled();
     });

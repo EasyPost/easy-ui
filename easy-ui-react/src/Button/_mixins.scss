@@ -140,10 +140,18 @@
 }
 
 // `variantOutlined` without the border: the same colors in every state,
-// with no background. Focus uses only the ring from `base`.
+// with no resting background. Hover and press lay a translucent square of the
+// icon's current color over whatever surface sits beneath, so the states show
+// on white, tinted banners, and dark chrome alike. Focus uses only the ring
+// from `base`.
 @mixin variantGhost {
   color: component-token("button", "resting.color");
   background-color: transparent;
+  transition: background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &[data-focus-visible] {
     color: component-token("button", "hover.focus.color");
@@ -159,6 +167,7 @@
 
   &:active:not(:disabled) {
     color: component-token("button", "active.color");
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
     &[data-focus-visible] {
       box-shadow: none;
     }
@@ -166,6 +175,7 @@
 
   &:hover:not(:disabled):not(:active) {
     color: component-token("button", "hover.focus.color");
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
   }
 }
 
