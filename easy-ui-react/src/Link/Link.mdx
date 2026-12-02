@@ -1,0 +1,77 @@
+import React from "react";
+import { ArgTypes, Canvas, Controls, Meta } from "@storybook/addon-docs/blocks";
+import { Link } from "./Link";
+import * as LinkStories from "./Link.stories";
+
+<Meta of={LinkStories} />
+
+# Link
+
+A `<Link />` takes the user to another page, a place on a page, or a file.
+
+<Canvas of={LinkStories.Controls} />
+
+<Controls of={LinkStories.Controls} />
+
+## Links and buttons
+
+Use a link to navigate: it changes the URL. To do something on the page—submit a form, open a modal, dismiss a banner—use a `Button`. Assistive technology announces the two differently, and people expect them to behave differently, so don't style one as the other. That's why `href` is required.
+
+## Inline
+
+Links are inline by default. An inline link takes the surrounding text's font—size, weight, line height—and is always underlined, so it doesn't rely on color alone to stand out from the text around it.
+
+<Canvas of={LinkStories.Inline} />
+
+## Variants
+
+- `primary` is for most links.
+- `secondary` takes the surrounding text's color and turns link-colored on hover. Use it only where context already makes the link clearly interactive, like a byline or a metadata row.
+- `inverse` is for dark or bold backgrounds.
+
+<Canvas of={LinkStories.Variants} />
+
+## Standalone
+
+Set `isStandalone` for a link on its own rather than in a sentence, like one under a card. Standalone links are medium weight.
+
+<Canvas of={LinkStories.Standalone} />
+
+## Quiet
+
+`isQuiet` hides a standalone link's underline until hover or focus, for places where context already makes it clearly a link, like a list of navigation links. It has no effect on an inline link, which is always underlined.
+
+<Canvas of={LinkStories.Quiet} />
+
+## Opens in a new tab
+
+`target="_blank"` adds an external-link icon sized to the text, and a visually hidden "(opens in a new tab)" for screen readers. It also defaults `rel` to `noopener noreferrer`. Override the hidden text with `newWindowLabel` to localize it.
+
+Open new tabs sparingly. A new tab is disorienting, so use one only when following the link would cost the user their place or task, or when it leaves the app.
+
+<Canvas of={LinkStories.OpensInNewTab} />
+
+## Client-side routing
+
+Links route through the `navigate` function given to `<Provider />`, resolving their `href` through its `useHref`. There's no need to wrap them in your router's link component.
+
+<Canvas of={LinkStories.ClientSideRouting} />
+
+## Writing link text
+
+- **Say where the link goes.** A link's text should make sense on its own, since screen reader users often browse a list of a page's links. Avoid "click here" and "learn more."
+- **In a sentence, link only the words that name the destination**, not the whole sentence.
+- **On its own, link the whole phrase** and leave off ending punctuation.
+- **Say when a link downloads a file**, and include its type and size.
+
+## Accessibility
+
+- **The link is a native `<a>`**, announced as a link and supporting middle-click, open in a new tab, and the browser's context menu.
+- **Inline links are always underlined.** Color alone doesn't set them apart, which WCAG requires of links in text.
+- **Focus is visible.** Keyboard focus shows the global focus ring.
+- **New tabs are announced.** A link with `target="_blank"` tells screen reader users it opens a new tab; the icon itself is hidden from them.
+- **Forced colors are respected.** In Windows high contrast mode, links use the system's link color.
+
+## Properties
+
+<ArgTypes of={Link} />
