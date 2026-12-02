@@ -50,8 +50,10 @@
 // the brightest shade of its status color that keeps 3:1 against either fill.
 //
 // Each status has two fills. `border` pairs the lightest tint with a colored
-// outline. `subtleFill` drops the outline, so it steps the tint up a shade to
-// keep the alert's edge visible on a white page.
+// outline. `subtleFill` drops the outline, so it deepens the tint to keep the
+// alert's edge visible on a white page: halfway between the 050 and 100 steps
+// for info, success, and error, whose 100s run heavy (and blue has no step in
+// between), and the full 100 step for warning, whose yellows run light.
 
 .statusInfo {
   /* prettier-ignore */
@@ -59,7 +61,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.primary.025"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", design-token("color.primary.050"));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")}, #{design-token("color.primary.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.primary.300"));
 }
@@ -70,7 +72,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.positive.050"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", design-token("color.positive.100"));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.positive.050")}, #{design-token("color.positive.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.positive.300"));
 }
@@ -92,7 +94,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.negative.050"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", design-token("color.negative.100"));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.negative.050")}, #{design-token("color.negative.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.negative.300"));
 }
