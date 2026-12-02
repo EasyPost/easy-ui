@@ -137,4 +137,52 @@ describe("<Link />", () => {
     await user.click(screen.getByRole("link"));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  // React Aria tracks the last input modality globally, so each of these sets
+  // it explicitly rather than inheriting it from an earlier test.
+  it("shows the focus ring on an autoFocus link after keyboard input", async () => {
+    const user = userEvent.setup();
+    await user.keyboard("a");
+    render(
+      <Link href="#" autoFocus>
+        Shipments
+      </Link>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveFocus();
+    expect(link).toHaveAttribute("data-focus-visible", "true");
+  });
+
+  it("hides the focus ring on an autoFocus link after a pointer click", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<button>Show</button>);
+    await user.click(screen.getByRole("button"));
+    rerender(
+      <Link href="#" autoFocus>
+        Shipments
+      </Link>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveFocus();
+    expect(link).not.toHaveAttribute("data-focus-visible");
+  });
+
+  it("hides the focus ring after a pointer click", async () => {
+    const user = userEvent.setup();
+    render(<Link href="#">Shipments</Link>);
+    const link = screen.getByRole("link");
+    await user.click(link);
+    expect(link).toHaveFocus();
+    expect(link).not.toHaveAttribute("data-focus-visible");
+  });
+
+  it("shows the focus ring when tabbed to", async () => {
+    const user = userEvent.setup();
+    render(<Link href="#">Shipments</Link>);
+    await user.tab();
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "data-focus-visible",
+      "true",
+    );
+  });
 });

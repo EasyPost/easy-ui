@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
-import React from "react";
+import React, { useState } from "react";
+import { Button } from "../Button";
 import { Card } from "../Card";
 import { Text } from "../Text";
 import { VerticalStack } from "../VerticalStack";
@@ -177,3 +178,34 @@ export const ClientSideRouting: Story = {
     </FakeClientSideRouter>
   ),
 };
+
+/**
+ * The focus ring follows the last input, not the focus itself. The
+ * "Print it now" link has `autoFocus`, so it takes focus as it appears. Press
+ * the button with the keyboard (Tab, then Enter) and the link shows its ring;
+ * click the button with the mouse and the link is focused without one, the
+ * same as clicking a link directly.
+ */
+export const AutoFocus: Story = {
+  render: () => <AutoFocusStory />,
+};
+
+function AutoFocusStory() {
+  const [isShown, setIsShown] = useState(false);
+  return (
+    <VerticalStack gap="2" inlineAlign="start">
+      <Button size="sm" onPress={() => setIsShown((shown) => !shown)}>
+        {isShown ? "Reset" : "Show the next step"}
+      </Button>
+      {isShown && (
+        <Text as="p">
+          Your label is ready.{" "}
+          <Link href="#print" autoFocus>
+            Print it now
+          </Link>{" "}
+          or open the <Link href="#shipments">shipments page</Link>.
+        </Text>
+      )}
+    </VerticalStack>
+  );
+}

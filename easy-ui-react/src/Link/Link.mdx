@@ -69,9 +69,11 @@ Links route through the `navigate` function given to `<Provider />`, resolving t
 
 - **The link is a native `<a>`**, announced as a link and supporting middle-click, open in a new tab, and the browser's context menu.
 - **Inline links are always underlined.** Color alone doesn't set them apart, which WCAG requires of links in text.
-- **Focus is visible.** Keyboard focus shows the global focus ring.
+- **Focus is visible to keyboard users.** The global focus ring follows the last input rather than focus itself: tabbing to a link, or focusing one after a key press, shows it; clicking one doesn't. The same goes for a link with `autoFocus`.
 - **New tabs are announced.** A link with `target="_blank"` tells screen reader users it opens a new tab; the icon itself is hidden from them.
 - **Forced colors are respected.** In Windows high contrast mode, links use the system's link color.
+
+<Canvas of={LinkStories.AutoFocus} />
 
 ## Properties
 
