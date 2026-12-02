@@ -18,6 +18,7 @@ const meta: Meta<typeof Checkbox> = {
     isNested: false,
     size: "md",
     validationState: "valid",
+    variant: "primary",
   },
   argTypes: {
     children: {
@@ -55,6 +56,38 @@ export const Disabled: Story = {
   render: Template.bind({}),
   args: {
     isDisabled: true,
+  },
+};
+
+export const Sizes: Story = {
+  render: (args) => (
+    <VerticalStack gap="2">
+      <Checkbox {...args} size="md">
+        Medium
+      </Checkbox>
+      <Checkbox {...args} size="lg">
+        Large
+      </Checkbox>
+    </VerticalStack>
+  ),
+  args: {
+    defaultSelected: true,
+  },
+};
+
+export const Variants: Story = {
+  render: (args) => (
+    <VerticalStack gap="2">
+      <Checkbox {...args} variant="primary">
+        Primary variant
+      </Checkbox>
+      <Checkbox {...args} variant="success">
+        Success variant
+      </Checkbox>
+    </VerticalStack>
+  ),
+  args: {
+    defaultSelected: true,
   },
 };
 

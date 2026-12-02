@@ -5,6 +5,14 @@ export const RadioGroupContext = React.createContext<RadioGroupState | null>(
   null,
 );
 
+export type RadioGroupSize = "md" | "lg";
+
+/**
+ * Size of the radio buttons in the group. Kept apart from the group state so
+ * `useRadioGroupContext()` keeps returning react-stately's state unchanged.
+ */
+export const RadioGroupSizeContext = React.createContext<RadioGroupSize>("md");
+
 /**
  * Access the radio group state.
  */

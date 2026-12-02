@@ -23,6 +23,8 @@ export const DEFAULT_SIZE = "md";
 
 export type CheckboxSize = "md" | "lg";
 
+export type CheckboxVariant = "primary" | "success";
+
 export type CheckboxProps = {
   /**
    * The label for the checkbox.
@@ -106,6 +108,12 @@ export type CheckboxProps = {
   validationState?: ValidationState;
 
   /**
+   * The color of the checkbox when selected or indeterminate.
+   * @default primary
+   */
+  variant?: CheckboxVariant;
+
+  /**
    * The value of the checkbox, used when submitting an HTML form.
    */
   value?: string;
@@ -152,6 +160,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       necessityIndicator = "icon",
       size = DEFAULT_SIZE,
       validationState,
+      variant = "primary",
       defaultSelected: _defaultSelected,
       isSelected: _isSelected,
       name: _name,
@@ -180,12 +189,12 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       isFocusVisible && styles.focusVisible,
       isHovered && styles.hovered,
       styles[variationName("size", size)],
+      styles[variationName("variant", variant)],
       validationState === "invalid" && styles.invalid,
       !children && styles.standalone,
     );
 
-    const textVariant =
-      size === "lg" ? "subtitle1" : isNested ? "body2" : "body1";
+    const textVariant = isNested ? "body2" : "body1";
     const textColor = isDisabled
       ? "neutral.300"
       : validationState === "invalid"

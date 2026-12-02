@@ -62,6 +62,48 @@ export const Standalone: Story = {
   },
 };
 
+export const Sizes: Story = {
+  render: (args) => (
+    <VerticalStack gap="2">
+      <Toggle {...args} size="md">
+        Medium
+      </Toggle>
+      <Toggle {...args} size="lg">
+        Large
+      </Toggle>
+    </VerticalStack>
+  ),
+  args: {
+    isSelected: true,
+  },
+  parameters: {
+    controls: {
+      include: ["isSelected", "isDisabled", "variant"],
+    },
+  },
+};
+
+export const Multiline: Story = {
+  render: (args) => (
+    <span
+      style={{
+        display: "inline-flex",
+        flexDirection: "column",
+        width: "100%",
+        maxWidth: 200,
+        gap: 48,
+      }}
+    >
+      <Toggle {...args} />
+      <Toggle {...args} size="lg" />
+    </span>
+  ),
+  args: {
+    children:
+      "Multi line option for mobile use. Note how the switch is at the top not centered",
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <VerticalStack gap="2">

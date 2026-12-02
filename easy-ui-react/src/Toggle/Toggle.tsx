@@ -10,11 +10,13 @@ import {
 } from "react-aria";
 import { useToggleState } from "react-stately";
 import { Text } from "../Text";
-import { classNames } from "../utilities/css";
-import { Switch } from "./Switch";
+import { classNames, variationName } from "../utilities/css";
+import { Switch, SwitchSize } from "./Switch";
 
 import styles from "./Toggle.module.scss";
 import { getTextColorFromProps } from "./utils";
+
+export type ToggleSize = SwitchSize;
 
 export type ToggleProps = AriaLabelingProps & {
   /**
@@ -51,6 +53,12 @@ export type ToggleProps = AriaLabelingProps & {
    * Handler that is called when the toggle's selection state changes.
    */
   onChange?: (isSelected: boolean) => void;
+
+  /**
+   * Size of the toggle.
+   * @default md
+   */
+  size?: ToggleSize;
 
   /**
    * The value of the toggle, used when submitting an HTML form.
@@ -107,6 +115,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
       isSelected: _isSelected,
       name: _name,
       onChange: _onChange,
+      size = "md",
       value: _value,
       ...restProps
     } = props;
@@ -120,7 +129,11 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
     const isSelected = state.isSelected;
     const variant = props.variant ?? "primary";
 
-    const className = classNames(styles.Toggle, !children && styles.standalone);
+    const className = classNames(
+      styles.Toggle,
+      styles[variationName("size", size)],
+      !children && styles.standalone,
+    );
     const textColor = getTextColorFromProps({
       variant,
       isDisabled: !!isDisabled,
@@ -137,10 +150,12 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
       <RootComponent {...rootProps} className={className}>
         <input {...inputProps} className={styles.input} ref={mergedRef} />
         <Switch
+          className={styles.switch}
           isDisabled={isDisabled}
           isFocusVisible={isFocusVisible}
           isHovered={isHovered}
           isSelected={isSelected}
+          size={size}
           variant={variant}
         />
         {children && (

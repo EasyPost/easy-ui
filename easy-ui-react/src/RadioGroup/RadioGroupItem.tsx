@@ -1,11 +1,14 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useContext } from "react";
 import { useFocusRing, useHover, useRadio } from "react-aria";
 import { ValidationState } from "react-stately";
 import { HorizontalStack } from "../HorizontalStack";
 import { SelectorErrorTooltip } from "../SelectorErrorTooltip";
 import { Text } from "../Text";
-import { classNames } from "../utilities/css";
-import { useRadioGroupContext } from "./RadioGroupContext";
+import { classNames, variationName } from "../utilities/css";
+import {
+  RadioGroupSizeContext,
+  useRadioGroupContext,
+} from "./RadioGroupContext";
 
 import styles from "./RadioGroupItem.module.scss";
 
@@ -43,6 +46,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
 
   const ref = React.useRef(null);
   const state = useRadioGroupContext();
+  const size = useContext(RadioGroupSizeContext);
 
   const { inputProps, isSelected, isDisabled } = useRadio(props, state, ref);
   const { isFocusVisible, focusProps } = useFocusRing();
@@ -55,6 +59,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     isFocusVisible && styles.focusVisible,
     isHovered && styles.hovered,
     validationState === "invalid" && styles.invalid,
+    styles[variationName("size", size)],
   );
 
   const textColor = isDisabled
@@ -69,7 +74,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
         <label className={styles.label}>
           <HorizontalStack
             blockAlign="start"
-            gap="1"
+            gap={size === "lg" ? "1.5" : "1"}
             wrap={false}
             {...hoverProps}
           >

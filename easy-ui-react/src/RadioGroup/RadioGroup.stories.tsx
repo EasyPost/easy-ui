@@ -66,6 +66,18 @@ export const DefaultValue: Story = {
   },
 };
 
+export const Sizes: Story = {
+  render: (args) => (
+    <VerticalStack gap="4">
+      <Template {...args} label="Medium" name="radio-md" size="md" />
+      <Template {...args} label="Large" name="radio-lg" size="lg" />
+    </VerticalStack>
+  ),
+  args: {
+    defaultValue: "first",
+  },
+};
+
 export const Disabled: Story = {
   render: Template.bind({}),
   args: {
