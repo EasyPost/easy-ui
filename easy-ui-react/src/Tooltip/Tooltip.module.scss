@@ -10,20 +10,22 @@
   @include component-token(
     "tooltip",
     "border_radius",
-    design-token("shape.border_radius.md")
+    design-token("shape.border_radius.lg")
   );
   @include component-token(
     "tooltip",
     "color",
-    design-token("color.primary.800")
+    design-token("color.primary.900")
   );
+  // Level 1 elevation (shadow.level.1) expressed for `filter: drop-shadow()`,
+  // which takes no spread and treats blur as a standard deviation (half of the
+  // box-shadow blur). drop-shadow is used so the caret is shadowed too.
   @include component-token(
     "tooltip",
     "shadow",
-    design-token("shadow.overlay_subdued")
+    0 1px 4px hsla(226, 28%, 39%, 0.25)
   );
   @include component-token("tooltip", "max-width", 232px);
-  @include component-token("tooltip", "min-height", 40px);
 
   background: component-token("tooltip", "background");
   border-radius: component-token("tooltip", "border_radius");
@@ -37,14 +39,12 @@
             "container_padding"
           )} * 2)
   );
-  min-height: component-token("tooltip", "min-height");
   padding: design-token("space.1");
   will-change: filter;
 }
 
 .text {
   display: inline-flex;
-  padding: design-token("space.0.5") 0;
   overflow-wrap: anywhere;
 }
 
