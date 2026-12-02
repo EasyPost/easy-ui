@@ -133,9 +133,9 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.inline", design-token("space.1.5"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
+  @include component-token("inline-alert", "gap.stack", design-token("space.0.25"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
+  @include component-token("inline-alert", "gap.actions", design-token("space.0.5"));
 }
 
 .sizeSm {
@@ -253,27 +253,43 @@ $ezui-inline-alert-gap-stack: component-token("inline-alert", "gap.stack");
   color: component-token("inline-alert", "color");
 }
 
-// Temporary, until EZUI-59 revisits the type tokens: their line heights don't
-// suit wrapped descriptions—16px crowds `body2` and `caption`, and 24px
-// spreads `body1`—so each size sets its own, about 1.5 times the text: 22px
-// for `lg`, 20px for `md`, and 18px for `sm`. It applies to the description,
-// the action row beneath it, and the line the icon centers on when the title
-// is hidden, so all three stay in step. `Text` takes no class name, so the
-// rule reaches the description's text through its wrapper.
+// Temporary, until EZUI-59 revisits the type tokens. Their line heights vary
+// too much for one stack—`subtitle1` runs 1.6, `heading5` and `subtitle2`
+// about 1.25, `body2` and `caption` 16px—so the leading each line box adds
+// above and below its glyphs differed by size, and the gaps read unevenly.
+// Every line here sets its own height instead, giving it 2.5–3.5px of
+// leading, so the gaps above set the visible spacing:
+//
+//   title   24 / 20 / 18px   (19, 15, 13px text)
+//   text    22 / 20 / 18px   (15, 13, 12px text)
+//
+// "Text" covers the description, the action row, and the line the icon
+// centers on when the title is hidden; the icon and dismiss button otherwise
+// center on the title's line. `Text` takes no class name, so the rules reach
+// the title and description through the body and the description's wrapper.
 .description {
   width: 100%;
 }
 
 .sizeLg {
+  @include component-token("inline-alert", "line-height.title", 24px);
   @include component-token("inline-alert", "line-height.text", 22px);
 }
 
 .sizeMd {
+  @include component-token("inline-alert", "line-height.title", 20px);
   @include component-token("inline-alert", "line-height.text", 20px);
 }
 
 .sizeSm {
+  @include component-token("inline-alert", "line-height.title", 18px);
   @include component-token("inline-alert", "line-height.text", 18px);
+}
+
+// The title is the body's first child, when there is one.
+.InlineAlert .body > :first-child:not(.description, .actions),
+.InlineAlert .firstLine {
+  line-height: component-token("inline-alert", "line-height.title");
 }
 
 .InlineAlert .description > *,
