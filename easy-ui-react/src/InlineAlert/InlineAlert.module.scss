@@ -118,15 +118,13 @@
 // Rhythm, per size:
 // - `gap.inline` separates the icon, text, and dismiss columns, growing with
 //   the icon.
-// - `gap.stack` separates title and description.
-// - `gap.actions` is the larger step from the text down to the actions.
+// - `gap.stack` separates title, description, and actions, one step apart
+//   above and below the description so it sits evenly between them.
 .sizeLg {
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.inline", design-token("space.2"));
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.stack", design-token("space.1"));
-  /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.1.5"));
 }
 
 .sizeMd {
@@ -134,8 +132,6 @@
   @include component-token("inline-alert", "gap.inline", design-token("space.1.5"));
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
-  /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
 }
 
 .sizeSm {
@@ -145,8 +141,6 @@
   @include component-token("inline-alert", "gap.inline", design-token("space.1"));
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
-  /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
 }
 
 .paddingSm {
@@ -212,20 +206,11 @@
   @include font-style("caption");
 }
 
-// Aliased so the `calc()` fits on one line; prettier would otherwise break it
-// after the `-`, which `scss/operator-no-newline-after` rejects.
-$ezui-inline-alert-gap-actions: component-token("inline-alert", "gap.actions");
-$ezui-inline-alert-gap-stack: component-token("inline-alert", "gap.stack");
-
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: design-token("space.1");
-  // `.body`'s gap already provides `gap.stack`; this tops it up.
-  margin-top: calc(
-    #{$ezui-inline-alert-gap-actions} - #{$ezui-inline-alert-gap-stack}
-  );
 }
 
 // Actions read as part of the message, in the description's type. An action
