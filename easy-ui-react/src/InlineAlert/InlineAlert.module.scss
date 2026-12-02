@@ -62,7 +62,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.primary.025"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")} 65%, #{design-token("color.primary.100")}));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")} 75%, #{design-token("color.primary.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.primary.300"));
 }
