@@ -19,6 +19,11 @@
   color: component-token("link", "color");
   // Inline links take the surrounding font in full.
   font: inherit;
+  // A flex or grid parent turns the link into a block that stretches across
+  // the row, and its focus ring with it. Sizing to the content keeps the link,
+  // and the ring, as wide as the text. Inline links ignore `width`.
+  width: fit-content;
+  max-width: 100%;
   text-decoration-line: underline;
   text-decoration-thickness: design-token("shape.border_width.1");
   text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
@@ -44,6 +49,8 @@
 
   &[data-focus-visible] {
     @include native-focus-ring;
+    // Clear of the glyphs and underline, as Spectrum's link ring is.
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
