@@ -73,6 +73,10 @@ Links route through the `navigate` function given to `<Provider />`, resolving t
 - **New tabs are announced.** A link with `target="_blank"` tells screen reader users it opens a new tab; the icon itself is hidden from them.
 - **Forced colors are respected.** In Windows high contrast mode, links use the system's link color.
 
+### Focus ring and `autoFocus`
+
+The "Print it now" link below has `autoFocus`, so it takes focus as soon as it appears. Tab to the button and press <kbd>Enter</kbd>, and the link shows its focus ring. Click the button with the mouse instead, and the link is focused without one, just as clicking a link directly shows none.
+
 <Canvas of={LinkStories.AutoFocus} />
 
 ## Properties
