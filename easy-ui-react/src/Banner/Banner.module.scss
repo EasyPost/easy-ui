@@ -1,222 +1,70 @@
 @use "../styles/common" as *;
-@use "../styles/unstyled";
-@use "../Link/mixins" as Link;
 
-// Anatomy, following Primer and Atlassian:
-//
-//   [icon] [title          ] [dismiss]
-//          [description    ]
-//          [actions        ]
-//
-// The icon and dismiss button each get a column, so the text block keeps one
-// left edge and never runs under the dismiss button.
+.colorSuccess {
+  @include component-token(
+    "banner",
+    "color",
+    design-token("color.primary.800")
+  );
+  @include component-token(
+    "banner",
+    "color.background",
+    design-token("color.positive.500")
+  );
+}
+
+.colorPrimary,
+.colorNeutral {
+  @include component-token(
+    "banner",
+    "color",
+    design-token("color.neutral.000")
+  );
+}
+
+.colorPrimary {
+  @include component-token(
+    "banner",
+    "color.background",
+    design-token("color.primary.500")
+  );
+}
+
+.colorNeutral {
+  @include component-token(
+    "banner",
+    "color.background",
+    design-token("color.primary.800")
+  );
+}
+
 .Banner {
   @include component-token(
     "banner",
     "border_radius",
-    design-token("shape.border_radius.lg")
+    design-token("shape.border_radius.md")
   );
-  @include component-token("banner", "padding", design-token("space.2"));
-  @include component-token(
-    "banner",
-    "color",
-    design-token("color.primary.900")
-  );
-
+  @include component-token("banner", "max-width", 1348px);
   display: flex;
-  align-items: flex-start;
-  gap: component-token("banner", "gap.inline");
-  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  flex-wrap: wrap;
+  white-space: pre-wrap;
   width: 100%;
-  padding: component-token("banner", "padding");
-  border: design-token("shape.border_width.1") solid
-    component-token("banner", "color.border");
-  border-radius: component-token("banner", "border_radius");
+  max-width: component-token("banner", "max-width");
+  padding: design-token("space.1") design-token("space.2");
   color: component-token("banner", "color");
   background-color: component-token("banner", "color.background");
 
-  // `autoFocus` makes the section programmatically focusable, never tabbable.
-  &:focus {
-    outline: none;
+  @include breakpoint-sm-up {
+    flex-direction: row;
+    padding: design-token("space.1") design-token("space.3");
+    border-radius: component-token("banner", "border_radius");
   }
 
-  &:focus-visible {
-    @include native-focus-ring;
+  @include breakpoint-md-up {
+    padding: design-token("space.1") design-token("space.4");
   }
-}
-
-// Status colors. Text stays neutral in every status so it reads the same and
-// stays easy to read; the fill, border, and icon carry the status. Each icon is
-// the brightest shade of its status color that keeps 3:1 against the fill.
-
-.statusInfo {
-  /* prettier-ignore */
-  @include component-token("banner", "color.icon", design-token("color.primary.500"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.background", design-token("color.primary.025"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.border", design-token("color.primary.300"));
-}
-
-.statusSuccess {
-  /* prettier-ignore */
-  @include component-token("banner", "color.icon", design-token("color.positive.700"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.background", design-token("color.positive.050"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.border", design-token("color.positive.300"));
-}
-
-.statusWarning {
-  /* prettier-ignore */
-  @include component-token("banner", "color.icon", design-token("color.warning.700"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.background", design-token("color.warning.050"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.border", design-token("color.warning.300"));
-}
-
-.statusError {
-  /* prettier-ignore */
-  @include component-token("banner", "color.icon", design-token("color.negative.600"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.background", design-token("color.negative.050"));
-  /* prettier-ignore */
-  @include component-token("banner", "color.border", design-token("color.negative.300"));
-}
-
-.statusIcon {
-  color: component-token("banner", "color.icon");
-}
-
-// The fill stays the same; only the outline goes.
-.fillStyleSubtleFill {
-  border-color: transparent;
-}
-
-// Rhythm, per size:
-// - `gap.inline` separates the icon, text, and dismiss columns, growing with
-//   the icon.
-// - `gap.stack` separates title and description.
-// - `gap.actions` is the larger step from the text down to the actions.
-.sizeLg {
-  @include component-token("banner", "gap.inline", design-token("space.2"));
-  @include component-token("banner", "gap.stack", design-token("space.1"));
-  @include component-token("banner", "gap.actions", design-token("space.1.5"));
-}
-
-.sizeMd {
-  @include component-token("banner", "gap.inline", design-token("space.1.5"));
-  @include component-token("banner", "gap.stack", design-token("space.1"));
-  @include component-token("banner", "gap.actions", design-token("space.1.5"));
-}
-
-.sizeSm {
-  /* prettier-ignore */
-  @include component-token("banner", "border_radius", design-token("shape.border_radius.md"));
-  @include component-token("banner", "gap.inline", design-token("space.1"));
-  @include component-token("banner", "gap.stack", design-token("space.0.5"));
-  @include component-token("banner", "gap.actions", design-token("space.1"));
-}
-
-.paddingSm {
-  @include component-token("banner", "padding", design-token("space.1"));
-}
-
-.paddingLg {
-  @include component-token("banner", "padding", design-token("space.3"));
-}
-
-.body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: component-token("banner", "gap.stack");
-  min-width: 0;
-
-  > :is(h1, h2, h3, h4, h5, h6, p) {
-    margin: 0;
-  }
-}
-
-// One line box tall, in the type style of the first visible line of text, so
-// the icon and dismiss button center on that line whatever their own size.
-// Anything taller than the line overflows it evenly instead of pushing the
-// text down.
-.firstLine {
-  display: flex;
-  flex: none;
-  align-items: center;
-  height: 1lh;
-}
-
-// `Icon` caps itself at its container's height, which would shrink a 32px icon
-// to fit a 28px line.
-.Banner .firstLine > * {
-  flex: none;
-  max-height: none;
-}
-
-.sizeLg .firstLine {
-  @include font-style("heading5");
-}
-
-.sizeMd .firstLine {
-  @include font-style("subtitle1");
-}
-
-.sizeSm .firstLine {
-  @include font-style("subtitle2");
-}
-
-.titleHidden.sizeLg .firstLine {
-  @include font-style("body1");
-}
-
-.titleHidden.sizeMd .firstLine {
-  @include font-style("body2");
-}
-
-.titleHidden.sizeSm .firstLine {
-  @include font-style("caption");
-}
-
-// Aliased so the `calc()` fits on one line; prettier would otherwise break it
-// after the `-`, which `scss/operator-no-newline-after` rejects.
-$ezui-banner-gap-actions: component-token("banner", "gap.actions");
-$ezui-banner-gap-stack: component-token("banner", "gap.stack");
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: design-token("space.1");
-  // `.body`'s gap already provides `gap.stack`; this tops it up.
-  margin-top: calc(#{$ezui-banner-gap-actions} - #{$ezui-banner-gap-stack});
-}
-
-// Actions read as part of the message, in the description's type. An action
-// with `href` is a `Link`, which brings its own look; one with only `onPress`
-// is a button wearing the same look through Link's mixin.
-.sizeLg .actions {
-  @include font-style("body1");
-}
-
-.sizeMd .actions {
-  @include font-style("body2");
-}
-
-.sizeSm .actions {
-  @include font-style("caption");
-}
-
-.actionButton {
-  @include unstyled.button;
-  @include Link.base($hovered: "&:hover", $pressed: "&:active");
-  @include Link.standalone;
-}
-
-.actionSeparator {
-  color: component-token("banner", "color");
 }

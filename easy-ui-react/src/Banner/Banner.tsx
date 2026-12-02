@@ -1,347 +1,72 @@
-import BookmarkHeartIcon from "@easypost/easy-ui-icons/BookmarkHeart";
-import CheckCircleIcon from "@easypost/easy-ui-icons/CheckCircle";
-import CloseIcon from "@easypost/easy-ui-icons/Close";
-import EmergencyHomeIcon from "@easypost/easy-ui-icons/EmergencyHome";
-import ErrorIcon from "@easypost/easy-ui-icons/Error";
-import type { PressEvent } from "react-aria";
-import React, {
-  ReactElement,
-  ReactNode,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-} from "react";
-import { Icon } from "../Icon";
-import { IconButton } from "../IconButton";
-import { Link, LinkProps } from "../Link";
-import { Text, TextProps } from "../Text";
-import { UnstyledButton } from "../UnstyledButton";
-import { IconSymbol } from "../types";
+import React, { ReactNode } from "react";
+import { Text } from "../Text";
 import { classNames, variationName } from "../utilities/css";
-import { filterChildrenByDisplayName } from "../utilities/react";
-import { BannerContext, useBannerContext } from "./context";
 import styles from "./Banner.module.scss";
 
-export type BannerStatus = "info" | "success" | "warning" | "error";
-export type BannerSize = "sm" | "md" | "lg";
-export type BannerPadding = "sm" | "md" | "lg";
-export type BannerFillStyle = "border" | "subtleFill";
-
+export type BannerColor = "primary" | "success" | "neutral";
 export type BannerProps = {
   /**
-   * The tone of the message. Sets the colors and the icon.
-   * @default "info"
+   * Banner color
+   * @default success
    */
-  status?: BannerStatus;
-  /**
-   * Scales the text, icon, and buttons together. `lg` is for the top of a
-   * page, `md` for inside a page, and `sm` for confined spaces like modals and
-   * cards.
-   * @default "md"
-   */
-  size?: BannerSize;
-  /**
-   * Space between the banner's edge and its content: 8px, 16px, or 24px.
-   * Independent of `size`.
-   * @default "md"
-   */
-  padding?: BannerPadding;
-  /**
-   * `border` draws an outline in the status color around the tinted fill;
-   * `subtleFill` drops the outline and keeps the fill.
-   * @default "border"
-   */
-  fillStyle?: BannerFillStyle;
-  /**
-   * Hides the status icon.
-   * @default false
-   */
-  hideIcon?: boolean;
-  /**
-   * Called when the user presses the dismiss button. Providing it renders the
-   * button. The banner doesn't hide itself—unmount it in response.
-   */
-  onDismiss?: () => void;
-  /**
-   * Moves focus to the banner when it first renders. Use it for a banner the
-   * user can't afford to miss, like one that blocks them from continuing.
-   * @default false
-   */
-  autoFocus?: boolean;
-  /**
-   * Overrides the landmark's accessible name, which otherwise comes from
-   * `<Banner.Title />`.
-   */
-  "aria-label"?: string;
-  /**
-   * `<Banner.Title />`, `<Banner.Description />`, and up to one each of
-   * `<Banner.PrimaryAction />` and `<Banner.SecondaryAction />`.
-   */
-  children: ReactNode;
+  color?: BannerColor;
+  /** Banner emphasis text */
+  emphasisText?: ReactNode;
+  /** Banner content */
+  children?: ReactNode;
 };
-
-export type BannerTitleProps = Omit<TextProps, "id" | "color">;
-export type BannerDescriptionProps = Omit<TextProps, "color">;
-export type BannerActionProps = Pick<
-  LinkProps,
-  "target" | "rel" | "newWindowLabel" | "download" | "routerOptions"
-> & {
-  /** The action's label. */
-  children: ReactNode;
-  /**
-   * Where the action goes. Renders a `Link`, announced as a link. The
-   * link-only props—`target`, `rel`, and the rest—apply only with `href`.
-   */
-  href?: string;
-  /**
-   * Runs when the action is pressed. Without `href`, renders a button that
-   * looks like a link, for an action that stays on the page, like "Dismiss".
-   */
-  onPress?: (e: PressEvent) => void;
-};
-
-const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
-  info: BookmarkHeartIcon,
-  success: CheckCircleIcon,
-  warning: EmergencyHomeIcon,
-  error: ErrorIcon,
-};
-
-const ICON_SIZES = { sm: "xs", md: "md", lg: "lg" } as const;
-const TITLE_VARIANTS = {
-  sm: "subtitle2",
-  md: "subtitle1",
-  lg: "heading5",
-} as const;
-const DESCRIPTION_VARIANTS = {
-  sm: "caption",
-  md: "body2",
-  lg: "body1",
-} as const;
-
-const TITLE_DISPLAY_NAME = "Banner.Title";
-const DESCRIPTION_DISPLAY_NAME = "Banner.Description";
-const PRIMARY_ACTION_DISPLAY_NAME = "Banner.PrimaryAction";
-const SECONDARY_ACTION_DISPLAY_NAME = "Banner.SecondaryAction";
 
 /**
- * A `<Banner />` is a persistent, in-page message about something the user
- * should know or act on: a payment method that needs attention, a carrier
- * outage, a setting that changed.
+ * Displays a prominent message that cannot be dismissed.
  *
  * @remarks
- * Banners stay put until the condition behind them changes or the user
- * dismisses them. For a brief acknowledgment of something the user just did,
- * use a `Notification` toast instead. For promotional messaging, use
- * `MarketingBanner`.
+ * The color property controls presentational color while emphasisText and children are
+ * for the text content within the banner.
  *
- * Every banner needs a `<Banner.Title />`. It names the banner's landmark
- * region and places it in the page's heading outline. When the description says
- * everything, hide the title visually with `visuallyHidden`.
+ * The difference between the text rendered as children vs the text rendered with the
+ * emphasisText prop is the style of text applied. With respect to Easy UI, emphasisText
+ * is semibold1 and the text rendered via children is body1. Behind the scenes, emphasisText
+ * and children are being wrapped by Easy UI's Text component.
+ *
+ * When rendering a banner with both emphasisText and text via children, a delimeter ":" is
+ * automatically applied.
+ *
+ * This component is useful when wanting to inform users of new features, promotions and
+ * other offerings.
  *
  * @example
+ * Default success color with emphasis and body:
  * ```tsx
- * <Banner status="warning" onDismiss={() => setIsDismissed(true)}>
- *   <Banner.Title>Action needed</Banner.Title>
- *   <Banner.Description>
- *     One or more of your payment methods requires attention.
- *   </Banner.Description>
- *   <Banner.PrimaryAction href="/account/billing">
- *     Update payment method
- *   </Banner.PrimaryAction>
- * </Banner>
+ *  <Banner emphasisText={<>Limited Time Only:</>}>
+ *    Get your first $250 of labels free!
+ *  </Banner>
+ * ```
+ *
+ * @example
+ * Primary color with body only:
+ * ```tsx
+ *   <Banner color="primary">No fees on 120,000 packages per year.</Banner>;
  * ```
  */
 export function Banner(props: BannerProps) {
-  const {
-    status = "info",
-    size = "md",
-    padding = "md",
-    fillStyle = "border",
-    hideIcon = false,
-    onDismiss,
-    autoFocus = false,
-    "aria-label": ariaLabel,
-    children,
-  } = props;
-
-  const titleId = useId();
-  const ref = useRef<HTMLElement>(null);
-
-  const [title] = filterChildrenByDisplayName(children, TITLE_DISPLAY_NAME);
-  const [description] = filterChildrenByDisplayName(
-    children,
-    DESCRIPTION_DISPLAY_NAME,
-  );
-  const [primaryAction] = filterChildrenByDisplayName(
-    children,
-    PRIMARY_ACTION_DISPLAY_NAME,
-  );
-  const [secondaryAction] = filterChildrenByDisplayName(
-    children,
-    SECONDARY_ACTION_DISPLAY_NAME,
-  );
-
-  const isTitleHidden = Boolean(
-    (title as ReactElement<BannerTitleProps> | undefined)?.props.visuallyHidden,
-  );
-
-  const hasTitle = Boolean(title);
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && !hasTitle) {
-      console.warn(
-        "Banner: include a <Banner.Title />. It names the banner for assistive technology. Use `visuallyHidden` to hide it visually.",
-      );
-    }
-  }, [hasTitle]);
-
-  // First render only, so a parent re-render doesn't yank focus back.
-  const shouldAutoFocusRef = useRef(autoFocus);
-  useEffect(() => {
-    if (shouldAutoFocusRef.current) {
-      ref.current?.focus();
-    }
-  }, []);
-
-  const context = useMemo(() => ({ size, titleId }), [size, titleId]);
-
-  // The icon and dismiss button sit in their own columns, each centered on the
-  // first line of text—the title's, or the description's when it's hidden.
-  const icon = hideIcon ? null : (
-    <span
-      className={classNames(styles.firstLine, styles.statusIcon)}
-      aria-hidden="true"
+  const { color = "success", emphasisText, children } = props;
+  return (
+    <div
+      className={classNames(
+        styles.Banner,
+        styles[variationName("color", color)],
+      )}
     >
-      <Icon symbol={STATUS_ICONS[status]} size={ICON_SIZES[size]} />
-    </span>
-  );
-
-  const hasActions = Boolean(primaryAction || secondaryAction);
-
-  return (
-    <BannerContext.Provider value={context}>
-      <section
-        ref={ref}
-        className={classNames(
-          styles.Banner,
-          styles[variationName("status", status)],
-          styles[variationName("size", size)],
-          styles[variationName("padding", padding)],
-          styles[variationName("fillStyle", fillStyle)],
-          isTitleHidden && styles.titleHidden,
-        )}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabel || !title ? undefined : titleId}
-        tabIndex={autoFocus ? -1 : undefined}
-      >
-        {icon}
-        <div className={styles.body}>
-          {title}
-          {description}
-          {hasActions && (
-            <div className={styles.actions}>
-              {primaryAction}
-              {primaryAction && secondaryAction && (
-                <span className={styles.actionSeparator} aria-hidden="true">
-                  ·
-                </span>
-              )}
-              {secondaryAction}
-            </div>
-          )}
-        </div>
-        {onDismiss && (
-          <div className={styles.firstLine}>
-            <IconButton
-              icon={CloseIcon}
-              accessibilityLabel="Dismiss banner"
-              variant="ghost"
-              color="support"
-              size="xs"
-              onPress={onDismiss}
-            />
-          </div>
-        )}
-      </section>
-    </BannerContext.Provider>
+      {emphasisText && (
+        <Text as="strong" variant="subtitle1" alignment="center">
+          {!children ? <>{emphasisText}</> : <>{emphasisText}: </>}
+        </Text>
+      )}
+      {children && (
+        <Text variant="body1" alignment="center">
+          {children}
+        </Text>
+      )}
+    </div>
   );
 }
-
-/**
- * The banner's heading. Required—it names the banner's landmark region. Hide
- * it with `visuallyHidden` when the description stands on its own.
- */
-function BannerTitle(props: BannerTitleProps) {
-  const { size, titleId } = useBannerContext(TITLE_DISPLAY_NAME);
-  return (
-    <Text as="h2" variant={TITLE_VARIANTS[size]} {...props} id={titleId} />
-  );
-}
-BannerTitle.displayName = TITLE_DISPLAY_NAME;
-
-/**
- * Supporting text under the title. Put links in it with `<Link />`.
- */
-function BannerDescription(props: BannerDescriptionProps) {
-  const { size } = useBannerContext(DESCRIPTION_DISPLAY_NAME);
-  return <Text as="p" variant={DESCRIPTION_VARIANTS[size]} {...props} />;
-}
-BannerDescription.displayName = DESCRIPTION_DISPLAY_NAME;
-
-/**
- * The recommended action. Navigates with `href`, or runs a handler with
- * `onPress`.
- */
-function BannerPrimaryAction(props: BannerActionProps) {
-  return <BannerAction {...props} rank="primary" />;
-}
-BannerPrimaryAction.displayName = PRIMARY_ACTION_DISPLAY_NAME;
-
-/**
- * A lesser alternative to the primary action, like "Learn more". Only use it
- * alongside a `<Banner.PrimaryAction />`.
- */
-function BannerSecondaryAction(props: BannerActionProps) {
-  return <BannerAction {...props} rank="secondary" />;
-}
-BannerSecondaryAction.displayName = SECONDARY_ACTION_DISPLAY_NAME;
-
-/**
- * Actions look like links, the same as links in the description, so a banner
- * never competes with the page's own primary button. Order carries the
- * ranking. An action with `href` is a real `Link`; one with only `onPress` is
- * a button styled like one, since it doesn't navigate.
- */
-function BannerAction({
-  rank,
-  children,
-  href,
-  onPress,
-  ...linkProps
-}: BannerActionProps & { rank: "primary" | "secondary" }) {
-  useBannerContext(
-    rank === "primary"
-      ? PRIMARY_ACTION_DISPLAY_NAME
-      : SECONDARY_ACTION_DISPLAY_NAME,
-  );
-  if (href) {
-    return (
-      <Link {...linkProps} href={href} onPress={onPress} isStandalone>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <UnstyledButton className={styles.actionButton} onPress={onPress}>
-      {children}
-    </UnstyledButton>
-  );
-}
-
-Banner.Title = BannerTitle;
-Banner.Description = BannerDescription;
-Banner.PrimaryAction = BannerPrimaryAction;
-Banner.SecondaryAction = BannerSecondaryAction;
-
-Banner.displayName = "Banner";
