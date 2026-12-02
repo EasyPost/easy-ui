@@ -1,4 +1,4 @@
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismLight } from "react-syntax-highlighter";
 
 import csharp from "react-syntax-highlighter/dist/esm/languages/prism/csharp";
 import go from "react-syntax-highlighter/dist/esm/languages/prism/go";
@@ -48,14 +48,23 @@ const friendlySnippetLanguageNames = {
   [SnippetLanguages.TEXT]: "Plain text",
 };
 
-SyntaxHighlighter.registerLanguage(SnippetLanguages.CSHARP, csharp);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.GO, go);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.JAVA, java);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.JAVASCRIPT, javascript);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.JSON, json);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.PHP, php);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.PYTHON, python);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.RUBY, ruby);
-SyntaxHighlighter.registerLanguage(SnippetLanguages.SHELL, shell);
+// Registration happens in the initializer of the exported highlighter, not as
+// bare top-level calls. The package declares JS free of side effects, so the
+// bundler would otherwise move bare calls to whichever entry uses the rest of
+// this module (CodeBlock), and CodeSnippet on its own would render plain text.
+const SyntaxHighlighter = registerSnippetLanguages(PrismLight);
+
+function registerSnippetLanguages(highlighter: typeof PrismLight) {
+  highlighter.registerLanguage(SnippetLanguages.CSHARP, csharp);
+  highlighter.registerLanguage(SnippetLanguages.GO, go);
+  highlighter.registerLanguage(SnippetLanguages.JAVA, java);
+  highlighter.registerLanguage(SnippetLanguages.JAVASCRIPT, javascript);
+  highlighter.registerLanguage(SnippetLanguages.JSON, json);
+  highlighter.registerLanguage(SnippetLanguages.PHP, php);
+  highlighter.registerLanguage(SnippetLanguages.PYTHON, python);
+  highlighter.registerLanguage(SnippetLanguages.RUBY, ruby);
+  highlighter.registerLanguage(SnippetLanguages.SHELL, shell);
+  return highlighter;
+}
 
 export { SyntaxHighlighter, SnippetLanguages, friendlySnippetLanguageNames };

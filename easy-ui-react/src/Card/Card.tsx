@@ -291,9 +291,9 @@ function getLeftBorderToken(status: CardContainerProps["status"]) {
   const tokens = {
     primary: "primary.300",
     secondary: "secondary.300",
-    danger: "danger.300",
+    danger: "negative.300",
     warning: "warning.300",
-    success: "success.300",
+    success: "positive.300",
     neutral: "neutral.300",
   };
   if (status && tokens.hasOwnProperty(status)) {
