@@ -51,10 +51,10 @@
 //
 // Each status has two fills. `border` pairs the lightest tint with a colored
 // outline. `subtleFill` drops the outline, so it deepens the tint to keep the
-// alert's edge visible on a white page: between the 050 and 100 steps for info
-// (nearer 050; blue has no step in between and its 100 runs heavy), halfway
-// for success and error, whose 100s run deep, and the full 100 step for
-// warning, whose yellows run light.
+// alert's edge visible on a white page. Each mixes its 050 and 100 steps,
+// weighted by how heavy the 100 runs: mostly 050 for info (blue jumps from a
+// near-white 050 to a heavy 100), about two-thirds 050 for success and error,
+// and mostly 100 for warning, whose yellows run light.
 
 .statusInfo {
   /* prettier-ignore */
@@ -62,7 +62,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.primary.025"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")} 75%, #{design-token("color.primary.100")}));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")} 85%, #{design-token("color.primary.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.primary.300"));
 }
@@ -73,7 +73,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.positive.050"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.positive.050")}, #{design-token("color.positive.100")}));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.positive.050")} 65%, #{design-token("color.positive.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.positive.300"));
 }
@@ -84,7 +84,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.warning.050"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", design-token("color.warning.100"));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.warning.050")} 15%, #{design-token("color.warning.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.warning.300"));
 }
@@ -95,7 +95,7 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "color.background.border", design-token("color.negative.050"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.negative.050")}, #{design-token("color.negative.100")}));
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.negative.050")} 65%, #{design-token("color.negative.100")}));
   /* prettier-ignore */
   @include component-token("inline-alert", "color.border", design-token("color.negative.300"));
 }
