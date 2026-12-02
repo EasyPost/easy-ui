@@ -24,7 +24,7 @@ Use `variant="outlined"` to render an outlined variant.
 
 ## Ghost
 
-Use `variant="ghost"` for quiet actions, such as a back arrow beside a page title or an edit icon beside a value. It's the outlined variant without the border: the icon takes the same color in every state, with no background. Ghost supports the same colors as outlined: `primary`, `secondary`, `support`, `warning`, and `inverse`.
+Use `variant="ghost"` for quiet actions, such as a back arrow beside a page title, an edit icon beside a value, or a dismiss button inside another component. It's the outlined variant without the border and with no resting background. Hover and press lay a translucent square of the icon's color behind it, so both states show on white, on tinted fills, and on dark chrome. Ghost supports the same colors as outlined: `primary`, `secondary`, `support`, `warning`, and `inverse`.
 
 <Canvas of={IconButtonStories.Ghost} />
 
@@ -32,9 +32,15 @@ Use `variant="ghost"` for quiet actions, such as a back arrow beside a page titl
 
 ### Ghost sizes
 
-Ghost comes in `md` and `sm`, the same sizes as the other variants.
+Ghost comes in `md`, `sm`, and `xs`, the same sizes as the other variants.
 
 <Canvas of={IconButtonStories.GhostSizes} />
+
+### Ghost on different surfaces
+
+Hover and press each button.
+
+<Canvas of={IconButtonStories.GhostOnSurfaces} />
 
 ## Inverse
 
@@ -43,6 +49,12 @@ Ghost comes in `md` and `sm`, the same sizes as the other variants.
 ## Small
 
 <Canvas of={IconButtonStories.Small} />
+
+## Extra small
+
+`size="xs"` is a 24px square around a 16px icon, for compact controls inside other components: a dismiss button in a banner or dialog header, a row action in a dense list. It's the smallest size that still meets the WCAG 2.2 minimum target size.
+
+<Canvas of={IconButtonStories.ExtraSmall} />
 
 ## Disabled
 
