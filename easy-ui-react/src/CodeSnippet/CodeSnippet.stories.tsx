@@ -44,12 +44,26 @@ export const MaxLines: Story = {
   },
 };
 
+export const TabIndentation: Story = {
+  render: Template.bind({}),
+  args: {
+    language: SnippetLanguages.GO,
+    showLineNumbers: true,
+  },
+};
+
 export const PlainText: Story = {
   render: Template.bind({}),
   args: {
     language: SnippetLanguages.TEXT,
   },
 };
+
+function indentWithTabs(code: string) {
+  return code.replace(/^(?: {2})+/gm, (indent) =>
+    "\t".repeat(indent.length / 2),
+  );
+}
 
 export function getSnippetEntries() {
   return Object.entries(getSnippets()) as [SnippetLanguage, string][];
@@ -87,7 +101,9 @@ namespace EasyPostExamples
         }
     }
 }`,
-    [SnippetLanguages.GO]: `package example
+    // gofmt indents with tabs. Written with two-space indents and converted
+    // so the tabs survive formatting and transpiling.
+    [SnippetLanguages.GO]: indentWithTabs(`package example
 
 import (
   "fmt"
@@ -108,7 +124,7 @@ func main() {
   )
 
   fmt.Println(tracker)
-}`,
+}`),
     [SnippetLanguages.JAVA]: `package trackers;
 
 import com.easypost.exception.EasyPostException;
