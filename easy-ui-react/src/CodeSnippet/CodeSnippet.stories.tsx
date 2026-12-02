@@ -1,5 +1,7 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { Text } from "../Text";
+import { VerticalStack } from "../VerticalStack";
 import { CodeSnippet, CodeSnippetProps } from "./CodeSnippet";
 import { SnippetLanguages, SnippetLanguage } from "./SyntaxHighlighter";
 
@@ -58,6 +60,169 @@ export const PlainText: Story = {
     language: SnippetLanguages.TEXT,
   },
 };
+
+/**
+ * Tab-indented code next to every gutter width, mixed with spaces, and under
+ * the letter-spacing that docs.easypost.com inherits. Each indent level should
+ * land on the same 4-character tab stop as the line above it.
+ */
+export const TabStress: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <VerticalStack gap="3">
+      {getTabStressCases().map(({ title, ...props }) => (
+        <VerticalStack key={title} gap="1">
+          <Text variant="subtitle2">{title}</Text>
+          {title.startsWith("Inherited letter-spacing") ? (
+            <div className="tab-stress-inherited-letter-spacing">
+              <style>{`
+                .tab-stress-inherited-letter-spacing { letter-spacing: 0.5px; }
+                .tab-stress-inherited-letter-spacing code { letter-spacing: normal; }
+              `}</style>
+              <CodeSnippet {...props} />
+            </div>
+          ) : (
+            <CodeSnippet {...props} />
+          )}
+        </VerticalStack>
+      ))}
+    </VerticalStack>
+  ),
+};
+
+function getTabStressCases(): (CodeSnippetProps & { title: string })[] {
+  const short = [
+    "func ok() bool {",
+    "\tif true {",
+    "\t\treturn true",
+    "\t}",
+    "\treturn false",
+    "}",
+  ].join("\n");
+
+  const medium = [
+    "package example",
+    "",
+    "type Address struct {",
+    '\tStreet1 string `json:"street1"`',
+    '\tCity    string `json:"city"`',
+    '\tZip     string `json:"zip"`',
+    "}",
+    "",
+    "func verify(a *Address) error {",
+    '\tif a.Zip == "" {',
+    '\t\treturn errors.New("zip is required")',
+    "\t}",
+    "",
+    "\tfor _, line := range []string{a.Street1, a.City} {",
+    '\t\tif line == "" {',
+    "\t\t\tcontinue",
+    "\t\t}",
+    "\t}",
+    "\treturn nil",
+    "}",
+  ].join("\n");
+
+  const long = [
+    "func long() {",
+    ...Array.from({ length: 104 }, (_, i) =>
+      i % 4 === 0
+        ? `\tif step(${i}) {`
+        : i % 4 === 3
+          ? "\t}"
+          : `\t\tfmt.Println(${i})`,
+    ),
+    "}",
+  ].join("\n");
+
+  const deep = Array.from({ length: 9 }, (_, depth) =>
+    depth === 0 ? "level 0" : `${"\t".repeat(depth)}level ${depth}`,
+  ).join("\n");
+
+  const mixed = [
+    "no indent",
+    "\tone tab",
+    "    four spaces",
+    "  \ttwo spaces, then a tab (snaps to the first tab stop)",
+    "\t  one tab, then two spaces",
+    " \t\tone space, then two tabs",
+    "\t\t\tthree tabs",
+  ].join("\n");
+
+  const midLine = [
+    "name\tqty\tprice",
+    "box\t2\t1.50",
+    "envelope\t10\t0.25",
+    "pallet\t1\t40.00",
+    "\tindented\t3\t9.99",
+  ].join("\n");
+
+  const whitespaceOnly = [
+    "func gaps() {",
+    "\tfirst()",
+    "\t",
+    "\t\t",
+    "\tsecond()\t\t// trailing tabs before a comment",
+    "}",
+  ].join("\n");
+
+  return [
+    {
+      title: "Tabs, under 10 lines (one-digit gutter)",
+      code: short,
+      language: "go",
+      showLineNumbers: true,
+    },
+    {
+      title: "Tabs with space alignment, 10 to 99 lines (two-digit gutter)",
+      code: medium,
+      language: "go",
+      showLineNumbers: true,
+    },
+    {
+      title: "Tabs, over 99 lines (three-digit gutter), with maxLines",
+      code: long,
+      language: "go",
+      showLineNumbers: true,
+      maxLines: 10,
+    },
+    {
+      title: "Deep nesting",
+      code: deep,
+      language: "text",
+      showLineNumbers: true,
+    },
+    {
+      title: "Tabs and spaces mixed at the start of a line",
+      code: mixed,
+      language: "text",
+      showLineNumbers: true,
+    },
+    {
+      title: "Tabs mid-line",
+      code: midLine,
+      language: "text",
+      showLineNumbers: true,
+    },
+    {
+      title: "Whitespace-only lines and trailing tabs",
+      code: whitespaceOnly,
+      language: "go",
+      showLineNumbers: true,
+    },
+    {
+      title: "Without line numbers",
+      code: medium,
+      language: "go",
+    },
+    {
+      title: "Inherited letter-spacing, as on docs.easypost.com",
+      code: medium,
+      language: "go",
+      showLineNumbers: true,
+    },
+  ];
+}
 
 function indentWithTabs(code: string) {
   return code.replace(/^(?: {2})+/gm, (indent) =>
