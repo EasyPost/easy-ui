@@ -13,7 +13,6 @@ import React, {
 } from "react";
 import { Button, ButtonProps } from "../Button";
 import { Icon } from "../Icon";
-import { IconButton } from "../IconButton";
 import { Text, TextProps } from "../Text";
 import { UnstyledButton } from "../UnstyledButton";
 import { IconSymbol } from "../types";
@@ -102,6 +101,7 @@ const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
 };
 
 const ICON_SIZES = { sm: "xs", md: "md", lg: "lg" } as const;
+const DISMISS_ICON_SIZES = { sm: "xs", md: "xs", lg: "sm" } as const;
 const BUTTON_SIZES = { sm: "sm", md: "sm", lg: "md" } as const;
 const TITLE_VARIANTS = {
   sm: "subtitle2",
@@ -248,15 +248,16 @@ export function Banner(props: BannerProps) {
           )}
         </div>
         {onDismiss && (
-          <div className={classNames(styles.firstLine, styles.dismiss)}>
-            <IconButton
-              icon={CloseIcon}
-              accessibilityLabel="Dismiss banner"
-              variant="ghost"
-              color="support"
-              size="sm"
+          <div className={styles.firstLine}>
+            {/* Built from primitives, like the link actions, so the banner
+                owns its size and states rather than restyling IconButton. */}
+            <UnstyledButton
+              className={styles.dismissButton}
+              aria-label="Dismiss banner"
               onPress={onDismiss}
-            />
+            >
+              <Icon symbol={CloseIcon} size={DISMISS_ICON_SIZES[size]} />
+            </UnstyledButton>
           </div>
         )}
       </section>

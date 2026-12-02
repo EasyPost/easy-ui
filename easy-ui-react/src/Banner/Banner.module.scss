@@ -151,23 +151,46 @@
   max-height: none;
 }
 
-// The ghost `IconButton` only shifts its icon color on hover and press, which
-// barely registers on a tinted fill. A translucent square of the icon's own
-// color shows both states and darkens whatever fill sits beneath it.
-.dismiss > button {
+// The dismiss button: a compact square sized to the banner, not a 32px
+// `IconButton`. Hover and press lay a translucent square of the icon's color
+// over whatever fill sits beneath it, so it works on every status.
+.dismissButton {
+  @include unstyled.button;
+  @include component-token("banner", "dismiss.size", design-token("space.3"));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: component-token("banner", "dismiss.size");
+  height: component-token("banner", "dismiss.size");
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.primary.800");
+  cursor: pointer;
   transition: background-color 100ms ease-out;
 
-  &:hover:not(:disabled) {
+  &:focus {
+    outline: none;
+  }
+
+  &[data-focus-visible] {
+    @include native-focus-ring;
+  }
+
+  &:hover {
     background-color: color-mix(in srgb, currentcolor 8%, transparent);
   }
 
-  &:active:not(:disabled) {
+  &:active {
     background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+.sizeLg .dismissButton {
+  @include component-token("banner", "dismiss.size", design-token("space.3.5"));
 }
 
 .sizeLg .firstLine {
