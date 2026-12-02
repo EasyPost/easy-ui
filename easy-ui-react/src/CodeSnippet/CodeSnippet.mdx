@@ -29,6 +29,10 @@ A `<CodeSnippet />` can show line numbers using `showLineNumbers`.
 
 <Controls of={CodeSnippetStories.LineNumbers} include={["showLineNumbers"]} />
 
+Tab-indented code, such as gofmt'd Go, keeps its indentation when line numbers are shown.
+
+<Canvas of={CodeSnippetStories.TabIndentation} />
+
 ## Max Lines
 
 A `<CodeSnippet />` can limit its height to a maximum number of lines using the `maxLines` prop.
