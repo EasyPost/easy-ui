@@ -207,7 +207,10 @@ export function Banner(props: BannerProps) {
   // The icon and dismiss button sit in their own columns, each centered on the
   // first line of text—the title's, or the description's when it's hidden.
   const icon = hideIcon ? null : (
-    <span className={styles.firstLine} aria-hidden="true">
+    <span
+      className={classNames(styles.firstLine, styles.statusIcon)}
+      aria-hidden="true"
+    >
       <Icon symbol={STATUS_ICONS[status]} size={ICON_SIZES[size]} />
     </span>
   );

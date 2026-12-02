@@ -18,6 +18,11 @@
   @include component-token("banner", "padding", design-token("space.2"));
   @include component-token(
     "banner",
+    "color",
+    design-token("color.primary.900")
+  );
+  @include component-token(
+    "banner",
     "color.link",
     design-token("color.primary.500")
   );
@@ -44,11 +49,13 @@
   }
 }
 
-// Status colors. Text and icon share `color`; only `error` tints its text.
+// Status colors. Text stays neutral in every status so it reads the same and
+// stays easy to read; the fill, border, and icon carry the status. Each icon is
+// the brightest shade of its status color that keeps 3:1 against the fill.
 
 .statusInfo {
   /* prettier-ignore */
-  @include component-token("banner", "color", design-token("color.primary.800"));
+  @include component-token("banner", "color.icon", design-token("color.primary.500"));
   /* prettier-ignore */
   @include component-token("banner", "color.background", design-token("color.primary.025"));
   /* prettier-ignore */
@@ -57,7 +64,7 @@
 
 .statusSuccess {
   /* prettier-ignore */
-  @include component-token("banner", "color", design-token("color.primary.900"));
+  @include component-token("banner", "color.icon", design-token("color.positive.700"));
   /* prettier-ignore */
   @include component-token("banner", "color.background", design-token("color.positive.050"));
   /* prettier-ignore */
@@ -66,7 +73,7 @@
 
 .statusWarning {
   /* prettier-ignore */
-  @include component-token("banner", "color", design-token("color.primary.900"));
+  @include component-token("banner", "color.icon", design-token("color.warning.700"));
   /* prettier-ignore */
   @include component-token("banner", "color.background", design-token("color.warning.050"));
   /* prettier-ignore */
@@ -75,11 +82,15 @@
 
 .statusError {
   /* prettier-ignore */
-  @include component-token("banner", "color", design-token("color.negative.600"));
+  @include component-token("banner", "color.icon", design-token("color.negative.600"));
   /* prettier-ignore */
   @include component-token("banner", "color.background", design-token("color.negative.050"));
   /* prettier-ignore */
   @include component-token("banner", "color.border", design-token("color.negative.300"));
+}
+
+.statusIcon {
+  color: component-token("banner", "color.icon");
 }
 
 // The fill stays the same; only the outline goes.
