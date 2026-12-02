@@ -20,11 +20,7 @@ function renderCodeTag({
     return (
       <code {...rest} style={{ ...style, display: "flex" }}>
         {lineNumbers}
-        <span
-          style={{ display: "block", flex: "1 0 auto", tabSize: "inherit" }}
-        >
-          {lines}
-        </span>
+        <span style={{ display: "block", flex: "1 0 auto" }}>{lines}</span>
       </code>
     );
   }
