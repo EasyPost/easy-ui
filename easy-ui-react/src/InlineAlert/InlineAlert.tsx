@@ -1,8 +1,8 @@
-import BookmarkHeartIcon from "@easypost/easy-ui-icons/BookmarkHeart";
 import CheckCircleIcon from "@easypost/easy-ui-icons/CheckCircle";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
-import EmergencyHomeIcon from "@easypost/easy-ui-icons/EmergencyHome";
 import ErrorIcon from "@easypost/easy-ui-icons/Error";
+import InfoIcon from "@easypost/easy-ui-icons/Info";
+import WarningIcon from "@easypost/easy-ui-icons/Warning";
 import type { PressEvent } from "react-aria";
 import React, {
   ReactElement,
@@ -102,9 +102,9 @@ export type InlineAlertActionProps = Pick<
 };
 
 const STATUS_ICONS: Record<InlineAlertStatus, IconSymbol> = {
-  info: BookmarkHeartIcon,
+  info: InfoIcon,
   success: CheckCircleIcon,
-  warning: EmergencyHomeIcon,
+  warning: WarningIcon,
   error: ErrorIcon,
 };
 
