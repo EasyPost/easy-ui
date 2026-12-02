@@ -108,17 +108,47 @@ describe("<Banner />", () => {
     expect(buttons.map((b) => b.textContent)).toEqual(["Primary", "Secondary"]);
   });
 
-  it("navigates when an action is given href", () => {
+  it("renders an action with href as a link", () => {
     render(
       <Banner>
         <Banner.Title>Title</Banner.Title>
         <Banner.PrimaryAction href="/billing">Update</Banner.PrimaryAction>
       </Banner>,
     );
-    expect(screen.getByRole("button", { name: "Update" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Update" })).toHaveAttribute(
       "href",
       "/billing",
     );
+    expect(
+      screen.queryByRole("button", { name: "Update" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("passes link props through to an href action", () => {
+    render(
+      <Banner>
+        <Banner.Title>Title</Banner.Title>
+        <Banner.PrimaryAction href="https://example.com" target="_blank">
+          API docs
+        </Banner.PrimaryAction>
+      </Banner>,
+    );
+    expect(
+      screen.getByRole("link", { name: "API docs (opens in a new tab)" }),
+    ).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("renders an action with only onPress as a button", () => {
+    render(
+      <Banner>
+        <Banner.Title>Title</Banner.Title>
+        <Banner.SecondaryAction onPress={() => {}}>
+          Dismiss
+        </Banner.SecondaryAction>
+      </Banner>,
+    );
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("calls an action's onPress", async () => {
@@ -184,16 +214,13 @@ describe("<Banner />", () => {
     error.mockRestore();
   });
 
-  it("renders link-style actions with a decorative separator by default", () => {
+  it("separates two actions with a decorative dot", () => {
     const { container } = render(
       <Banner>
         <Banner.Title>Title</Banner.Title>
         <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
         <Banner.SecondaryAction>Secondary</Banner.SecondaryAction>
       </Banner>,
-    );
-    expect(screen.getByRole("button", { name: "Primary" })).toHaveClass(
-      /actionLink/,
     );
     const separator = container.querySelector('[class*="actionSeparator"]');
     expect(separator).toHaveAttribute("aria-hidden", "true");
@@ -205,22 +232,6 @@ describe("<Banner />", () => {
         <Banner.Title>Title</Banner.Title>
         <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
       </Banner>,
-    );
-    expect(
-      container.querySelector('[class*="actionSeparator"]'),
-    ).not.toBeInTheDocument();
-  });
-
-  it("renders buttons without a separator with actionStyle button", () => {
-    const { container } = render(
-      <Banner actionStyle="button">
-        <Banner.Title>Title</Banner.Title>
-        <Banner.PrimaryAction>Primary</Banner.PrimaryAction>
-        <Banner.SecondaryAction>Secondary</Banner.SecondaryAction>
-      </Banner>,
-    );
-    expect(screen.getByRole("button", { name: "Primary" })).toHaveClass(
-      /variantFilled/,
     );
     expect(
       container.querySelector('[class*="actionSeparator"]'),

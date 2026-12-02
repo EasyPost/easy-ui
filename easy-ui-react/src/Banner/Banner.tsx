@@ -3,6 +3,7 @@ import CheckCircleIcon from "@easypost/easy-ui-icons/CheckCircle";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
 import EmergencyHomeIcon from "@easypost/easy-ui-icons/EmergencyHome";
 import ErrorIcon from "@easypost/easy-ui-icons/Error";
+import type { PressEvent } from "react-aria";
 import React, {
   ReactElement,
   ReactNode,
@@ -11,9 +12,9 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { Button, ButtonProps } from "../Button";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
+import { Link, LinkProps } from "../Link";
 import { Text, TextProps } from "../Text";
 import { UnstyledButton } from "../UnstyledButton";
 import { IconSymbol } from "../types";
@@ -69,12 +70,6 @@ export type BannerProps = {
    */
   autoFocus?: boolean;
   /**
-   * **Proof of concept only—remove once decided.** Renders actions as links
-   * (the default) or as buttons, for side-by-side comparison.
-   * @default "link"
-   */
-  actionStyle?: BannerActionStyle;
-  /**
    * Overrides the landmark's accessible name, which otherwise comes from
    * `<Banner.Title />`.
    */
@@ -88,11 +83,23 @@ export type BannerProps = {
 
 export type BannerTitleProps = Omit<TextProps, "id" | "color">;
 export type BannerDescriptionProps = Omit<TextProps, "color">;
-export type BannerActionProps = Omit<
-  ButtonProps,
-  "variant" | "color" | "size" | "isBlock" | "iconAtStart" | "iconAtEnd"
->;
-export type BannerActionStyle = "link" | "button";
+export type BannerActionProps = Pick<
+  LinkProps,
+  "target" | "rel" | "newWindowLabel" | "download" | "routerOptions"
+> & {
+  /** The action's label. */
+  children: ReactNode;
+  /**
+   * Where the action goes. Renders a `Link`, announced as a link. The
+   * link-only props—`target`, `rel`, and the rest—apply only with `href`.
+   */
+  href?: string;
+  /**
+   * Runs when the action is pressed. Without `href`, renders a button that
+   * looks like a link, for an action that stays on the page, like "Dismiss".
+   */
+  onPress?: (e: PressEvent) => void;
+};
 
 const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
   info: BookmarkHeartIcon,
@@ -102,7 +109,6 @@ const STATUS_ICONS: Record<BannerStatus, IconSymbol> = {
 };
 
 const ICON_SIZES = { sm: "xs", md: "md", lg: "lg" } as const;
-const BUTTON_SIZES = { sm: "sm", md: "sm", lg: "md" } as const;
 const TITLE_VARIANTS = {
   sm: "subtitle2",
   md: "subtitle1",
@@ -156,7 +162,6 @@ export function Banner(props: BannerProps) {
     hideIcon = false,
     onDismiss,
     autoFocus = false,
-    actionStyle = "link",
     "aria-label": ariaLabel,
     children,
   } = props;
@@ -199,10 +204,7 @@ export function Banner(props: BannerProps) {
     }
   }, []);
 
-  const context = useMemo(
-    () => ({ size, titleId, actionStyle }),
-    [size, titleId, actionStyle],
-  );
+  const context = useMemo(() => ({ size, titleId }), [size, titleId]);
 
   // The icon and dismiss button sit in their own columns, each centered on the
   // first line of text—the title's, or the description's when it's hidden.
@@ -228,7 +230,6 @@ export function Banner(props: BannerProps) {
           styles[variationName("padding", padding)],
           styles[variationName("fillStyle", fillStyle)],
           isTitleHidden && styles.titleHidden,
-          styles[variationName("actionStyle", actionStyle)],
         )}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel || !title ? undefined : titleId}
@@ -241,7 +242,7 @@ export function Banner(props: BannerProps) {
           {hasActions && (
             <div className={styles.actions}>
               {primaryAction}
-              {actionStyle === "link" && primaryAction && secondaryAction && (
+              {primaryAction && secondaryAction && (
                 <span className={styles.actionSeparator} aria-hidden="true">
                   ·
                 </span>
@@ -280,8 +281,7 @@ function BannerTitle(props: BannerTitleProps) {
 BannerTitle.displayName = TITLE_DISPLAY_NAME;
 
 /**
- * Supporting text under the title. Links inside it pick up banner link
- * styles, so pass your router's link or a plain `<a>`.
+ * Supporting text under the title. Put links in it with `<Link />`.
  */
 function BannerDescription(props: BannerDescriptionProps) {
   const { size } = useBannerContext(DESCRIPTION_DISPLAY_NAME);
@@ -308,34 +308,32 @@ function BannerSecondaryAction(props: BannerActionProps) {
 BannerSecondaryAction.displayName = SECONDARY_ACTION_DISPLAY_NAME;
 
 /**
- * Link-style by default: actions read as part of the message, the same as
- * links in the description, so a banner never competes with the page's own
- * primary button. Order carries the ranking.
+ * Actions look like links, the same as links in the description, so a banner
+ * never competes with the page's own primary button. Order carries the
+ * ranking. An action with `href` is a real `Link`; one with only `onPress` is
+ * a button styled like one, since it doesn't navigate.
  */
 function BannerAction({
   rank,
   children,
-  ...props
+  href,
+  onPress,
+  ...linkProps
 }: BannerActionProps & { rank: "primary" | "secondary" }) {
-  const { size, actionStyle } = useBannerContext(
+  useBannerContext(
     rank === "primary"
       ? PRIMARY_ACTION_DISPLAY_NAME
       : SECONDARY_ACTION_DISPLAY_NAME,
   );
-  if (actionStyle === "button") {
+  if (href) {
     return (
-      <Button
-        {...props}
-        color={rank === "primary" ? "neutral" : "support"}
-        variant={rank === "primary" ? "filled" : "outlined"}
-        size={BUTTON_SIZES[size]}
-      >
+      <Link {...linkProps} href={href} onPress={onPress} isStandalone>
         {children}
-      </Button>
+      </Link>
     );
   }
   return (
-    <UnstyledButton {...props} className={styles.actionLink}>
+    <UnstyledButton className={styles.actionButton} onPress={onPress}>
       {children}
     </UnstyledButton>
   );

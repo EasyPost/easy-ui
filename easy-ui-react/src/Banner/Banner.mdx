@@ -57,13 +57,10 @@ A banner takes at most two actions. Prefer one.
 - `<Banner.PrimaryAction />` is the recommended action.
 - `<Banner.SecondaryAction />` is a lesser alternative, like "Learn more". Only use it alongside a primary action.
 
-Either navigates when given `href` and runs a handler when given `onPress`. Actions sit below the description, aligned with the title, primary first.
+Actions sit below the description, aligned with the title, primary first. They look like links, the same as links in the description: a banner supports the page and shouldn't compete with the page's own primary button. Order carries the ranking.
 
-Actions are styled as links, the same as links in the description. A banner supports the page; it shouldn't compete with the page's own primary button. Order carries the ranking.
-
-> **Proof of concept:** `actionStyle="button"` renders the actions as buttons instead, for comparison. It will be removed once one style is chosen.
-
-<Canvas of={BannerStories.ActionStyleComparison} />
+- **With `href`**, an action is a `Link`, announced as a link and routed through `<Provider />`. `target="_blank"` and the other link props work as they do on `Link`.
+- **With only `onPress`**, it's a button that looks like a link, for an action that stays on the page, like "Dismiss."
 
 <Canvas of={BannerStories.PrimaryAction} />
 
@@ -73,7 +70,7 @@ Actions are styled as links, the same as links in the description. A banner supp
 
 ## Links
 
-Put links straight into `<Banner.Description />`: a plain `<a>` or your router's link component. The banner styles them, underlined so they don't rely on color alone.
+Put links into `<Banner.Description />` with `<Link />`. It takes the description's size and weight and stays underlined, so links don't rely on color alone. Use description links for references, like "About permissions," and actions for the next step, and don't link to the same place from both.
 
 <Canvas of={BannerStories.LinksInDescription} />
 

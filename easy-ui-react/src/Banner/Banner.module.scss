@@ -1,5 +1,6 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
+@use "../Link/mixins" as Link;
 
 // Anatomy, following Primer and Atlassian:
 //
@@ -20,11 +21,6 @@
     "banner",
     "color",
     design-token("color.primary.900")
-  );
-  @include component-token(
-    "banner",
-    "color.link",
-    design-token("color.primary.500")
   );
 
   display: flex;
@@ -106,13 +102,13 @@
 .sizeLg {
   @include component-token("banner", "gap.inline", design-token("space.2"));
   @include component-token("banner", "gap.stack", design-token("space.1"));
-  @include component-token("banner", "gap.actions", design-token("space.2"));
+  @include component-token("banner", "gap.actions", design-token("space.1.5"));
 }
 
 .sizeMd {
   @include component-token("banner", "gap.inline", design-token("space.1.5"));
   @include component-token("banner", "gap.stack", design-token("space.1"));
-  @include component-token("banner", "gap.actions", design-token("space.2"));
+  @include component-token("banner", "gap.actions", design-token("space.1.5"));
 }
 
 .sizeSm {
@@ -200,86 +196,25 @@ $ezui-banner-gap-stack: component-token("banner", "gap.stack");
   margin-top: calc(#{$ezui-banner-gap-actions} - #{$ezui-banner-gap-stack});
 }
 
-// One link treatment for description links and link-style actions. Underlined
-// so links don't rely on color alone—next to the error status's red text the
-// link blue is too close to tell apart—but with a light, offset underline that
-// strengthens on hover.
-@mixin banner-link {
-  color: component-token("banner", "color.link");
-  font-weight: design-token("font.weight.medium");
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
-  text-underline-offset: 0.2em;
-  border-radius: design-token("shape.border_radius.sm");
-
-  &:hover {
-    text-decoration-color: currentcolor;
-  }
-}
-
-// Consumer-supplied links: a plain `<a>` or a router link. Scoped to the text
-// so it never reaches a button-style action with an `href`, which `Button`
-// renders as an `<a>`.
-.body > :not(.actions) a {
-  @include banner-link;
-
-  &:focus-visible {
-    @include native-focus-ring;
-  }
-}
-
-// Link-style actions sit closer to the text than buttons do; they're part of
-// the message rather than a toolbar under it.
-.actionStyleLink.sizeLg,
-.actionStyleLink.sizeMd {
-  @include component-token("banner", "gap.actions", design-token("space.1.5"));
-}
-
-.actionStyleLink.sizeSm {
-  @include component-token("banner", "gap.actions", design-token("space.1"));
-}
-
-.actionLink {
-  @include unstyled.button;
-  @include unstyled.link;
-  @include banner-link;
-  cursor: pointer;
-
-  &:focus {
-    outline: none;
-  }
-
-  &[data-focus-visible] {
-    @include native-focus-ring;
-  }
-
-  &[data-disabled] {
-    color: design-token("color.neutral.400");
-    cursor: default;
-    text-decoration-color: currentcolor;
-  }
-}
-
-// Same type as the description, so actions read as part of the message.
-.sizeLg .actionLink,
-.sizeLg .actionSeparator {
+// Actions read as part of the message, in the description's type. An action
+// with `href` is a `Link`, which brings its own look; one with only `onPress`
+// is a button wearing the same look through Link's mixin.
+.sizeLg .actions {
   @include font-style("body1");
 }
 
-.sizeMd .actionLink,
-.sizeMd .actionSeparator {
+.sizeMd .actions {
   @include font-style("body2");
 }
 
-.sizeSm .actionLink,
-.sizeSm .actionSeparator {
+.sizeSm .actions {
   @include font-style("caption");
 }
 
-// Outranks the size rules above, whose type styles carry their own weight.
-.Banner .actionLink {
-  font-weight: design-token("font.weight.medium");
+.actionButton {
+  @include unstyled.button;
+  @include Link.base($hovered: "&:hover", $pressed: "&:active");
+  @include Link.standalone;
 }
 
 .actionSeparator {
