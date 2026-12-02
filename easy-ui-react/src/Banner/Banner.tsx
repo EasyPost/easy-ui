@@ -248,7 +248,7 @@ export function Banner(props: BannerProps) {
           )}
         </div>
         {onDismiss && (
-          <div className={styles.firstLine}>
+          <div className={classNames(styles.firstLine, styles.dismiss)}>
             <IconButton
               icon={CloseIcon}
               accessibilityLabel="Dismiss banner"
