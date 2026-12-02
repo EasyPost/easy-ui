@@ -1,5 +1,23 @@
 # @easypost/easy-ui
 
+## 1.0.0-alpha.157
+
+### Minor Changes
+
+- 1e789e0: feat: refresh `Button`, `IconButton` and `DropdownButton` visuals to the updated design spec: 8px corner radius, 16px button text, lighter pressed states, white text on success and warning, gray neutral, softer inverse, and darker disabled grays
+- 8f8efcb: feat: refresh `Checkbox`, `RadioGroup` and `Toggle` to the updated design spec. Adds a 24px `size="lg"` to `RadioGroup` and `Toggle` (matching `Checkbox`), a `variant="success"` to `Checkbox`, 4px corners on large checkboxes, darker hover states, and a darker off track on `Toggle`. Large labels now use regular-weight `body1` text, and disabled selected controls share `neutral.300`. `Toggle` now aligns its switch to the first line of a wrapping label, like `Checkbox` and `RadioGroup`
+- 4406df2: feat(IconButton): add an `xs` size (24px square, 16px icon) for compact controls like dismiss buttons, and give the ghost variant translucent hover and press backgrounds so its states show on any surface
+- 41fdd37: feat: add `Link` for inline and standalone text links, with `primary` and `secondary` variants, quiet standalone links, an automatic external-link icon and screen reader warning for `target="_blank"`, and client-side routing through `Provider`
+- f3484f6: feat: refresh `Tooltip` to the updated design spec: 8px corner radius, uniform 8px padding (removes the 40px min height), `primary.900` text, Level 1 shadow, and the caret kept at least 8px from the tooltip's corners
+
+### Patch Changes
+
+- 349766a: fix(Card, CodeSnippet): flagged `Card` with `status="danger"` or `status="success"` shows its left border again, using `negative.300` and `positive.300` (it pointed at `danger.300` and `success.300`, which the theme doesn't define, so the border was dropped). `CodeSnippet` now highlights code when imported on its own; before, its languages were only registered when `CodeBlock` was also loaded, so it rendered plain text and could cause hydration mismatches.
+- 57a3809: `CodeSnippet` keeps tab indentation when line numbers are shown
+- a5e3e93: fix(Menu): "Select all" skips items disabled with `Menu.Item`'s `isDisabled`, as it does items in `disabledKeys`. Before, such an item still counted as selectable, so selecting every enabled item left "Select all" indeterminate, and clicking it selected all rather than clearing the selection.
+- Updated dependencies [1e789e0]
+  - @easypost/easy-ui-tokens@1.0.0-alpha.19
+
 ## 1.0.0-alpha.156
 
 ### Patch Changes
