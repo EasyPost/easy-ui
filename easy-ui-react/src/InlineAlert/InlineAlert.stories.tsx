@@ -18,7 +18,7 @@ type Story = StoryObj<typeof InlineAlert>;
 
 const STATUSES: InlineAlertStatus[] = ["info", "success", "warning", "error"];
 const SIZES: InlineAlertSize[] = ["lg", "md", "sm"];
-const FILL_STYLES: InlineAlertFillStyle[] = ["border", "subtleFill"];
+const FILL_STYLES: InlineAlertFillStyle[] = ["subtleFill", "border"];
 
 const meta: Meta<typeof InlineAlert> = {
   title: "Components/InlineAlert",
@@ -27,7 +27,7 @@ const meta: Meta<typeof InlineAlert> = {
     status: "info",
     size: "md",
     padding: "md",
-    fillStyle: "border",
+    fillStyle: "subtleFill",
     hideIcon: false,
   },
   argTypes: {
@@ -114,7 +114,8 @@ export const Statuses: Story = {
 };
 
 /**
- * `border` outlines the tinted fill; `subtleFill` drops the outline.
+ * `subtleFill` (the default) is a tinted fill; `border` pairs a lighter tint
+ * with an outline.
  */
 export const FillStyles: Story = {
   render: (args: InlineAlertProps) => (

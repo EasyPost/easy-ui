@@ -48,9 +48,10 @@ export type InlineAlertProps = {
    */
   padding?: InlineAlertPadding;
   /**
-   * `border` draws an outline in the status color around the tinted fill;
-   * `subtleFill` drops the outline and keeps the fill.
-   * @default "border"
+   * `subtleFill` is a tinted fill with no outline. `border` pairs a lighter
+   * tint with an outline in the status color, for an alert that needs a
+   * crisper edge, like one on a tinted or busy background.
+   * @default "subtleFill"
    */
   fillStyle?: InlineAlertFillStyle;
   /**
@@ -158,7 +159,7 @@ export function InlineAlert(props: InlineAlertProps) {
     status = "info",
     size = "md",
     padding = "md",
-    fillStyle = "border",
+    fillStyle = "subtleFill",
     hideIcon = false,
     onDismiss,
     autoFocus = false,

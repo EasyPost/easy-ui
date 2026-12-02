@@ -47,62 +47,68 @@
 
 // Status colors. Text stays neutral in every status so it reads the same and
 // stays easy to read; the fill, border, and icon carry the status. Each icon is
-// the brightest shade of its status color that keeps 3:1 against the fill.
+// the brightest shade of its status color that keeps 3:1 against either fill.
+//
+// Each status has two fills. `border` pairs the lightest tint with a colored
+// outline. `subtleFill` drops the outline, so it steps the tint up a shade to
+// keep the alert's edge visible on a white page.
 
 .statusInfo {
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.icon", design-token("color.primary.500"));
+  @include component-token("inline-alert", "color.icon", design-token("color.primary.500"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.background", design-token("color.primary.025"));
+  @include component-token("inline-alert", "color.background.border", design-token("color.primary.025"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.border", design-token("color.primary.300"));
+  @include component-token("inline-alert", "color.background.subtle", design-token("color.primary.050"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.primary.300"));
 }
 
 .statusSuccess {
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.icon", design-token("color.positive.700"));
+  @include component-token("inline-alert", "color.icon", design-token("color.positive.700"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.background", design-token("color.positive.050"));
+  @include component-token("inline-alert", "color.background.border", design-token("color.positive.050"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.border", design-token("color.positive.300"));
+  @include component-token("inline-alert", "color.background.subtle", design-token("color.positive.100"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.positive.300"));
 }
 
 .statusWarning {
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.icon", design-token("color.warning.700"));
+  @include component-token("inline-alert", "color.icon", design-token("color.warning.700"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.background", design-token("color.warning.050"));
+  @include component-token("inline-alert", "color.background.border", design-token("color.warning.050"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.border", design-token("color.warning.300"));
+  @include component-token("inline-alert", "color.background.subtle", design-token("color.warning.100"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.warning.300"));
 }
 
 .statusError {
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.icon", design-token("color.negative.600"));
+  @include component-token("inline-alert", "color.icon", design-token("color.negative.600"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.background", design-token("color.negative.050"));
+  @include component-token("inline-alert", "color.background.border", design-token("color.negative.050"));
   /* prettier-ignore */
-  @include component-token(
-"inline-alert", "color.border", design-token("color.negative.300"));
+  @include component-token("inline-alert", "color.background.subtle", design-token("color.negative.100"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.negative.300"));
 }
 
 .statusIcon {
   color: component-token("inline-alert", "color.icon");
 }
 
-// The fill stays the same; only the outline goes.
+.fillStyleBorder {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background", component-token("inline-alert", "color.background.border"));
+}
+
 .fillStyleSubtleFill {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background", component-token("inline-alert", "color.background.subtle"));
   border-color: transparent;
 }
 

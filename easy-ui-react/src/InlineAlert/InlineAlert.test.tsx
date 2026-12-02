@@ -61,9 +61,18 @@ describe("<InlineAlert />", () => {
     ).toBeInTheDocument();
   });
 
+  it("defaults to the subtleFill fill style", () => {
+    render(
+      <InlineAlert>
+        <InlineAlert.Title>Info</InlineAlert.Title>
+      </InlineAlert>,
+    );
+    expect(screen.getByRole("region")).toHaveClass(/fillStyleSubtleFill/);
+  });
+
   it("applies status, size, padding, and fill style classes", () => {
     render(
-      <InlineAlert status="error" size="lg" padding="sm" fillStyle="subtleFill">
+      <InlineAlert status="error" size="lg" padding="sm" fillStyle="border">
         <InlineAlert.Title>Error</InlineAlert.Title>
       </InlineAlert>,
     );
@@ -71,7 +80,7 @@ describe("<InlineAlert />", () => {
     expect(alert).toHaveClass(/statusError/);
     expect(alert).toHaveClass(/sizeLg/);
     expect(alert).toHaveClass(/paddingSm/);
-    expect(alert).toHaveClass(/fillStyleSubtleFill/);
+    expect(alert).toHaveClass(/fillStyleBorder/);
   });
 
   it("scales the title and description with size", () => {
