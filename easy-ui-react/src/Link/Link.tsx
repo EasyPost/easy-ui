@@ -13,7 +13,7 @@ import { classNames, variationName } from "../utilities/css";
 import { RouterLinkProps } from "../utilities/router";
 import styles from "./Link.module.scss";
 
-export type LinkVariant = "primary" | "secondary" | "inverse";
+export type LinkVariant = "primary" | "secondary";
 
 export const DEFAULT_NEW_WINDOW_LABEL = "(opens in a new tab)";
 
@@ -42,7 +42,7 @@ export type LinkProps = RouterLinkProps &
     /**
      * `primary` for most links. `secondary` takes the surrounding text's color
      * and turns link-colored on hover, for links whose context already makes
-     * them clearly interactive. `inverse` is for dark or bold backgrounds.
+     * them clearly interactive.
      * @default "primary"
      */
     variant?: LinkVariant;

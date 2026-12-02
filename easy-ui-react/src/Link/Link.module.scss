@@ -60,21 +60,6 @@
   @include component-token("link", "color", currentcolor);
 }
 
-// For dark or bold backgrounds.
-.variantInverse {
-  @include component-token("link", "color", design-token("color.neutral.000"));
-  @include component-token(
-    "link",
-    "color.hover",
-    design-token("color.neutral.000")
-  );
-  @include component-token(
-    "link",
-    "color.pressed",
-    design-token("color.neutral.100")
-  );
-}
-
 .standalone {
   font-weight: design-token("font.weight.medium");
 }

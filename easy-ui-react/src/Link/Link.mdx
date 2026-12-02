@@ -27,7 +27,8 @@ Links are inline by default. An inline link takes the surrounding text's font—
 
 - `primary` is for most links.
 - `secondary` takes the surrounding text's color and turns link-colored on hover. Use it only where context already makes the link clearly interactive, like a byline or a metadata row.
-- `inverse` is for dark or bold backgrounds.
+
+Unlike libraries that give secondary links a fixed gray, `secondary` inherits the text's color, so it matches whatever it sits in—gray metadata, body copy, or an error message—and its contrast is the text's own.
 
 <Canvas of={LinkStories.Variants} />
 

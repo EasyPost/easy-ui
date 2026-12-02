@@ -1,5 +1,5 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
-import React, { ReactNode } from "react";
+import React from "react";
 import { Card } from "../Card";
 import { Text } from "../Text";
 import { VerticalStack } from "../VerticalStack";
@@ -18,27 +18,13 @@ const meta: Meta<typeof Link> = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["primary", "secondary", "inverse"],
+      options: ["primary", "secondary"],
     },
     target: { control: "inline-radio", options: [undefined, "_blank"] },
   },
 };
 
 export default meta;
-
-function OnDark({ children }: { children: ReactNode }) {
-  return (
-    <div
-      style={{
-        padding: 16,
-        background: "var(--ezui-color-primary-800)",
-        color: "var(--ezui-color-neutral-000)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
 
 /**
  * Every prop, wired to the controls panel. The link sits in a sentence, so it
@@ -75,8 +61,8 @@ export const Inline: Story = {
 /**
  * `primary` for most links. `secondary` takes the surrounding text's color
  * and turns link-colored on hover, for links whose context already makes them
- * clearly interactive, like a footer or metadata row. `inverse` is for dark or
- * bold backgrounds.
+ * clearly interactive, like a footer or metadata row. Because it inherits, it
+ * matches whatever text it sits in—gray metadata, body copy, or an error.
  */
 export const Variants: Story = {
   render: () => (
@@ -91,14 +77,12 @@ export const Variants: Story = {
         </Link>{" "}
         · 2 hours ago
       </Text>
-      <OnDark>
-        <Text as="p">
-          Inverse:{" "}
-          <Link href="#" variant="inverse">
-            View shipment
-          </Link>
-        </Text>
-      </OnDark>
+      <Text as="p" color="negative.600">
+        Secondary in error text: This card was declined.{" "}
+        <Link href="#" variant="secondary">
+          Update payment method
+        </Link>
+      </Text>
     </VerticalStack>
   ),
 };
