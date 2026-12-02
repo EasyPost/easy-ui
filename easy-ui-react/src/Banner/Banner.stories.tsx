@@ -340,6 +340,87 @@ export const PrimaryAndSecondaryActions: Story = {
 };
 
 /**
+ * Everything at once: links in the description, link-style actions, and the
+ * dismiss button, at each size. Description links point to references;
+ * actions are the next step.
+ */
+export const LinksActionsAndDismiss: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {SIZES.map((size) => (
+        <Banner
+          key={size}
+          {...withoutDismiss(args)}
+          size={size}
+          status="warning"
+          onDismiss={action("onDismiss")}
+        >
+          <Banner.Title>Editing is restricted</Banner.Title>
+          <Banner.Description>
+            You can&apos;t change these restrictions. They come from the{" "}
+            <a href="#restrictions">page restrictions</a> or this space&apos;s{" "}
+            <ExternalLink href="https://www.easypost.com/docs">
+              permission settings
+            </ExternalLink>
+            .
+          </Banner.Description>
+          <Banner.PrimaryAction onPress={action("Request edit access")}>
+            Request edit access
+          </Banner.PrimaryAction>
+          <Banner.SecondaryAction href="#permissions">
+            About permissions
+          </Banner.SecondaryAction>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
+ * A stand-in for a consumer's own link wrapper, shaped like
+ * `easypost-web-app`'s: a router anchor with a color class, wrapping a
+ * `<Text color="primary.500">`. Next.js's `<Link>` renders a plain `<a>`, so
+ * this is what the banner sees. It should match a plain `<a>` exactly.
+ */
+function AppLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="app-link"
+      style={
+        {
+          "--ezui-c-link-color": "var(--ezui-color-primary-500)",
+          color: "var(--ezui-c-link-color)",
+        } as React.CSSProperties
+      }
+    >
+      <Text color="primary.500">{children}</Text>
+    </a>
+  );
+}
+
+/**
+ * A consumer's link wrapper next to a plain `<a>`. The banner's link styles
+ * apply to the wrapper's anchor, and its inner `Text` inherits the
+ * description's size and weight, so the two read the same.
+ */
+export const ConsumerLinkComponent: Story = {
+  render: (args: BannerProps) => (
+    <Stack>
+      {STATUSES.map((status) => (
+        <Banner key={status} {...withoutDismiss(args)} status={status}>
+          <Banner.Title>{capitalize(status)}</Banner.Title>
+          <Banner.Description>
+            App link: <AppLink href="#billing">Update billing</AppLink> · Plain
+            link: <a href="#billing">Update billing</a>
+          </Banner.Description>
+        </Banner>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
  * Links go straight into the description, plain `<a>` or your router's link.
  * The banner styles them.
  */
