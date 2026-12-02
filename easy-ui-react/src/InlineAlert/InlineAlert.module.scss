@@ -280,3 +280,24 @@ $ezui-inline-alert-gap-stack: component-token("inline-alert", "gap.stack");
 .actionSeparator {
   color: component-token("inline-alert", "color");
 }
+
+// Temporary, until EZUI-59 revisits the small type tokens: `body2` and
+// `caption` set a 16px line height, which crowds wrapped descriptions. `md`
+// and `sm` loosen it to 20px—closer to the Figma's—for the description, the
+// action row beneath it, and the line the icon centers on when the title is
+// hidden, so all three stay in step. `Text` takes no class name, so the rule
+// reaches the description's text through its wrapper.
+$ezui-inline-alert-small-line-height: 20px;
+
+.description {
+  width: 100%;
+}
+
+.sizeMd .description > *,
+.sizeSm .description > *,
+.sizeMd .actions,
+.sizeSm .actions,
+.titleHidden.sizeMd .firstLine,
+.titleHidden.sizeSm .firstLine {
+  line-height: $ezui-inline-alert-small-line-height;
+}
