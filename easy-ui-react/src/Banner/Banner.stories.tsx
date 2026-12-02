@@ -394,6 +394,41 @@ function DismissibleStory(args: BannerProps) {
 }
 
 /**
+ * Atlassian's alternative to the dismiss button: "Dismiss" as an ordinary
+ * secondary action. Nothing special happens inside the banner—the action's
+ * `onPress` unmounts it, the same as `onDismiss` would. It uses up the
+ * secondary slot, so reach for it when the banner has one other action at
+ * most.
+ */
+export const DismissAsAction: Story = {
+  render: (args: BannerProps) => <DismissAsActionStory {...args} />,
+};
+
+function DismissAsActionStory(args: BannerProps) {
+  const [isDismissed, setIsDismissed] = useState(false);
+  return (
+    <Stack>
+      {isDismissed ? (
+        <Button size="sm" onPress={() => setIsDismissed(false)} autoFocus>
+          Show banner again
+        </Button>
+      ) : (
+        <Banner {...withoutDismiss(args)} status="success">
+          <Banner.Title>Shipment created</Banner.Title>
+          <Banner.Description>
+            Label 9405 5112 9834 0012 8760 is ready to print.
+          </Banner.Description>
+          <Banner.PrimaryAction href="#label">View label</Banner.PrimaryAction>
+          <Banner.SecondaryAction onPress={() => setIsDismissed(true)}>
+            Dismiss
+          </Banner.SecondaryAction>
+        </Banner>
+      )}
+    </Stack>
+  );
+}
+
+/**
  * Dismissible with actions, at each size.
  */
 export const DismissibleWithActions: Story = {
