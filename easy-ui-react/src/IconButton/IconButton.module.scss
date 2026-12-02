@@ -71,3 +71,20 @@
     #{design-token("space.1")} - #{design-token("shape.border_width.1")}
   );
 }
+
+// 24px square around a 16px icon. Its smaller box takes a smaller radius.
+.sizeXs {
+  @include font-style("small-button");
+  border-radius: design-token("shape.border_radius.md");
+}
+
+.sizeXs.variantGhost,
+.sizeXs.variantFilled {
+  padding: design-token("space.0.5");
+}
+
+.sizeXs.variantOutlined {
+  padding: calc(
+    #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
+  );
+}
