@@ -72,6 +72,24 @@ describe("<Card />", () => {
     );
   });
 
+  it.each([
+    ["primary", "primary.300"],
+    ["secondary", "secondary.300"],
+    ["danger", "negative.300"],
+    ["warning", "warning.300"],
+    ["success", "positive.300"],
+    ["neutral", "neutral.300"],
+  ] as const)("should render %s flagged card border", (status, token) => {
+    render(
+      <Card variant="flagged" status={status}>
+        Content
+      </Card>,
+    );
+    expect(screen.getByTestId("container")).toHaveCustomProperties(
+      getComponentThemeToken("card", "color-border", "color", token),
+    );
+  });
+
   it("should render shadow", () => {
     render(<Card boxShadow="2">Content</Card>);
     expect(screen.getByTestId("container")).toHaveCustomProperties(
