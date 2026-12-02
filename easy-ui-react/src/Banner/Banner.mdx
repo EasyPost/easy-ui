@@ -85,6 +85,10 @@ Don't make a banner dismissible when missing it would leave the user confused or
 
 <Canvas of={BannerStories.Dismissible} />
 
+Alternatively, make "Dismiss" an ordinary `<Banner.SecondaryAction />` whose `onPress` unmounts the banner, as Atlassian's section messages do. It takes the secondary slot, so use it when the banner has at most one other action.
+
+<Canvas of={BannerStories.DismissAsAction} />
+
 <Canvas of={BannerStories.DismissibleWithActions} />
 
 ## Visually hidden title
