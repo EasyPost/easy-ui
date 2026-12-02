@@ -124,18 +124,18 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.inline", design-token("space.2"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
+  @include component-token("inline-alert", "gap.stack", design-token("space.1"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
+  @include component-token("inline-alert", "gap.actions", design-token("space.1.5"));
 }
 
 .sizeMd {
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.inline", design-token("space.1.5"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.stack", design-token("space.0.25"));
+  @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.0.5"));
+  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
 }
 
 .sizeSm {
@@ -144,9 +144,9 @@
   /* prettier-ignore */
   @include component-token("inline-alert", "gap.inline", design-token("space.1"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.stack", design-token("space.0.25"));
+  @include component-token("inline-alert", "gap.stack", design-token("space.0.5"));
   /* prettier-ignore */
-  @include component-token("inline-alert", "gap.actions", design-token("space.0.5"));
+  @include component-token("inline-alert", "gap.actions", design-token("space.1"));
 }
 
 .paddingSm {
