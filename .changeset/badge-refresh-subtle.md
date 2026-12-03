@@ -1,0 +1,10 @@
+---
+"@easypost/easy-ui-react": minor
+---
+
+feat(Badge): align badge visuals to the updated design spec and add `emphasis="subtle"`
+
+- Badge text now uses the `subtitle2` type style (13px)
+- Icon badges render a 16px icon with 8px horizontal padding
+- Light-tone text uses each variant's own 900 shade, and the warning light tone uses `warning.100`
+- New `emphasis` prop; `subtle` renders the primary segment in the variant's light tone

@@ -112,6 +112,31 @@ export const ColorVariants: Story = {
   },
 };
 
+export const Subtle: Story = {
+  render: (args) => (
+    <>
+      <Badge {...args} variant="primary" />
+      <Badge {...args} variant="secondary" />
+      <Badge {...args} variant="black" />
+      <Badge {...args} variant="inverse" />
+      <Badge {...args} variant="gray" />
+      <Badge {...args} variant="success" />
+      <Badge {...args} variant="warning" />
+      <Badge {...args} variant="danger" />
+    </>
+  ),
+  args: {
+    children: "Badge",
+    emphasis: "subtle",
+  },
+  decorators: [InlineStoryDecorator],
+  parameters: {
+    controls: {
+      exclude: ["variant"],
+    },
+  },
+};
+
 export const WithTooltip: Story = {
   render: (args) => (
     <Tooltip content="Here is a tooltip">

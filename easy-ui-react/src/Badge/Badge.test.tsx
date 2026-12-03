@@ -47,6 +47,22 @@ describe("<Badge />", () => {
     );
   });
 
+  it("should default to bold emphasis", () => {
+    render(<Badge>Badge text</Badge>);
+    expect(screen.getByTestId("root")).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("emphasisSubtle"),
+    );
+  });
+
+  it("should support subtle emphasis", () => {
+    render(<Badge emphasis="subtle">Badge text</Badge>);
+    expect(screen.getByTestId("root")).toHaveAttribute(
+      "class",
+      expect.stringContaining("emphasisSubtle"),
+    );
+  });
+
   it("should warn on missing children or icon", () => {
     render(<Badge secondaryLabel="Secondary text" />);
     expect(consoleWarnSpy).toBeCalledWith(

@@ -18,6 +18,8 @@ export type BadgeVariant =
   | "warning"
   | "danger";
 
+export type BadgeEmphasis = "bold" | "subtle";
+
 export type BadgeProps = {
   /**
    * Accessible label for the badge if it differs from its content. Required
@@ -33,6 +35,14 @@ export type BadgeProps = {
 
   /** Primary badge label. */
   children?: ReactNode;
+
+  /**
+   * Visual weight of the badge. `bold` renders the primary segment in the
+   * variant's solid tone; `subtle` renders it in the variant's light tone.
+   * Subtle is best suited to simple text badges.
+   * @default bold
+   */
+  emphasis?: BadgeEmphasis;
 
   /** Badge icon */
   icon?: IconSymbol;
@@ -83,6 +93,12 @@ export type BadgeProps = {
  * ```
  *
  * @example
+ * _Subtle:_
+ * ```tsx
+ * <Badge emphasis="subtle">Badge text</Badge>
+ * ```
+ *
+ * @example
  * _Block:_
  * ```tsx
  * <Badge block>Badge text</Badge>
@@ -93,6 +109,7 @@ export function Badge(props: BadgeProps) {
     accessibilityLabel,
     block = false,
     children,
+    emphasis = "bold",
     secondaryLabel,
     icon,
     variant = DEFAULT_VARIANT,
@@ -101,6 +118,7 @@ export function Badge(props: BadgeProps) {
   const className = classNames(
     styles.root,
     styles[variationName("variant", variant)],
+    styles[variationName("emphasis", emphasis)],
     block && styles.block,
     (icon || secondaryLabel) && styles.hasSecondary,
   );
@@ -126,7 +144,9 @@ export function Badge(props: BadgeProps) {
       {accessibilityLabel && <Text visuallyHidden>{accessibilityLabel}</Text>}
       <span className={styles.primary}>
         {icon ? (
-          <Icon symbol={icon} size="sm" />
+          <span className={styles.icon}>
+            <Icon symbol={icon} size="xs" />
+          </span>
         ) : (
           <span className={styles.text}>{children}</span>
         )}
