@@ -109,6 +109,26 @@ The lightest form is just the icon and a description:
 
 <Canvas of={InlineAlertStories.HideIcon} />
 
+## Patterns
+
+Real messages from the EasyPost app, which today are hand-built from flagged or tinted `Card`s, rebuilt with `InlineAlert`. Whatever the old styling, they follow the same rules:
+
+- **Pick the status by meaning.** Help text is `info`, even where it used to be yellow. Something that keeps the user from finishing is `error`; something they should know before going on is `warning`.
+- **Pick the size by placement.** `md` on a page or in a section; `sm` inside a card, a narrow column, or a modal.
+- **Add a title when there's a headline**, like "Couldn't load child accounts." Otherwise hide it with `visuallyHidden`. Set the title's heading level to fit the page with `as`.
+- **Put references in the description, next steps in actions.** A link to an email address or another page goes in the text; "Try again," "Add funds in Billing," and "View details" are actions. Label actions by where they lead, not "Learn more."
+
+| Today                                                                                            | With `InlineAlert`                                               |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `<Card variant="flagged" status="danger">` or `<Card variant="solid" background="negative.050">` | `status="error"`                                                 |
+| `<Card variant="flagged" status="warning">` for a caution                                        | `status="warning"`                                               |
+| `<Card variant="flagged" status="warning">` for help text                                        | `status="info"`                                                  |
+| `<Card variant="flagged" status="neutral">`, or `background="primary.050"` or `"neutral.050"`    | `status="info"`                                                  |
+| A retry or other `Button` inside the card                                                        | `<InlineAlert.PrimaryAction onPress>`                            |
+| A link-variant `Button` toggling details                                                         | `<InlineAlert.PrimaryAction onPress>` that swaps the description |
+
+<Canvas of={InlineAlertStories.Patterns} />
+
 ## Accessibility
 
 - **The alert is a landmark.** It renders a `<section>` named by `<InlineAlert.Title />`, so screen reader users can find it in the landmark list. Override the name with `aria-label`.

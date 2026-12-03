@@ -694,6 +694,314 @@ function AchMandateStory(args: InlineAlertProps) {
   );
 }
 
+/**
+ * Real messages from `easypost-web-app`, rebuilt with `InlineAlert`. Today
+ * they're hand-built from flagged or tinted `Card`s, so the same tone looks
+ * different from screen to screen. Rebuilt, they follow the same rules:
+ *
+ * - **Status follows meaning**, not the old styling: help text is `info` even
+ *   where it was yellow, and a carrier error that hides rates is `warning`.
+ * - **Size follows placement**: `md` on a page or in a section, `sm` inside a
+ *   card, a narrow column, or a modal.
+ * - **A title when there's a headline**; otherwise a visually hidden one.
+ * - **References go in the description, next steps are actions**, labeled by
+ *   where they lead rather than "Learn more".
+ */
+export const Patterns: Story = {
+  render: () => <PatternsStory />,
+  parameters: { controls: { disable: true } },
+};
+
+function Pattern({
+  title,
+  source,
+  children,
+  width = 640,
+}: {
+  title: string;
+  source: string;
+  children: ReactNode;
+  width?: number;
+}) {
+  return (
+    <VerticalStack gap="1">
+      <Text as="h3" variant="subtitle1">
+        {title}
+      </Text>
+      <Text variant="caption" color="neutral.600">
+        Replaces {source}
+      </Text>
+      <div style={{ maxWidth: width }}>{children}</div>
+    </VerticalStack>
+  );
+}
+
+function PatternGroup({
+  heading,
+  children,
+}: {
+  heading: string;
+  children: ReactNode;
+}) {
+  return (
+    <VerticalStack gap="3">
+      <Text as="h2" variant="heading5">
+        {heading}
+      </Text>
+      {children}
+    </VerticalStack>
+  );
+}
+
+function PatternsStory() {
+  const [isCarrierErrorOpen, setIsCarrierErrorOpen] = useState(false);
+  return (
+    <VerticalStack gap="5">
+      <PatternGroup heading="On a page (md)">
+        <Pattern
+          title="Couldn't load a page's data"
+          source='Forge&apos;s error states, <Card variant="solid" background="negative.050"> (sub-accounts Layout, ChildUsersTable, and ~50 more)'
+        >
+          <InlineAlert status="error">
+            <InlineAlert.Title as="h4">
+              Couldn&apos;t load child accounts
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              Try again, or contact{" "}
+              <Link href="mailto:support@easypost.com">
+                support@easypost.com
+              </Link>{" "}
+              if it keeps happening.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction onPress={action("Try again")}>
+              Try again
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="A save failed"
+          source='USPS claim values, <Card variant="flagged" status="danger"> with a Retry save button'
+        >
+          <InlineAlert status="error">
+            <InlineAlert.Title as="h4">
+              Claim values weren&apos;t saved
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              The portal is temporarily unavailable. Your changes are still on
+              this page.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction onPress={action("Retry save")}>
+              Retry save
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Errors to fix in an upload"
+          source='USPS claim values&apos; CSV row errors, <Card variant="flagged" status="warning">'
+        >
+          <InlineAlert status="warning">
+            <InlineAlert.Title as="h4">3 rows need fixes</InlineAlert.Title>
+            <InlineAlert.Description>
+              Row 4: Claim value must be a number. Row 9: Tracking code not
+              found. Row 12: Claim value exceeds the insured amount. Correct the
+              CSV and upload it again.
+            </InlineAlert.Description>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Imports stopped"
+          source='Ship&apos;s ImportBlockedBanner, a <div role="alert"> of red text and icons'
+        >
+          <InlineAlert status="error">
+            <InlineAlert.Title as="h4">
+              Orders stopped importing from Shopify
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              The store disconnected. Contact support with this code: SHP-4021.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction onPress={action("Sync again")}>
+              Sync again
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Test mode"
+          source="Customer portal's CustomerPortalTestModeMessageCard and Ship's TestModeBanner"
+        >
+          <InlineAlert status="warning">
+            <InlineAlert.Title as="h4">Test mode</InlineAlert.Title>
+            <InlineAlert.Description>
+              Labels can&apos;t be shipped, nothing is charged, and your store
+              isn&apos;t notified.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction onPress={action("Switch to production")}>
+              Switch to production
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Context for a page"
+          source='WalletCallout, <Card variant="solid" background="primary.050"> (Forge billing, customer portal wallet)'
+        >
+          <InlineAlert status="info">
+            <InlineAlert.Title as="h4" visuallyHidden>
+              About your wallet
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              EasyPost funds label purchases from a wallet, so you can budget
+              for shipping and get one simple statement instead of a charge per
+              label.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction
+              href="https://support.easypost.com"
+              target="_blank"
+            >
+              How the wallet works
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+      </PatternGroup>
+
+      <PatternGroup heading="In a section (md)">
+        <Pattern
+          title="Caution before acting"
+          source='Integration setup&apos;s "Try it out" card, <Card variant="flagged" status="warning">'
+        >
+          <Card>
+            <InlineAlert status="warning">
+              <InlineAlert.Title as="h4">
+                Uses your live EasyPost account
+              </InlineAlert.Title>
+              <InlineAlert.Description>
+                Buying labels charges your postage wallet, and other actions,
+                like address verification, can incur charges. Keep confirmations
+                on and check the details before approving.
+              </InlineAlert.Description>
+            </InlineAlert>
+          </Card>
+        </Pattern>
+
+        <Pattern
+          title="Pointing somewhere else"
+          source='Account administration&apos;s helper card, <Card variant="flagged" status="neutral"> (and UpdateUserInfoForm)'
+        >
+          <InlineAlert status="info">
+            <InlineAlert.Title as="h4" visuallyHidden>
+              Personal account
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              Looking for your personal account info? Manage it in your{" "}
+              <Link href="#personal-account">personal EasyPost account</Link>.
+            </InlineAlert.Description>
+          </InlineAlert>
+        </Pattern>
+      </PatternGroup>
+
+      <PatternGroup heading="In a card, column, or modal (sm)">
+        <Pattern
+          title="Can't complete a purchase"
+          source='Create label totals, <Card status="danger" variant="flagged">'
+          width={320}
+        >
+          <InlineAlert status="error" size="sm">
+            <InlineAlert.Title as="h4" visuallyHidden>
+              Insufficient funds
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              Your wallet doesn&apos;t have enough funds for this label.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction href="#billing">
+              Add funds in Billing
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="A cost to know about"
+          source='Create label totals&apos; convenience fee, <Card status="warning" variant="flagged">'
+          width={320}
+        >
+          <InlineAlert status="warning" size="sm">
+            <InlineAlert.Title as="h4" visuallyHidden>
+              Convenience fee
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              Credit cards are charged a 3% convenience fee.
+            </InlineAlert.Description>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Missing options, with details on demand"
+          source="Create label's ErrorRateCard and the order drawer's CarrierMessagesCard"
+          width={480}
+        >
+          <InlineAlert status="warning" size="sm">
+            <InlineAlert.Title as="h4">
+              Some rates aren&apos;t shown
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              {isCarrierErrorOpen
+                ? "UPS (account 1A2B3C) returned an error: the package weight exceeds what this service allows. Check the service and package details."
+                : "1 carrier returned an error, so its options aren't listed."}
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction
+              onPress={() => setIsCarrierErrorOpen((isOpen) => !isOpen)}
+            >
+              {isCarrierErrorOpen ? "Hide details" : "View details"}
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="Help text in a form"
+          source="FlexRate's WeightRateAdjustmentInfoCard, styled as a warning"
+          width={480}
+        >
+          <InlineAlert status="info" size="sm">
+            <InlineAlert.Title as="h4">
+              How weight adjustments work
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              Define adjustments with thresholds or ranges. Package weights
+              round up, so a 24.8 oz package is rated as 25 oz.
+            </InlineAlert.Description>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="An error in a modal"
+          source='Schedule pickup modal&apos;s header, <Card status="danger" variant="flagged">'
+          width={480}
+        >
+          <Card>
+            <VerticalStack gap="2">
+              <Text as="h3" variant="subtitle1">
+                Schedule a pickup
+              </Text>
+              <InlineAlert status="error" size="sm">
+                <InlineAlert.Title as="h4" visuallyHidden>
+                  Address error
+                </InlineAlert.Title>
+                <InlineAlert.Description>
+                  This pickup address couldn&apos;t be verified. Check the
+                  street and ZIP code.
+                </InlineAlert.Description>
+              </InlineAlert>
+              <Text variant="body2">Pickup window: Tomorrow, 9 AM–5 PM</Text>
+            </VerticalStack>
+          </Card>
+        </Pattern>
+      </PatternGroup>
+    </VerticalStack>
+  );
+}
+
 function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
