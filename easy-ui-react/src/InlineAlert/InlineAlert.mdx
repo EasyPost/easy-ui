@@ -93,7 +93,9 @@ Alternatively, make "Dismiss" an ordinary `<InlineAlert.SecondaryAction />` whos
 
 ## Visually hidden title
 
-Every alert needs an `<InlineAlert.Title />`. When the description says everything, hide the title with `visuallyHidden`. Assistive technology still reads it, and the icon moves up beside the description.
+Give every alert an `<InlineAlert.Title />`. When the description says everything, hide the title with `visuallyHidden`. Assistive technology still reads it, and the icon moves up beside the description.
+
+An `aria-label` alone also names the alert, but leaves it out of the page's heading outline, so prefer a hidden title. With neither, the alert has no accessible name, screen readers can't find it as a landmark, and a warning is logged in development.
 
 <Canvas of={InlineAlertStories.VisuallyHiddenTitle} />
 

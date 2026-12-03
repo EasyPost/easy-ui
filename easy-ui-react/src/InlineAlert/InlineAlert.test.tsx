@@ -210,17 +210,40 @@ describe("<InlineAlert />", () => {
     expect(screen.getByRole("region")).toHaveFocus();
   });
 
-  it("warns when the title is missing", () => {
+  it("warns when there's neither a title nor an aria-label", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <InlineAlert>
+        <InlineAlert.Description>No name</InlineAlert.Description>
+      </InlineAlert>,
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "include an <InlineAlert.Title /> or an `aria-label`",
+      ),
+    );
+    warn.mockRestore();
+  });
+
+  it("doesn't warn when aria-label names an alert without a title", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <InlineAlert aria-label="Notice">
+        <InlineAlert.Description>Named by aria-label</InlineAlert.Description>
+      </InlineAlert>,
+    );
+    expect(warn).not.toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: "Notice" })).toBeInTheDocument();
+    warn.mockRestore();
+  });
+
+  it("lays out an alert without a title like one with a hidden title", () => {
     render(
       <InlineAlert aria-label="Notice">
         <InlineAlert.Description>No title</InlineAlert.Description>
       </InlineAlert>,
     );
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("include an <InlineAlert.Title />"),
-    );
-    warn.mockRestore();
+    expect(screen.getByRole("region")).toHaveClass(/titleHidden/);
   });
 
   it("throws when a part renders outside an InlineAlert", () => {

@@ -137,9 +137,11 @@ const SECONDARY_ACTION_DISPLAY_NAME = "InlineAlert.SecondaryAction";
  * use a `Notification` toast instead. For promotional messaging, use
  * `Banner`.
  *
- * Every alert needs an `<InlineAlert.Title />`. It names the alert's landmark
+ * Give every alert an `<InlineAlert.Title />`. It names the alert's landmark
  * region and places it in the page's heading outline. When the description says
- * everything, hide the title visually with `visuallyHidden`.
+ * everything, hide the title visually with `visuallyHidden`. An `aria-label`
+ * alone names the landmark too, but leaves the alert out of the heading
+ * outline.
  *
  * @example
  * ```tsx
@@ -184,19 +186,23 @@ export function InlineAlert(props: InlineAlertProps) {
     SECONDARY_ACTION_DISPLAY_NAME,
   );
 
-  const isTitleHidden = Boolean(
-    (title as ReactElement<InlineAlertTitleProps> | undefined)?.props
-      .visuallyHidden,
-  );
-
   const hasTitle = Boolean(title);
+  // No title on screen—hidden, or absent altogether—means the description is
+  // the first line, so the icon and dismiss button center on it instead.
+  const hasVisibleTitle =
+    hasTitle &&
+    !(title as ReactElement<InlineAlertTitleProps>).props.visuallyHidden;
+
+  // Without a title or `aria-label`, the section has no accessible name, so
+  // it isn't exposed as a landmark at all.
+  const hasName = hasTitle || Boolean(ariaLabel);
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && !hasTitle) {
+    if (process.env.NODE_ENV !== "production" && !hasName) {
       console.warn(
-        "InlineAlert: include an <InlineAlert.Title />. It names the alert for assistive technology. Use `visuallyHidden` to hide it visually.",
+        "InlineAlert: include an <InlineAlert.Title /> or an `aria-label`. Without either, assistive technology can't find the alert. Use `visuallyHidden` to hide a title visually.",
       );
     }
-  }, [hasTitle]);
+  }, [hasName]);
 
   // First render only, so a parent re-render doesn't yank focus back.
   const shouldAutoFocusRef = useRef(autoFocus);
@@ -231,7 +237,7 @@ export function InlineAlert(props: InlineAlertProps) {
           styles[variationName("size", size)],
           styles[variationName("padding", padding)],
           styles[variationName("fillStyle", fillStyle)],
-          isTitleHidden && styles.titleHidden,
+          !hasVisibleTitle && styles.titleHidden,
         )}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel || !title ? undefined : titleId}
