@@ -95,7 +95,7 @@
     design-token("space.1.5");
 
   .input {
-    @include font-style("body2");
+    @include font-style("label2");
     padding: design-token("space.0.5") 0;
     margin: calc(#{design-token("space.0.5")} * -1) 0;
   }

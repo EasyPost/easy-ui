@@ -160,7 +160,7 @@ export const Toggle = forwardRef<HTMLInputElement, ToggleProps>(
         />
         {children && (
           <span className={styles.text}>
-            <Text variant="body1" color={textColor}>
+            <Text variant="label1" color={textColor}>
               {children}
             </Text>
           </span>

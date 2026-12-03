@@ -516,7 +516,7 @@ function ComboBoxOption(props: ComboBoxOptionProps) {
       className={styles.option}
     >
       <div className={styles.optionContent}>
-        <Text variant={description ? "body2" : "body1"} truncate>
+        <Text variant={description ? "label2" : "body1"} truncate>
           {children}
         </Text>
         {description && (

@@ -138,7 +138,7 @@ export function SelectField(props: SelectFieldProps) {
         description={selectedDescription}
       >
         {selectState.selectedItem ? (
-          <Text variant={selectedDescription ? "body2" : undefined} truncate>
+          <Text variant={selectedDescription ? "label2" : undefined} truncate>
             {selectState.selectedItem.rendered}
           </Text>
         ) : (

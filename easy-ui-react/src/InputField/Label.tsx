@@ -77,15 +77,24 @@ export function Label(props: LabelProps) {
     ...labelProps
   } = props;
 
+  // Labels use the compact label styles, not the paragraph ones, so a label
+  // that wraps still reads as one label. `subtitle1` shares `label1`'s 20px
+  // line.
   const textVariant = isLabelEmphasized
     ? "subtitle1"
     : fieldSize === "sm"
-      ? "body2"
-      : "body1";
+      ? "label2"
+      : "label1";
   const as = isLabelEmphasized ? "strong" : "span";
   const color = hasError ? "danger" : undefined;
   return (
-    <AriaLabel {...labelProps} className={classNames(styles.label)}>
+    <AriaLabel
+      {...labelProps}
+      className={classNames(
+        styles.label,
+        textVariant !== "label2" && styles.labelPadded,
+      )}
+    >
       <Text variant={textVariant} as={as} color={color}>
         {children}
         <NecessityIndicatorMarker
