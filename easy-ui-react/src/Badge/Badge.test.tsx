@@ -47,11 +47,16 @@ describe("<Badge />", () => {
     );
   });
 
-  it("should default to bold emphasis", () => {
+  it("should apply neither subtle nor strong emphasis by default", () => {
     render(<Badge>Badge text</Badge>);
-    expect(screen.getByTestId("root")).not.toHaveAttribute(
+    const root = screen.getByTestId("root");
+    expect(root).not.toHaveAttribute(
       "class",
       expect.stringContaining("emphasisSubtle"),
+    );
+    expect(root).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("emphasisStrong"),
     );
   });
 

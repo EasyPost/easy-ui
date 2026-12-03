@@ -18,7 +18,7 @@ export type BadgeVariant =
   | "warning"
   | "danger";
 
-export type BadgeEmphasis = "subtle" | "bold" | "strong";
+export type BadgeEmphasis = "subtle" | "default" | "strong";
 
 export type BadgeProps = {
   /**
@@ -37,13 +37,13 @@ export type BadgeProps = {
   children?: ReactNode;
 
   /**
-   * Visual weight of the badge. `bold` renders the primary segment in the
+   * Visual weight of the badge. `default` renders the primary segment in the
    * variant's solid tone; `subtle` renders it in the variant's light tone;
    * `strong` renders every segment in the variant's darkest tone. Subtle and
    * strong badges with an icon or secondary label step the primary segment
    * one shade darker (subtle) or lighter (strong) to keep the two segments
    * distinct.
-   * @default bold
+   * @default default
    */
   emphasis?: BadgeEmphasis;
 
@@ -118,7 +118,7 @@ export function Badge(props: BadgeProps) {
     accessibilityLabel,
     block = false,
     children,
-    emphasis = "bold",
+    emphasis = "default",
     secondaryLabel,
     icon,
     variant = DEFAULT_VARIANT,
