@@ -512,7 +512,7 @@ export const HideIcon: Story = {
 export const InformationOnly: Story = {
   render: (args: InlineAlertProps) => (
     <Stack width={916}>
-      <InlineAlert {...withoutDismiss(args)} size="sm" hideIcon>
+      <InlineAlert {...withoutDismiss(args)} hideIcon>
         <InlineAlert.Title visuallyHidden>Tracking page</InlineAlert.Title>
         <InlineAlert.Description>
           Use the worksheet below to customize the branding of your tracking
