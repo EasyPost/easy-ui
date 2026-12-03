@@ -1,0 +1,161 @@
+import React from "react";
+import { Canvas, Meta, ArgTypes, Controls } from "@storybook/addon-docs/blocks";
+import { InlineAlert } from "./InlineAlert";
+import * as InlineAlertStories from "./InlineAlert.stories";
+
+<Meta of={InlineAlertStories} />
+
+# InlineAlert
+
+An `<InlineAlert />` is a persistent, in-page message about something the user should know or act on: a payment method that needs attention, a carrier outage, a setting that changed.
+
+<Canvas of={InlineAlertStories.Controls} />
+
+<Controls of={InlineAlertStories.Controls} />
+
+## When to use something else
+
+- **A brief acknowledgment of something the user just did** is a `Notification` toast.
+- **Work running in the background** belongs in an `ActivityTray`.
+- **Marketing offers**, like a free-labels deal or a pricing promotion, are a `Banner`. Pointing people to a feature in the product, like connecting an agent, is an `info` alert.
+
+Show one alert per page at a time, placed near the content it's about. A page-level alert goes above the page heading.
+
+## Statuses
+
+Pick by meaning, not color.
+
+| Status    | Use for                                                                 |
+| --------- | ----------------------------------------------------------------------- |
+| `info`    | Context the user benefits from knowing, or a feature worth discovering. |
+| `success` | An outcome that isn't already obvious in the UI.                        |
+| `warning` | A problem the user should address, but that doesn't stop them.          |
+| `error`   | A problem the user must resolve.                                        |
+
+<Canvas of={InlineAlertStories.Statuses} />
+
+## Fill styles
+
+- `subtleFill`, the default, is a tinted fill with no outline.
+- `border` pairs a lighter tint with an outline in the status color. Use it where the alert needs a crisper edge, like on a tinted or busy background.
+
+<Canvas of={InlineAlertStories.FillStyles} />
+
+## Sizes
+
+`size` scales the text, icon, and buttons together. `lg` is for the top of a page, `md` for inside a page, and `sm` for modals, cards, and other confined spaces.
+
+<Canvas of={InlineAlertStories.Sizes} />
+
+## Padding
+
+`padding` is separate from `size`.
+
+<Canvas of={InlineAlertStories.Padding} />
+
+## Actions
+
+An alert takes at most two actions. Prefer one.
+
+- `<InlineAlert.PrimaryAction />` is the recommended action.
+- `<InlineAlert.SecondaryAction />` is a lesser alternative, like "Learn more". Only use it alongside a primary action.
+
+Actions sit below the description, aligned with the title, primary first. They look like links, the same as links in the description: an alert supports the page and shouldn't compete with the page's own primary button. Order carries the ranking.
+
+- **With `href`**, an action is a `Link`, announced as a link and routed through `<Provider />`. `target="_blank"` and the other link props work as they do on `Link`.
+- **With only `onPress`**, it's a button that looks like a link, for an action that stays on the page, like "Dismiss."
+
+<Canvas of={InlineAlertStories.PrimaryAction} />
+
+<Canvas of={InlineAlertStories.PrimaryAndSecondaryActions} />
+
+<Canvas of={InlineAlertStories.LongContent} />
+
+## Links
+
+Put links into `<InlineAlert.Description />` with `<Link />`. It takes the description's size and weight and stays underlined, so links don't rely on color alone. Use description links for references, like "About permissions," and actions for the next step, and don't link to the same place from both.
+
+<Canvas of={InlineAlertStories.LinksInDescription} />
+
+## Dismissing
+
+`onDismiss` adds a dismiss button. The alert doesn't hide itself—unmount it in response, and move focus somewhere sensible, since the button that had focus is gone.
+
+Don't make an alert dismissible when missing it would leave the user confused or stuck, or when it warns about a destructive action.
+
+<Canvas of={InlineAlertStories.Dismissible} />
+
+Alternatively, make "Dismiss" an ordinary `<InlineAlert.SecondaryAction />` whose `onPress` unmounts the alert, as Atlassian's section messages do. It takes the secondary slot, so use it when the alert has at most one other action.
+
+<Canvas of={InlineAlertStories.DismissAsAction} />
+
+<Canvas of={InlineAlertStories.DismissibleWithActions} />
+
+## Visually hidden title
+
+Give every alert an `<InlineAlert.Title />`. When the description says everything, hide the title with `visuallyHidden`. Assistive technology still reads it, and the icon moves up beside the description.
+
+An `aria-label` alone also names the alert, but leaves it out of the page's heading outline, so prefer a hidden title. With neither, the alert has no accessible name, screen readers can't find it as a landmark, and a warning is logged in development.
+
+<Canvas of={InlineAlertStories.VisuallyHiddenTitle} />
+
+The lightest form is just the icon and a description:
+
+<Canvas of={InlineAlertStories.IconAndDescription} />
+
+<Canvas of={InlineAlertStories.InformationOnly} />
+
+## Hiding the icon
+
+<Canvas of={InlineAlertStories.HideIcon} />
+
+## Patterns
+
+Real messages from the EasyPost app, which today are hand-built from flagged or tinted `Card`s, rebuilt with `InlineAlert`. Whatever the old styling, they follow the same rules:
+
+- **Pick the status by meaning.** Help text and features to discover are `info`, even where they used to be yellow. Something that keeps the user from finishing is `error`; something they should know or take care with before going on is `warning`, even where it used to be red.
+- **Pick the size by placement.** `md` on a page or in a section; `sm` inside a card, a narrow column, or a modal.
+- **Add a title when there's a headline**, like "Couldn't load child accounts." Otherwise hide it with `visuallyHidden`. Set the title's heading level to fit the page with `as`.
+- **Put references in the description, next steps in actions.** A link to an email address or another page goes in the text; "Try again," "Add funds in Billing," and "View details" are actions. Label actions by where they lead, not "Learn more."
+
+| Today                                                                                            | With `InlineAlert`                                               |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `<Card variant="flagged" status="danger">` or `<Card variant="solid" background="negative.050">` | `status="error"`                                                 |
+| `<Card variant="flagged" status="warning">` for a caution                                        | `status="warning"`                                               |
+| `<Card variant="flagged" status="warning">` for help text                                        | `status="info"`                                                  |
+| `<Card variant="flagged" status="neutral">`, or `background="primary.050"` or `"neutral.050"`    | `status="info"`                                                  |
+| A retry or other `Button` inside the card                                                        | `<InlineAlert.PrimaryAction onPress>`                            |
+| A link-variant `Button` toggling details                                                         | `<InlineAlert.PrimaryAction onPress>` that swaps the description |
+
+<Canvas of={InlineAlertStories.Patterns} />
+
+## Accessibility
+
+- **The alert is a landmark.** It renders a `<section>` named by `<InlineAlert.Title />`, so screen reader users can find it in the landmark list. Override the name with `aria-label`.
+- **The title is a heading**, `h2` by default. Set the level that fits the page with `as`.
+- **It isn't a live region.** An alert rendered with the page has nothing to announce. For an alert that appears after something the user did, and that they must not miss, pass `autoFocus` to move focus to it.
+- **The icon is decorative.** The status is carried by the title and the text, not the icon or color alone.
+
+<Canvas of={InlineAlertStories.AutoFocus} />
+
+## Properties
+
+### InlineAlert
+
+<ArgTypes of={InlineAlert} />
+
+### InlineAlert.Title
+
+<ArgTypes of={InlineAlert.Title} />
+
+### InlineAlert.Description
+
+<ArgTypes of={InlineAlert.Description} />
+
+### InlineAlert.PrimaryAction
+
+<ArgTypes of={InlineAlert.PrimaryAction} />
+
+### InlineAlert.SecondaryAction
+
+<ArgTypes of={InlineAlert.SecondaryAction} />

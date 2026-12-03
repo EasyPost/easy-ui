@@ -1,0 +1,72 @@
+@use "../styles/common" as *;
+
+// Link's look, shared with anything that must look like a link without being
+// one, such as a banner action that runs a handler instead of navigating.
+// `Link` passes React Aria's state attributes, which avoid sticky hover on
+// touch screens; a plain button passes `:hover` and `:active`.
+//
+// The underline is a lighter shade of the link's own color at rest and solid
+// on hover, so it reads as a link without shouting in dense text.
+@mixin base($hovered: "&[data-hovered]", $pressed: "&[data-pressed]") {
+  @include component-token("link", "color", design-token("color.primary.500"));
+  @include component-token(
+    "link",
+    "color.hover",
+    design-token("color.primary.600")
+  );
+  @include component-token(
+    "link",
+    "color.pressed",
+    design-token("color.primary.700")
+  );
+
+  color: component-token("link", "color");
+  // Inline links take the surrounding font in full.
+  font: inherit;
+  // A flex or grid parent turns the link into a block that stretches across
+  // the row, and its focus ring with it. Sizing to the content keeps the link,
+  // and the ring, as wide as the text. Inline links ignore `width`.
+  width: fit-content;
+  max-width: 100%;
+  text-decoration-line: underline;
+  text-decoration-thickness: design-token("shape.border_width.1");
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: 0.2em;
+  border-radius: design-token("shape.border_radius.sm");
+  cursor: pointer;
+  transition:
+    color 100ms ease-out,
+    text-decoration-color 100ms ease-out;
+
+  #{$hovered} {
+    color: component-token("link", "color.hover");
+    text-decoration-color: currentcolor;
+  }
+
+  #{$pressed} {
+    color: component-token("link", "color.pressed");
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &[data-focus-visible] {
+    @include native-focus-ring;
+    // Clear of the glyphs and underline, as Spectrum's link ring is.
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    color: LinkText;
+  }
+}
+
+// A standalone link's weight.
+@mixin standalone {
+  font-weight: design-token("font.weight.medium");
+}

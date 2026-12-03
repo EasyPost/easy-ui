@@ -1,0 +1,288 @@
+@use "../styles/common" as *;
+@use "../styles/unstyled";
+@use "../Link/mixins" as Link;
+
+// Anatomy, following Primer and Atlassian:
+//
+//   [icon] [title          ] [dismiss]
+//          [description    ]
+//          [actions        ]
+//
+// The icon and dismiss button each get a column, so the text block keeps one
+// left edge and never runs under the dismiss button.
+.InlineAlert {
+  @include component-token(
+    "inline-alert",
+    "border_radius",
+    design-token("shape.border_radius.lg")
+  );
+  @include component-token("inline-alert", "padding", design-token("space.2"));
+  @include component-token(
+    "inline-alert",
+    "color",
+    design-token("color.primary.900")
+  );
+
+  display: flex;
+  align-items: flex-start;
+  gap: component-token("inline-alert", "gap.inline");
+  box-sizing: border-box;
+  width: 100%;
+  padding: component-token("inline-alert", "padding");
+  border: design-token("shape.border_width.1") solid
+    component-token("inline-alert", "color.border");
+  border-radius: component-token("inline-alert", "border_radius");
+  color: component-token("inline-alert", "color");
+  background-color: component-token("inline-alert", "color.background");
+
+  // `autoFocus` makes the section programmatically focusable, never tabbable.
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include native-focus-ring;
+  }
+}
+
+// Status colors. Text stays neutral in every status so it reads the same and
+// stays easy to read; the fill, border, and icon carry the status. Each icon is
+// the brightest shade of its status color that keeps 3:1 against either fill.
+//
+// Each status has two fills. `border` pairs the lightest tint with a colored
+// outline. `subtleFill` drops the outline, so it deepens the tint to keep the
+// alert's edge visible on a white page. Each mixes its 050 and 100 steps,
+// weighted by how heavy the 100 runs: mostly 050 for info (blue jumps from a
+// near-white 050 to a heavy 100), about two-thirds 050 for success and error,
+// and mostly 100 for warning, whose yellows run light.
+
+.statusInfo {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.icon", design-token("color.primary.500"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.border", design-token("color.primary.025"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.primary.050")} 85%, #{design-token("color.primary.100")}));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.primary.300"));
+}
+
+.statusSuccess {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.icon", design-token("color.positive.700"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.border", design-token("color.positive.050"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.positive.050")} 65%, #{design-token("color.positive.100")}));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.positive.300"));
+}
+
+.statusWarning {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.icon", design-token("color.warning.700"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.border", design-token("color.warning.050"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.warning.050")} 15%, #{design-token("color.warning.100")}));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.warning.300"));
+}
+
+.statusError {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.icon", design-token("color.negative.600"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.border", design-token("color.negative.050"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background.subtle", color-mix(in srgb, #{design-token("color.negative.050")} 65%, #{design-token("color.negative.100")}));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.border", design-token("color.negative.300"));
+}
+
+.statusIcon {
+  color: component-token("inline-alert", "color.icon");
+}
+
+// Both fills blend 30% neutral gray into their tint. The status palette's
+// light steps are saturated enough to read harsh across a whole alert; the
+// gray takes the edge off while keeping each tint's lightness, so contrast
+// barely moves.
+.fillStyleBorder {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background", color-mix(in srgb, #{component-token("inline-alert", "color.background.border")} 70%, #{design-token("color.neutral.050")}));
+}
+
+.fillStyleSubtleFill {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "color.background", color-mix(in srgb, #{component-token("inline-alert", "color.background.subtle")} 70%, #{design-token("color.neutral.050")}));
+  border-color: transparent;
+}
+
+// Rhythm, per size:
+// - `gap.inline` separates the icon, text, and dismiss columns, growing with
+//   the icon.
+// - `gap.stack` separates title, description, and actions, one step apart
+//   above and below the description so it sits evenly between them.
+.sizeLg {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.inline", design-token("space.2"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.stack", calc(#{design-token("space.1")} + #{design-token("space.0.25")}));
+}
+
+.sizeMd {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.inline", design-token("space.1.5"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.stack", calc(#{design-token("space.0.5")} + #{design-token("space.0.25")}));
+}
+
+.sizeSm {
+  /* prettier-ignore */
+  @include component-token("inline-alert", "border_radius", design-token("shape.border_radius.md"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.inline", design-token("space.1"));
+  /* prettier-ignore */
+  @include component-token("inline-alert", "gap.stack", calc(#{design-token("space.0.5")} + #{design-token("space.0.25")}));
+}
+
+.paddingSm {
+  @include component-token("inline-alert", "padding", design-token("space.1"));
+}
+
+.paddingLg {
+  @include component-token("inline-alert", "padding", design-token("space.3"));
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: component-token("inline-alert", "gap.stack");
+  min-width: 0;
+
+  > :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
+}
+
+// One line box tall, in the type style of the first visible line of text, so
+// the icon and dismiss button center on that line whatever their own size.
+// Anything taller than the line overflows it evenly instead of pushing the
+// text down.
+.firstLine {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 1lh;
+}
+
+// `Icon` caps itself at its container's height, which would shrink a 32px icon
+// to fit a 28px line.
+.InlineAlert .firstLine > * {
+  flex: none;
+  max-height: none;
+}
+
+.sizeLg .firstLine {
+  @include font-style("heading5");
+}
+
+.sizeMd .firstLine {
+  @include font-style("subtitle1");
+}
+
+.sizeSm .firstLine {
+  @include font-style("subtitle2");
+}
+
+.titleHidden.sizeLg .firstLine {
+  @include font-style("body1");
+}
+
+.titleHidden.sizeMd .firstLine {
+  @include font-style("body2");
+}
+
+.titleHidden.sizeSm .firstLine {
+  @include font-style("caption");
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1");
+}
+
+// Actions read as part of the message, in the description's type. An action
+// with `href` is a `Link`, which brings its own look; one with only `onPress`
+// is a button wearing the same look through Link's mixin.
+.sizeLg .actions {
+  @include font-style("body1");
+}
+
+.sizeMd .actions {
+  @include font-style("body2");
+}
+
+.sizeSm .actions {
+  @include font-style("caption");
+}
+
+.actionButton {
+  @include unstyled.button;
+  @include Link.base($hovered: "&:hover", $pressed: "&:active");
+  @include Link.standalone;
+}
+
+.actionSeparator {
+  color: component-token("inline-alert", "color");
+}
+
+// Temporary, until EZUI-59 revisits the type tokens. Their line heights vary
+// too much for one stack—`subtitle1` runs 1.6, `heading5` and `subtitle2`
+// about 1.25, `body2` and `caption` 16px—so the leading each line box adds
+// above and below its glyphs differed by size, and the gaps read unevenly.
+// Every line here sets its own height instead, giving it 2.5–3.5px of
+// leading, so the gaps above set the visible spacing:
+//
+//   title   24 / 20 / 18px   (19, 15, 13px text)
+//   text    22 / 20 / 18px   (15, 13, 12px text)
+//
+// "Text" covers the description, the action row, and the line the icon
+// centers on when the title is hidden; the icon and dismiss button otherwise
+// center on the title's line. `Text` takes no class name, so the rules reach
+// the title and description through the body and the description's wrapper.
+.description {
+  width: 100%;
+}
+
+.sizeLg {
+  @include component-token("inline-alert", "line-height.title", 24px);
+  @include component-token("inline-alert", "line-height.text", 22px);
+}
+
+.sizeMd {
+  @include component-token("inline-alert", "line-height.title", 20px);
+  @include component-token("inline-alert", "line-height.text", 20px);
+}
+
+.sizeSm {
+  @include component-token("inline-alert", "line-height.title", 18px);
+  @include component-token("inline-alert", "line-height.text", 18px);
+}
+
+// The title is the body's first child, when there is one.
+.InlineAlert .body > :first-child:not(.description, .actions),
+.InlineAlert .firstLine {
+  line-height: component-token("inline-alert", "line-height.title");
+}
+
+.InlineAlert .description > *,
+.InlineAlert .actions,
+.InlineAlert.titleHidden .firstLine {
+  line-height: component-token("inline-alert", "line-height.text");
+}
