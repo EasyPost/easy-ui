@@ -104,14 +104,18 @@
   color: component-token("inline-alert", "color.icon");
 }
 
+// Both fills blend 30% neutral gray into their tint. The status palette's
+// light steps are saturated enough to read harsh across a whole alert; the
+// gray takes the edge off while keeping each tint's lightness, so contrast
+// barely moves.
 .fillStyleBorder {
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background", component-token("inline-alert", "color.background.border"));
+  @include component-token("inline-alert", "color.background", color-mix(in srgb, #{component-token("inline-alert", "color.background.border")} 70%, #{design-token("color.neutral.050")}));
 }
 
 .fillStyleSubtleFill {
   /* prettier-ignore */
-  @include component-token("inline-alert", "color.background", component-token("inline-alert", "color.background.subtle"));
+  @include component-token("inline-alert", "color.background", color-mix(in srgb, #{component-token("inline-alert", "color.background.subtle")} 70%, #{design-token("color.neutral.050")}));
   border-color: transparent;
 }
 
