@@ -481,6 +481,35 @@ export const VisuallyHiddenTitle: Story = {
 };
 
 /**
+ * Just the icon and a description: the lightest way to flag something. The
+ * title is visually hidden, so each alert still has a name and a heading for
+ * assistive technology.
+ */
+export const IconAndDescription: Story = {
+  render: (args: InlineAlertProps) => (
+    <Stack>
+      {[
+        ["info", "Rates refresh nightly at 2 AM PT."],
+        ["success", "Your carrier account is connected."],
+        ["warning", "This address couldn't be verified."],
+        ["error", "This label couldn't be voided."],
+      ].map(([status, message]) => (
+        <InlineAlert
+          key={status}
+          {...withoutDismiss(args)}
+          status={status as InlineAlertStatus}
+        >
+          <InlineAlert.Title visuallyHidden>
+            {capitalize(status)}
+          </InlineAlert.Title>
+          <InlineAlert.Description>{message}</InlineAlert.Description>
+        </InlineAlert>
+      ))}
+    </Stack>
+  ),
+};
+
+/**
  * `hideIcon` drops the status icon.
  */
 export const HideIcon: Story = {
