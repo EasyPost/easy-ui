@@ -63,6 +63,14 @@ describe("<Badge />", () => {
     );
   });
 
+  it("should support strong emphasis", () => {
+    render(<Badge emphasis="strong">Badge text</Badge>);
+    expect(screen.getByTestId("root")).toHaveAttribute(
+      "class",
+      expect.stringContaining("emphasisStrong"),
+    );
+  });
+
   it("should warn on missing children or icon", () => {
     render(<Badge secondaryLabel="Secondary text" />);
     expect(consoleWarnSpy).toBeCalledWith(

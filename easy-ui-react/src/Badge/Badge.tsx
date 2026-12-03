@@ -18,7 +18,7 @@ export type BadgeVariant =
   | "warning"
   | "danger";
 
-export type BadgeEmphasis = "bold" | "subtle";
+export type BadgeEmphasis = "subtle" | "bold" | "strong";
 
 export type BadgeProps = {
   /**
@@ -38,9 +38,11 @@ export type BadgeProps = {
 
   /**
    * Visual weight of the badge. `bold` renders the primary segment in the
-   * variant's solid tone; `subtle` renders it in the variant's light tone.
-   * Subtle badges with an icon or secondary label render the primary segment
-   * one shade darker to keep the two segments distinct.
+   * variant's solid tone; `subtle` renders it in the variant's light tone;
+   * `strong` renders every segment in the variant's darkest tone. Subtle and
+   * strong badges with an icon or secondary label step the primary segment
+   * one shade darker (subtle) or lighter (strong) to keep the two segments
+   * distinct.
    * @default bold
    */
   emphasis?: BadgeEmphasis;
@@ -97,6 +99,12 @@ export type BadgeProps = {
  * _Subtle:_
  * ```tsx
  * <Badge emphasis="subtle">Badge text</Badge>
+ * ```
+ *
+ * @example
+ * _Strong:_
+ * ```tsx
+ * <Badge emphasis="strong">Badge text</Badge>
  * ```
  *
  * @example
