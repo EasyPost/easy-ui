@@ -39,7 +39,8 @@ export type BadgeProps = {
   /**
    * Visual weight of the badge. `bold` renders the primary segment in the
    * variant's solid tone; `subtle` renders it in the variant's light tone.
-   * Subtle is best suited to simple text badges.
+   * Subtle badges with an icon or secondary label render the primary segment
+   * one shade darker to keep the two segments distinct.
    * @default bold
    */
   emphasis?: BadgeEmphasis;

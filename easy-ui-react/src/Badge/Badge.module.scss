@@ -48,12 +48,19 @@
   color: component-token("badge", "secondary.color.text");
 }
 
+// Subtle badges with two segments step the primary segment one shade darker
+// so the split between segments stays visible
+.emphasisSubtle.hasSecondary .primary {
+  background: component-token("badge", "subtle.primary.color.background");
+}
+
 // prettier-ignore
 .variantPrimary {
   @include component-token("badge", "primary.color.background", design-token("color.primary.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.primary.100"));
   @include component-token("badge", "secondary.color.text", design-token("color.primary.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.primary.200"));
 }
 
 // prettier-ignore
@@ -62,6 +69,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.secondary.100"));
   @include component-token("badge", "secondary.color.text", design-token("color.secondary.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.secondary.200"));
 }
 
 // prettier-ignore
@@ -70,6 +78,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
   @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
 }
 
 // prettier-ignore
@@ -78,6 +87,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.900"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
   @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
 }
 
 // prettier-ignore
@@ -86,6 +96,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
   @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
 }
 
 // prettier-ignore
@@ -94,6 +105,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.positive.100"));
   @include component-token("badge", "secondary.color.text", design-token("color.positive.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.positive.200"));
 }
 
 // prettier-ignore
@@ -102,6 +114,7 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.900"));
   @include component-token("badge", "secondary.color.background", design-token("color.warning.100"));
   @include component-token("badge", "secondary.color.text", design-token("color.warning.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.warning.200"));
 }
 
 // prettier-ignore
@@ -110,4 +123,5 @@
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.negative.100"));
   @include component-token("badge", "secondary.color.text", design-token("color.negative.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.negative.200"));
 }
