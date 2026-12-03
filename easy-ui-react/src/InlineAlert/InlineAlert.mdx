@@ -17,7 +17,7 @@ An `<InlineAlert />` is a persistent, in-page message about something the user s
 
 - **A brief acknowledgment of something the user just did** is a `Notification` toast.
 - **Work running in the background** belongs in an `ActivityTray`.
-- **Promotional messaging**, like a free-labels offer, is a `Banner`.
+- **Marketing offers**, like a free-labels deal or a pricing promotion, are a `Banner`. Pointing people to a feature in the product, like connecting an agent, is an `info` alert.
 
 Show one alert per page at a time, placed near the content it's about. A page-level alert goes above the page heading.
 
@@ -25,12 +25,12 @@ Show one alert per page at a time, placed near the content it's about. A page-le
 
 Pick by meaning, not color.
 
-| Status    | Use for                                                        |
-| --------- | -------------------------------------------------------------- |
-| `info`    | Context the user benefits from knowing.                        |
-| `success` | An outcome that isn't already obvious in the UI.               |
-| `warning` | A problem the user should address, but that doesn't stop them. |
-| `error`   | A problem the user must resolve.                               |
+| Status    | Use for                                                                 |
+| --------- | ----------------------------------------------------------------------- |
+| `info`    | Context the user benefits from knowing, or a feature worth discovering. |
+| `success` | An outcome that isn't already obvious in the UI.                        |
+| `warning` | A problem the user should address, but that doesn't stop them.          |
+| `error`   | A problem the user must resolve.                                        |
 
 <Canvas of={InlineAlertStories.Statuses} />
 

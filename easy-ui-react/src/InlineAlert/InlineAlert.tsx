@@ -134,8 +134,9 @@ const SECONDARY_ACTION_DISPLAY_NAME = "InlineAlert.SecondaryAction";
  * @remarks
  * InlineAlerts stay put until the condition behind them changes or the user
  * dismisses them. For a brief acknowledgment of something the user just did,
- * use a `Notification` toast instead. For promotional messaging, use
- * `Banner`.
+ * use a `Notification` toast instead. For a marketing offer, like a pricing
+ * promotion, use `Banner`; pointing people to a feature in the product is an
+ * `info` alert.
  *
  * Give every alert an `<InlineAlert.Title />`. It names the alert's landmark
  * region and places it in the page's heading outline. When the description says
