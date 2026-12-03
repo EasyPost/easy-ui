@@ -900,6 +900,37 @@ function PatternsStory() {
             </InlineAlert.Description>
           </InlineAlert>
         </Pattern>
+
+        <Pattern
+          title="Handle with care"
+          source='API Keys settings, <Card variant="solid" background="negative.050"> with a bold lead-in. Red, but nothing has gone wrong, so it&apos;s a warning'
+        >
+          <InlineAlert status="warning">
+            <InlineAlert.Title as="h4">
+              Treat your API keys as passwords
+            </InlineAlert.Title>
+            <InlineAlert.Description>
+              API keys give full read and write access to your account. Keep
+              them out of public repositories, emails, and client-side code.
+            </InlineAlert.Description>
+          </InlineAlert>
+        </Pattern>
+
+        <Pattern
+          title="A feature to discover"
+          source='API Keys settings&apos; ConnectAgentCard, <Card variant="solid" background="primary.050"> with a Browse Integrations button'
+        >
+          <InlineAlert status="info">
+            <InlineAlert.Title as="h4">Connect an agent</InlineAlert.Title>
+            <InlineAlert.Description>
+              Compare rates and buy labels in Claude or ChatGPT. No API key
+              needed.
+            </InlineAlert.Description>
+            <InlineAlert.PrimaryAction href="#integrations">
+              Browse integrations
+            </InlineAlert.PrimaryAction>
+          </InlineAlert>
+        </Pattern>
       </PatternGroup>
 
       <PatternGroup heading="In a card, column, or modal (sm)">
