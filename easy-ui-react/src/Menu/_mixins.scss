@@ -48,6 +48,15 @@
   min-width: component-token("menu", "min-width");
 
   @include responsive-prop("menu", "width", width);
+
+  // Opened by pointer, React Aria focuses the list itself rather than an
+  // item, and OverlayScrollbars hands that focus on to its viewport—which
+  // the browser then rings in its default blue. The focused item's highlight
+  // is the indicator here, so the list carries no ring of its own, the same
+  // as the `outline: none` the list element gets.
+  [data-overlayscrollbars-viewport]:focus-visible {
+    outline: none;
+  }
 }
 
 @mixin menu {
