@@ -1,5 +1,5 @@
 ---
-"@easypost/easy-ui-react": minor
+"@easypost/easy-ui": minor
 ---
 
 feat(Badge): align badges to the updated design spec
