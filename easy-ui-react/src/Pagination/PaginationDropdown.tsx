@@ -38,7 +38,7 @@ export function PaginationDropdown(props: PaginationDropdownProps) {
           isDisabled={isDisabled}
         >
           <HorizontalStack blockAlign="center" wrap={false}>
-            <Text variant="body2">{`${page} of ${count}`}</Text>
+            <Text variant="label2">{`${page} of ${count}`}</Text>
             <Icon symbol={ExpandMoreIcon400} size="2xs" />
           </HorizontalStack>
         </UnstyledButton>
@@ -47,7 +47,7 @@ export function PaginationDropdown(props: PaginationDropdownProps) {
         {numberToArray(count).map((pageNumber) => (
           <Menu.Item key={pageNumber} aria-label={`${pageNumber} of ${count}`}>
             <Text
-              variant="body2"
+              variant="label2"
               color="neutral.900"
             >{`${pageNumber} of ${count}`}</Text>
           </Menu.Item>

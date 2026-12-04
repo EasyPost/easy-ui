@@ -88,9 +88,11 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
             <span className={styles.radioOuter}>
               <span className={styles.radioInner} />
             </span>
-            <Text variant="body1" color={textColor}>
-              {children}
-            </Text>
+            <span className={styles.text}>
+              <Text variant="label1" color={textColor}>
+                {children}
+              </Text>
+            </span>
           </HorizontalStack>
         </label>
         {validationState === "invalid" && errorText && (

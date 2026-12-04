@@ -106,7 +106,7 @@ export function MultipageSectionSidebarNavLink(
       aria-current={isSelected ? "page" : undefined}
     >
       <Icon symbol={iconSymbol} />
-      <Text variant="body2" weight={isSelected ? "semibold" : undefined}>
+      <Text variant="label2" weight={isSelected ? "semibold" : undefined}>
         {children}
       </Text>
     </a>

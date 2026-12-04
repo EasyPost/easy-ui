@@ -29,7 +29,9 @@
     },
     "line_height": {
       "1": { "value": "16px", "attributes": { "unit": "rem" } },
+      "1_5": { "value": "20px", "attributes": { "unit": "rem" } },
       "2": { "value": "24px", "attributes": { "unit": "rem" } },
+      "2_5": { "value": "28px", "attributes": { "unit": "rem" } },
       "3": { "value": "32px", "attributes": { "unit": "rem" } },
       "4": { "value": "40px", "attributes": { "unit": "rem" } },
       "5": { "value": "56px", "attributes": { "unit": "rem" } },

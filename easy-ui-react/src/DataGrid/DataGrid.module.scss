@@ -150,6 +150,287 @@
   }
 }
 
+// `scrollMode="page"` takes the grid's height from its content and lets it
+// scroll with its nearest scrolling ancestor. The grid's own scroller only
+// scrolls sideways, which is also what stops the column headers sticking to
+// the page: a box that scrolls on one axis is a scroller on both. So the
+// headers are moved down instead, by how far the grid's top has passed the
+// stick line, up to the last row.
+//
+// The rows the headers have passed are cut away by moving the scroller's own
+// clip with them: the scroller moves down by the offset and its content moves
+// back up by it, so the rows stay put while the scroller's rounded top edge
+// cuts them off right under the headers. The frame's border moves the same
+// way, so the stuck headers keep the grid's rounded corners. Whatever is behind
+// the grid shows through those corners, so nothing here needs to know what
+// that is.
+//
+// Every moving part is a transform on the same offset, so they move together
+// and the compositor can move them in step with the scroll. Where scroll-driven
+// animations are supported, each follows the frame's view timeline in CSS.
+// Elsewhere, `usePageScroll` writes the offset to `page-offset` as the page
+// scrolls.
+$ezui-data-grid-page-radius: design-token("shape.border_radius.lg");
+// The content sits inside the frame's border, so it clips to the curve of the
+// border's inner edge
+/* stylelint-disable scss/operator-no-newline-after */
+$ezui-data-grid-page-inner-radius: calc(
+  #{$ezui-data-grid-page-radius} -
+    #{component-token("data-grid", "border-width")}
+);
+/* stylelint-enable scss/operator-no-newline-after */
+$ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
+
+// Every element that follows the headers runs on the same timeline over the
+// same range, so they can't drift apart. The shorthand resets the timeline and
+// range, so they come after it.
+@mixin page-follow($name) {
+  animation: $name linear both;
+  animation-timeline: --ezui-data-grid-page;
+  animation-range: exit-crossing 0% exit-crossing
+    component-token("data-grid", "page-travel");
+}
+
+@keyframes page-follow {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(component-token("data-grid", "page-travel"));
+  }
+}
+
+@keyframes page-counter {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(negate(component-token("data-grid", "page-travel")));
+  }
+}
+
+.scrollModePage {
+  // What's already stuck above the grid, such as an app's top bar
+  @include component-token("data-grid", "sticky-top", 0px);
+  // How far the headers can move: the table's height less a header row
+  @include component-token("data-grid", "page-travel", 0px);
+  @include component-token("data-grid", "page-offset", 0px);
+
+  position: relative;
+  // Keeps the frame's layers among the grid's own, beneath anything stuck
+  // above the grid
+  isolation: isolate;
+  // Neither clips as a scroller would, which is what lets the footer stick to
+  // the page. `.pageClip` clips the content and `.pageFrame` draws the border.
+  overflow: visible;
+  border: 0;
+  padding: component-token("data-grid", "border-width");
+
+  .scrollContainer {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: $ezui-data-grid-page-inner-radius
+      $ezui-data-grid-page-inner-radius 0 0;
+    transform: translateY($ezui-data-grid-page-offset);
+  }
+
+  .innerContainer {
+    transform: translateY(negate($ezui-data-grid-page-offset));
+  }
+
+  [data-ezui-data-grid-column-header] {
+    transform: translateY($ezui-data-grid-page-offset);
+  }
+
+  [data-ezui-data-grid-footer] {
+    position: sticky;
+    bottom: 0;
+  }
+
+  // The rows never scroll inside the grid here, and its content moves against
+  // its scroller to cut off the rows the headers pass, which would read as the
+  // top edge being scrolled under. Hidden, these report once and then hold
+  // still, rather than re-rendering the grid mid-scroll for nothing.
+  [data-ezui-data-grid-interceptor="top"],
+  [data-ezui-data-grid-interceptor="bottom"] {
+    display: none;
+  }
+
+  // A row the keyboard brings into view lands clear of the stuck headers, and
+  // of the footer when there is one
+  tbody tr,
+  tbody td {
+    /* stylelint-disable scss/operator-no-newline-after */
+    scroll-margin-top: calc(
+      component-token("data-grid", "sticky-top") +
+        component-token("data-grid", "header-row-height")
+    );
+    /* stylelint-enable scss/operator-no-newline-after */
+  }
+}
+
+.hasFooter {
+  tbody tr,
+  tbody td {
+    scroll-margin-bottom: calc(
+      design-token("space.6") + component-token("data-grid", "border-width")
+    );
+  }
+}
+
+// Clips the rows and the footer to the inside of the frame's border. It's the
+// scroller's moving edge that cuts the rows off at the top, and this that keeps
+// them inside the bottom corners. It also keeps the scroller's moving box from
+// adding to the page's scrollable height.
+.pageClip {
+  position: relative;
+  overflow: clip;
+  border-radius: $ezui-data-grid-page-inner-radius;
+}
+
+// The headers' shadow, cast once across the grid's whole width while they're
+// stuck. Each header cell casts its own shadow in the default mode, but here
+// the headers are stuck for as long as the grid scrolls sideways, and a frozen
+// column's shadow would stack on those of the cells scrolled under it.
+.pageHeaderShadow {
+  @include DataGrid.shadow(
+    bottom,
+    $opacity: component-token("data-grid", "header-shadow-opacity")
+  );
+
+  position: absolute;
+  top: component-token("data-grid", "page-header-height");
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY($ezui-data-grid-page-offset);
+}
+
+// `usePageScroll` marks the grid while the headers and the footer are stuck
+.scrollModePage[data-ezui-data-grid-header-stuck] .pageHeaderShadow {
+  opacity: 1;
+}
+
+.scrollModePage[data-ezui-data-grid-footer-stuck] [data-ezui-data-grid-footer] {
+  box-shadow: design-token("shadow.stuck-from-bottom");
+}
+
+// Draws the frame's border as real borders that are never clipped, so their
+// curves render as cleanly as any other rounded border. The top edge and its
+// corners move down with the headers. The sides and bottom are a frame of
+// their own, seen through a window whose top moves down with the headers while
+// the frame inside it moves back up, so the sides start where the top edge's
+// corners end and the bottom never moves.
+.pageFrame {
+  position: absolute;
+  inset: 0;
+  // Keeps the moving window from adding to the page's scrollable height
+  overflow: clip;
+  pointer-events: none;
+  // Above the rows and the footer, which paint in document order
+  z-index: 1;
+}
+
+.pageFrameTop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $ezui-data-grid-page-radius;
+  border: component-token("data-grid", "border-width") solid
+    component-token("data-grid", "border-color");
+  border-bottom: 0;
+  border-radius: $ezui-data-grid-page-radius $ezui-data-grid-page-radius 0 0;
+  transform: translateY($ezui-data-grid-page-offset);
+}
+
+.pageFrameSides {
+  position: absolute;
+  top: $ezui-data-grid-page-radius;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: clip;
+  transform: translateY($ezui-data-grid-page-offset);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: negate($ezui-data-grid-page-radius);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: component-token("data-grid", "border-width") solid
+      component-token("data-grid", "border-color");
+    border-top: 0;
+    border-radius: 0 0 $ezui-data-grid-page-radius $ezui-data-grid-page-radius;
+    transform: translateY(negate($ezui-data-grid-page-offset));
+  }
+}
+
+// Resolves the sticky top to pixels for `usePageScroll`, whatever length it's
+// given
+.stickyTopProbe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: component-token("data-grid", "sticky-top");
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pageSentinel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+
+  &.top {
+    top: 0;
+  }
+
+  &.bottom {
+    bottom: 0;
+  }
+}
+
+// Must match `SCROLL_TIMELINE_QUERY` in `usePageScroll.ts`, which skips the
+// scroll listener wherever this applies
+@supports (view-timeline-name: --a) and
+  (animation-range: exit-crossing 0% exit-crossing 1px) {
+  .scrollModePage {
+    // The headers start moving as the frame's top reaches the stick line and
+    // stop once they've moved the full travel. The range is that travel in
+    // pixels of scroll, so they move exactly as far as the page does.
+    view-timeline-name: --ezui-data-grid-page;
+    view-timeline-axis: block;
+    view-timeline-inset: component-token("data-grid", "sticky-top") 0px;
+
+    .scrollContainer,
+    [data-ezui-data-grid-column-header] {
+      @include page-follow(page-follow);
+    }
+
+    .innerContainer {
+      @include page-follow(page-counter);
+    }
+  }
+
+  .pageFrameTop,
+  .pageFrameSides,
+  .pageHeaderShadow {
+    @include page-follow(page-follow);
+  }
+
+  .pageFrameSides::before {
+    @include page-follow(page-counter);
+  }
+}
+
 .sizeSm {
   @include component-token("data-grid", "header-row-height", 32px);
   @include component-token("data-grid", "body-row-height", 32px);

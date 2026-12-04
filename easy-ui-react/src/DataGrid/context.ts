@@ -22,6 +22,8 @@ type DataGridTableContextType = {
   hasSelection: boolean;
   hasExpansion: boolean;
   hasRowActions: boolean;
+  /** Whether any row's actions include a `custom` action. */
+  hasCustomRowActions: boolean;
   hasOnRowAction: boolean;
   isTopEdgeUnderScroll: boolean;
   isBottomEdgeUnderScroll: boolean;

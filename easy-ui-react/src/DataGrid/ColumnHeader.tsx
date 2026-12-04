@@ -55,6 +55,10 @@ export function ColumnHeader({ column, state }: ColumnHeaderProps) {
       column.index === state.collection.columnCount - 1 &&
       styles.lastWithActions,
     hasActionsAtEnd &&
+      table.hasCustomRowActions &&
+      column.index === state.collection.columnCount - 1 &&
+      styles.lastWithCustomActions,
+    hasActionsAtEnd &&
       column.index === state.collection.columnCount - 2 &&
       styles.secondToLastWithActions,
   );

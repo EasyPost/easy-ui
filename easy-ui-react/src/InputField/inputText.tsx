@@ -37,7 +37,7 @@ export function InputText(props: TextFieldTextProps) {
       )}
     >
       <Text
-        variant={size === "sm" ? "body2" : "body1"}
+        variant={size === "sm" ? "label2" : "body1"}
         color={alignment === "start" ? "neutral.600" : "neutral.400"}
       >
         {text}

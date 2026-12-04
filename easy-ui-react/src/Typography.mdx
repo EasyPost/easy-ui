@@ -9,6 +9,8 @@ import { Provider as EasyUIProvider } from "./Provider";
 
 Easy UI comes with a set of predefined styles for headings, paragraphs, and other text elements. You can use these styles to maintain consistency across your application.
 
+Line heights sit on a 4px grid. Body styles are for running copy. Label styles share their size but have a tighter line, for short UI text such as field, checkbox and navigation labels, so that a label that wraps still reads as one label.
+
 <EasyUIProvider>
 
 <div className="sb-unstyled">
@@ -39,6 +41,12 @@ Easy UI comes with a set of predefined styles for headings, paragraphs, and othe
 </Text>
 <Text as="div" variant="body2">
   Body 2
+</Text>
+<Text as="div" variant="label1">
+  Label 1
+</Text>
+<Text as="div" variant="label2">
+  Label 2
 </Text>
 <Text as="div" variant="caption">
   Caption

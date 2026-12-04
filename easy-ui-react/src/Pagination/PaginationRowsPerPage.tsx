@@ -75,7 +75,7 @@ export function PaginationRowsPerPage(props: PaginationRowsPerPageProps) {
     <div className={styles.RowsPerPage}>
       <Text
         id={labelId}
-        variant={size === "sm" ? "body2" : "body1"}
+        variant={size === "sm" ? "label2" : "body1"}
         color="neutral.800"
       >
         {label}
