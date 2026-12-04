@@ -37,6 +37,18 @@ Use the `variant` prop to change the color of the `<Badge />`.
 
 <Canvas of={BadgeStories.ColorVariants} />
 
+## Subtle
+
+Set `emphasis="subtle"` to render a `<Badge />` in the variant's light tone. When the badge has an icon or secondary label, the primary segment steps one shade darker so the two segments stay distinct.
+
+<Canvas of={BadgeStories.Subtle} />
+
+## Strong
+
+Set `emphasis="strong"` to render a `<Badge />` in the variant's darkest tone. When the badge has an icon or secondary label, the primary segment steps one shade lighter so the two segments stay distinct.
+
+<Canvas of={BadgeStories.Strong} />
+
 ## With Tooltip
 
 A `<Badge />` can be wrapped in a focusable element and trigger a `<Tooltip />`.

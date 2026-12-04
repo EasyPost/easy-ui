@@ -1,7 +1,7 @@
 @use "../styles/common" as *;
 
 .root {
-  @include font-style("small-button");
+  @include font-style("subtitle2");
   border-radius: design-token("shape.border_radius.lg");
   display: inline-flex;
   // Ensures the background colors do not bleed out of the border radius edges
@@ -34,10 +34,38 @@
   justify-content: center;
 }
 
-// Wrapper element around the text to normalize the hor and ver padding
-.text {
+// Wrapper elements around the text and icon to normalize the hor and ver
+// padding
+.text,
+.icon {
   display: inline-flex;
   padding: design-token("space.0.25") design-token("space.0.5");
+}
+
+// Subtle badges swap the solid primary segment for the variant's light tone
+.emphasisSubtle .primary {
+  background: component-token("badge", "secondary.color.background");
+  color: component-token("badge", "secondary.color.text");
+}
+
+// Subtle badges with two segments step the primary segment one shade darker
+// so the split between segments stays visible
+.emphasisSubtle.hasSecondary .primary {
+  background: component-token("badge", "subtle.primary.color.background");
+}
+
+// Strong badges render every segment in the variant's darkest tone
+.emphasisStrong .primary,
+.emphasisStrong .secondary {
+  background: component-token("badge", "strong.color.background");
+  color: component-token("badge", "strong.color.text");
+}
+
+// Strong badges with two segments step the primary segment one shade lighter
+// so the split between segments stays visible
+.emphasisStrong.hasSecondary .primary {
+  background: component-token("badge", "strong.primary.color.background");
+  color: component-token("badge", "strong.primary.color.text");
 }
 
 // prettier-ignore
@@ -45,7 +73,12 @@
   @include component-token("badge", "primary.color.background", design-token("color.primary.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.primary.100"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.primary.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.primary.200"));
+  @include component-token("badge", "strong.color.background", design-token("color.primary.700"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.primary.600"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
 // prettier-ignore
@@ -53,7 +86,12 @@
   @include component-token("badge", "primary.color.background", design-token("color.secondary.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.secondary.100"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.secondary.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.secondary.200"));
+  @include component-token("badge", "strong.color.background", design-token("color.secondary.700"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.secondary.600"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
 // prettier-ignore
@@ -61,7 +99,12 @@
   @include component-token("badge", "primary.color.background", design-token("color.neutral.800"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
+  @include component-token("badge", "strong.color.background", design-token("color.neutral.900"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.neutral.800"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
 // prettier-ignore
@@ -69,7 +112,12 @@
   @include component-token("badge", "primary.color.background", design-token("color.neutral.100"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.900"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
+  @include component-token("badge", "strong.color.background", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.neutral.100"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.900"));
 }
 
 // prettier-ignore
@@ -77,23 +125,43 @@
   @include component-token("badge", "primary.color.background", design-token("color.neutral.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.neutral.050"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.neutral.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.neutral.100"));
+  @include component-token("badge", "strong.color.background", design-token("color.neutral.700"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.neutral.600"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
+// Known accessibility issue: white text on positive.600 is 2.91:1, below
+// WCAG AA (4.5:1). Kept as-is for now to avoid changing the color of existing
+// success badges. Candidate fix: positive.700 with white text (5.85:1, APCA Lc
+// 84), which is also the Figma spec's dark green. The new subtle and strong
+// emphasis levels already meet AA.
 // prettier-ignore
 .variantSuccess {
   @include component-token("badge", "primary.color.background", design-token("color.positive.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.positive.100"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.positive.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.positive.200"));
+  @include component-token("badge", "strong.color.background", design-token("color.positive.800"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.positive.700"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
 // prettier-ignore
 .variantWarning {
   @include component-token("badge", "primary.color.background", design-token("color.warning.500"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.900"));
-  @include component-token("badge", "secondary.color.background", design-token("color.warning.300"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.background", design-token("color.warning.100"));
+  @include component-token("badge", "secondary.color.text", design-token("color.warning.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.warning.200"));
+  @include component-token("badge", "strong.color.background", design-token("color.warning.900"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.warning.800"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
 
 // prettier-ignore
@@ -101,5 +169,10 @@
   @include component-token("badge", "primary.color.background", design-token("color.negative.600"));
   @include component-token("badge", "primary.color.text", design-token("color.neutral.000"));
   @include component-token("badge", "secondary.color.background", design-token("color.negative.100"));
-  @include component-token("badge", "secondary.color.text", design-token("color.primary.800"));
+  @include component-token("badge", "secondary.color.text", design-token("color.negative.900"));
+  @include component-token("badge", "subtle.primary.color.background", design-token("color.negative.200"));
+  @include component-token("badge", "strong.color.background", design-token("color.negative.700"));
+  @include component-token("badge", "strong.color.text", design-token("color.neutral.000"));
+  @include component-token("badge", "strong.primary.color.background", design-token("color.negative.600"));
+  @include component-token("badge", "strong.primary.color.text", design-token("color.neutral.000"));
 }
