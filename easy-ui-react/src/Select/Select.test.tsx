@@ -89,7 +89,7 @@ describe("<Select />", () => {
     ).toHaveAttribute("class", expect.stringContaining("body1"));
     expect(
       within(screen.getByRole("listbox")).getByText("Details"),
-    ).toHaveAttribute("class", expect.stringContaining("body2"));
+    ).toHaveAttribute("class", expect.stringContaining("label2"));
   });
 
   it("should size its menu to a small field", () => {
@@ -106,7 +106,7 @@ describe("<Select />", () => {
     expect(getMenuItemHeight(screen.getByRole("listbox"))).toBe("1.75rem");
     expect(
       within(screen.getByRole("listbox")).getByText("Option 1"),
-    ).toHaveAttribute("class", expect.stringContaining("body2"));
+    ).toHaveAttribute("class", expect.stringContaining("label2"));
     expect(
       within(screen.getByRole("listbox")).getByText("Details"),
     ).toHaveAttribute("class", expect.stringContaining("caption2"));

@@ -53,8 +53,8 @@ export function getItemHeight(density: MenuDensity = "default") {
 /** Text variants for an option's label and description at a density. */
 export function getMenuTextVariants(density: MenuDensity) {
   return density === "compact"
-    ? ({ label: "body2", description: "caption2" } as const)
-    : ({ label: "body1", description: "body2" } as const);
+    ? ({ label: "label2", description: "caption2" } as const)
+    : ({ label: "body1", description: "label2" } as const);
 }
 
 export function getMenuPopoverMaxHeight({
@@ -70,7 +70,7 @@ export function getMenuPopoverMaxHeight({
 }
 
 // Line height of the label's text variant, `font.line_height.2` for body1 and
-// `font.line_height.1` for body2.
+// `font.line_height.1` for label2.
 const LABEL_LINE_HEIGHT: Record<MenuDensity, number> = {
   default: 24,
   compact: 16,

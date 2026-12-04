@@ -208,8 +208,8 @@ describe("<ComboBox />", () => {
   });
 
   it.each([
-    ["md", "2.25rem", "body1", "body2"],
-    ["sm", "1.75rem", "body2", "caption2"],
+    ["md", "2.25rem", "body1", "label2"],
+    ["sm", "1.75rem", "label2", "caption2"],
   ] as const)(
     "should size its menu to a %s field",
     async (size, itemHeight, labelVariant, descriptionVariant) => {
