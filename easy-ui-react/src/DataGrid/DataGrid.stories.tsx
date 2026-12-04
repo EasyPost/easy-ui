@@ -1,4 +1,5 @@
 import CheckCircleIcon from "@easypost/easy-ui-icons/CheckCircle";
+import AddIcon from "@easypost/easy-ui-icons/Add";
 import ErrorIcon from "@easypost/easy-ui-icons/Error";
 import tokens from "@easypost/easy-ui-tokens/js/tokens";
 import { action } from "storybook/actions";
@@ -10,6 +11,8 @@ import { Box } from "../Box";
 import { Card } from "../Card";
 import { HorizontalStack } from "../HorizontalStack";
 import { Icon } from "../Icon";
+import { Button } from "../Button";
+import { IconButton } from "../IconButton";
 import { Menu } from "../Menu";
 import { Spinner } from "../Spinner";
 import { Text } from "../Text";
@@ -18,7 +21,7 @@ import {
   createNaiveSortingFunction,
 } from "../utilities/storybook";
 import { DataGrid } from "./DataGrid";
-import { DataGridProps } from "./types";
+import { DataGridProps, RowAction } from "./types";
 
 type Story = StoryObj<typeof DataGrid>;
 
@@ -124,6 +127,28 @@ const manyWideRows = Array.from({ length: 60 }, (_, i) => {
 // What's stuck above a page-scrolling data grid in its stories
 const PAGE_TOP_BAR_HEIGHT = 56;
 const PAGE_TOOLBAR_HEIGHT = 56;
+
+// A primary action and a kebab menu per row, so the page-scrolling stories have
+// a frozen column on each side
+const pageRowActions: RowAction[] = [
+  {
+    type: "custom",
+    render: () => (
+      <Button size="sm" onPress={action("Buy Label pressed!")}>
+        Buy Label
+      </Button>
+    ),
+  },
+  {
+    type: "menu",
+    renderMenuOverlay: () => (
+      <Menu.Overlay onAction={action("Menu item clicked!")}>
+        <Menu.Item>Edit</Menu.Item>
+        <Menu.Item>Duplicate</Menu.Item>
+      </Menu.Overlay>
+    ),
+  },
+];
 
 const Template = (args: Partial<DataGridProps>) => {
   return (
@@ -516,6 +541,8 @@ export const PageScroll: Story = {
     columns: wideColumns,
     rows: manyWideRows,
     selectionMode: "multiple",
+    rowActions: () => pageRowActions,
+    renderRowActionsHeader: () => <CustomizeColumnsButton />,
   },
   parameters: {
     controls: {
@@ -536,6 +563,8 @@ export const PageScrollInCard: Story = {
     stickyTop: `${PAGE_TOP_BAR_HEIGHT + PAGE_TOOLBAR_HEIGHT}px`,
     columns: wideColumns,
     rows: manyWideRows,
+    rowActions: () => pageRowActions,
+    renderRowActionsHeader: () => <CustomizeColumnsButton />,
   },
   parameters: {
     controls: {
@@ -572,6 +601,20 @@ function PageScrollInCardTemplate(args: Partial<DataGridProps>) {
         <WithFooterTemplate {...args} />
       </Card>
     </PageScrollLayout>
+  );
+}
+
+/** Sits in the row actions column's header, for choosing which columns show */
+function CustomizeColumnsButton() {
+  return (
+    <IconButton
+      icon={AddIcon}
+      accessibilityLabel="Customize columns"
+      variant="ghost"
+      color="inverse"
+      size="xs"
+      onPress={action("Customize columns pressed!")}
+    />
   );
 }
 

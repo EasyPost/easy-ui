@@ -20,6 +20,12 @@ export const SCROLL_TIMELINE_QUERY =
 /** Custom property the scroll fallback writes the headers' offset to. */
 export const PAGE_OFFSET_PROPERTY = "--ezui-c-data-grid-page-offset";
 
+/** Marks the grid while its column headers are stuck. */
+export const HEADER_STUCK_ATTRIBUTE = "data-ezui-data-grid-header-stuck";
+
+/** Marks the grid while its footer is stuck. */
+export const FOOTER_STUCK_ATTRIBUTE = "data-ezui-data-grid-footer-stuck";
+
 export function supportsScrollTimeline() {
   return (
     typeof CSS !== "undefined" &&
@@ -91,8 +97,10 @@ type UsePageScrollOptions = {
  * property that those styles read instead.
  *
  * Either way, this measures the headers' travel and the sticky top in pixels,
- * and reports whether the headers and the footer are stuck so they can cast
- * their shadows.
+ * and marks the grid with whether the headers and the footer are stuck, for
+ * their shadows. Those marks are attributes rather than state: they change
+ * mid-scroll, and re-rendering every row and cell then is what makes the
+ * scroll stutter.
  */
 export function usePageScroll({
   isEnabled,
@@ -104,9 +112,8 @@ export function usePageScroll({
   stickyTop,
 }: UsePageScrollOptions) {
   const [travel, setTravel] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const [stickyTopPx, setStickyTopPx] = useState(0);
-  const [isHeaderStuck, setIsHeaderStuck] = useState(false);
-  const [isFooterStuck, setIsFooterStuck] = useState(false);
 
   const measure = useCallback(() => {
     if (!isEnabled) {
@@ -119,9 +126,10 @@ export function usePageScroll({
       const header = table.querySelector<HTMLElement>(
         "[data-ezui-data-grid-column-header]",
       );
-      const headerHeight = header ? header.getBoundingClientRect().height : 0;
+      const height = header ? header.getBoundingClientRect().height : 0;
       const tableHeight = table.getBoundingClientRect().height;
-      setTravel(Math.max(Math.round(tableHeight - headerHeight), 0));
+      setHeaderHeight(height);
+      setTravel(Math.max(Math.round(tableHeight - height), 0));
     }
     const probe = stickyTopProbeRef.current;
     if (probe) {
@@ -155,12 +163,14 @@ export function usePageScroll({
           const bounds = entry.rootBounds;
           if (entry.target === top) {
             const stickLine = bounds ? bounds.top : stickyTopPx;
-            setIsHeaderStuck(
+            grid.toggleAttribute(
+              HEADER_STUCK_ATTRIBUTE,
               !entry.isIntersecting && entry.boundingClientRect.top < stickLine,
             );
           } else {
             const scrollerBottom = bounds ? bounds.bottom : window.innerHeight;
-            setIsFooterStuck(
+            grid.toggleAttribute(
+              FOOTER_STUCK_ATTRIBUTE,
               !entry.isIntersecting &&
                 entry.boundingClientRect.top >= scrollerBottom,
             );
@@ -176,6 +186,8 @@ export function usePageScroll({
     observer.observe(bottom);
     return () => {
       observer.disconnect();
+      grid.removeAttribute(HEADER_STUCK_ATTRIBUTE);
+      grid.removeAttribute(FOOTER_STUCK_ATTRIBUTE);
     };
   }, [isEnabled, gridRef, topSentinelRef, bottomSentinelRef, stickyTopPx]);
 
@@ -219,8 +231,13 @@ export function usePageScroll({
     ? ({
         ...getComponentToken("data-grid", "sticky-top", stickyTop),
         ...getComponentToken("data-grid", "page-travel", `${travel}px`),
+        ...getComponentToken(
+          "data-grid",
+          "page-header-height",
+          `${headerHeight}px`,
+        ),
       } as CSSProperties)
     : undefined;
 
-  return { style, isHeaderStuck, isFooterStuck };
+  return { style };
 }

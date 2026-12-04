@@ -57,6 +57,10 @@ export function Cell({ cell, state }: CellProps) {
       cell.index === state.collection.columnCount - 1 &&
       styles.lastWithActions,
     hasActionsAtEnd &&
+      table.hasCustomRowActions &&
+      cell.index === state.collection.columnCount - 1 &&
+      styles.lastWithCustomActions,
+    hasActionsAtEnd &&
       cell.index === state.collection.columnCount - 2 &&
       styles.secondToLastWithActions,
     row.index === 0 && styles.firstRow,

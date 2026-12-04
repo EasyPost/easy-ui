@@ -40,6 +40,26 @@ export type ActionRowAction = {
   onAction: () => void;
 };
 
+/**
+ * Content of your own in the row actions column, such as a row's primary
+ * action as a labelled `<Button size="sm" />`.
+ *
+ * @remarks
+ * The data grid lays it out alongside the other actions: in the order given,
+ * with the same gap, centered in the row. Put it before a `menu` action to keep
+ * the kebab at the end of the row. Any row having one pads the column to match
+ * the frozen column at the start of the grid.
+ *
+ * Render Easy UI controls, or others built on React Aria, so that pressing them
+ * doesn't also trigger `onRowAction`. Keep the content within the row's height.
+ */
+export type CustomRowAction = {
+  type: "custom";
+
+  /** Renders the action's content. */
+  render: () => ReactNode;
+};
+
 export type ColumnKey<C extends Column = Column> = C["key"];
 export type RowKey<R extends Row = Row> = R["key"];
 
@@ -50,7 +70,7 @@ export type KeyedSortDescriptor<K extends Key = Key> = Omit<
   column: K;
 };
 
-export type RowAction = MenuRowAction | ActionRowAction;
+export type RowAction = MenuRowAction | ActionRowAction | CustomRowAction;
 
 /**
  * How a data grid scrolls through its rows.
@@ -207,6 +227,31 @@ export type DataGridProps<
      * @default "No Data"
      */
     renderEmptyState?: () => ReactNode;
+
+    /**
+     * Renders content into the header of the row actions column, such as an
+     * icon button that customizes the columns.
+     *
+     * @remarks
+     * The row actions column only exists when `rowActions` is set, so this
+     * only shows with it. The content is aligned to the end of the column, and
+     * it's frozen to the grid's end edge along with the rest of the column.
+     * The column header keeps "Row actions" as its accessible name, so give an
+     * icon button its own `accessibilityLabel`.
+     *
+     * @example
+     * renderRowActionsHeader={() => (
+     *   <IconButton
+     *     icon={AddIcon}
+     *     accessibilityLabel="Customize columns"
+     *     variant="ghost"
+     *     color="inverse"
+     *     size="xs"
+     *     onPress={openColumnSettings}
+     *   />
+     * )}
+     */
+    renderRowActionsHeader?: () => ReactNode;
 
     /**
      * Renders a footer that sticks to the bottom of the data grid.

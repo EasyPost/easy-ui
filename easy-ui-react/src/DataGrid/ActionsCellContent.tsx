@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { Fragment, useCallback, useState } from "react";
 import { Icon } from "../Icon";
 import { Menu } from "../Menu";
 import { Text } from "../Text";
@@ -24,6 +24,9 @@ export function ActionsCellContent({ rowActions }: ActionsCellContentProps) {
         rowAction.type === "menu" ? (
           // eslint-disable-next-line @eslint-react/no-array-index-key -- row actions have no unique id
           <MenuRowAction key={i} rowAction={rowAction} />
+        ) : rowAction.type === "custom" ? (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- row actions have no unique id
+          <Fragment key={i}>{rowAction.render()}</Fragment>
         ) : (
           // eslint-disable-next-line @eslint-react/no-array-index-key -- row actions have no unique id
           <ActionRowAction key={i} rowAction={rowAction} />

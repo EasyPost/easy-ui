@@ -76,8 +76,17 @@
 .lastWithActions {
   padding-left: design-token("space.0.5");
   padding-right: design-token("space.2");
+  text-align: end;
   right: component-token("data-grid", "sticky-right-offset");
   z-index: component-token("data-grid", "column-stuck-z-index");
+}
+
+// Matches the cells beneath it when the column holds a labelled button, so the
+// header's content centers over the whole column
+.lastWithCustomActions {
+  padding-left: design-token("space.2");
+  padding-right: design-token("space.2");
+  right: 0;
 }
 
 .secondToLastWithActions {
