@@ -93,17 +93,18 @@ export default {
     transforms: {
       "ezui/unit/em": createEmLikeTransform("em"),
       "ezui/unit/rem": createEmLikeTransform("rem"),
-      "ezui/font/parenthesis": {
+      // A comma outside parentheses separates entries in a Sass map, so
+      // list values—font stacks, layered shadows—are wrapped to stay whole.
+      // Commas inside `rgba(...)` and the like don't count.
+      "ezui/value/parenthesize-list": {
         type: "value",
         filter(token) {
           return (
-            token.name.includes("font") &&
-            token.name.includes("family") &&
-            token.original.value.includes(",")
+            typeof token.value === "string" && hasTopLevelComma(token.value)
           );
         },
         transform(token) {
-          return `(${token.original.value})`;
+          return `(${token.value})`;
         },
       },
       "ezui/name/cti": {
@@ -125,7 +126,7 @@ export default {
         "color/css",
         "ezui/unit/rem",
         "ezui/unit/em",
-        "ezui/font/parenthesis",
+        "ezui/value/parenthesize-list",
       ],
       "ezui-css": [
         "attribute/cti",
@@ -157,6 +158,16 @@ function createEmLikeTransform(unit) {
       return `${valueAsRem}${unit}`;
     },
   };
+}
+
+function hasTopLevelComma(value) {
+  let depth = 0;
+  for (const char of value) {
+    if (char === "(") depth++;
+    else if (char === ")") depth--;
+    else if (char === "," && depth === 0) return true;
+  }
+  return false;
 }
 
 function wrapString(str) {

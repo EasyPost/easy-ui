@@ -67,7 +67,10 @@
 .swatch {
   width: design-token("space.3");
   height: design-token("space.3");
-  box-shadow: inset #{design-token("shadow.level.1")};
+  // An inner edge so light colors don't melt into the field. Not a
+  // `shadow.level` token: those are outer, multi-layer shadows, and `inset`
+  // would only reach the first layer.
+  box-shadow: inset 0px 0px 0px 1px rgba(0, 8, 36, 0.1);
   border-radius: design-token("shape.border_radius.sm");
 }
 

@@ -17,14 +17,11 @@
     "color",
     design-token("color.primary.900")
   );
-  // Level 1 elevation (shadow.level.1) expressed for `filter: drop-shadow()`,
-  // which takes no spread and treats blur as a standard deviation (half of the
-  // box-shadow blur). drop-shadow is used so the caret is shadowed too.
-  @include component-token(
-    "tooltip",
-    "shadow",
-    0 1px 4px hsla(226, 28%, 39%, 0.25)
-  );
+  // The ambient layer of `shadow.overlay` expressed for `filter:
+  // drop-shadow()`, which takes no spread and treats blur as a standard
+  // deviation (half of the box-shadow blur). drop-shadow is used so the caret
+  // is shadowed too.
+  @include component-token("tooltip", "shadow", 0 4px 5px rgba(0, 8, 36, 0.12));
   @include component-token("tooltip", "max-width", 232px);
 
   background: component-token("tooltip", "background");
