@@ -6,7 +6,10 @@ import { AsyncListData, useAsyncList, useListData } from "react-stately";
 import { Icon } from "../Icon";
 import { mapIconSize } from "../InputField/utilities";
 import { MenuOverlayProps } from "../Menu/MenuOverlay";
-import { DEFAULT_MAX_ITEMS_UNTIL_SCROLL } from "../Menu/utilities";
+import {
+  DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
+  getMenuDensity,
+} from "../Menu/utilities";
 import { PillGroup, PillProps, PillBackground } from "../PillGroup";
 import { IconSymbol } from "../types";
 import { classNames, variationName } from "../utilities/css";
@@ -314,6 +317,7 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
             maxItemsUntilScroll={maxItemsUntilScroll}
             isLoading={isLoading}
             width={rootWidth}
+            density={getMenuDensity(size)}
           >
             {children}
           </MultiSelectDropdown>

@@ -20,23 +20,16 @@
 }
 
 .sectionTitle {
-  display: inline-flex;
-  align-items: center;
-  min-height: design-token("space.4");
-  padding: 0 component-token("menu", "padding.x");
+  @include Menu.sectionTitle;
 }
 
-.itemContent,
-.separator {
+.itemContent {
   @include Menu.itemContent;
+  @include Menu.itemContentColor;
 }
 
 .item {
   text-decoration: none;
-}
-
-.itemContent {
-  @include Menu.itemContentColor;
 }
 
 .menu,
@@ -56,6 +49,6 @@
   @include Menu.itemDataDisabled;
 }
 
-.separator::after {
+.separator {
   @include Menu.separator;
 }

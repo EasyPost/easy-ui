@@ -8,6 +8,7 @@ import { SelectOption } from "./SelectOption";
 import { SelectSection } from "./SelectSection";
 import { SelectOverlay } from "./SelectOverlay";
 import { useTriggerWidth } from "../Menu/useTriggerWidth";
+import { MenuDensityContext, getMenuDensity } from "../Menu/utilities";
 import { logWarningForMissingAriaLabel } from "../InputField/utilities";
 
 export type BaseSelectProps<T, K extends Key = Key> = {
@@ -165,7 +166,9 @@ export function Select<T extends object, K extends Key>(
         helperTextProps={helperTextProps}
         errorTextProps={errorTextProps}
       />
-      <SelectOverlay />
+      <MenuDensityContext.Provider value={getMenuDensity(size)}>
+        <SelectOverlay />
+      </MenuDensityContext.Provider>
     </InternalSelectContext.Provider>
   );
 }

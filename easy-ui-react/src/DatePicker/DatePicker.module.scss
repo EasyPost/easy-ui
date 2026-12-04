@@ -76,7 +76,9 @@
 .dialog {
   background: design-token("color.neutral.000");
   border-radius: design-token("shape.border_radius.lg");
-  box-shadow: design-token("shadow.modal");
+  // Anchored to its field like a menu, so it shares the menu's elevation
+  // rather than a modal's.
+  box-shadow: design-token("shadow.overlay");
   pointer-events: auto;
   outline: none;
   position: relative;

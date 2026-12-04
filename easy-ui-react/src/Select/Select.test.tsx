@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import React from "react";
 import { vi } from "vitest";
@@ -70,6 +70,46 @@ describe("<Select />", () => {
   it("should support displaying an uncontrolled default option", () => {
     render(getSelect({ selectProps: { defaultSelectedKey: "3" } }));
     expect(screen.getAllByText("Option 3")[0]).toBeInTheDocument();
+  });
+
+  it("should size its menu to a default field", () => {
+    render(
+      getSelect({
+        selectProps: { defaultOpen: true },
+        options: [
+          <Select.Option key="1" description="Details">
+            Option 1
+          </Select.Option>,
+        ],
+      }),
+    );
+    expect(getMenuItemHeight(screen.getByRole("listbox"))).toBe("2.25rem");
+    expect(
+      within(screen.getByRole("listbox")).getByText("Option 1"),
+    ).toHaveAttribute("class", expect.stringContaining("body1"));
+    expect(
+      within(screen.getByRole("listbox")).getByText("Details"),
+    ).toHaveAttribute("class", expect.stringContaining("label2"));
+  });
+
+  it("should size its menu to a small field", () => {
+    render(
+      getSelect({
+        selectProps: { defaultOpen: true, size: "sm" },
+        options: [
+          <Select.Option key="1" description="Details">
+            Option 1
+          </Select.Option>,
+        ],
+      }),
+    );
+    expect(getMenuItemHeight(screen.getByRole("listbox"))).toBe("1.75rem");
+    expect(
+      within(screen.getByRole("listbox")).getByText("Option 1"),
+    ).toHaveAttribute("class", expect.stringContaining("label2"));
+    expect(
+      within(screen.getByRole("listbox")).getByText("Details"),
+    ).toHaveAttribute("class", expect.stringContaining("caption2"));
   });
 
   it("should show with defaultOpen", async () => {
@@ -168,6 +208,17 @@ describe("<Select />", () => {
     expect(screen.getByText("First description")).toBeInTheDocument();
   });
 });
+
+/** The menu row height set on the nearest surface above `el`. */
+function getMenuItemHeight(el: HTMLElement) {
+  let node: HTMLElement | null = el;
+  while (node) {
+    const value = node.style.getPropertyValue("--ezui-c-menu-item-height");
+    if (value) return value;
+    node = node.parentElement;
+  }
+  return null;
+}
 
 function getSelect({
   selectProps = {},

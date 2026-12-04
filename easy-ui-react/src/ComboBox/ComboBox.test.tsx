@@ -207,6 +207,32 @@ describe("<ComboBox />", () => {
     );
   });
 
+  it.each([
+    ["md", "2.25rem", "body1", "label2"],
+    ["sm", "1.75rem", "label2", "caption2"],
+  ] as const)(
+    "should size its menu to a %s field",
+    async (size, itemHeight, labelVariant, descriptionVariant) => {
+      const { user } = render(
+        <ComboBox label="Rate adjustment" size={size}>
+          <ComboBox.Option id="standard" description="Added to all shipments">
+            Standard
+          </ComboBox.Option>
+        </ComboBox>,
+      );
+      await user.type(screen.getByRole("combobox"), "s");
+      expect(getMenuItemHeight(screen.getByRole("listbox"))).toBe(itemHeight);
+      expect(screen.getByText("Standard")).toHaveAttribute(
+        "class",
+        expect.stringContaining(labelVariant),
+      );
+      expect(screen.getByText("Added to all shipments")).toHaveAttribute(
+        "class",
+        expect.stringContaining(descriptionVariant),
+      );
+    },
+  );
+
   it("should group options into sections", async () => {
     const { user } = render(
       <ComboBox label="Fruit">
@@ -381,6 +407,17 @@ describe("<ComboBox />", () => {
     expect(screen.getByTestId("street")).toContainElement(input);
   });
 });
+
+/** The menu row height set on the nearest surface above `el`. */
+function getMenuItemHeight(el: HTMLElement) {
+  let node: HTMLElement | null = el;
+  while (node) {
+    const value = node.style.getPropertyValue("--ezui-c-menu-item-height");
+    if (value) return value;
+    node = node.parentElement;
+  }
+  return null;
+}
 
 function getComboBox(props: Partial<ComboBoxProps<Fruit>> = {}) {
   return (

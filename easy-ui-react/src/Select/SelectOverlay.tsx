@@ -13,8 +13,8 @@ import {
   getUnmergedPopoverStyles,
   DEFAULT_PLACEMENT,
   DEFAULT_WIDTH,
-  ITEM_HEIGHT,
-  Y_PADDING_INSIDE_OVERLAY,
+  getMenuPopoverMaxHeight,
+  useMenuDensity,
   OVERLAY_OFFSET,
   OVERLAY_PADDING_FROM_CONTAINER,
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
@@ -35,16 +35,17 @@ function SelectOverlayContent() {
   const { selectState, triggerRef, listBoxPropsFromSelect, triggerWidth } =
     useInternalSelectContext();
 
+  const density = useMenuDensity();
   const popoverRef = React.useRef(null);
   const listBoxRef = React.useRef(null);
 
   const { popoverProps, underlayProps } = usePopover(
     {
       containerPadding: OVERLAY_PADDING_FROM_CONTAINER,
-      maxHeight:
-        ITEM_HEIGHT * DEFAULT_MAX_ITEMS_UNTIL_SCROLL +
-        Y_PADDING_INSIDE_OVERLAY * 2 +
-        2,
+      maxHeight: getMenuPopoverMaxHeight({
+        maxItemsUntilScroll: DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
+        density,
+      }),
       offset: OVERLAY_OFFSET,
       placement: DEFAULT_PLACEMENT,
       popoverRef,
@@ -64,7 +65,7 @@ function SelectOverlayContent() {
 
   const style = {
     ...popoverProps.style,
-    ...getUnmergedPopoverStyles(DEFAULT_WIDTH, triggerWidth),
+    ...getUnmergedPopoverStyles(DEFAULT_WIDTH, triggerWidth, density),
   } as React.CSSProperties;
 
   return (

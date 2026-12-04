@@ -298,12 +298,13 @@ describe("<Popover />", () => {
     // The surface `Menu`, `Select`, and `MultiSelect` share.
     expect(getContainer()).toHaveCustomProperties({
       "--ezui-c-box-background-xs": "var(--ezui-color-neutral-000)",
-      "--ezui-c-box-border-color": "var(--ezui-color-neutral-300)",
-      "--ezui-c-box-border-top-width": "var(--ezui-shape-border-width-1)",
       "--ezui-c-box-border-top-left-radius-xs":
-        "var(--ezui-shape-border-radius-md)",
+        "var(--ezui-shape-border-radius-lg)",
       "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-2)",
     });
+    expect(
+      getContainer().style.getPropertyValue("--ezui-c-box-border-color"),
+    ).toBe("");
   });
 
   it("should support overriding the container with box style props", () => {

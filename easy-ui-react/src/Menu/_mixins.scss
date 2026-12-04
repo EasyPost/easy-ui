@@ -4,7 +4,7 @@
   @include component-token(
     "menu",
     "border_radius",
-    design-token("shape.border_radius.md")
+    design-token("shape.border_radius.lg")
   );
   @include component-token(
     "menu",
@@ -14,7 +14,7 @@
   @include component-token(
     "menu",
     "color.text",
-    design-token("color.primary.800")
+    design-token("color.primary.900")
   );
   @include component-token(
     "menu",
@@ -24,23 +24,28 @@
   @include component-token(
     "menu",
     "color.background.hovered",
-    design-token("color.neutral.050")
+    design-token("color.neutral.025")
   );
   @include component-token("menu", "shadow", design-token("shadow.overlay"));
-  @include component-token("menu", "padding.x", design-token("space.2"));
+  @include component-token("menu", "padding.x", design-token("space.1.5"));
   @include component-token(
     "menu",
-    "color.border",
-    design-token("color.neutral.300")
+    "color.separator",
+    design-token("color.neutral.100")
+  );
+  @include component-token(
+    "menu",
+    "separator.spacing",
+    design-token("space.1")
   );
 }
 
+// The floating surface. The shadow alone sets it apart from the page—
+// `shadow.overlay` carries a faint edge of its own—so it has no border.
 @mixin root {
   @include tokens;
 
   background: component-token("menu", "color.background");
-  border: design-token("shape.border_width.1") solid
-    component-token("menu", "color.border");
   border-radius: component-token("menu", "border_radius");
   box-shadow: component-token("menu", "shadow");
   display: flex;
@@ -48,6 +53,15 @@
   min-width: component-token("menu", "min-width");
 
   @include responsive-prop("menu", "width", width);
+
+  // Opened by pointer, React Aria focuses the list itself rather than an
+  // item, and OverlayScrollbars hands that focus on to its viewport—which
+  // the browser then rings in its default blue. The focused item's highlight
+  // is the indicator here, so the list carries no ring of its own, the same
+  // as the `outline: none` the list element gets.
+  [data-overlayscrollbars-viewport]:focus-visible {
+    outline: none;
+  }
 }
 
 @mixin menu {
@@ -69,6 +83,19 @@
   padding: 0 component-token("menu", "padding.x");
 }
 
+// An option that can carry a description. With a label alone it's a row's
+// height; a description grows it, keeping the label where it sat.
+@mixin itemContentWithDescription {
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: component-token("menu", "item_height");
+  padding-top: component-token("menu", "item.padding.y");
+  padding-bottom: component-token("menu", "item.padding.y");
+}
+
 @mixin itemContentColor {
   color: component-token("menu", "color.text");
 }
@@ -80,13 +107,31 @@
 @mixin itemDataDisabled {
   color: component-token("menu", "color.text.disabled");
   cursor: default;
-  font-style: italic;
 }
 
+// A 1px line inset to the item text, with room above and below. Applied to
+// a separator row; its line is the row's `::after`.
 @mixin separator {
+  padding: component-token("menu", "separator.spacing")
+    component-token("menu", "padding.x");
+
+  &::after {
+    @include separatorLine;
+  }
+}
+
+@mixin separatorLine {
   content: "";
+  display: block;
   height: 0;
-  border: 0 solid component-token("menu", "color.border");
-  border-top-width: 0.5px;
-  border-bottom-width: 0.5px;
+  border-top: design-token("shape.border_width.1") solid
+    component-token("menu", "color.separator");
+}
+
+// Labels a group of items. Smaller and quieter than the items, so it names
+// the group without competing with it.
+@mixin sectionTitle {
+  display: flex;
+  align-items: center;
+  padding: design-token("space.0.5") component-token("menu", "padding.x");
 }

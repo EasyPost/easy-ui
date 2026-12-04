@@ -112,34 +112,25 @@
 .optionContent {
   @include Menu.itemContent;
   @include Menu.itemContentColor;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-  width: 100%;
-  height: auto;
-  padding-top: design-token("space.1");
-  padding-bottom: design-token("space.1");
+  @include Menu.itemContentWithDescription;
 }
 
 .optionDescription {
+  display: flex;
   width: 100%;
-  line-height: 1.2;
   white-space: nowrap;
 }
 
-// Matches `Select.Section`'s separator: a line centered in an item-height row.
+// Matches `Select.Section`'s separator.
 .section + .section::before {
-  @include Menu.separator;
-  display: block;
-  margin: calc(#{component-token("menu", "item_height")} / 2 - 0.5px)
+  @include Menu.separatorLine;
+  margin: component-token("menu", "separator.spacing")
     component-token("menu", "padding.x");
 }
 
 .footer {
   flex: 0 0 auto;
   border-top: design-token("shape.border_width.1") solid
-    component-token("menu", "color.border");
+    component-token("menu", "color.separator");
   padding: design-token("space.1") component-token("menu", "padding.x");
 }
