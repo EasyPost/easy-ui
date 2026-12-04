@@ -302,7 +302,7 @@ describe("<Popover />", () => {
       "--ezui-c-box-border-top-width": "var(--ezui-shape-border-width-1)",
       "--ezui-c-box-border-top-left-radius-xs":
         "var(--ezui-shape-border-radius-md)",
-      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-1)",
+      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-2)",
     });
   });
 
@@ -324,7 +324,7 @@ describe("<Popover />", () => {
         "var(--ezui-shape-border-radius-xl)",
       "--ezui-c-box-padding-top-xs": "var(--ezui-space-2)",
       // Untouched defaults survive an override of their neighbors.
-      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-1)",
+      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-2)",
     });
   });
 

@@ -7,28 +7,28 @@
       "value": "0px 0px 0px 3px rgba(1, 70, 130, 0.25)"
     },
     "overlay": {
-      "value": "0px 4px 8px rgba(141, 158, 193, 0.25)"
+      "value": "0px 0px 0px 1px rgba(0, 8, 36, 0.04), 0px 2px 4px -1px rgba(0, 8, 36, 0.06), 0px 8px 20px -4px rgba(0, 8, 36, 0.14)"
     },
     "overlay_subdued": {
-      "value": "1px 1px 4px rgba(141, 158, 193, 0.5)"
+      "value": "0px 1px 2px 0px rgba(0, 8, 36, 0.06), 0px 2px 8px -2px rgba(0, 8, 36, 0.1)"
     },
     "modal": {
-      "value": "0px 8px 16px 0px hsla(220, 23%, 28%, 0.5)"
+      "value": "0px 0px 0px 1px rgba(0, 8, 36, 0.04), 0px 8px 16px -4px rgba(0, 8, 36, 0.1), 0px 24px 56px -12px rgba(0, 8, 36, 0.3)"
     },
     "stuck-from-top": {
-      "value": "0px 4px 4px 0px hsla(221, 30%, 74%, 0.25)"
+      "value": "0px 1px 2px 0px rgba(0, 8, 36, 0.04), 0px 4px 8px -2px rgba(0, 8, 36, 0.08)"
     },
     "stuck-from-bottom": {
-      "value": "0px -4px 4px 0px hsla(221, 30%, 74%, 0.25)"
+      "value": "0px -1px 2px 0px rgba(0, 8, 36, 0.04), 0px -4px 8px -2px rgba(0, 8, 36, 0.08)"
     },
     "level.1": {
-      "value": "0px 1px 8px 0px hsla(226, 28%, 39%, 0.25)"
+      "value": "0px 1px 2px 0px rgba(0, 8, 36, 0.06), 0px 1px 4px 0px rgba(0, 8, 36, 0.08)"
     },
     "level.2": {
-      "value": "0px 1px 10px 0px hsla(226, 28%, 39%, 0.4)"
+      "value": "0px 0px 0px 1px rgba(0, 8, 36, 0.04), 0px 2px 4px -1px rgba(0, 8, 36, 0.06), 0px 8px 20px -4px rgba(0, 8, 36, 0.14)"
     },
     "level.3": {
-      "value": "0px 1px 12px 0px hsla(226, 28%, 39%, 0.6)"
+      "value": "0px 0px 0px 1px rgba(0, 8, 36, 0.04), 0px 4px 8px -2px rgba(0, 8, 36, 0.08), 0px 16px 36px -8px rgba(0, 8, 36, 0.2)"
     }
   }
 }

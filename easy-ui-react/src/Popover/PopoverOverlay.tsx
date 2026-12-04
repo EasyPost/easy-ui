@@ -155,15 +155,14 @@ export function PopoverOverlay(props: PopoverOverlayProps) {
         // Keeps a scrolled body from painting over the rounded corners.
         overflow="hidden"
         // The same surface `Menu`, `Select`, and `MultiSelect` share through
-        // `Menu/_mixins.scss`, so the anchored surfaces read as one family. The
-        // shadow is the one value that couldn't match exactly: theirs is
-        // `shadow.overlay`, and `Box`'s `boxShadow` only takes the
-        // `shadow.level` scale, of which `1` is the closest.
+        // `Menu/_mixins.scss`, so the anchored surfaces read as one family.
+        // Theirs is `shadow.overlay`; `Box`'s `boxShadow` only takes the
+        // `shadow.level` scale, and `2` carries the same value.
         background="neutral.000"
         borderColor="neutral.300"
         borderWidth="1"
         borderRadius="md"
-        boxShadow="1"
+        boxShadow="2"
         {...containerStyleProps}
       >
         {/* This must stay unconditional. React Aria gives its own positioned
