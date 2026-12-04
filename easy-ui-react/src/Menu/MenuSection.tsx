@@ -58,7 +58,11 @@ export function MenuSectionContent<T>({
             <>
               {section.rendered && (
                 <span {...headingProps} className={styles.sectionTitle}>
-                  <Text variant="subtitle1" color="primary.900">
+                  <Text
+                    variant="subtitle2"
+                    weight="semibold"
+                    color="neutral.600"
+                  >
                     {section.rendered}
                   </Text>
                 </span>

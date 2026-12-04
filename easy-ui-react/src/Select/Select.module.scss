@@ -43,31 +43,19 @@
   }
 }
 
-.optionContent,
-.separator {
-  @include Menu.itemContent;
-}
-
 .optionContent {
+  @include Menu.itemContent;
   @include Menu.itemContentColor;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-  width: 100%;
-  height: auto;
-  padding-top: design-token("space.1");
-  padding-bottom: design-token("space.1");
+  @include Menu.itemContentWithDescription;
 }
 
 .optionDescription {
+  display: flex;
   width: 100%;
-  line-height: 1.2;
   white-space: nowrap;
 }
 
-.separator::after {
+.separator {
   @include Menu.separator;
 }
 

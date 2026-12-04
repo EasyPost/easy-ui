@@ -32,19 +32,22 @@ import {
 } from "../InputField/utilities";
 import {
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
-  ITEM_HEIGHT,
+  MenuDensity,
+  MenuDensityContext,
   OVERLAY_OFFSET,
   OVERLAY_PADDING_FROM_CONTAINER,
-  Y_PADDING_INSIDE_OVERLAY,
+  getMenuDensity,
+  getMenuPopoverMaxHeight,
+  getMenuSizeStyles,
+  getMenuTextVariants,
+  useMenuDensity,
 } from "../Menu/utilities";
 import { Spinner } from "../Spinner";
 import { Text } from "../Text";
 import { IconSymbol } from "../types";
 import {
   classNames,
-  getComponentToken,
   getResponsiveValue,
-  pxToRem,
   variationName,
 } from "../utilities/css";
 import { useScrollbar } from "../utilities/useScrollbar";
@@ -260,13 +263,9 @@ export function ComboBox<T extends object>(props: ComboBoxProps<T>) {
   const showErrorText = hasError && errorText;
   const showHelperText = !showErrorText && helperText;
 
+  const density = getMenuDensity(size);
   const popoverStyle = {
-    ...getComponentToken("menu", "item_height", `${pxToRem(ITEM_HEIGHT)}rem`),
-    ...getComponentToken(
-      "menu",
-      "padding.y",
-      `${pxToRem(Y_PADDING_INSIDE_OVERLAY)}rem`,
-    ),
+    ...getMenuSizeStyles(density),
     // React Aria measures the field into `--trigger-width`.
     ...getResponsiveValue("menu", "width", "var(--trigger-width)"),
   } as React.CSSProperties;
@@ -370,12 +369,15 @@ export function ComboBox<T extends object>(props: ComboBoxProps<T>) {
         offset={OVERLAY_OFFSET}
         containerPadding={OVERLAY_PADDING_FROM_CONTAINER}
       >
-        <ScrollContainer
-          scrollRef={listRef}
-          maxItemsUntilScroll={maxItemsUntilScroll}
-        >
-          <ListBox className={styles.listbox}>{children}</ListBox>
-        </ScrollContainer>
+        <MenuDensityContext.Provider value={density}>
+          <ScrollContainer
+            scrollRef={listRef}
+            maxItemsUntilScroll={maxItemsUntilScroll}
+            density={density}
+          >
+            <ListBox className={styles.listbox}>{children}</ListBox>
+          </ScrollContainer>
+        </MenuDensityContext.Provider>
         {footer && (
           <div
             className={styles.footer}
@@ -459,10 +461,12 @@ function OpenOnArrival({
 function ScrollContainer({
   scrollRef,
   maxItemsUntilScroll,
+  density,
   children,
 }: {
   scrollRef: MutableRefObject<HTMLDivElement | null>;
   maxItemsUntilScroll: number;
+  density: MenuDensity;
   children: ReactNode;
 }) {
   useScrollbar(scrollRef, "ezui-os-theme-overlay");
@@ -471,8 +475,7 @@ function ScrollContainer({
       className={styles.scrollContainer}
       ref={scrollRef}
       style={{
-        maxHeight:
-          ITEM_HEIGHT * maxItemsUntilScroll + Y_PADDING_INSIDE_OVERLAY * 2,
+        maxHeight: getMenuPopoverMaxHeight({ maxItemsUntilScroll, density }),
       }}
     >
       {children}
@@ -507,6 +510,7 @@ export type ComboBoxOptionProps = {
 
 function ComboBoxOption(props: ComboBoxOptionProps) {
   const { children, description, textValue, ...optionProps } = props;
+  const variants = getMenuTextVariants(useMenuDensity());
   return (
     <ListBoxItem
       {...optionProps}
@@ -516,12 +520,12 @@ function ComboBoxOption(props: ComboBoxOptionProps) {
       className={styles.option}
     >
       <div className={styles.optionContent}>
-        <Text variant={description ? "body2" : "body1"} truncate>
+        <Text variant={variants.label} truncate>
           {children}
         </Text>
         {description && (
           <span className={styles.optionDescription}>
-            <Text variant="caption" color="neutral.600" truncate>
+            <Text variant={variants.description} color="neutral.600" truncate>
               {description}
             </Text>
           </span>

@@ -9,8 +9,6 @@
   max-width: none;
 
   background: component-token("menu", "color.background");
-  border: design-token("shape.border_width.1") solid
-    component-token("menu", "color.border");
   border-radius: component-token("menu", "border_radius");
   box-shadow: component-token("menu", "shadow");
 }
@@ -30,17 +28,17 @@
 }
 
 .option {
+  @include Menu.itemContentColor;
   position: relative;
   cursor: pointer;
 
   &[data-hovered],
   &[data-focused] {
-    background: component-token("menu", "color.background.hovered");
+    @include Menu.itemDataFocused;
   }
 
   &[data-disabled] {
-    opacity: 0.5;
-    cursor: default;
+    @include Menu.itemDataDisabled;
   }
 }
 

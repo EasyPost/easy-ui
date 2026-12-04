@@ -1,5 +1,10 @@
 import { Key } from "react-aria";
-import React, { useCallback, useEffect } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+} from "react";
 import { TreeState } from "react-stately";
 import {
   getComponentToken,
@@ -11,31 +16,95 @@ import { MenuOverlayWidth } from "./MenuOverlay";
 export const DEFAULT_MAX_ITEMS_UNTIL_SCROLL = 5;
 export const DEFAULT_PLACEMENT = "bottom";
 export const DEFAULT_WIDTH = "auto";
-export const ITEM_HEIGHT = 32;
-export const Y_PADDING_INSIDE_OVERLAY = 8;
+export const ITEM_HEIGHT = 36;
+export const COMPACT_ITEM_HEIGHT = 28;
+export const Y_PADDING_INSIDE_OVERLAY = 4;
 export const OVERLAY_OFFSET = 8;
 export const OVERLAY_PADDING_FROM_CONTAINER = 12;
 export const SELECT_ALL_KEY = "all";
 
-export function getMenuPopoverMaxHeight({
-  maxItemsUntilScroll,
-}: {
-  maxItemsUntilScroll: number;
-}) {
-  return ITEM_HEIGHT * maxItemsUntilScroll + Y_PADDING_INSIDE_OVERLAY * 2 + 2;
+/**
+ * How roomy a menu's rows are. A menu follows the size of the control that
+ * opens it: `"default"` pairs with medium and large fields and buttons,
+ * `"compact"` with small ones.
+ */
+export type MenuDensity = "default" | "compact";
+
+/**
+ * The density of the menu an option renders in, so options rendered by the
+ * consumer (`ComboBox.Option`, `Select.Option`, and so on) size their text to
+ * match their rows.
+ */
+export const MenuDensityContext = createContext<MenuDensity>("default");
+
+export function useMenuDensity() {
+  return useContext(MenuDensityContext);
 }
 
-export function getUnmergedPopoverStyles(
-  width: MenuOverlayWidth,
-  triggerWidth: number | null,
+/** The menu density that matches a field or button of the given size. */
+export function getMenuDensity(size?: "sm" | "md" | "lg"): MenuDensity {
+  return size === "sm" ? "compact" : "default";
+}
+
+export function getItemHeight(density: MenuDensity = "default") {
+  return density === "compact" ? COMPACT_ITEM_HEIGHT : ITEM_HEIGHT;
+}
+
+/** Text variants for an option's label and description at a density. */
+export function getMenuTextVariants(density: MenuDensity) {
+  return density === "compact"
+    ? ({ label: "body2", description: "caption2" } as const)
+    : ({ label: "body1", description: "body2" } as const);
+}
+
+export function getMenuPopoverMaxHeight({
+  maxItemsUntilScroll,
+  density = "default",
+}: {
+  maxItemsUntilScroll: number;
+  density?: MenuDensity;
+}) {
+  return (
+    getItemHeight(density) * maxItemsUntilScroll + Y_PADDING_INSIDE_OVERLAY * 2
+  );
+}
+
+// Line height of the label's text variant, `font.line_height.2` for body1 and
+// `font.line_height.1` for body2.
+const LABEL_LINE_HEIGHT: Record<MenuDensity, number> = {
+  default: 24,
+  compact: 16,
+};
+
+/** Row height and list padding tokens for a menu surface at a density. */
+export function getMenuSizeStyles(
+  density: MenuDensity = "default",
 ): React.CSSProperties {
+  const itemHeight = getItemHeight(density);
   return {
-    ...getComponentToken("menu", "item_height", `${pxToRem(ITEM_HEIGHT)}rem`),
+    ...getComponentToken("menu", "item_height", `${pxToRem(itemHeight)}rem`),
+    // Centers a lone label in its row, and keeps it there when a
+    // description grows the row.
+    ...getComponentToken(
+      "menu",
+      "item.padding.y",
+      `${pxToRem((itemHeight - LABEL_LINE_HEIGHT[density]) / 2)}rem`,
+    ),
     ...getComponentToken(
       "menu",
       "padding.y",
       `${pxToRem(Y_PADDING_INSIDE_OVERLAY)}rem`,
     ),
+  };
+}
+
+export function getUnmergedPopoverStyles(
+  width: MenuOverlayWidth,
+  triggerWidth: number | null,
+  density: MenuDensity = "default",
+): React.CSSProperties {
+  return {
+    ...getMenuSizeStyles(density),
     ...getComponentToken(
       "menu",
       "min-width",

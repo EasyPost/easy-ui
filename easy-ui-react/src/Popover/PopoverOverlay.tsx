@@ -157,11 +157,10 @@ export function PopoverOverlay(props: PopoverOverlayProps) {
         // The same surface `Menu`, `Select`, and `MultiSelect` share through
         // `Menu/_mixins.scss`, so the anchored surfaces read as one family.
         // Theirs is `shadow.overlay`; `Box`'s `boxShadow` only takes the
-        // `shadow.level` scale, and `2` carries the same value.
+        // `shadow.level` scale, and `2` carries the same value. Like theirs,
+        // it has no border; the shadow carries a faint edge of its own.
         background="neutral.000"
-        borderColor="neutral.300"
-        borderWidth="1"
-        borderRadius="md"
+        borderRadius="lg"
         boxShadow="2"
         {...containerStyleProps}
       >

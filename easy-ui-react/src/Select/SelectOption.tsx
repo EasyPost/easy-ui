@@ -3,6 +3,7 @@ import { useOption } from "react-aria";
 import { Item, Node, SelectState } from "react-stately";
 import { Text } from "../Text";
 import { NoInfer } from "../types";
+import { getMenuTextVariants, useMenuDensity } from "../Menu/utilities";
 import styles from "./Select.module.scss";
 
 export type SelectOptionProps = {
@@ -44,6 +45,7 @@ export function SelectOptionContent<T>({
     ref,
   );
 
+  const variants = getMenuTextVariants(useMenuDensity());
   const description = (item.props as SelectOptionProps | undefined)
     ?.description;
 
@@ -57,12 +59,12 @@ export function SelectOptionContent<T>({
       data-is-selected={isSelected}
     >
       <div className={styles.optionContent}>
-        <Text variant={description ? "body2" : "body1"} truncate>
+        <Text variant={variants.label} truncate>
           {item.rendered}
         </Text>
         {description && (
           <span className={styles.optionDescription}>
-            <Text variant="caption" color="neutral.600" truncate>
+            <Text variant={variants.description} color="neutral.600" truncate>
               {description}
             </Text>
           </span>

@@ -10,12 +10,14 @@ import { MenuOverlayProps } from "../Menu/MenuOverlay";
 import {
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
   getMenuPopoverMaxHeight,
-  ITEM_HEIGHT,
-  Y_PADDING_INSIDE_OVERLAY,
+  getMenuSizeStyles,
+  getMenuTextVariants,
+  MenuDensity,
+  MenuDensityContext,
+  useMenuDensity,
 } from "../Menu/utilities";
 import { Spinner } from "../Spinner";
 import { Text, TextProps } from "../Text";
-import { getComponentToken, pxToRem } from "../utilities/css";
 import { useScrollbar } from "../utilities/useScrollbar";
 import { Item } from "./MultiSelect";
 
@@ -28,6 +30,7 @@ type MultiSelectDropdownProps<T extends object> = {
   menuRef: RefObject<HTMLDivElement | null>;
   triggerRef: RefObject<HTMLDivElement | null>;
   width: number;
+  density?: MenuDensity;
 };
 
 type MultiSelectDropdownOptionProps = {
@@ -44,16 +47,12 @@ export function MultiSelectDropdown<T extends Item>(
     triggerRef,
     menuRef,
     width,
+    density = "default",
   } = props;
 
   const style = {
     width,
-    ...getComponentToken("menu", "item_height", `${pxToRem(ITEM_HEIGHT)}rem`),
-    ...getComponentToken(
-      "menu",
-      "padding.y",
-      `${pxToRem(Y_PADDING_INSIDE_OVERLAY)}rem`,
-    ),
+    ...getMenuSizeStyles(density),
   };
 
   return (
@@ -64,30 +63,32 @@ export function MultiSelectDropdown<T extends Item>(
       triggerRef={triggerRef}
       scrollRef={menuRef}
       trigger="ComboBox"
-      maxHeight={getMenuPopoverMaxHeight({ maxItemsUntilScroll })}
+      maxHeight={getMenuPopoverMaxHeight({ maxItemsUntilScroll, density })}
     >
-      {isLoading ? (
-        <div className={styles.spinnerContainer}>
-          <div className={styles.spinner}>
-            <Spinner isIndeterminate aria-label="Loading" size="sm" />
+      <MenuDensityContext.Provider value={density}>
+        {isLoading ? (
+          <div className={styles.spinnerContainer}>
+            <div className={styles.spinner}>
+              <Spinner isIndeterminate aria-label="Loading" size="sm" />
+            </div>
           </div>
-        </div>
-      ) : (
-        <ScrollContainer scrollRef={menuRef}>
-          <ListBox
-            renderEmptyState={() => (
-              <div className={styles.listEmptyState}>
-                <Text variant="subtitle2" color="neutral.400">
-                  No results found
-                </Text>
-              </div>
-            )}
-            selectionMode="multiple"
-          >
-            {children}
-          </ListBox>
-        </ScrollContainer>
-      )}
+        ) : (
+          <ScrollContainer scrollRef={menuRef}>
+            <ListBox
+              renderEmptyState={() => (
+                <div className={styles.listEmptyState}>
+                  <Text variant="subtitle2" color="neutral.400">
+                    No results found
+                  </Text>
+                </div>
+              )}
+              selectionMode="multiple"
+            >
+              {children}
+            </ListBox>
+          </ScrollContainer>
+        )}
+      </MenuDensityContext.Provider>
     </Popover>
   );
 }
@@ -99,7 +100,8 @@ export function MultiSelectDropdownOption(
 }
 
 export function MultiSelectDropdownOptionText(props: TextProps) {
-  return <Text variant="body1" {...props} />;
+  const variants = getMenuTextVariants(useMenuDensity());
+  return <Text variant={variants.label} {...props} />;
 }
 
 function ScrollContainer({
