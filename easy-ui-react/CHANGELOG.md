@@ -1,5 +1,36 @@
 # @easypost/easy-ui
 
+## 1.0.0-alpha.160
+
+### Minor Changes
+
+- 86c8cbb: feat(Badge): align badges to the updated design spec
+
+  - Badge text now uses the `subtitle2` type style (13px)
+  - Icon badges render a 16px icon with 8px horizontal padding
+  - Light-tone text uses each variant's own 900 shade, and the warning light tone uses `warning.100`
+  - New `emphasis` prop (`subtle` | `default` | `strong`) covering the spec's light, solid and dark badge tones. `default` keeps today's look. `subtle` uses the variant's light tone, one shade darker on the primary segment when paired with an icon or secondary label. `strong` uses the variant's darkest tone, one shade lighter on the primary segment of two-segment badges
+
+- 64520eb: feat(DataGrid): add a `custom` row action, which renders your own content such as a "Buy Label" button beside the kebab in the frozen row actions column, and `renderRowActionsHeader`, which renders content such as a "customize columns" icon button into that column's header.
+- 64520eb: feat(DataGrid): add `scrollMode="page"`, which lets the data grid scroll with its nearest scrolling ancestor while its column headers and footer stay in view, and `stickyTop` to stick the headers beneath an app's top bar or toolbar. `Card` now clips with `overflow: clip` rather than `hidden`, which looks the same but lets sticky content inside it stick.
+- f35f7c7: feat: refresh the menu surface shared by `Menu`, `Select`, `ComboBox`, `MultiSelect`, and `Popover`
+
+  - Menus now size to the control that opens them: 36px rows with `body1` text by default, and 28px rows with `label2` text under a `size="sm"` `Select`, `ComboBox`, or `MultiSelect`. Option descriptions step down with them, to `label2` and `caption2`.
+  - The surface has no border. Its shadow sets it apart from the page, and its corners move to `shape.border_radius.lg`. This includes `Popover`.
+  - Item text is inset 12px, to line up with the field's text, and the list has 4px of padding top and bottom.
+  - Items use `primary.900` text and a `neutral.025` hover. Disabled items are no longer italic, and disabled `MultiSelect` options are dimmed the same way as the others instead of faded to 50% opacity.
+  - Section titles are smaller and quieter than the items: 13px semibold `neutral.600`.
+  - Separators are a 1px `neutral.100` line with 8px above and below.
+  - The `DatePicker` calendar moves from `shadow.modal` to `shadow.overlay`, the same as the other anchored surfaces.
+
+- d546d28: feat: soften the elevation shadows. `shadow.level.*`, `shadow.overlay`, `shadow.overlay_subdued`, `shadow.modal`, and `shadow.stuck-from-*` become layered shadows (a tight contact layer plus a soft ambient one, and a faint 1px edge on floating surfaces) tinted with `primary.900` at low opacity instead of a single mid blue-gray blur. Shadow tokens can now hold multiple comma-separated layers in the SCSS map. `Popover` moves to `shadow.level.2`, which now matches `Menu`'s `shadow.overlay`. `Tooltip` and the `ColorPicker` swatch edge follow suit.
+
+### Patch Changes
+
+- f35f7c7: fix(Menu): drop the browser's default focus ring around `Menu` and `Select` lists opened by pointer. OverlayScrollbars passes the list's focus on to its scroll viewport, which the browser then outlined in blue; the focused item's highlight remains the indicator.
+- Updated dependencies [d546d28]
+  - @easypost/easy-ui-tokens@1.0.0-alpha.21
+
 ## 1.0.0-alpha.159
 
 ### Minor Changes
