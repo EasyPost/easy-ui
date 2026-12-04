@@ -19,6 +19,7 @@ import { FooterShell } from "./Footer";
 import { Column, DataGridProps, Row as RowType } from "./types";
 import { useEdgeInterceptors } from "./useEdgeInterceptors";
 import { useExpandedRow } from "./useExpandedRow";
+import { usePageScroll } from "./usePageScroll";
 import { Spinner } from "../Spinner";
 
 import styles from "./DataGrid.module.scss";
@@ -43,9 +44,16 @@ export function Table<C extends Column, R extends RowType>(
     renderEmptyState = () => "No Data",
     renderFooter,
     isLoading = false,
+    scrollMode = "container",
+    stickyTop,
   } = props;
+  const isPageScroll = scrollMode === "page";
 
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const stickyTopProbeRef = useRef<HTMLDivElement | null>(null);
+  const topSentinelRef = useRef<HTMLDivElement | null>(null);
+  const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
   const innerContainerRef = useRef<HTMLDivElement | null>(null);
   const tableRef = useRef<HTMLTableElement | null>(null);
   const state = useTableState({
@@ -63,17 +71,36 @@ export function Table<C extends Column, R extends RowType>(
   const [
     renderInterceptors,
     {
-      isTopEdgeUnderScroll,
-      isBottomEdgeUnderScroll,
+      isTopEdgeUnderScroll: isContainerTopEdgeUnderScroll,
+      isBottomEdgeUnderScroll: isContainerBottomEdgeUnderScroll,
       isLeftEdgeUnderScroll,
       isRightEdgeUnderScroll,
     },
   ] = useEdgeInterceptors(scrollContainerRef);
 
+  // In page mode the rows never scroll inside the grid, so whether the header
+  // and footer are stuck comes from the grid's place in its scrolling ancestor.
+  // The sides still come from the grid's own scroller.
+  const pageScroll = usePageScroll({
+    isEnabled: isPageScroll,
+    gridRef,
+    tableRef,
+    stickyTopProbeRef,
+    topSentinelRef,
+    bottomSentinelRef,
+    stickyTop,
+  });
+  const isTopEdgeUnderScroll = isPageScroll
+    ? pageScroll.isHeaderStuck
+    : isContainerTopEdgeUnderScroll;
+  const isBottomEdgeUnderScroll = isPageScroll
+    ? pageScroll.isFooterStuck
+    : isContainerBottomEdgeUnderScroll;
+
   const { collection } = state;
   const { columns } = collection;
 
-  const isAutoHeight = maxRows === "auto";
+  const isAutoHeight = !isPageScroll && maxRows === "auto";
 
   const hasSelection = columns.some((c) => c.props.isSelectionCell);
   const hasExpansion = columns.some((c) => c.key === EXPAND_COLUMN_KEY);
@@ -84,6 +111,8 @@ export function Table<C extends Column, R extends RowType>(
     styles.DataGrid,
     styles[variationName("size", size)],
     isAutoHeight && styles.maxRowsAuto,
+    isPageScroll && styles.scrollModePage,
+    isPageScroll && renderFooter && styles.hasFooter,
     allowsTextWrap && styles.allowsTextWrap,
   );
 
@@ -104,8 +133,9 @@ export function Table<C extends Column, R extends RowType>(
     ...getComponentToken(
       "data-grid",
       "max-rows",
-      isAutoHeight ? undefined : String(maxRows),
+      isAutoHeight || isPageScroll ? undefined : String(maxRows),
     ),
+    ...pageScroll.style,
     ...expandedRowStyle,
   } as CSSProperties;
 
@@ -135,7 +165,7 @@ export function Table<C extends Column, R extends RowType>(
 
   return (
     <DataGridTableContext.Provider value={context}>
-      <div className={dataGridClassName} style={style}>
+      <div ref={gridRef} className={dataGridClassName} style={style}>
         <div ref={scrollContainerRef} className={styles.scrollContainer}>
           <div ref={innerContainerRef} className={styles.innerContainer}>
             <table {...gridProps} ref={tableRef} className={tableClassName}>
@@ -192,6 +222,26 @@ export function Table<C extends Column, R extends RowType>(
           </div>
         </div>
         {renderFooter && <FooterShell>{renderFooter()}</FooterShell>}
+        {isPageScroll && (
+          <>
+            <div className={styles.pageEdge} aria-hidden="true" />
+            <div
+              ref={stickyTopProbeRef}
+              className={styles.stickyTopProbe}
+              aria-hidden="true"
+            />
+            <div
+              ref={topSentinelRef}
+              className={classNames(styles.pageSentinel, styles.top)}
+              aria-hidden="true"
+            />
+            <div
+              ref={bottomSentinelRef}
+              className={classNames(styles.pageSentinel, styles.bottom)}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </div>
     </DataGridTableContext.Provider>
   );

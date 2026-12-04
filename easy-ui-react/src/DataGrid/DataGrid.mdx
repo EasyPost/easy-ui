@@ -370,6 +370,38 @@ Content wider than the frame scrolls horizontally within the same bound. The row
 
 <Canvas of={DataGridStories.AutoHeightScrollingBothAxes} />
 
+## Page Scroll
+
+By default the rows scroll inside the data grid. With `scrollMode="page"`, the data grid takes its content's height and scrolls with its nearest scrolling ancestor instead, such as the page or a drawer's body. The column headers stick to the top of that ancestor as the rows go by, until the last row, and then leave with the grid. The footer sticks to its bottom. Both keep casting their shadows while they're stuck, and the stuck headers keep the grid's rounded corners.
+
+If something is already stuck to the top of the ancestor, such as an app's top bar or a toolbar above the grid, pass its height as `stickyTop` so the headers stick beneath it. It takes any CSS length, including `calc()` and custom properties. `maxRows` has no effect in this mode.
+
+```tsx
+<DataGrid
+  scrollMode="page"
+  stickyTop="var(--app-top-bar-height)"
+  renderFooter={() => (
+    <DataGrid.Footer center={<DataGrid.Pagination {...paginationProps} />} />
+  )}
+  {...props}
+/>
+```
+
+<Canvas of={DataGridStories.PageScroll} />
+
+A few things to know:
+
+- **Ancestors mustn't clip with `overflow: hidden`.** A box that hides its overflow is what the headers and footer stick to, even if it never scrolls. Use `overflow: clip` for clipping instead. `<Card />` already does.
+- **Scrolling back to the top on a page change is up to the app**, since only the app knows where the page should land.
+- **Horizontal scrolling** works the same as it does by default: trackpad, Shift+wheel, or the keyboard.
+- In browsers with scroll-driven animations, the headers follow the page entirely in CSS. Elsewhere, a scroll listener throttled to animation frames moves them.
+
+### In a Card
+
+A toolbar that sticks inside a card works too, since the card clips without becoming a scroller. Add its height to `stickyTop`.
+
+<Canvas of={DataGridStories.PageScrollInCard} />
+
 ## Properties
 
 ### DataGrid

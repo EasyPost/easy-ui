@@ -7,6 +7,7 @@ import React, { CSSProperties, ReactNode, useEffect, useState } from "react";
 import { Key } from "react-aria";
 import { useAsyncList } from "react-stately";
 import { Box } from "../Box";
+import { Card } from "../Card";
 import { HorizontalStack } from "../HorizontalStack";
 import { Icon } from "../Icon";
 import { Menu } from "../Menu";
@@ -119,6 +120,10 @@ const manyWideRows = Array.from({ length: 60 }, (_, i) => {
     createdAt: `2023-${String((i % 12) + 1).padStart(2, "0")}-14`,
   };
 });
+
+// What's stuck above a page-scrolling data grid in its stories
+const PAGE_TOP_BAR_HEIGHT = 56;
+const PAGE_TOOLBAR_HEIGHT = 56;
 
 const Template = (args: Partial<DataGridProps>) => {
   return (
@@ -494,6 +499,130 @@ export const AutoHeightScrollingBothAxes: Story = {
     },
   },
 };
+
+/**
+ * The rows scroll with the page rather than inside the data grid. The column
+ * headers stick beneath the page's top bar and the footer sticks to the bottom
+ * of the page, so both stay in view as the rows go by. The grid is wide enough
+ * to scroll sideways too, and the page behind it is tinted to show the stuck
+ * headers' corners are cut out rather than painted over.
+ */
+export const PageScroll: Story = {
+  render: PageScrollTemplate.bind({}),
+  args: {
+    "aria-label": "Example data grid scrolling with the page",
+    scrollMode: "page",
+    stickyTop: `${PAGE_TOP_BAR_HEIGHT}px`,
+    columns: wideColumns,
+    rows: manyWideRows,
+    selectionMode: "multiple",
+  },
+  parameters: {
+    controls: {
+      include: ["size", "headerVariant", "selectionMode"],
+    },
+  },
+};
+
+/**
+ * Inside a card, beneath a toolbar that sticks along with the page's top bar.
+ * The column headers stick beneath both, so `stickyTop` adds them up.
+ */
+export const PageScrollInCard: Story = {
+  render: PageScrollInCardTemplate.bind({}),
+  args: {
+    "aria-label": "Example data grid scrolling with the page in a card",
+    scrollMode: "page",
+    stickyTop: `${PAGE_TOP_BAR_HEIGHT + PAGE_TOOLBAR_HEIGHT}px`,
+    columns: wideColumns,
+    rows: manyWideRows,
+  },
+  parameters: {
+    controls: {
+      include: ["size", "headerVariant"],
+    },
+  },
+};
+
+function PageScrollTemplate(args: Partial<DataGridProps>) {
+  return (
+    <PageScrollLayout>
+      <WithFooterTemplate {...args} />
+    </PageScrollLayout>
+  );
+}
+
+function PageScrollInCardTemplate(args: Partial<DataGridProps>) {
+  return (
+    <PageScrollLayout>
+      <Card padding="2">
+        <div
+          style={{
+            position: "sticky",
+            top: PAGE_TOP_BAR_HEIGHT,
+            height: PAGE_TOOLBAR_HEIGHT,
+            zIndex: 1,
+            display: "flex",
+            alignItems: "center",
+            background: tokens["color.gray.000"],
+          }}
+        >
+          <Text variant="subtitle1">Orders</Text>
+        </div>
+        <WithFooterTemplate {...args} />
+      </Card>
+    </PageScrollLayout>
+  );
+}
+
+/**
+ * Stands in for an app's page: a scrolling region under a sticky top bar, with
+ * content above and below the data grid so it scrolls in and out of view.
+ */
+function PageScrollLayout({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        height: 640,
+        overflow: "auto",
+        background: tokens["color.gray.050"],
+        outline: `1px solid ${tokens["color.gray.200"]}`,
+      }}
+    >
+      <div
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 2,
+          height: PAGE_TOP_BAR_HEIGHT,
+          display: "flex",
+          alignItems: "center",
+          padding: "0 16px",
+          background: tokens["color.blue.800"],
+          color: tokens["color.gray.000"],
+        }}
+      >
+        Top bar
+      </div>
+      <div
+        style={{
+          padding: 24,
+          display: "flex",
+          flexDirection: "column",
+          gap: 24,
+        }}
+      >
+        <PlaceholderBox width="100%" height={160}>
+          Content above
+        </PlaceholderBox>
+        {children}
+        <PlaceholderBox width="100%" height={320}>
+          Content below
+        </PlaceholderBox>
+      </div>
+    </div>
+  );
+}
 
 function WithSortTemplate(args: Partial<DataGridProps>) {
   // https://react-spectrum.adobe.com/react-stately/useAsyncList.html

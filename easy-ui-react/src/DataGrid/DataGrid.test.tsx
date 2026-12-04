@@ -89,6 +89,109 @@ describe("<DataGrid />", () => {
     expect(getOuterContainer()).toContainElement(getFooter());
   });
 
+  it("should scroll inside the grid by default", () => {
+    render(createDataGrid());
+    expect(getOuterContainer().className).not.toContain("scrollModePage");
+    expect(
+      getOuterContainer().querySelector("[class*='pageEdge']"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("should support scrolling with the page", () => {
+    render(
+      createDataGrid({
+        scrollMode: "page",
+        maxRows: 4,
+        stickyTop: "var(--top-bar-height)",
+      }),
+    );
+    expect(getOuterContainer()).toHaveAttribute(
+      "class",
+      expect.stringContaining("scrollModePage"),
+    );
+    // The grid takes its content's height, so a row count has nothing to bound
+    expect(
+      getOuterContainer().style.getPropertyValue(getMaxRowsTokenName()),
+    ).toBe("");
+    expect(getOuterContainer()).toHaveCustomProperties(
+      getComponentToken("data-grid", "sticky-top", "var(--top-bar-height)"),
+    );
+    expect(
+      getOuterContainer().querySelector("[class*='pageEdge']"),
+    ).toBeInTheDocument();
+  });
+
+  describe("when scrolling with the page", () => {
+    let gridTop = 0;
+    let restoreRects: () => void;
+
+    beforeEach(() => {
+      gridTop = 0;
+      // A 500px table under a 48px header row leaves the headers 452px to
+      // travel. The frame's top is wherever the test has scrolled it to.
+      const rect = (values: Partial<DOMRect>) =>
+        ({ top: 0, bottom: 0, height: 0, ...values }) as DOMRect;
+      const spy = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.getAttribute("role") === "grid") {
+            return rect({ height: 500 });
+          }
+          if (this.hasAttribute("data-ezui-data-grid-column-header")) {
+            return rect({ height: 48 });
+          }
+          if (this.className.includes("scrollModePage")) {
+            return rect({ top: gridTop });
+          }
+          return rect({});
+        });
+      restoreRects = () => spy.mockRestore();
+    });
+
+    afterEach(() => {
+      restoreRects();
+      vi.unstubAllGlobals();
+    });
+
+    function scrollTo(top: number) {
+      gridTop = top;
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+        vi.runOnlyPendingTimers();
+      });
+    }
+
+    function getOffset() {
+      return getOuterContainer().style.getPropertyValue(
+        "--ezui-c-data-grid-page-offset",
+      );
+    }
+
+    it("should move the headers by script where scroll timelines aren't supported", () => {
+      vi.stubGlobal("CSS", { supports: () => false });
+      render(createDataGrid({ scrollMode: "page" }));
+      expect(getOuterContainer()).toHaveCustomProperties(
+        getComponentToken("data-grid", "page-travel", "452px"),
+      );
+      expect(getOffset()).toBe("0px");
+      scrollTo(-100);
+      expect(getOffset()).toBe("100px");
+      // Past the last row, the headers leave with the grid
+      scrollTo(-900);
+      expect(getOffset()).toBe("452px");
+    });
+
+    it("should leave the headers to CSS where scroll timelines are supported", () => {
+      vi.stubGlobal("CSS", { supports: () => true });
+      render(createDataGrid({ scrollMode: "page" }));
+      scrollTo(-100);
+      expect(getOffset()).toBe("");
+      expect(getOuterContainer()).toHaveCustomProperties(
+        getComponentToken("data-grid", "page-travel", "452px"),
+      );
+    });
+  });
+
   it("should support a header variant", () => {
     render(createDataGrid({ headerVariant: "secondary" }));
     expect(screen.getByRole("grid")).toHaveAttribute(
