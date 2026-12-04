@@ -3,7 +3,13 @@
 .Checkbox {
   @include component-token("checkbox", "size", 16px);
   @include component-token("checkbox", "box-margin-top", 4px);
-  @include component-token("checkbox", "text-margin-ver", 0);
+  // `label1` sits on a 20px line; the margin keeps a single-line label 24px
+  // tall so the box stays centered on its first line
+  @include component-token(
+    "checkbox",
+    "text-margin-ver",
+    design-token("space.0.25")
+  );
   @include component-token(
     "checkbox",
     "border-radius",

@@ -194,7 +194,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       !children && styles.standalone,
     );
 
-    const textVariant = isNested ? "body2" : "body1";
+    const textVariant = isNested ? "label2" : "label1";
     const textColor = isDisabled
       ? "neutral.300"
       : validationState === "invalid"

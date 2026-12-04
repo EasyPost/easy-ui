@@ -24,3 +24,8 @@
 .input {
   display: inline-flex;
 }
+
+// `label1` sits on a 20px line; the padding keeps the first line 24px tall
+.text {
+  padding-block: design-token("space.0.25");
+}

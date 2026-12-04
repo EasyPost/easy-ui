@@ -10,9 +10,17 @@
 }
 
 .label {
+  display: block;
   margin-bottom: design-token("space.0.5");
   // Defer to inner Text for line-height
   line-height: 0;
+}
+
+// `label1` and `subtitle1` sit on a 20px line. The padding keeps a
+// single-line label 24px tall, as it was on `body1`, while the lines of a
+// wrapped label sit 20px apart.
+.labelPadded {
+  padding-block: design-token("space.0.25");
 }
 
 .necessityIndicator {

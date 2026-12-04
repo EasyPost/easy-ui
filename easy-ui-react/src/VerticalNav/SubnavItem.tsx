@@ -52,7 +52,7 @@ export function SubnavItem(props: SubnavItemProps) {
           <SubnavItemDot isCozy={type === "list"} isVisible={isSelected} />
         )}
         <Text
-          variant={"body2"}
+          variant="label2"
           weight={isSelected && level === 1 ? "medium" : "normal"}
         >
           {label}

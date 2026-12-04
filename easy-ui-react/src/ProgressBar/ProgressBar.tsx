@@ -156,7 +156,7 @@ export function ProgressBar(props: ProgressBarProps) {
     >
       {label && (
         <div className={styles.header}>
-          <Text {...labelProps} variant="body2">
+          <Text {...labelProps} variant="label2">
             {label}
           </Text>
           {valueText}

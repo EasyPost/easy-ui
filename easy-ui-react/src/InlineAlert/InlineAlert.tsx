@@ -294,17 +294,9 @@ InlineAlertTitle.displayName = TITLE_DISPLAY_NAME;
  */
 function InlineAlertDescription(props: InlineAlertDescriptionProps) {
   const { size } = useInlineAlertContext(DESCRIPTION_DISPLAY_NAME);
-  // Temporary, until EZUI-59 revisits the small type tokens: `caption` is the
-  // only style at weight 300, which reads thin here, so `sm` sets regular
-  // weight. The wrapper carries a looser line height; see the stylesheet.
   return (
     <div className={styles.description}>
-      <Text
-        as="p"
-        variant={DESCRIPTION_VARIANTS[size]}
-        weight={size === "sm" ? "normal" : undefined}
-        {...props}
-      />
+      <Text as="p" variant={DESCRIPTION_VARIANTS[size]} {...props} />
     </div>
   );
 }

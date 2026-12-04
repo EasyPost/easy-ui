@@ -136,7 +136,7 @@
 }
 
 @mixin inputSm {
-  @include font-style("body2");
+  @include font-style("label2");
   padding: calc(
       #{design-token("space.1")} - #{design-token("shape.border_width.1")}
     )

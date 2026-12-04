@@ -17,6 +17,13 @@
   @include overlay-input;
 }
 
+// `label1` sits on a 20px line; the padding keeps the first line 24px tall
+// so the radio stays centered on it
+.text {
+  display: inline-flex;
+  padding-block: design-token("space.0.25");
+}
+
 .radioOuter,
 .radioInner {
   display: inline-flex;
