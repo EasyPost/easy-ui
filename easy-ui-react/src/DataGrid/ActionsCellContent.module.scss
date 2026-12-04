@@ -2,5 +2,7 @@
 
 .ActionsCellContent {
   display: inline-flex;
+  // A labelled button is taller than the kebab and icon actions beside it
+  align-items: center;
   gap: design-token("space.1.5");
 }

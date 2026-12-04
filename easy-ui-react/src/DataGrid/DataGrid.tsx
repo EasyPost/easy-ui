@@ -60,6 +60,7 @@ export function DataGrid<
     renderColumnCell,
     renderExpandedRow,
     renderRowCell,
+    renderRowActionsHeader,
     rowActions,
     selectionMode,
   } = props;
@@ -130,9 +131,12 @@ export function DataGrid<
                   Expand row
                 </VisuallyHiddenCellContent>
               ) : column.key === ACTIONS_COLUMN_KEY ? (
-                <VisuallyHiddenCellContent>
-                  Row actions
-                </VisuallyHiddenCellContent>
+                <>
+                  <VisuallyHiddenCellContent>
+                    Row actions
+                  </VisuallyHiddenCellContent>
+                  {renderRowActionsHeader?.()}
+                </>
               ) : (
                 renderColumnCell(column)
               )}

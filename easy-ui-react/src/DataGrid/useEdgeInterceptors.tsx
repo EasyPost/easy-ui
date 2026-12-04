@@ -40,10 +40,12 @@ export function useEdgeInterceptors(
         <div
           ref={topInterceptorRef}
           className={classNames(styles.interceptor, styles.top)}
+          data-ezui-data-grid-interceptor="top"
         />
         <div
           ref={bottomInterceptorRef}
           className={classNames(styles.interceptor, styles.bottom)}
+          data-ezui-data-grid-interceptor="bottom"
         />
         <div
           ref={leftInterceptorRef}

@@ -9,6 +9,7 @@ import { UserEvent } from "@testing-library/user-event";
 import React from "react";
 import { Key } from "react-aria";
 import { vi } from "vitest";
+import { Button } from "../Button";
 import { Menu } from "../Menu";
 import { getComponentToken } from "../utilities/css";
 import {
@@ -87,6 +88,156 @@ describe("<DataGrid />", () => {
     // works while the footer is a sibling of the region that scrolls
     expect(getScrollContainer()).not.toContainElement(getFooter());
     expect(getOuterContainer()).toContainElement(getFooter());
+  });
+
+  it("should scroll inside the grid by default", () => {
+    render(createDataGrid());
+    expect(getOuterContainer().className).not.toContain("scrollModePage");
+    expect(
+      getOuterContainer().querySelector("[class*='pageFrame']"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("should support scrolling with the page", () => {
+    render(
+      createDataGrid({
+        scrollMode: "page",
+        maxRows: 4,
+        stickyTop: "var(--top-bar-height)",
+      }),
+    );
+    expect(getOuterContainer()).toHaveAttribute(
+      "class",
+      expect.stringContaining("scrollModePage"),
+    );
+    // The grid takes its content's height, so a row count has nothing to bound
+    expect(
+      getOuterContainer().style.getPropertyValue(getMaxRowsTokenName()),
+    ).toBe("");
+    expect(getOuterContainer()).toHaveCustomProperties(
+      getComponentToken("data-grid", "sticky-top", "var(--top-bar-height)"),
+    );
+    expect(
+      getOuterContainer().querySelector("[class*='pageFrame']"),
+    ).toBeInTheDocument();
+  });
+
+  describe("when scrolling with the page", () => {
+    let gridTop = 0;
+    let restoreRects: () => void;
+
+    beforeEach(() => {
+      gridTop = 0;
+      // A 500px table under a 48px header row leaves the headers 452px to
+      // travel. The frame's top is wherever the test has scrolled it to.
+      const rect = (values: Partial<DOMRect>) =>
+        ({ top: 0, bottom: 0, height: 0, ...values }) as DOMRect;
+      const spy = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.getAttribute("role") === "grid") {
+            return rect({ height: 500 });
+          }
+          if (this.hasAttribute("data-ezui-data-grid-column-header")) {
+            return rect({ height: 48 });
+          }
+          if (this.className.includes("scrollModePage")) {
+            return rect({ top: gridTop });
+          }
+          return rect({});
+        });
+      restoreRects = () => spy.mockRestore();
+    });
+
+    afterEach(() => {
+      restoreRects();
+      vi.unstubAllGlobals();
+    });
+
+    function scrollTo(top: number) {
+      gridTop = top;
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+        vi.runOnlyPendingTimers();
+      });
+    }
+
+    function getOffset() {
+      return getOuterContainer().style.getPropertyValue(
+        "--ezui-c-data-grid-page-offset",
+      );
+    }
+
+    it("should move the headers by script where scroll timelines aren't supported", () => {
+      vi.stubGlobal("CSS", { supports: () => false });
+      render(createDataGrid({ scrollMode: "page" }));
+      expect(getOuterContainer()).toHaveCustomProperties(
+        getComponentToken("data-grid", "page-travel", "452px"),
+      );
+      expect(getOffset()).toBe("0px");
+      scrollTo(-100);
+      expect(getOffset()).toBe("100px");
+      // Past the last row, the headers leave with the grid
+      scrollTo(-900);
+      expect(getOffset()).toBe("452px");
+    });
+
+    it("should leave the headers to CSS where scroll timelines are supported", () => {
+      vi.stubGlobal("CSS", { supports: () => true });
+      render(createDataGrid({ scrollMode: "page" }));
+      scrollTo(-100);
+      expect(getOffset()).toBe("");
+      expect(getOuterContainer()).toHaveCustomProperties(
+        getComponentToken("data-grid", "page-travel", "452px"),
+      );
+    });
+
+    it("should mark the grid while its headers and footer are stuck, without rendering", () => {
+      // Hands the test the observer's callback, so it can report edges crossing
+      const callbacks: IntersectionObserverCallback[] = [];
+      window.IntersectionObserver = vi.fn(function (
+        callback: IntersectionObserverCallback,
+      ) {
+        callbacks.push(callback);
+        return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+      }) as unknown as typeof window.IntersectionObserver;
+      render(
+        createDataGrid({
+          scrollMode: "page",
+          renderFooter: () => <DataGrid.Footer center={<span>Center</span>} />,
+        }),
+      );
+      const grid = getOuterContainer();
+      const sentinels = grid.querySelectorAll("[class*='pageSentinel']");
+      const cross = (target: Element, isIntersecting: boolean, top: number) =>
+        ({
+          target,
+          isIntersecting,
+          boundingClientRect: { top },
+          rootBounds: { top: 0, bottom: 600 },
+        }) as unknown as IntersectionObserverEntry;
+      // The grid's observer is the last one made; the others watch its sides
+      const report = callbacks[callbacks.length - 1];
+      act(() => {
+        report(
+          [cross(sentinels[0], false, -40), cross(sentinels[1], false, 900)],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(grid).toHaveAttribute("data-ezui-data-grid-header-stuck");
+      expect(grid).toHaveAttribute("data-ezui-data-grid-footer-stuck");
+      // The shadows are the styles' to draw, so nothing re-rendered to mark them
+      expect(getColumn("Name").className).not.toContain("shadowBottom");
+      expect(getFooter().className).not.toContain("shadowTop");
+      act(() => {
+        report(
+          [cross(sentinels[0], true, 20), cross(sentinels[1], true, 500)],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(grid).not.toHaveAttribute("data-ezui-data-grid-header-stuck");
+      expect(grid).not.toHaveAttribute("data-ezui-data-grid-footer-stuck");
+    });
   });
 
   it("should support a header variant", () => {
@@ -250,6 +401,138 @@ describe("<DataGrid />", () => {
 
     await userClick(user, screen.getByRole("menuitem", { name: "Action 1" }));
     expect(handleMenuAction).toBeCalled();
+  });
+
+  it("should support a custom row action", async () => {
+    const handleBuy = vi.fn();
+    const handleRowAction = vi.fn();
+    const { user } = render(
+      createDataGrid({
+        onRowAction: handleRowAction,
+        rowActions: (key) => [
+          {
+            type: "custom",
+            render: () => (
+              <Button
+                size="sm"
+                onPress={() => handleBuy(key)}
+                isDisabled={key === 2}
+              >
+                Buy Label
+              </Button>
+            ),
+          },
+          {
+            type: "menu",
+            renderMenuOverlay: () => (
+              <Menu.Overlay onAction={vi.fn()}>
+                <Menu.Item>Action 1</Menu.Item>
+              </Menu.Overlay>
+            ),
+          },
+        ],
+      }),
+    );
+
+    // The custom action comes first, so the kebab stays at the end of the row
+    const [buy, kebab] = getAllByRole(getRow(1), "button");
+    expect(buy).toHaveAccessibleName("Buy Label");
+    expect(kebab).toHaveAccessibleName("Actions");
+
+    await userClick(user, buy);
+    expect(handleBuy).toBeCalledWith(1);
+    // Pressing the button is the button's action, not the row's
+    expect(handleRowAction).not.toBeCalled();
+
+    expect(
+      getByRole(getRow(2), "button", { name: "Buy Label" }),
+    ).toBeDisabled();
+  });
+
+  it("should pad the row actions column to match the start when it holds a custom action", () => {
+    const menu = {
+      type: "menu" as const,
+      renderMenuOverlay: () => (
+        <Menu.Overlay onAction={vi.fn()}>
+          <Menu.Item>Action 1</Menu.Item>
+        </Menu.Overlay>
+      ),
+    };
+    const { rerender } = render(createDataGrid({ rowActions: () => [menu] }));
+    const getActionsHeader = () =>
+      screen.getByRole("columnheader", { name: "Row actions" });
+    expect(getActionsHeader().className).not.toContain("lastWithCustomActions");
+
+    // One row with a custom action is enough, so the kebabs line up down the column
+    rerender(
+      createDataGrid({
+        rowActions: (key) =>
+          key === 1
+            ? [
+                {
+                  type: "custom",
+                  render: () => <Button size="sm">Buy Label</Button>,
+                },
+                menu,
+              ]
+            : [menu],
+      }),
+    );
+    expect(getActionsHeader().className).toContain("lastWithCustomActions");
+    const lastCellOf = (key: Key) => {
+      const cells = getAllByRole(getRow(key), "gridcell");
+      return cells[cells.length - 1];
+    };
+    expect(lastCellOf(1).className).toContain("lastWithCustomActions");
+    expect(lastCellOf(2).className).toContain("lastWithCustomActions");
+  });
+
+  it("should render content into the row actions column's header", async () => {
+    const handlePress = vi.fn();
+    const { user } = render(
+      createDataGrid({
+        rowActions: () => [
+          {
+            type: "menu",
+            renderMenuOverlay: () => (
+              <Menu.Overlay onAction={vi.fn()}>
+                <Menu.Item>Action 1</Menu.Item>
+              </Menu.Overlay>
+            ),
+          },
+        ],
+        renderRowActionsHeader: () => (
+          <button type="button" onClick={handlePress}>
+            Customize columns
+          </button>
+        ),
+      }),
+    );
+
+    // The column keeps its own name alongside whatever is rendered into it
+    const header = screen.getByRole("columnheader", { name: /Row actions/ });
+    const button = getByRole(header, "button", { name: "Customize columns" });
+    await userClick(user, button);
+    expect(handlePress).toBeCalled();
+  });
+
+  it("should leave the row actions column's header visually empty by default", () => {
+    render(
+      createDataGrid({
+        rowActions: () => [
+          {
+            type: "menu",
+            renderMenuOverlay: () => (
+              <Menu.Overlay onAction={vi.fn()}>
+                <Menu.Item>Action 1</Menu.Item>
+              </Menu.Overlay>
+            ),
+          },
+        ],
+      }),
+    );
+    const header = screen.getByRole("columnheader", { name: "Row actions" });
+    expect(header.querySelector("button")).toBeNull();
   });
 
   it("should support sorting", async () => {
@@ -493,9 +776,13 @@ function createDataGrid(props: Partial<DataGridProps> = {}) {
 }
 
 // The frame owns the component tokens and size classes, and holds the scroll
-// container and the footer as siblings
+// container and the footer as siblings. In page mode they sit one level deeper,
+// inside the element that clips them to the frame's border.
 function getOuterContainer() {
-  return getScrollContainer().parentElement as HTMLElement;
+  const parent = getScrollContainer().parentElement as HTMLElement;
+  return parent.className.includes("pageClip")
+    ? (parent.parentElement as HTMLElement)
+    : parent;
 }
 
 function getScrollContainer() {
