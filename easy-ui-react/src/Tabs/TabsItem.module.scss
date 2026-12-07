@@ -5,7 +5,8 @@
   display: inline-flex;
 
   // the end tabs pull out by their own padding so the bar's horizontal
-  // padding measures to the labels
+  // padding measures to the labels. keep this, and the tab padding below, in
+  // sync with TAB_INLINE_PADDING in util.ts, which sizes the bar's bleed
   &:first-child {
     margin-inline-start: calc(-1 * #{design-token("space.0.5")});
   }

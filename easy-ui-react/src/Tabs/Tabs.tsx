@@ -13,11 +13,13 @@ import {
   classNames,
   getComponentToken,
   getResponsiveDesignToken,
+  getResponsiveValue,
 } from "../utilities/css";
 import { Edge } from "./Edge";
 import { TabsItem } from "./TabsItem";
 import { HoverIndicator, TabsContext } from "./context";
 import { useScrollbar } from "./useScrollbar";
+import { getBleed } from "./util";
 
 import styles from "./Tabs.module.scss";
 
@@ -173,52 +175,54 @@ export function Tabs(props: TabsProps) {
     ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", paddingY),
     ...getResponsiveDesignToken("tab-nav", "padding-left", "space", paddingX),
     ...getResponsiveDesignToken("tab-nav", "padding-right", "space", paddingX),
+    ...getResponsiveValue("tab-nav", "bleed", getBleed(paddingX)),
   } as React.CSSProperties;
 
   return (
     <TabsContext.Provider value={context}>
-      <div className={styles.Tabs} ref={containerRef}>
-        <ContainerComponent
-          {...containerProps}
-          ref={navRef}
-          className={styles.nav}
-          style={style}
-          data-ezui-tabs-indicator-parent="true"
-        >
-          <div className={styles.listContainer}>
-            <ListComponent
-              ref={listRef}
-              {...listProps}
-              className={styles.list}
-              style={paddingStyle}
-            >
-              {children}
-            </ListComponent>
-            {renderInterceptors()}
-          </div>
-          {/* always rendered, so the first hover can fade in from hidden */}
-          <div
-            aria-hidden="true"
-            className={classNames(
-              styles.hoverIndicator,
-              hoverIndicator?.isVisible && styles.hoverIndicatorVisible,
-              hoverIndicator?.isSliding && styles.hoverIndicatorSliding,
-            )}
+      <div className={styles.root} style={paddingStyle}>
+        <div className={styles.Tabs} ref={containerRef}>
+          <ContainerComponent
+            {...containerProps}
+            ref={navRef}
+            className={styles.nav}
+            style={style}
+            data-ezui-tabs-indicator-parent="true"
+          >
+            <div className={styles.listContainer}>
+              <ListComponent
+                ref={listRef}
+                {...listProps}
+                className={styles.list}
+              >
+                {children}
+              </ListComponent>
+              {renderInterceptors()}
+            </div>
+            {/* always rendered, so the first hover can fade in from hidden */}
+            <div
+              aria-hidden="true"
+              className={classNames(
+                styles.hoverIndicator,
+                hoverIndicator?.isVisible && styles.hoverIndicatorVisible,
+                hoverIndicator?.isSliding && styles.hoverIndicatorSliding,
+              )}
+            />
+            {indicatorWidth !== 0 ? (
+              <div className={styles.indicator} data-ezui-tabs-indicator="" />
+            ) : null}
+          </ContainerComponent>
+          <Edge
+            side="left"
+            isUnderScroll={isLeftEdgeUnderScroll}
+            navRef={navRef}
           />
-          {indicatorWidth !== 0 ? (
-            <div className={styles.indicator} data-ezui-tabs-indicator="" />
-          ) : null}
-        </ContainerComponent>
-        <Edge
-          side="left"
-          isUnderScroll={isLeftEdgeUnderScroll}
-          navRef={navRef}
-        />
-        <Edge
-          side="right"
-          isUnderScroll={isRightEdgeUnderScroll}
-          navRef={navRef}
-        />
+          <Edge
+            side="right"
+            isUnderScroll={isRightEdgeUnderScroll}
+            navRef={navRef}
+          />
+        </div>
       </div>
     </TabsContext.Provider>
   );

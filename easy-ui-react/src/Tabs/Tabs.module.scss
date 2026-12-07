@@ -8,6 +8,60 @@
 $ezui-tabs-indicator-duration: 200ms;
 $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
 
+// the padding can be overridden per breakpoint with the `padding`, `paddingX`,
+// and `paddingY` props, which are set here and resolved once for the list and
+// the bleed below. by default the bottom is offset by the border size to
+// ensure the nav height is not off by one. the horizontal padding measures to
+// the first and last labels: the end tabs pull out by their own padding (see
+// TabsItem.module.scss), so `paddingX="0"` puts the labels and their
+// underlines flush with the edge
+//
+// when the horizontal padding is less than the tabs' own padding, the end tabs
+// would extend past the scrolling bar, which clips their focus rings. the bar
+// bleeds out by the difference and pads its content back in, so only the clip
+// edge moves and nothing visible shifts
+.root {
+  @include responsive-props(
+      "tab-nav",
+      "padding-top",
+      design-token("space.0.25")
+    )
+    using ($var) {
+    & {
+      @include component-token("tab-nav", "list-padding-top", $var);
+    }
+  }
+  @include responsive-props(
+      "tab-nav",
+      "padding-bottom",
+      calc(#{design-token("space.0.25")} - 1px)
+    )
+    using ($var) {
+    & {
+      @include component-token("tab-nav", "list-padding-bottom", $var);
+    }
+  }
+  @each $side in ("left", "right") {
+    @include responsive-props(
+        "tab-nav",
+        "padding-#{$side}",
+        design-token("space.2")
+      )
+      using ($var) {
+      & {
+        @include component-token("tab-nav", "list-padding-#{$side}", $var);
+      }
+    }
+  }
+  // set from `paddingX` in Tabs.tsx, since `space.0` is unitless and can't be
+  // subtracted from in CSS
+  @include responsive-props("tab-nav", "bleed", 0px) using ($var) {
+    & {
+      @include component-token("tab-nav", "bleed", $var);
+    }
+  }
+}
+
 .Tabs {
   @include Tabs.border-tokens;
   @include component-token("tab-nav", "indicator-height", 2px);
@@ -48,6 +102,8 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   @include component-token("tab-nav", "edge-shadow-opacity", 0.4);
 
   position: relative;
+  margin-left: calc(-1 * #{component-token("tab-nav", "bleed")});
+  margin-right: calc(-1 * #{component-token("tab-nav", "bleed")});
 }
 
 .nav {
@@ -58,7 +114,10 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
 
 .listContainer {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
+  padding-left: component-token("tab-nav", "bleed");
+  padding-right: component-token("tab-nav", "bleed");
   min-width: min-content;
 }
 
@@ -69,36 +128,10 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   align-items: center;
   gap: design-token("space.2");
 
-  // the padding can be overridden per breakpoint with the `padding`,
-  // `paddingX`, and `paddingY` props. by default the bottom is offset by the
-  // border size to ensure the nav height is not off by one. the horizontal
-  // padding measures to the first and last labels: the end tabs pull out by
-  // their own padding (see TabsItem.module.scss), so `paddingX="0"` puts the
-  // labels and their underlines flush with the edge
-  @include responsive-prop(
-    "tab-nav",
-    "padding-top",
-    "padding-top",
-    design-token("space.0.25")
-  );
-  @include responsive-prop(
-    "tab-nav",
-    "padding-bottom",
-    "padding-bottom",
-    calc(#{design-token("space.0.25")} - 1px)
-  );
-  @include responsive-prop(
-    "tab-nav",
-    "padding-left",
-    "padding-left",
-    design-token("space.2")
-  );
-  @include responsive-prop(
-    "tab-nav",
-    "padding-right",
-    "padding-right",
-    design-token("space.2")
-  );
+  padding: component-token("tab-nav", "list-padding-top")
+    component-token("tab-nav", "list-padding-right")
+    component-token("tab-nav", "list-padding-bottom")
+    component-token("tab-nav", "list-padding-left");
   background: component-token("tab-nav", "background-color");
 }
 
