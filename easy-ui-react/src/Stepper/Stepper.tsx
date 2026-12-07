@@ -18,7 +18,7 @@ export type StepperProps = {
    */
   color?: StepperColor;
   /**
-   * Orientation of stepper, vertical replaces arrow icon with line.
+   * Orientation of stepper.
    * @default horizontal
    */
   orientation?: StepperOrientation;
