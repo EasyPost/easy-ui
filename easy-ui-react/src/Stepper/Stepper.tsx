@@ -11,6 +11,8 @@ export type StepperOrientation = "horizontal" | "vertical";
 
 export type StepperVariant = "detailed" | "simple";
 
+export type StepperIndicator = "icon" | "number";
+
 export type StepperProps = {
   /**
    * Color scheme that applies to steps in various states.
@@ -32,6 +34,13 @@ export type StepperProps = {
    * @default detailed
    */
   variant?: StepperVariant;
+  /**
+   * How each step's status is drawn. `icon` uses a status icon for every
+   * step; `number` shows the step's position, switching to a check once the
+   * step is complete.
+   * @default icon
+   */
+  indicator?: StepperIndicator;
   /**
    * Accessible label for the list of steps, e.g. "Checkout progress".
    * @default Progress
@@ -128,6 +137,7 @@ export function Stepper(props: StepperProps) {
     color = "primary",
     orientation = "horizontal",
     variant = "detailed",
+    indicator = "icon",
     accessibilityLabel = "Progress",
     activeStepIndex,
     children,
@@ -140,10 +150,11 @@ export function Stepper(props: StepperProps) {
       color,
       orientation,
       variant,
+      indicator,
       activeStepIndex,
       totalSteps,
     };
-  }, [color, orientation, variant, activeStepIndex, totalSteps]);
+  }, [color, orientation, variant, indicator, activeStepIndex, totalSteps]);
 
   return (
     <InternalStepperContext.Provider value={context}>

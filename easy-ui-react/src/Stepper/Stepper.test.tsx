@@ -16,7 +16,8 @@ describe("<Stepper />", () => {
   it("should render a stepper", () => {
     render(getStepper({ stepperProps: { color: "primary" } }));
     expect(screen.getByTestId("root")).toBeInTheDocument();
-    expect(screen.getAllByRole("button").length).toBe(4);
+    expect(screen.getAllByRole("listitem").length).toBe(4);
+    expect(screen.getAllByRole("button").length).toBe(3);
   });
 
   it("should render steps without children", () => {
@@ -26,7 +27,8 @@ describe("<Stepper />", () => {
         <Stepper.Step stepIndex={1} isComplete={false} isAccessible={false} />
       </Stepper>,
     );
-    expect(screen.getAllByRole("button").length).toBe(2);
+    expect(screen.getAllByRole("listitem").length).toBe(2);
+    expect(screen.getAllByRole("button").length).toBe(1);
   });
 
   it("should render a stepper with appropriate orientation styles", () => {
@@ -65,7 +67,7 @@ describe("<Stepper />", () => {
     const buttons = screen.getAllByRole("button");
     expect(buttons[2]).toHaveAttribute("aria-current", "step");
     expect(buttons[0]).not.toHaveAttribute("aria-current");
-    expect(buttons[3]).not.toHaveAttribute("aria-current");
+    expect(buttons[1]).not.toHaveAttribute("aria-current");
   });
 
   it("should announce completed steps", () => {
@@ -89,12 +91,41 @@ describe("<Stepper />", () => {
     const { rerender } = render(getStepper({}));
     const root = screen.getByTestId("root");
     expect(
-      root.querySelectorAll('[aria-hidden="true"][class*="chevron"]'),
+      root.querySelectorAll('[aria-hidden="true"][class*="line"]'),
     ).toHaveLength(3);
     rerender(getStepper({ stepperProps: { orientation: "vertical" } }));
     expect(
       root.querySelectorAll('[aria-hidden="true"][class*="line"]'),
     ).toHaveLength(3);
+  });
+
+  it("should mark the lines after completed steps as complete", () => {
+    render(getStepper({}));
+    const lines = screen
+      .getByTestId("root")
+      .querySelectorAll('[aria-hidden="true"][class*="line"]');
+    expect(lines[0]).toHaveAttribute(
+      "class",
+      expect.stringContaining("lineComplete"),
+    );
+    expect(lines[1]).toHaveAttribute(
+      "class",
+      expect.stringContaining("lineComplete"),
+    );
+    expect(lines[2]).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("lineComplete"),
+    );
+  });
+
+  it("should render numbered indicators that switch to a check", () => {
+    render(getStepper({ stepperProps: { indicator: "number" } }));
+    const steps = screen.getAllByRole("listitem");
+    expect(within(steps[0]).queryByText("1")).not.toBeInTheDocument();
+    expect(within(steps[2]).getByText("3")).toBeInTheDocument();
+    expect(within(steps[3]).getByText("4")).toBeInTheDocument();
+    // Numbers are decorative; the list conveys position.
+    expect(screen.getByRole("button", { name: "Step 3" })).toBeInTheDocument();
   });
 
   it("should render steps with inverted color styles", () => {
@@ -125,9 +156,11 @@ describe("<Stepper />", () => {
     ).toBeInTheDocument();
   });
 
-  it("should render a disabled step", () => {
+  it("should render unreachable steps as plain text", () => {
     render(getStepper({}));
-    expect(screen.getAllByRole("button")[3]).toBeDisabled();
+    const lastStep = screen.getAllByRole("listitem")[3];
+    expect(within(lastStep).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(lastStep).getByText("Step 4")).toBeInTheDocument();
   });
 });
 

@@ -32,6 +32,15 @@ required: they're hidden visually but remain the accessible name of each step.
 
 <Canvas of={StepperStories.SimpleVerticalStepper} />
 
+## Numbered
+
+Set `indicator="number"` to show each step's position. Completed steps switch
+to a check.
+
+<Canvas of={StepperStories.NumberedHorizontalStepper} />
+
+<Canvas of={StepperStories.NumberedVerticalStepper} />
+
 ## Horizontal Inverse
 
 A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"`.
@@ -50,7 +59,10 @@ A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"
   announce ", completed", so state isn't conveyed by color alone.
 - Horizontal labels are hidden visually on small screens but stay available to
   assistive technology.
-- Steps that are neither complete nor accessible render as disabled buttons.
+- Steps that are neither active, complete, nor accessible render as plain
+  text rather than disabled buttons, so they aren't announced as dimmed
+  controls.
+- Step numbers are decorative; the ordered list already conveys position.
 
 ## Properties
 

@@ -126,6 +126,23 @@ export const SimpleVerticalStepper: Story = {
   decorators: [InlineStoryDecorator],
 };
 
+export const NumberedHorizontalStepper: Story = {
+  render: Template.bind({}),
+  args: {
+    indicator: "number",
+  },
+  decorators: [InlineStoryDecorator],
+};
+
+export const NumberedVerticalStepper: Story = {
+  render: Template.bind({}),
+  args: {
+    orientation: "vertical",
+    indicator: "number",
+  },
+  decorators: [InlineStoryDecorator],
+};
+
 export const VerticalStepper: Story = {
   render: Template.bind({}),
   args: {

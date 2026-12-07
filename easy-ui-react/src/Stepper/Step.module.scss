@@ -6,6 +6,11 @@
     "color-separator",
     design-token("color.neutral.300")
   );
+  @include component-token(
+    "step",
+    "color-separator-complete",
+    design-token("color.primary.500")
+  );
 }
 
 .colorInverse {
@@ -13,6 +18,11 @@
     "step",
     "color-separator",
     design-token("color.neutral.400")
+  );
+  @include component-token(
+    "step",
+    "color-separator-complete",
+    design-token("color.neutral.000")
   );
 }
 
@@ -30,22 +40,41 @@
   align-items: flex-start;
 }
 
-.chevron {
-  display: flex;
-  color: component-token("step", "color-separator");
-}
-
-// The line sits under the center of the step's status icon: it spans the
-// step's inline padding plus the icon, and centers a 1px rule within that.
 .line {
   display: flex;
+
+  &::before {
+    content: "";
+    background-color: component-token("step", "color-separator");
+  }
+}
+
+// The line after a completed step shows progress through the sequence.
+.lineComplete::before {
+  background-color: component-token("step", "color-separator-complete");
+}
+
+// Between horizontal steps, a 24px rule centered on the row.
+.orientationHorizontal .line {
+  align-items: center;
+  width: design-token("space.3");
+  height: design-token("size.icon.md");
+
+  &::before {
+    width: 100%;
+    height: design-token("shape.border_width.1");
+  }
+}
+
+// Between vertical steps, a 24px rule under the center of the status icon:
+// the box spans the step's inline padding plus the icon, and centers the
+// rule within that.
+.orientationVertical .line {
   justify-content: center;
   width: calc(#{design-token("space.1")} * 2 + #{design-token("size.icon.md")});
   height: design-token("space.3");
 
   &::before {
-    content: "";
     width: design-token("shape.border_width.1");
-    background-color: component-token("step", "color-separator");
   }
 }
