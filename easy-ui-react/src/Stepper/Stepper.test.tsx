@@ -35,13 +35,66 @@ describe("<Stepper />", () => {
     );
     expect(screen.getByTestId("root")).toHaveAttribute(
       "class",
-      expect.stringContaining("VerticalStack"),
+      expect.stringContaining("orientationVertical"),
     );
     rerender(getStepper({ stepperProps: { orientation: "horizontal" } }));
     expect(screen.getByTestId("root")).toHaveAttribute(
       "class",
-      expect.stringContaining("HorizontalStack"),
+      expect.stringContaining("orientationHorizontal"),
     );
+  });
+
+  it("should render steps as an ordered list with a label", () => {
+    render(getStepper({}));
+    const list = screen.getByRole("list", { name: "Progress" });
+    expect(list.tagName).toBe("OL");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("should accept a custom accessibility label", () => {
+    render(
+      getStepper({ stepperProps: { accessibilityLabel: "Label purchase" } }),
+    );
+    expect(
+      screen.getByRole("list", { name: "Label purchase" }),
+    ).toBeInTheDocument();
+  });
+
+  it("should mark only the active step as the current step", () => {
+    render(getStepper({}));
+    const buttons = screen.getAllByRole("button");
+    expect(buttons[2]).toHaveAttribute("aria-current", "step");
+    expect(buttons[0]).not.toHaveAttribute("aria-current");
+    expect(buttons[3]).not.toHaveAttribute("aria-current");
+  });
+
+  it("should announce completed steps", () => {
+    render(getStepper({}));
+    expect(
+      screen.getByRole("button", { name: /^Step 1\s*, completed$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Step 3" })).toBeInTheDocument();
+  });
+
+  it("should keep labels accessible in the simple variant", () => {
+    render(getStepper({ stepperProps: { variant: "simple" } }));
+    const step = screen.getByRole("button", { name: "Step 3" });
+    expect(within(step).getByText("Step 3")).toHaveAttribute(
+      "class",
+      expect.stringContaining("labelSimple"),
+    );
+  });
+
+  it("should hide separators from assistive technology", () => {
+    const { rerender } = render(getStepper({}));
+    const root = screen.getByTestId("root");
+    expect(
+      root.querySelectorAll('[aria-hidden="true"][class*="chevron"]'),
+    ).toHaveLength(3);
+    rerender(getStepper({ stepperProps: { orientation: "vertical" } }));
+    expect(
+      root.querySelectorAll('[aria-hidden="true"][class*="line"]'),
+    ).toHaveLength(3);
   });
 
   it("should render steps with inverted color styles", () => {

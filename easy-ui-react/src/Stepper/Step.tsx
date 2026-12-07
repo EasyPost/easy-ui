@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react";
-import ArrowForwardIos from "@easypost/easy-ui-icons/ArrowForwardIos";
+import ChevronRight400 from "@easypost/easy-ui-icons/ChevronRight400";
 import { AriaButtonProps } from "react-aria";
 import { useInternalStepperContext } from "./StepperContext";
 import { StepButton } from "./StepButton";
@@ -34,9 +34,9 @@ export type StepProps = AriaButtonProps & {
 
 /**
  * @privateRemarks
- * This component is what is exposed as `<Stepper.Step />`. It handles
- * the clickable area of a step and with the exception of the last step,
- * it renders a separator.
+ * This component is what is exposed as `<Stepper.Step />`. It renders a list
+ * item containing the clickable area of a step and, with the exception of
+ * the last step, a decorative separator.
  */
 export function Step(props: StepProps) {
   const {
@@ -55,7 +55,13 @@ export function Step(props: StepProps) {
   const isDisabled = !isActive && !isComplete && !isAccessible;
 
   return (
-    <>
+    <li
+      className={classNames(
+        styles.Step,
+        styles[variationName("orientation", orientation)],
+        styles[variationName("color", color)],
+      )}
+    >
       <StepButton
         status={mapToStatus(isActive, isComplete)}
         isDisabled={isDisabled}
@@ -66,16 +72,13 @@ export function Step(props: StepProps) {
       </StepButton>
       {!isLastStep &&
         (orientation === "horizontal" ? (
-          <Icon size="xs" symbol={ArrowForwardIos} color={color} />
+          <span className={styles.chevron} aria-hidden="true">
+            <Icon size="md" symbol={ChevronRight400} />
+          </span>
         ) : (
-          <span
-            className={classNames(
-              styles.separator,
-              styles[variationName("separator", color)],
-            )}
-          />
+          <span className={styles.line} aria-hidden="true" />
         ))}
-    </>
+    </li>
   );
 }
 

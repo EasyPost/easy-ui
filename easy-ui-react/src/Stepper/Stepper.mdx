@@ -23,6 +23,15 @@ A vertical orientation can be achieved by setting `orientation="vertical"` on th
 
 <Canvas of={StepperStories.VerticalStepper} />
 
+## Simple
+
+Set `variant="simple"` to show only each step's status icon. Labels are still
+required: they're hidden visually but remain the accessible name of each step.
+
+<Canvas of={StepperStories.SimpleHorizontalStepper} />
+
+<Canvas of={StepperStories.SimpleVerticalStepper} />
+
 ## Horizontal Inverse
 
 A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"`.
@@ -32,6 +41,16 @@ A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"
 ## Vertical Inverse
 
 <Canvas of={StepperStories.VerticalInverseStepper} />
+
+## Accessibility
+
+- Steps render as an ordered list, labelled "Progress" by default. Pass
+  `accessibilityLabel` to describe the process, e.g. "Label purchase".
+- The active step is marked with `aria-current="step"` and completed steps
+  announce ", completed", so state isn't conveyed by color alone.
+- Horizontal labels are hidden visually on small screens but stay available to
+  assistive technology.
+- Steps that are neither complete nor accessible render as disabled buttons.
 
 ## Properties
 

@@ -1,9 +1,10 @@
 import { createContext, useContext } from "react";
-import { StepperColor, StepperOrientation } from "./Stepper";
+import { StepperColor, StepperOrientation, StepperVariant } from "./Stepper";
 
 type InternalStepperContextType = {
   color: StepperColor;
   orientation: StepperOrientation;
+  variant: StepperVariant;
   activeStepIndex: number;
   totalSteps: number;
 };

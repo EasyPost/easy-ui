@@ -1,14 +1,14 @@
 @use "../styles/common" as *;
 
-.separatorPrimary {
+.colorPrimary {
   @include component-token(
     "step",
     "color-separator",
-    design-token("color.primary.800")
+    design-token("color.neutral.500")
   );
 }
 
-.separatorInverse {
+.colorInverse {
   @include component-token(
     "step",
     "color-separator",
@@ -16,13 +16,36 @@
   );
 }
 
-.separator {
-  width: design-token("space.0");
+.Step {
+  display: flex;
+}
+
+.orientationHorizontal {
+  flex-direction: row;
+  align-items: center;
+}
+
+.orientationVertical {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.chevron {
+  display: flex;
+  color: component-token("step", "color-separator");
+}
+
+// The line sits under the center of the step's status icon: it spans the
+// step's inline padding plus the icon, and centers a 1px rule within that.
+.line {
+  display: flex;
+  justify-content: center;
+  width: calc(#{design-token("space.1")} * 2 + #{design-token("size.icon.md")});
   height: design-token("space.3");
-  border-left-width: design-token("shape.border_width.1");
-  border-left-style: solid;
-  border-color: component-token("step", "color-separator");
-  margin-left: calc(
-    #{design-token("space.1")} - #{design-token("space.0.125")}
-  );
+
+  &::before {
+    content: "";
+    width: design-token("shape.border_width.1");
+    background-color: component-token("step", "color-separator");
+  }
 }

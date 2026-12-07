@@ -1,12 +1,15 @@
 import React, { ReactNode, useMemo, Children } from "react";
 import { InternalStepperContext } from "./StepperContext";
-import { HorizontalStack } from "../HorizontalStack";
-import { VerticalStack } from "../VerticalStack";
+import { classNames, variationName } from "../utilities/css";
 import { Step } from "./Step";
+
+import styles from "./Stepper.module.scss";
 
 export type StepperColor = "primary" | "inverse";
 
 export type StepperOrientation = "horizontal" | "vertical";
+
+export type StepperVariant = "detailed" | "simple";
 
 export type StepperProps = {
   /**
@@ -19,6 +22,21 @@ export type StepperProps = {
    * @default horizontal
    */
   orientation?: StepperOrientation;
+  /**
+   * Visual style of the steps. `detailed` shows each step's label next to
+   * its status icon; `simple` shows only the icon while keeping the label
+   * available to assistive technology.
+   *
+   * Horizontal `detailed` steppers also hide their labels visually on
+   * small screens.
+   * @default detailed
+   */
+  variant?: StepperVariant;
+  /**
+   * Accessible label for the list of steps, e.g. "Checkout progress".
+   * @default Progress
+   */
+  accessibilityLabel?: string;
   /**
    * The active step, represented as an index of the sequence.
    */
@@ -109,35 +127,36 @@ export function Stepper(props: StepperProps) {
   const {
     color = "primary",
     orientation = "horizontal",
+    variant = "detailed",
+    accessibilityLabel = "Progress",
     activeStepIndex,
     children,
   } = props;
 
   const totalSteps = Children.toArray(children).filter(Boolean).length;
-  const isVertical = orientation === "vertical";
-  const Component = isVertical ? VerticalStack : HorizontalStack;
-  const alignProp = isVertical
-    ? ({ inlineAlign: "start" } as const)
-    : ({ blockAlign: "center" } as const);
 
   const context = useMemo(() => {
     return {
       color,
       orientation,
+      variant,
       activeStepIndex,
       totalSteps,
     };
-  }, [color, orientation, activeStepIndex, totalSteps]);
+  }, [color, orientation, variant, activeStepIndex, totalSteps]);
 
   return (
     <InternalStepperContext.Provider value={context}>
-      <Component
-        {...alignProp}
-        gap={isVertical ? "0.5" : undefined}
+      <ol
+        aria-label={accessibilityLabel}
+        className={classNames(
+          styles.Stepper,
+          styles[variationName("orientation", orientation)],
+        )}
         data-testid="root"
       >
         {children}
-      </Component>
+      </ol>
     </InternalStepperContext.Provider>
   );
 }
