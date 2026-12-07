@@ -2,6 +2,12 @@
 @use "../styles/unstyled";
 @use "./mixins" as Tabs;
 
+// keep in sync with INDICATOR_DURATION and easeIndicator in util.ts, which
+// scroll the bar in step with the indicator. an ease-out cubic settles
+// firmly rather than easing in and out
+$ezui-tabs-indicator-duration: 200ms;
+$ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
+
 .Tabs {
   @include Tabs.border-tokens;
   @include component-token("tab-nav", "indicator-height", 2px);
@@ -65,7 +71,10 @@
 
   // the padding can be overridden per breakpoint with the `padding`,
   // `paddingX`, and `paddingY` props. by default the bottom is offset by the
-  // border size to ensure the nav height is not off by one
+  // border size to ensure the nav height is not off by one. the horizontal
+  // padding measures to the first and last labels: the end tabs pull out by
+  // their own padding (see TabsItem.module.scss), so `paddingX="0"` puts the
+  // labels and their underlines flush with the edge
   @include responsive-prop(
     "tab-nav",
     "padding-top",
@@ -82,13 +91,13 @@
     "tab-nav",
     "padding-left",
     "padding-left",
-    design-token("space.1.5")
+    design-token("space.2")
   );
   @include responsive-prop(
     "tab-nav",
     "padding-right",
     "padding-right",
-    design-token("space.1.5")
+    design-token("space.2")
   );
   background: component-token("tab-nav", "background-color");
 }
@@ -111,8 +120,8 @@
   transform-origin: left;
 
   transition-property: transform, width;
-  transition-duration: 0.2s;
-  transition-timing-function: ease-in-out;
+  transition-duration: $ezui-tabs-indicator-duration;
+  transition-timing-function: $ezui-tabs-indicator-easing;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -147,8 +156,10 @@
 // moving straight between tabs slides the indicator, like the selected one
 .hoverIndicatorSliding {
   transition-property: opacity, transform, width;
-  transition-duration: 100ms, 0.2s, 0.2s;
-  transition-timing-function: ease-out, ease-in-out, ease-in-out;
+  transition-duration:
+    100ms, $ezui-tabs-indicator-duration, $ezui-tabs-indicator-duration;
+  transition-timing-function:
+    ease-out, $ezui-tabs-indicator-easing, $ezui-tabs-indicator-easing;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

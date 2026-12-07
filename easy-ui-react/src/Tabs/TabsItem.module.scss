@@ -3,6 +3,16 @@
 
 .TabsItem {
   display: inline-flex;
+
+  // the end tabs pull out by their own padding so the bar's horizontal
+  // padding measures to the labels
+  &:first-child {
+    margin-inline-start: calc(-1 * #{design-token("space.0.5")});
+  }
+
+  &:last-child {
+    margin-inline-end: calc(-1 * #{design-token("space.0.5")});
+  }
 }
 
 .tab {

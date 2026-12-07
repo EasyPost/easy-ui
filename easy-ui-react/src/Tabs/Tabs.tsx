@@ -47,11 +47,13 @@ export type TabsPaddingProps = {
   padding?: TabsPadding;
 
   /**
-   * The horizontal spacing around the tab list. Takes precedence over
-   * `padding`.
+   * The horizontal spacing around the tab list, measured to the first and
+   * last labels. `'0'` makes the labels and their underlines flush with the
+   * edge. Takes precedence over `padding`.
    *
+   * @default '2'
    * @example
-   * paddingX='2'
+   * paddingX='0'
    */
   paddingX?: TabsPadding;
 
@@ -203,7 +205,9 @@ export function Tabs(props: TabsProps) {
               hoverIndicator?.isSliding && styles.hoverIndicatorSliding,
             )}
           />
-          {indicatorWidth !== 0 ? <div className={styles.indicator} /> : null}
+          {indicatorWidth !== 0 ? (
+            <div className={styles.indicator} data-ezui-tabs-indicator="" />
+          ) : null}
         </ContainerComponent>
         <Edge
           side="left"
