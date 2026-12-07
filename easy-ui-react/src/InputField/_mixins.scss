@@ -11,17 +11,27 @@
   @include component-token(
     "inputfield",
     "border_radius",
-    design-token("shape.border_radius.md")
+    design-token("shape.border_radius.lg")
   );
   @include component-token(
     "inputfield",
     "box_shadow",
-    design-token("shadow.input")
+    0 0 0 3px rgb(from design-token("color.primary.500") r g b / 12%)
+  );
+  @include component-token(
+    "inputfield",
+    "box_shadow.danger",
+    0 0 0 3px rgb(from design-token("color.negative.600") r g b / 12%)
+  );
+  @include component-token(
+    "inputfield",
+    "color.border.focus",
+    design-token("color.primary.400")
   );
   @include component-token(
     "inputfield",
     "color.text.resting",
-    design-token("color.primary.800")
+    design-token("color.neutral.800")
   );
   @include component-token(
     "inputfield",
@@ -46,7 +56,7 @@
   @include component-token(
     "inputfield",
     "color.text.engaged",
-    design-token("color.neutral.900")
+    design-token("color.neutral.800")
   );
   @include component-token(
     "inputfield",
@@ -66,7 +76,7 @@
   @include component-token(
     "inputfield",
     "color.border.danger",
-    design-token("color.negative.500")
+    design-token("color.negative.600")
   );
   @include component-token(
     "inputfield",
@@ -124,7 +134,7 @@
     color: component-token("inputfield", "color.text.engaged");
     border-color: var(
       --proto-focus-border,
-      component-token("inputfield", "color.border.engaged")
+      component-token("inputfield", "color.border.focus")
     );
   }
 
@@ -171,7 +181,6 @@
 }
 
 @mixin error {
-  color: component-token("inputfield", "color.text.danger");
   border-color: component-token("inputfield", "color.border.danger");
 
   &:focus,
@@ -184,7 +193,7 @@
   [data-proto-focus] & {
     box-shadow: var(
       --proto-focus-shadow-error,
-      component-token("inputfield", "box_shadow")
+      component-token("inputfield", "box_shadow.danger")
     );
   }
 }

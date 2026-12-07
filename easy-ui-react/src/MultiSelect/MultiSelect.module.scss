@@ -27,7 +27,7 @@
 
   &:has(.input[data-focused="true"]) {
     box-shadow: component-token("inputfield", "box_shadow");
-    border-color: component-token("inputfield", "color.border.engaged");
+    border-color: component-token("inputfield", "color.border.focus");
   }
 }
 
