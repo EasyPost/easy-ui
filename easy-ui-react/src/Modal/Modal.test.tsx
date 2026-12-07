@@ -105,6 +105,22 @@ describe("<Modal />", () => {
     );
   });
 
+  it("should default to the md size", async () => {
+    await renderAndOpenModal();
+    expect(screen.getByRole("dialog")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeMd"),
+    );
+  });
+
+  it("should support the alertdialog role", async () => {
+    renderModal({ defaultOpen: true, role: "alertdialog" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("alertdialog", { name: "H4 Title" }),
+    ).toBeInTheDocument();
+  });
+
   it("should support default open", () => {
     renderModal({ defaultOpen: true });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -981,6 +997,7 @@ function renderModal({
   defaultOpen,
   isOpen,
   size,
+  role,
   isDismissable,
   iconAtEnd,
 }: Partial<ModalProps> &
@@ -998,7 +1015,7 @@ function renderModal({
     >
       <Button>Open modal</Button>
       {(close) => (
-        <Modal size={size}>
+        <Modal size={size} role={role}>
           <Modal.Header
             iconAtStart={{
               accessibilityLabel: "EasyPost Logo",

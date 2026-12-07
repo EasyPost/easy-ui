@@ -132,9 +132,35 @@ To override that behavior, set `isDismissable` to `false` on the `<Modal.Trigger
 
 <Controls of={ModalStories.Nondismissable} />
 
+## Alert dialogs
+
+Set `role="alertdialog"` on `<Modal />` when it interrupts the user with an urgent confirmation, such as deleting something. Assistive technologies announce an alert dialog as an alert rather than a regular dialog.
+
+```tsx
+<Modal.Trigger>
+  <Button>Delete shipment</Button>
+  {(close) => (
+    <Modal role="alertdialog" size="sm">
+      <Modal.Header>Delete this shipment?</Modal.Header>
+      <Modal.Body>This can't be undone.</Modal.Body>
+      <Modal.Footer>
+        <HorizontalStack align="end" gap="2">
+          <Button variant="outlined" onPress={close}>
+            Cancel
+          </Button>
+          <Button onPress={close}>Delete</Button>
+        </HorizontalStack>
+      </Modal.Footer>
+    </Modal>
+  )}
+</Modal.Trigger>
+```
+
 ## Size
 
-A `<Modal />` comes in five sizes—`sm`, `md`, `lg`, `xl`, or `2xl`—which governs the width of the modal. Use the `size` prop on `<Modal />` to change its size. Modals default to `lg`.
+A `<Modal />` comes in five sizes—`sm`, `md`, `lg`, `xl`, or `2xl`—which governs the width of the modal. Use the `size` prop on `<Modal />` to change its size. Modals default to `md`.
+
+On screens narrower than the `sm` breakpoint, every size becomes a full-width sheet anchored to the bottom of the screen.
 
 <Canvas of={ModalStories.Size} />
 
