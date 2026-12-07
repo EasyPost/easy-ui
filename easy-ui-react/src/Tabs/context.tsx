@@ -10,12 +10,10 @@ export type HoverIndicator = {
 export type TabsContextType = {
   setIndicatorPosition: (value: number) => void;
   setIndicatorWidth: (value: number) => void;
-  setHoverIndicator: (
-    value:
-      | HoverIndicator
-      | null
-      | ((prev: HoverIndicator | null) => HoverIndicator | null),
-  ) => void;
+  /** Shows the hover indicator under a tab. */
+  showHoverIndicator: (value: HoverIndicator) => void;
+  /** Hides the hover indicator, if the given tab still owns it. */
+  hideHoverIndicator: (owner: string) => void;
 };
 
 export const TabsContext = createContext<TabsContextType | null>(null);

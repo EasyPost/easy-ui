@@ -41,8 +41,12 @@ export function TabsItem<T extends ElementType = "span">(
     icon,
     ...elementProps
   } = props;
-  const { setIndicatorWidth, setIndicatorPosition, setHoverIndicator } =
-    useTabs();
+  const {
+    setIndicatorWidth,
+    setIndicatorPosition,
+    showHoverIndicator,
+    hideHoverIndicator,
+  } = useTabs();
 
   const ref = useRef<HTMLElement | null>(null);
   const { isHovered, hoverProps } = useHover({});
@@ -58,7 +62,8 @@ export function TabsItem<T extends ElementType = "span">(
   useHoverIndicator({
     itemRef: ref,
     isActive: isHovered && !isSelected && !isDisabled,
-    setHoverIndicator,
+    showHoverIndicator,
+    hideHoverIndicator,
   });
 
   useScrollIntoViewIfNeeded({ itemRef: ref, isSelected });

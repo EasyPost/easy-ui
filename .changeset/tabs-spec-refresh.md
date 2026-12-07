@@ -6,7 +6,7 @@ feat: refine `TabNav` and `TabPanels` tabs, and add icon and padding props
 
 - The tab bar is tighter: 33px tall instead of 41px, and labels sit 24px apart instead of 32px. The horizontal inset is unchanged.
 - The selected underline is 2px instead of 1px, so it's easier to see. It no longer slides between tabs when reduced motion is requested.
-- Hovering a tab shows a 2px `neutral.300` underline as well as the color change.
+- Hovering a tab shows a 2px `neutral.300` underline as well as the color change. The color eases over 100ms and the underline fades in, slides when moving straight to the next tab, and fades out. Nothing animates when reduced motion is requested.
 - The focus ring is drawn inside the tab so the scrolling tab bar can't clip it.
 - Disabled tabs use `neutral.300` text, matching `Menu`, instead of 50% opacity.
 - When tabs overflow, the faded edges become buttons that scroll the bar for pointer users. They're hidden from assistive technology and the keyboard, since focused and selected tabs already scroll themselves into view.

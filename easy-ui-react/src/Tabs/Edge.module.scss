@@ -35,6 +35,11 @@
   width: 100%;
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
+  transition: color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &:hover {
     color: design-token("color.blue.700");

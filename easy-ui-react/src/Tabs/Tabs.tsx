@@ -1,6 +1,7 @@
 import React, {
   MutableRefObject,
   ReactNode,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -9,6 +10,7 @@ import { useEdgeInterceptors } from "../DataGrid/useEdgeInterceptors";
 import { DesignTokenNamespace } from "../types";
 import {
   ResponsiveProp,
+  classNames,
   getComponentToken,
   getResponsiveDesignToken,
 } from "../utilities/css";
@@ -18,6 +20,16 @@ import { HoverIndicator, TabsContext } from "./context";
 import { useScrollbar } from "./useScrollbar";
 
 import styles from "./Tabs.module.scss";
+
+// how long the hover indicator lingers after the pointer leaves a tab, so it
+// can slide to a neighboring tab instead of fading out and back in
+const HOVER_HIDE_DELAY = 50;
+
+type HoverIndicatorState = {
+  geometry: HoverIndicator;
+  isVisible: boolean;
+  isSliding: boolean;
+};
 
 export type TabsPadding = ResponsiveProp<DesignTokenNamespace<"space">>;
 
@@ -94,12 +106,39 @@ export function Tabs(props: TabsProps) {
     { isLeftEdgeUnderScroll, isRightEdgeUnderScroll },
   ] = useEdgeInterceptors(navRef);
 
-  const [hoverIndicator, setHoverIndicator] = useState<HoverIndicator | null>(
-    null,
-  );
+  const [hoverIndicator, setHoverIndicator] =
+    useState<HoverIndicatorState | null>(null);
+  const hideHoverTimeoutRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(hideHoverTimeoutRef.current), []);
 
   const context = useMemo(() => {
-    return { setIndicatorWidth, setIndicatorPosition, setHoverIndicator };
+    return {
+      setIndicatorWidth,
+      setIndicatorPosition,
+      showHoverIndicator: (geometry: HoverIndicator) => {
+        window.clearTimeout(hideHoverTimeoutRef.current);
+        // slide when moving straight from one tab to another; otherwise
+        // appear in place
+        setHoverIndicator((prev) => ({
+          geometry,
+          isVisible: true,
+          isSliding: Boolean(prev?.isVisible),
+        }));
+      },
+      hideHoverIndicator: (owner: string) => {
+        // hiding waits briefly so that moving onto the next tab can claim the
+        // indicator and slide it there, rather than fading out and back in
+        window.clearTimeout(hideHoverTimeoutRef.current);
+        hideHoverTimeoutRef.current = window.setTimeout(() => {
+          setHoverIndicator((prev) =>
+            prev?.geometry.owner === owner
+              ? { ...prev, isVisible: false, isSliding: false }
+              : prev,
+          );
+        }, HOVER_HIDE_DELAY);
+      },
+    };
   }, []);
 
   useScrollbar({ navRef, containerRef });
@@ -116,12 +155,12 @@ export function Tabs(props: TabsProps) {
           ...getComponentToken(
             "tab-nav",
             "hover-indicator-width",
-            `${hoverIndicator.width}px`,
+            `${hoverIndicator.geometry.width}px`,
           ),
           ...getComponentToken(
             "tab-nav",
             "hover-indicator-position",
-            `${hoverIndicator.position}px`,
+            `${hoverIndicator.geometry.position}px`,
           ),
         }
       : {}),
@@ -155,7 +194,15 @@ export function Tabs(props: TabsProps) {
             </ListComponent>
             {renderInterceptors()}
           </div>
-          {hoverIndicator ? <div className={styles.hoverIndicator} /> : null}
+          {/* always rendered, so the first hover can fade in from hidden */}
+          <div
+            aria-hidden="true"
+            className={classNames(
+              styles.hoverIndicator,
+              hoverIndicator?.isVisible && styles.hoverIndicatorVisible,
+              hoverIndicator?.isSliding && styles.hoverIndicatorSliding,
+            )}
+          />
           {indicatorWidth !== 0 ? <div className={styles.indicator} /> : null}
         </ContainerComponent>
         <Edge

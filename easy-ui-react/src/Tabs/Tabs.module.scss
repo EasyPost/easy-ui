@@ -131,5 +131,26 @@
   transform: translateX(
     #{component-token("tab-nav", "hover-indicator-position")}
   );
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.hoverIndicatorVisible {
+  opacity: 1;
+}
+
+// moving straight between tabs slides the indicator, like the selected one
+.hoverIndicatorSliding {
+  transition-property: opacity, transform, width;
+  transition-duration: 100ms, 0.2s, 0.2s;
+  transition-timing-function: ease-out, ease-in-out, ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
