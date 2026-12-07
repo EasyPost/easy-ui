@@ -188,6 +188,32 @@ export const Padding: Story = {
   },
 };
 
+export const Flush: Story = {
+  render: Template.bind({}),
+  args: {
+    children: (
+      <Card padding="3">
+        <TabPanels.Tabs paddingX="0">
+          <TabPanels.Item key="for">Founding of Rome</TabPanels.Item>
+          <TabPanels.Item key="mar">Monarchy and Republic</TabPanels.Item>
+          <TabPanels.Item key="emp">Empire</TabPanels.Item>
+        </TabPanels.Tabs>
+        <div style={{ paddingTop: 16 }}>
+          <TabPanels.Panels>
+            <TabPanels.Item key="for">
+              Arma virumque cano, Troiae qui primus ab oris.
+            </TabPanels.Item>
+            <TabPanels.Item key="mar">
+              Senatus Populusque Romanus.
+            </TabPanels.Item>
+            <TabPanels.Item key="emp">Alea jacta est.</TabPanels.Item>
+          </TabPanels.Panels>
+        </div>
+      </Card>
+    ),
+  },
+};
+
 export const CustomLayout: Story = {
   render: Template.bind({}),
   args: {

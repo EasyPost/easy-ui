@@ -49,6 +49,10 @@ export const Padding: Story = {
   render: PaddingTemplate.bind({}),
 };
 
+export const Flush: Story = {
+  render: FlushTemplate.bind({}),
+};
+
 const tabs = [
   ["Billing", "billing"],
   ["Members", "members"],
@@ -105,6 +109,24 @@ function PaddingTemplate(args: Partial<TabNavProps>) {
         </Text>
       </Card.Area>
     </Card.Container>
+  );
+}
+
+function FlushTemplate(args: Partial<TabNavProps>) {
+  return (
+    <Card padding="3">
+      <CustomLinkTemplate paddingX="0" {...args} />
+      <div style={{ paddingTop: 16 }}>
+        <Text as="h3" variant="subtitle1">
+          Billing
+        </Text>
+        <Text>
+          With <code>paddingX=&quot;0&quot;</code>, the first label and its
+          underline sit flush with the card&apos;s content edge, in line with
+          this text.
+        </Text>
+      </div>
+    </Card>
   );
 }
 
