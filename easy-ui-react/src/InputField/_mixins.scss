@@ -101,10 +101,10 @@
 /// Eases hover, focus, error, and disabled changes in rather than snapping.
 @mixin transition {
   transition:
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out,
-    background-color 150ms ease-out,
-    color 150ms ease-out;
+    border-color 100ms ease-out,
+    box-shadow 100ms ease-out,
+    background-color 100ms ease-out,
+    color 100ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
