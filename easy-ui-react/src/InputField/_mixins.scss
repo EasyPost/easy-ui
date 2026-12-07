@@ -96,6 +96,16 @@
   );
 }
 
+/// The soft halo outside a focused field. A `FocusRingScope` with inside
+/// placement sets `--ezui-c-focus-ring-field-halo` to `none`, so a field flush
+/// with a clipping edge keeps just its focus border.
+@mixin focus-halo($token: "box_shadow") {
+  box-shadow: var(
+    --ezui-c-focus-ring-field-halo,
+    #{component-token("inputfield", $token)}
+  );
+}
+
 /// Eases hover, focus, error, and disabled changes in rather than snapping.
 @mixin transition {
   transition:
@@ -143,7 +153,7 @@
   }
 
   &:focus {
-    box-shadow: component-token("inputfield", "box_shadow");
+    @include focus-halo;
   }
 
   &::placeholder {
@@ -191,7 +201,7 @@
   }
 
   &:focus {
-    box-shadow: component-token("inputfield", "box_shadow.danger");
+    @include focus-halo("box_shadow.danger");
   }
 }
 

@@ -53,7 +53,7 @@ A nested `placement="outside"` scope restores the default ring for a region that
 
 The scope renders an element with `display: contents`, so it adds no box and doesn't affect layout. It sets two CSS custom properties that Easy UI's focus ring reads, and they reach every component within it through inheritance, however deep. Content rendered in an overlay, such as a `Menu` or `Popover`, portals out of the scope and keeps its default ring.
 
-Text fields keep their own focus state, a colored border and halo, in or out of a scope.
+Text fields keep their own focus state, a colored border with a soft halo outside it. Within an `inside` scope they drop the halo and keep the border, which a clipping edge can't cut off.
 
 ## Properties
 

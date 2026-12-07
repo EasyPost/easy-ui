@@ -9,6 +9,7 @@
 .placementInside {
   @include component-token("focus-ring", "offset", -2px);
   @include component-token("focus-ring", "halo", none);
+  @include component-token("focus-ring", "field-halo", none);
 }
 
 // Restores the default within an `inside` scope.
@@ -19,4 +20,7 @@
     "halo",
     design-token("shadow.focus_halo")
   );
+  // `initial` unsets it, so each field falls back to its own halo, including
+  // the error one.
+  @include component-token("focus-ring", "field-halo", initial);
 }

@@ -10,6 +10,7 @@ import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Link } from "../Link";
 import { Text } from "../Text";
+import { TextField } from "../TextField";
 import { Toggle } from "../Toggle";
 import { UnstyledButton } from "../UnstyledButton";
 import { FocusRingScope, FocusRingScopeProps } from "./FocusRingScope";
@@ -57,6 +58,7 @@ function Labeled({ title, children }: { title: string; children: ReactNode }) {
 function PanelContent() {
   return (
     <div style={{ ...stack, gap: 12 }}>
+      <TextField label="Reference" placeholder="PO-1042" />
       <Button isBlock>Buy label</Button>
       <Checkbox>Insure this shipment</Checkbox>
       <Toggle>Signature on delivery</Toggle>
