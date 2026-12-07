@@ -1,0 +1,216 @@
+@use "../styles/common" as *;
+
+/// The tokens every other mixin in this file reads. `input`, `error`, and the
+/// icons all resolve them through inheritance, so they have to be declared on an
+/// ancestor—without them, `input`'s `border` shorthand resolves to `unset` and
+/// the field renders with no border at all.
+///
+/// Split out of `root` for a field visual that needs the tokens but not `root`'s
+/// column layout, which is what `SelectButton` is.
+@mixin tokens {
+  @include component-token(
+    "inputfield",
+    "border_radius",
+    design-token("shape.border_radius.md")
+  );
+  @include component-token(
+    "inputfield",
+    "box_shadow",
+    design-token("shadow.input")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.resting",
+    design-token("color.primary.800")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.gray.resting",
+    design-token("color.neutral.500")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.subdued",
+    design-token("color.neutral.600")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.gray.bold",
+    design-token("color.neutral.800")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.disabled",
+    design-token("color.neutral.300")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.engaged",
+    design-token("color.neutral.900")
+  );
+  @include component-token(
+    "inputfield",
+    "color.text.danger",
+    design-token("color.negative.600")
+  );
+  @include component-token(
+    "inputfield",
+    "color.border.resting",
+    design-token("color.neutral.200")
+  );
+  @include component-token(
+    "inputfield",
+    "color.border.engaged",
+    design-token("color.neutral.500")
+  );
+  @include component-token(
+    "inputfield",
+    "color.border.danger",
+    design-token("color.negative.500")
+  );
+  @include component-token(
+    "inputfield",
+    "color.background",
+    design-token("color.neutral.000")
+  );
+  @include component-token(
+    "inputfield",
+    "color.background.disabled",
+    design-token("color.neutral.100")
+  );
+  @include component-token("inputfield", "max-height-sm", 32px);
+  @include component-token(
+    "inputfield",
+    "z-index",
+    design-token("z_index.input_icon")
+  );
+}
+
+@mixin root {
+  @include tokens;
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin input {
+  @include font-style("body1");
+  @include component-token("inputfield", "min-height-textarea", 48px);
+  @include component-token(
+    "inputfield",
+    "icon-input-padding",
+    design-token("space.6")
+  );
+  color: component-token("inputfield", "color.text.resting");
+  background-color: component-token("inputfield", "color.background");
+  border: design-token("shape.border_width.1") solid
+    component-token("inputfield", "color.border.resting");
+  border-radius: component-token("inputfield", "border_radius");
+  padding: calc(
+    #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+  );
+  outline: none;
+  position: relative;
+  width: 100%;
+
+  // PROTOTYPE: `[data-proto-*]` force states for the before/after sheet, and
+  // `--proto-focus-*` let the sheet compare focus treatments side by side.
+  [data-proto-hover] & {
+    border-color: component-token("inputfield", "color.border.engaged");
+  }
+
+  &:focus,
+  &:active,
+  [data-proto-focus] & {
+    color: component-token("inputfield", "color.text.engaged");
+    border-color: var(
+      --proto-focus-border,
+      component-token("inputfield", "color.border.engaged")
+    );
+  }
+
+  &:focus,
+  [data-proto-focus] & {
+    box-shadow: var(
+      --proto-focus-shadow,
+      component-token("inputfield", "box_shadow")
+    );
+  }
+
+  &::placeholder {
+    color: component-token("inputfield", "color.text.subdued");
+  }
+
+  &:disabled {
+    background-color: component-token(
+      "inputfield",
+      "color.background.disabled"
+    );
+    color: component-token("inputfield", "color.text.disabled");
+  }
+}
+
+@mixin inputSm {
+  @include font-style("label2");
+  padding: calc(
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
+  max-height: component-token("inputfield", "max-height-sm");
+  @include component-token(
+    "inputfield",
+    "icon-input-padding",
+    design-token("space.4.5")
+  );
+}
+
+@mixin inputLg {
+  padding: calc(
+    #{design-token("space.2")} - #{design-token("shape.border_width.1")}
+  );
+  @include component-token("inputfield", "min-height-textarea", 56px);
+}
+
+@mixin error {
+  color: component-token("inputfield", "color.text.danger");
+  border-color: component-token("inputfield", "color.border.danger");
+
+  &:focus,
+  &:active,
+  [data-proto-focus] & {
+    border-color: component-token("inputfield", "color.border.danger");
+  }
+
+  &:focus,
+  [data-proto-focus] & {
+    box-shadow: var(
+      --proto-focus-shadow-error,
+      component-token("inputfield", "box_shadow")
+    );
+  }
+}
+
+@mixin hovered {
+  border-color: component-token("inputfield", "color.border.engaged");
+}
+
+@mixin iconStartInput {
+  padding-left: component-token("inputfield", "icon-input-padding");
+}
+
+@mixin iconEndInput {
+  padding-right: component-token("inputfield", "icon-input-padding");
+}
+
+@mixin inputIconContainer {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+@mixin textStartInput {
+  padding-left: component-token("inputfield", "icon-input-padding");
+}
+
+@mixin textEndInput {
+  padding-right: component-token("inputfield", "icon-input-padding");
+}

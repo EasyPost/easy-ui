@@ -16,12 +16,12 @@
   @include component-token(
     "inputfield",
     "box_shadow",
-    0 0 0 3px rgb(from design-token("color.primary.500") r g b / 12%)
+    0 0 0 3px rgb(from design-token("color.primary.500") r g b / 8%)
   );
   @include component-token(
     "inputfield",
     "box_shadow.danger",
-    0 0 0 3px rgb(from design-token("color.negative.600") r g b / 12%)
+    0 0 0 3px rgb(from design-token("color.negative.600") r g b / 8%)
   );
   @include component-token(
     "inputfield",

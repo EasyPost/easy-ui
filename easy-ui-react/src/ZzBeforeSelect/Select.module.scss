@@ -1,0 +1,135 @@
+@use "../styles/common" as *;
+@use "../ZzBeforeInputField/mixins" as Input;
+@use "../Menu/mixins" as Menu;
+
+.underlay {
+  position: fixed;
+  inset: 0;
+}
+
+.listboxRoot {
+  @include Menu.root;
+}
+
+.listbox {
+  @include Menu.menu;
+  outline: none;
+}
+
+.listboxList,
+.sectionList {
+  @include Menu.menuList;
+}
+
+.listboxList {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.option {
+  text-decoration: none;
+  outline: none;
+
+  &:not([data-is-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  &[data-is-focused="true"] .optionContent {
+    @include Menu.itemDataFocused;
+  }
+
+  &[data-is-disabled="true"] .optionContent {
+    @include Menu.itemDataDisabled;
+  }
+}
+
+.optionContent {
+  @include Menu.itemContent;
+  @include Menu.itemContentColor;
+  @include Menu.itemContentWithDescription;
+}
+
+.optionDescription {
+  display: flex;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.separator {
+  @include Menu.separator;
+}
+
+.fieldRoot {
+  @include Input.root;
+}
+
+.selectField {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  @include Input.input;
+
+  &:hover {
+    @include Input.hovered;
+  }
+}
+
+.selectSizeSm {
+  @include Input.inputSm;
+}
+
+.selectSizeLg {
+  @include Input.inputLg;
+}
+
+.selectFieldError {
+  @include Input.error;
+}
+
+.selectFieldIconStart {
+  @include Input.iconStartInput;
+}
+
+.selectFieldIconEnd {
+  @include Input.iconEndInput;
+}
+
+// `<SelectButton />`'s wrapper. It declares the field tokens itself, rather than
+// inheriting them from a `.fieldRoot` above it, because a standalone
+// `<SelectButton />` has no `<SelectField />` around it. Without them,
+// `Input.input`'s `border` shorthand resolves to `unset`—so `border-style: none`—
+// and the field renders with no border, no radius, and no background.
+.selectFieldIconContainer {
+  @include Input.tokens;
+  @include Input.inputIconContainer;
+}
+
+.selectFieldText {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  gap: 0;
+}
+
+.selectedDescription {
+  width: 100%;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.listboxOpen {
+  border-color: component-token("inputfield", "color.border.engaged");
+}
+
+// Override the absolute-positioned end icon to vertically center
+// when the trigger grows taller (e.g. descriptive two-line mode)
+.selectFieldIconContainer > :last-child {
+  top: 50%;
+  transform: translateY(-50%);
+}
