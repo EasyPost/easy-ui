@@ -54,7 +54,7 @@
   @include Tabs.border;
   display: flex;
   align-items: center;
-  gap: design-token("space.3");
+  gap: design-token("space.2");
 
   // the padding can be overridden per breakpoint with the `padding`,
   // `paddingX`, and `paddingY` props. by default the bottom is offset by the
@@ -63,13 +63,13 @@
     "tab-nav",
     "padding-top",
     "padding-top",
-    design-token("space.1")
+    design-token("space.0.5")
   );
   @include responsive-prop(
     "tab-nav",
     "padding-bottom",
     "padding-bottom",
-    calc(#{design-token("space.1")} - 1px)
+    calc(#{design-token("space.0.5")} - 1px)
   );
   @include responsive-prop(
     "tab-nav",
