@@ -11,7 +11,7 @@
 
   display: inline-flex;
   // the vertical padding gives the inset focus ring room inside the tab
-  padding: design-token("space.0.25") design-token("space.0.5");
+  padding: design-token("space.0.5");
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
   outline: none;
