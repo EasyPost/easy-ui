@@ -29,20 +29,6 @@ const preview: Preview = {
         value,
       })),
     },
-    options: {
-      storySort: {
-        order: [
-          "Getting Started",
-          "Changelog",
-          "Contributing",
-          "Browser Support",
-          "Foundations",
-          ["Design Tokens", "Typography", "Colors", "Icons"],
-          "Primitives",
-          "Components",
-        ],
-      },
-    },
   },
 
   decorators: [

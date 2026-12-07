@@ -47,26 +47,25 @@ const config: StorybookConfig = {
     });
   },
 
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
+  // Component docs come from Storybook 11's server-side docgen, which reads
+  // props with the TypeScript API and replaces the builder-side
+  // react-docgen-typescript setup (and its tsconfigPath workaround) we used on
+  // Storybook 10.
 
-    // Point docgen at the library's own tsconfig rather than the root one. The
-    // root config is solution-style — `files: []` plus a reference to
-    // ./easy-ui-react — so docgen resolved components through the emitted
-    // `dist/**/*.d.ts` whenever a build was present, and every `forwardRef`
-    // component came back with no props at all. `<Box />` showed it first
-    // because it has no hand-written argTypes to fall back on.
-    //
-    // Storybook merges `typescript` shallowly, so this object replaces its
-    // default docgen options rather than extending them. Restate the two that
-    // turn string-literal unions into radio/select controls and optional
-    // booleans into toggles; without them those props fall back to "Set object".
-    reactDocgenTypescriptOptions: {
-      tsconfigPath: "easy-ui-react/tsconfig.json",
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
+  storySorts: [
+    {
+      order: [
+        "Getting Started",
+        "Changelog",
+        "Contributing",
+        "Browser Support",
+        "Foundations",
+        ["Design Tokens", "Typography", "Colors", "Icons"],
+        "Primitives",
+        "Components",
+      ],
     },
-  },
+  ],
 };
 
 export default config;
