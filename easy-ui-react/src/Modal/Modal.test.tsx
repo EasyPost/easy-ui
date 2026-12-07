@@ -684,6 +684,88 @@ describe("<Modal />", () => {
     expect(inner).not.toBeNull();
     expect(inner?.contains(document.activeElement)).toBe(true);
   });
+
+  describe("exit animation", () => {
+    // JSDOM has no Web Animations API, so the modal normally unmounts as soon
+    // as it closes. Fake `getAnimations` to stand in for the CSS exit
+    // animations a browser would report.
+    const originalGetAnimations = Element.prototype.getAnimations;
+
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
+
+    function fakeAnimation(target: Element, finished: Promise<unknown>) {
+      return {
+        effect: { target },
+        playState: "running",
+        finished,
+      } as unknown as Animation;
+    }
+
+    function mockExitAnimations(getContentElement: () => Element | null) {
+      let finishExit = noop;
+      const exitFinished = new Promise((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        // only the subtree query sees the underlay's `::before` and its box
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const contentElement = getContentElement();
+        return [
+          fakeAnimation(this, exitFinished),
+          fakeAnimation(this.firstElementChild as Element, exitFinished),
+          // an infinite animation deeper in the modal's content, which must
+          // not hold the modal open
+          ...(contentElement
+            ? [fakeAnimation(contentElement, new Promise(noop))]
+            : []),
+        ];
+      };
+      return finishExit;
+    }
+
+    it("should stay mounted until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      const finishExit = mockExitAnimations(() =>
+        screen.queryByText("Modal content"),
+      );
+
+      await userKeyboard(user, "{Escape}");
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should cancel the exit when reopened mid-animation", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // the exiting underlay lets clicks through to the trigger
+      await userClick(user, screen.getByRole("button", { name: "Open modal" }));
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+    });
+  });
 });
 
 // Appends a node to <body> after the modals are open (mimicking a third-party
