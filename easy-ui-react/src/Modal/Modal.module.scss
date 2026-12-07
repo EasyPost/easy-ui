@@ -1,5 +1,4 @@
 @use "../styles/common" as *;
-@use "../styles/unstyled";
 
 .underlayBg {
   @include component-token("modal", "underlay-edge-max-height", 72px);
@@ -219,13 +218,6 @@
   @include breakpoint-sm-up {
     flex-direction: row;
   }
-}
-
-.closeBtn {
-  @include unstyled.button;
-  display: inline-flex;
-  padding: design-token("space.0.25");
-  cursor: pointer;
 }
 
 .iconAtEnd[data-size="2xl"] {
