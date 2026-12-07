@@ -158,7 +158,7 @@ $ezui-activity-tray-row-height: component-token("activity-tray", "row-height");
   }
 
   &[data-focus-visible] {
-    box-shadow: design-token("shadow.button");
+    @include focus-ring;
   }
 }
 
@@ -312,7 +312,7 @@ $ezui-activity-tray-row-height: component-token("activity-tray", "row-height");
   }
 
   &[data-focus-visible] {
-    box-shadow: design-token("shadow.button");
+    @include focus-ring;
   }
 }
 
@@ -336,7 +336,7 @@ $ezui-activity-tray-row-height: component-token("activity-tray", "row-height");
   }
 
   &[data-focus-visible] {
-    box-shadow: design-token("shadow.button");
+    @include focus-ring;
   }
 }
 

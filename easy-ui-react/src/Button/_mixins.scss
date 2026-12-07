@@ -24,7 +24,7 @@
   }
 
   &[data-focus-visible] {
-    box-shadow: design-token("shadow.button");
+    @include focus-ring;
   }
 
   &:disabled {
@@ -108,11 +108,6 @@
   border: design-token("shape.border_width.1") solid transparent;
   text-decoration: underline;
 
-  &[data-focus-visible] {
-    border: design-token("shape.border_width.1") solid
-      component-token("button", "hover.focus.color");
-  }
-
   &:disabled {
     color: design-token("color.neutral.400");
   }
@@ -130,11 +125,6 @@
   color: component-token("button", "resting.color");
   background-color: transparent;
   border: design-token("shape.border_width.1") solid transparent;
-
-  &[data-focus-visible] {
-    border: design-token("shape.border_width.1") solid
-      component-token("button", "hover.focus.color");
-  }
 
   &:disabled {
     color: design-token("color.neutral.400");
