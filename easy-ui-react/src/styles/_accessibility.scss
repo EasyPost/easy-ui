@@ -75,3 +75,11 @@
     }
   }
 }
+
+/// @deprecated Use `focus-ring`. Kept so stylesheets that include it keep
+/// building. It now draws the shared ring without the halo, since the
+/// browser outline it replaced had none, so any `box-shadow` you set on the
+/// element still wins.
+@mixin native-focus-ring {
+  @include focus-ring($halo: false);
+}
