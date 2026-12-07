@@ -1,3 +1,4 @@
+import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import React from "react";
 import { vi } from "vitest";
 import { screen } from "@testing-library/react";
@@ -9,6 +10,7 @@ import {
   userKeyboard,
   userTab,
 } from "../utilities/test";
+import { getResponsiveDesignToken } from "../utilities/css";
 import { TabPanels, TabPanelsProps } from "./TabPanels";
 
 describe("<TabPanels />", () => {
@@ -37,6 +39,34 @@ describe("<TabPanels />", () => {
     expect(
       screen.getByText("Arma virumque cano, Troiae qui primus ab oris."),
     ).toBeInTheDocument();
+  });
+
+  it("should render an icon before a tab's label and support padding", () => {
+    render(
+      <TabPanels aria-label="Test">
+        <TabPanels.Tabs paddingX="2">
+          <TabPanels.Item key="one" icon={LocalShippingIcon}>
+            One
+          </TabPanels.Item>
+          <TabPanels.Item key="two">Two</TabPanels.Item>
+        </TabPanels.Tabs>
+        <TabPanels.Panels>
+          <TabPanels.Item key="one">Panel one</TabPanels.Item>
+          <TabPanels.Item key="two">Panel two</TabPanels.Item>
+        </TabPanels.Panels>
+      </TabPanels>,
+    );
+    expect(
+      screen.getByRole("tab", { name: "One" }).querySelector("svg"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Two" }).querySelector("svg"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Panel one").querySelector("svg")).toBeNull();
+    expect(screen.getByRole("tablist")).toHaveCustomProperties({
+      ...getResponsiveDesignToken("tab-nav", "padding-left", "space", "2"),
+      ...getResponsiveDesignToken("tab-nav", "padding-right", "space", "2"),
+    });
   });
 
   it("should support controlled", async () => {

@@ -1,3 +1,4 @@
+import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import { screen } from "@testing-library/react";
 import React, { ComponentProps } from "react";
 import { vi } from "vitest";
@@ -7,6 +8,7 @@ import {
   render,
   userClick,
 } from "../utilities/test";
+import { getResponsiveDesignToken } from "../utilities/css";
 import { TabNav } from "./TabNav";
 
 describe("<TabNav />", () => {
@@ -49,6 +51,32 @@ describe("<TabNav />", () => {
     expect(screen.getByRole("link", { name: "Tab 2" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("should render an icon before the label", () => {
+    render(
+      <TabNav aria-label="Test">
+        <TabNav.Item href="#tab-1" icon={LocalShippingIcon} isCurrentPage>
+          Tab 1
+        </TabNav.Item>
+      </TabNav>,
+    );
+    const link = screen.getByRole("link", { name: "Tab 1" });
+    expect(link.querySelector("svg")).toBeInTheDocument();
+  });
+
+  it("should apply padding tokens", () => {
+    render(
+      <TabNav aria-label="Test" padding="2" paddingX="1">
+        <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
+      </TabNav>,
+    );
+    expect(screen.getByRole("list")).toHaveCustomProperties({
+      ...getResponsiveDesignToken("tab-nav", "padding-left", "space", "1"),
+      ...getResponsiveDesignToken("tab-nav", "padding-right", "space", "1"),
+      ...getResponsiveDesignToken("tab-nav", "padding-top", "space", "2"),
+      ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", "2"),
+    });
   });
 
   it("should render custom links", async () => {

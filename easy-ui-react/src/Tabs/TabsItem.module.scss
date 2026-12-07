@@ -3,14 +3,19 @@
 
 .TabsItem {
   display: inline-flex;
+  flex-shrink: 0;
 }
 
 .tab {
-  @include font-style("subtitle1");
+  // the button reset sets font-size and line-height to inherit, so it has to
+  // come before the font style or the tab picks up its container's type
   @include unstyled.button;
+  @include font-style("subtitle1");
 
   display: inline-flex;
-  padding: 0 design-token("space.0.5");
+  align-items: center;
+  gap: design-token("space.0.5");
+  padding: design-token("space.0.5") design-token("space.1");
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
   outline: none;
@@ -24,11 +29,6 @@
 
 .text {
   display: inline-flex;
-}
-
-.disabled .tab {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .hovered {
@@ -45,4 +45,16 @@
     "link-color",
     component-token("tab-nav", "current-page-color")
   );
+}
+
+.disabled {
+  @include component-token(
+    "tab-nav",
+    "link-color",
+    design-token("color.gray.300")
+  );
+}
+
+.disabled .tab {
+  cursor: not-allowed;
 }

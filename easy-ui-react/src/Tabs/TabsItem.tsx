@@ -6,6 +6,8 @@ import React, {
   useRef,
 } from "react";
 import { mergeProps, useFocusRing, useHover } from "react-aria";
+import { Icon } from "../Icon";
+import { IconSymbol } from "../types";
 import { classNames } from "../utilities/css";
 import { useTabs } from "./context";
 import { useIndicatorSizing } from "./useIndicatorSizing";
@@ -22,6 +24,7 @@ type TabsItemProps<T extends ElementType = "span"> = ComponentProps<T> & {
   children: ReactNode;
   isSelected?: boolean;
   isDisabled?: boolean;
+  icon?: IconSymbol;
 };
 
 export function TabsItem<T extends ElementType = "span">(
@@ -34,6 +37,7 @@ export function TabsItem<T extends ElementType = "span">(
     children,
     isSelected,
     isDisabled,
+    icon,
     ...elementProps
   } = props;
   const { setIndicatorWidth, setIndicatorPosition } = useTabs();
@@ -60,15 +64,21 @@ export function TabsItem<T extends ElementType = "span">(
   );
 
   return (
-    <ContainerComponent className={className}>
+    // the indicator and scroll position are measured from the container, which
+    // hugs the tab, so the underline spans the tab's full padded width. the
+    // container is measured rather than the tab because custom `as` components
+    // aren't guaranteed to forward refs
+    <ContainerComponent
+      ref={ref as MutableRefObject<HTMLDivElement | null>}
+      className={className}
+    >
       <TabComponent
         ref={tabRef}
         {...mergeProps(hoverProps, focusProps, elementProps as object)}
         className={styles.tab}
       >
-        <span ref={ref} className={styles.text}>
-          {children}
-        </span>
+        {icon ? <Icon symbol={icon} /> : null}
+        <span className={styles.text}>{children}</span>
       </TabComponent>
     </ContainerComponent>
   );

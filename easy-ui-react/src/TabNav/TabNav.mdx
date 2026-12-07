@@ -71,6 +71,30 @@ A `TabNav` scrolls horizontally when it's wider than the width of its container.
 
 <Canvas of={TabNavStories.Responsive} />
 
+## With Icons
+
+Pass an `icon` to a `TabNav.Item` to display it before the tab's label.
+
+```tsx
+<TabNav.Item href="/shipments" icon={LocalShippingIcon}>
+  Shipments
+</TabNav.Item>
+```
+
+<Canvas of={TabNavStories.WithIcons} />
+
+## Padding
+
+`TabNav` has no padding of its own. Use `padding`, `paddingX`, or `paddingY` to line the tabs up with the content of a surrounding card or container. The bottom border spans the padding.
+
+```tsx
+<TabNav aria-label="Account" paddingX="1" paddingY="1">
+  ...
+</TabNav>
+```
+
+<Canvas of={TabNavStories.Padding} />
+
 ## Properties
 
 ### TabNav

@@ -52,12 +52,12 @@
 .list {
   @include unstyled.list;
   @include Tabs.border;
+  @include responsive-prop("tab-nav", "padding-top", "padding-top", 0);
+  @include responsive-prop("tab-nav", "padding-bottom", "padding-bottom", 0);
+  @include responsive-prop("tab-nav", "padding-left", "padding-left", 0);
+  @include responsive-prop("tab-nav", "padding-right", "padding-right", 0);
   display: flex;
   align-items: center;
-  gap: design-token("space.3");
-  padding: design-token("space.1") design-token("space.1.5");
-  // offset with the border size to ensure the nav height is not off by one
-  padding-bottom: calc(#{design-token("space.1")} - 1px);
   background: component-token("tab-nav", "background-color");
 }
 

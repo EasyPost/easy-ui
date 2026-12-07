@@ -1,5 +1,11 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import React, { ComponentProps, useState } from "react";
+import KeyIcon from "@easypost/easy-ui-icons/Key";
+import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
+import PaletteIcon from "@easypost/easy-ui-icons/Palette";
+import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
+import { Card } from "../Card";
+import { Text } from "../Text";
 import { FakeClientSideRouter } from "../utilities/storybook";
 import { TabNav, TabNavProps } from "./TabNav";
 
@@ -35,6 +41,14 @@ export const Responsive: Story = {
   ],
 };
 
+export const WithIcons: Story = {
+  render: WithIconsTemplate.bind({}),
+};
+
+export const Padding: Story = {
+  render: PaddingTemplate.bind({}),
+};
+
 const tabs = [
   ["Billing", "billing"],
   ["Members", "members"],
@@ -56,6 +70,41 @@ function DefaultTemplate(args: TabNavProps) {
         </TabNav.Item>
       ))}
     </TabNav>
+  );
+}
+
+const icons = [ReceiptIcon, KeyIcon, PaletteIcon, LocalShippingIcon];
+
+function WithIconsTemplate(args: Partial<TabNavProps>) {
+  const [page, setPage] = useState("billing");
+  return (
+    <TabNav aria-label="Account" {...args}>
+      {tabs.slice(0, 4).map(([label, location], i) => (
+        <TabNav.Item
+          key={location}
+          as={FakeClientSideRouterLink}
+          icon={icons[i]}
+          isCurrentPage={page === location}
+          onClick={() => setPage(location)}
+        >
+          {label}
+        </TabNav.Item>
+      ))}
+    </TabNav>
+  );
+}
+
+function PaddingTemplate(args: Partial<TabNavProps>) {
+  return (
+    <Card.Container>
+      <CustomLinkTemplate paddingX="1" paddingY="1" {...args} />
+      <Card.Area padding="2">
+        <Text>
+          The tab labels line up with the card&apos;s content, while the border
+          still spans the card.
+        </Text>
+      </Card.Area>
+    </Card.Container>
   );
 }
 

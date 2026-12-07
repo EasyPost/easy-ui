@@ -78,6 +78,32 @@ This is a good idea to enable if the tab requires an asynchronous process on loa
 
 <Canvas of={TabPanelsStories.Responsive} />
 
+## With Icons
+
+Pass an `icon` to a `TabPanels.Item` within `TabPanels.Tabs` to display it before the tab's label.
+
+```tsx
+<TabPanels.Tabs>
+  <TabPanels.Item key="shipments" icon={LocalShippingIcon}>
+    Shipments
+  </TabPanels.Item>
+</TabPanels.Tabs>
+```
+
+<Canvas of={TabPanelsStories.WithIcons} />
+
+## Padding
+
+`TabPanels.Tabs` has no padding of its own. Use `padding`, `paddingX`, or `paddingY` to line the tabs up with the content of a surrounding card or container. The bottom border spans the padding.
+
+```tsx
+<TabPanels.Tabs paddingX="1" paddingY="1">
+  ...
+</TabPanels.Tabs>
+```
+
+<Canvas of={TabPanelsStories.Padding} />
+
 ## Custom Layout
 
 `TabPanels.Tabs` and `TabPanels.Panels` are not required to be the immediate children of `TabPanels`. If you need additional structure in-between, `TabPanels` supports this.
