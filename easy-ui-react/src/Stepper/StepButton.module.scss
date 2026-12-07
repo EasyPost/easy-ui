@@ -17,6 +17,11 @@
     "color-complete",
     design-token("color.primary.900")
   );
+  @include component-token(
+    "step-button",
+    "color-on-active",
+    design-token("color.neutral.000")
+  );
 }
 
 .colorInverse {
@@ -35,6 +40,11 @@
     "color-complete",
     design-token("color.neutral.000")
   );
+  @include component-token(
+    "step-button",
+    "color-on-active",
+    design-token("color.primary.800")
+  );
 }
 
 .StepButton {
@@ -51,6 +61,39 @@
 
 .unreachable {
   cursor: default;
+}
+
+// Number indicator: a 24px box matching the check icon used for completed
+// steps. Upcoming steps draw the number over the outlined circle icon so the
+// ring matches the icon set's stroke; the current step is a filled circle.
+.indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: design-token("size.icon.md");
+  height: design-token("size.icon.md");
+}
+
+.number {
+  @include font-style("small_button");
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(#{design-token("size.icon.md")} - #{design-token("space.0.5")});
+  height: calc(#{design-token("size.icon.md")} - #{design-token("space.0.5")});
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.numberIncomplete {
+  position: absolute;
+}
+
+.numberActive {
+  background-color: component-token("step-button", "color-active");
+  color: component-token("step-button", "color-on-active");
 }
 
 .focusVisible {

@@ -24,8 +24,8 @@ export type StepperProps = {
   orientation?: StepperOrientation;
   /**
    * Visual style of the steps. `detailed` shows each step's label next to
-   * its status icon; `simple` shows only the icon while keeping the label
-   * available to assistive technology.
+   * its number (or check, once complete); `simple` shows only the number or
+   * check while keeping the label available to assistive technology.
    *
    * Horizontal `detailed` steppers also hide their labels visually on
    * small screens.

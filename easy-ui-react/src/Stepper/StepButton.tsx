@@ -1,7 +1,6 @@
 import React, { ReactNode } from "react";
 import Brightness1 from "@easypost/easy-ui-icons/Brightness1";
 import CheckCircle from "@easypost/easy-ui-icons/CheckCircle";
-import RadioButtonChecked from "@easypost/easy-ui-icons/RadioButtonChecked";
 import { AriaButtonProps, useFocusRing, mergeProps } from "react-aria";
 import { useInternalStepperContext } from "./StepperContext";
 import { UnstyledButton } from "../UnstyledButton";
@@ -18,6 +17,10 @@ export type StepButtonProps = AriaButtonProps & {
    */
   status: StepStatus;
   /**
+   * The step's 1-based position in the sequence.
+   */
+  stepNumber: number;
+  /**
    * Whether or not the step can be reached. Unreachable steps render as
    * plain text rather than a disabled button.
    */
@@ -28,17 +31,15 @@ export type StepButtonProps = AriaButtonProps & {
   children: ReactNode;
 };
 
-const statusIcons = {
-  active: RadioButtonChecked,
-  complete: CheckCircle,
-  incomplete: Brightness1,
-};
-
 /**
  * @privateRemarks
  * This component serves as the button for individual steps.
  * For each step, the button is not only the step text content,
- * but also the associated left-aligned status icon.
+ * but also the associated left-aligned indicator: the step's number, which
+ * switches to a check once the step is complete.
+ *
+ * The number is decorative (`aria-hidden`); the ordered list already conveys
+ * each step's position.
  *
  * The current step is exposed with `aria-current="step"` and completed steps
  * carry visually hidden text, so status isn't conveyed by color alone. When
@@ -49,7 +50,8 @@ const statusIcons = {
  * multi-page form pattern, so they aren't announced as dimmed controls.
  */
 export function StepButton(props: StepButtonProps) {
-  const { status, isDisabled, children, onPress, ...restProps } = props;
+  const { status, stepNumber, isDisabled, children, onPress, ...restProps } =
+    props;
   const { color, orientation, variant } = useInternalStepperContext();
   const { isFocusVisible, focusProps } = useFocusRing();
 
@@ -63,7 +65,21 @@ export function StepButton(props: StepButtonProps) {
 
   const content = (
     <>
-      <Icon symbol={statusIcons[status]} size="md" />
+      {status === "complete" ? (
+        <Icon symbol={CheckCircle} size="md" />
+      ) : (
+        <span className={styles.indicator} aria-hidden="true">
+          {status === "incomplete" && <Icon symbol={Brightness1} size="md" />}
+          <span
+            className={classNames(
+              styles.number,
+              styles[variationName("number", status)],
+            )}
+          >
+            {stepNumber}
+          </span>
+        </span>
+      )}
       <span
         className={classNames(
           styles.label,

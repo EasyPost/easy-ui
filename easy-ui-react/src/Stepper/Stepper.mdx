@@ -25,7 +25,7 @@ A vertical orientation can be achieved by setting `orientation="vertical"` on th
 
 ## Simple
 
-Set `variant="simple"` to show only each step's status icon. Labels are still
+Set `variant="simple"` to show only each step's number (or check, once complete). Labels are still
 required: they're hidden visually but remain the accessible name of each step.
 
 <Canvas of={StepperStories.SimpleHorizontalStepper} />
@@ -53,6 +53,7 @@ A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"
 - Steps that are neither active, complete, nor accessible render as plain
   text rather than disabled buttons, so they aren't announced as dimmed
   controls.
+- Step numbers are decorative; the ordered list already conveys position.
 
 ## Properties
 

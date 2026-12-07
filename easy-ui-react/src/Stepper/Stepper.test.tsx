@@ -144,6 +144,22 @@ describe("<Stepper />", () => {
     expect(
       within(completedStep).getByRole("img", { hidden: true }),
     ).toBeInTheDocument();
+    expect(within(completedStep).queryByText("1")).not.toBeInTheDocument();
+  });
+
+  it("should number steps that aren't complete", () => {
+    render(getStepper({}));
+    const steps = screen.getAllByRole("listitem");
+    expect(within(steps[2]).getByText("3")).toBeInTheDocument();
+    expect(within(steps[3]).getByText("4")).toBeInTheDocument();
+  });
+
+  it("should keep step numbers out of the accessible name", () => {
+    render(getStepper({}));
+    expect(screen.getByText("3").closest('[aria-hidden="true"]')).not.toBe(
+      null,
+    );
+    expect(screen.getByRole("button", { name: "Step 3" })).toBeInTheDocument();
   });
 
   it("should render unreachable steps as plain text", () => {
