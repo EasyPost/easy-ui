@@ -103,7 +103,9 @@
 }
 
 .content {
-  padding: design-token("space.0.5") design-token("space.5");
+  // 8px top and bottom clears a focus ring and its halo (7px past the edge)
+  // on content flush with the scrolling body's edge.
+  padding: design-token("space.1") design-token("space.5");
   position: relative;
 
   :global([data-intercept]) {

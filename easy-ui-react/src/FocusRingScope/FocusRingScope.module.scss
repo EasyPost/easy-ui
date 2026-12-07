@@ -1,0 +1,22 @@
+@use "../styles/common" as *;
+
+// No box of its own: the scope only sets the variables `focus-ring` reads,
+// which its descendants inherit.
+.FocusRingScope {
+  display: contents;
+}
+
+.placementInside {
+  @include component-token("focus-ring", "offset", -2px);
+  @include component-token("focus-ring", "halo", none);
+}
+
+// Restores the default within an `inside` scope.
+.placementOutside {
+  @include component-token("focus-ring", "offset", 2px);
+  @include component-token(
+    "focus-ring",
+    "halo",
+    design-token("shadow.focus_halo")
+  );
+}

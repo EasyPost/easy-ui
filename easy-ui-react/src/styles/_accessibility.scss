@@ -51,6 +51,11 @@
 /// surface and the ring survives forced-colors mode, which drops shadows. The
 /// soft halo beyond it is a shadow, and so is decoration only.
 ///
+/// An outside ring reads `--ezui-c-focus-ring-offset` and
+/// `--ezui-c-focus-ring-halo`, so `<FocusRingScope placement="inside">` can
+/// draw every ring within it inside instead, where an app's own container
+/// would clip them.
+///
 /// @param $placement - `outside`, or `inside` where a container clips anything
 ///   drawn past the element's edge (grid cells, scroll viewports).
 /// @param $halo - Set to `false` where the element's own `box-shadow` must win.
@@ -60,10 +65,13 @@
   @if $placement == inside {
     outline-offset: -2px;
   } @else {
-    outline-offset: 2px;
+    outline-offset: var(--ezui-c-focus-ring-offset, 2px);
 
     @if $halo {
-      box-shadow: design-token("shadow.focus_halo");
+      box-shadow: var(
+        --ezui-c-focus-ring-halo,
+        #{design-token("shadow.focus_halo")}
+      );
     }
   }
 }
