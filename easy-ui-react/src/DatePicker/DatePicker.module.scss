@@ -73,6 +73,10 @@
   inset: 0;
 }
 
+.popover {
+  @include Menu.transition;
+}
+
 .dialog {
   background: design-token("color.neutral.000");
   border-radius: design-token("shape.border_radius.lg");

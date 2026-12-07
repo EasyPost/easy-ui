@@ -8,6 +8,7 @@
 
 .root {
   @include Menu.root;
+  @include Menu.transition;
 }
 
 .menu {

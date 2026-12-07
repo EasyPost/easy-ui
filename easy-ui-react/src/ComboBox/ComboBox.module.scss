@@ -82,6 +82,7 @@
 // Sized to the field through the `menu` width token—see `popoverStyle`.
 .popover {
   @include Menu.root;
+  @include Menu.transition;
 }
 
 .scrollContainer {

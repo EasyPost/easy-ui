@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useState,
 } from "react";
 import { TreeState } from "react-stately";
 import {
@@ -97,6 +98,51 @@ export function getMenuSizeStyles(
       `${pxToRem(Y_PADDING_INSIDE_OVERLAY)}rem`,
     ),
   };
+}
+
+/**
+ * The attributes the `transition` mixin in `_mixins.scss` keys on, for a
+ * surface positioned with `usePopover()`. React Aria Components' `Popover`
+ * sets these itself.
+ *
+ * Pair it with `useExitAnimation()` where the surface mounts, so it stays
+ * mounted while closing, and `useEnterAnimation()` inside, ready once
+ * `usePopover()` has placed it, so it stays hidden until then.
+ */
+export function getPopupTransitionAttributes({
+  placement,
+  isEntering,
+  isExiting,
+}: {
+  placement: string | null;
+  isEntering: boolean;
+  isExiting: boolean;
+}) {
+  return {
+    "data-placement": placement ?? undefined,
+    "data-entering": isEntering || undefined,
+    "data-exiting": isExiting || undefined,
+  };
+}
+
+/**
+ * Counts how many times a surface has opened, to key its content with.
+ *
+ * A surface reopened while it's still closing would otherwise keep the
+ * closing instance, which already ran its mount-time setup—React Aria moves
+ * focus into a menu only on mount—so the reopened menu wouldn't take focus.
+ * A new key mounts it fresh instead.
+ */
+export function useOpenCount(isOpen: boolean) {
+  const [count, setCount] = useState(isOpen ? 1 : 0);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setCount(count + 1);
+    }
+  }
+  return count;
 }
 
 // A menu that sizes itself never gets narrower than this, so one opened from

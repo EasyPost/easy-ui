@@ -1,4 +1,5 @@
 @use "../styles/common" as *;
+@use "../Menu/mixins" as Menu;
 
 // React Aria writes `position`, `top`, `left`, and—near the edge of the
 // viewport—`max-height` inline on this element.
@@ -17,6 +18,8 @@
   min-width: component-token("popover", "min-width");
 
   @include responsive-prop("popover", "width", width);
+  // Opens and closes like the menus, the other surfaces anchored to a control.
+  @include Menu.transition;
 }
 
 .dialog {

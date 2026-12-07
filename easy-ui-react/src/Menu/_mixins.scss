@@ -147,3 +147,78 @@
   align-items: center;
   padding: design-token("space.0.5") component-token("menu", "padding.x");
 }
+
+// Opening and closing for a surface anchored to a control: it fades in while
+// easing a few pixels out from its trigger, and fades back out a little
+// faster. Keyed to the `data-entering` and `data-exiting` attributes that
+// React Aria's animation hooks (and its `Popover`) manage; they also keep the
+// surface mounted until its closing animation ends. Apply it to the
+// positioned element, the one carrying `data-placement`.
+@mixin transition {
+  --ezui-popup-transition-from: translateY(-4px) scale(0.98);
+  transform-origin: top center;
+
+  &[data-placement="top"] {
+    --ezui-popup-transition-from: translateY(4px) scale(0.98);
+    transform-origin: bottom center;
+  }
+
+  &[data-placement="left"] {
+    --ezui-popup-transition-from: translateX(4px) scale(0.98);
+    transform-origin: center right;
+  }
+
+  &[data-placement="right"] {
+    --ezui-popup-transition-from: translateX(-4px) scale(0.98);
+    transform-origin: center left;
+  }
+
+  &[data-entering] {
+    animation: popup-enter design-token("motion.duration.medium")
+      design-token("motion.easing.enter");
+  }
+
+  // On its way out, it no longer takes the pointer.
+  &[data-exiting] {
+    animation: popup-exit design-token("motion.duration.fast")
+      design-token("motion.easing.exit") forwards;
+    pointer-events: none;
+  }
+
+  // Without the movement, only the fade remains.
+  @media (prefers-reduced-motion: reduce) {
+    &[data-entering] {
+      animation-name: popup-fade-in;
+    }
+
+    &[data-exiting] {
+      animation-name: popup-fade-out;
+    }
+  }
+
+  @keyframes popup-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popup-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popup-enter {
+    from {
+      opacity: 0;
+      transform: var(--ezui-popup-transition-from);
+    }
+  }
+
+  @keyframes popup-exit {
+    to {
+      opacity: 0;
+      transform: var(--ezui-popup-transition-from);
+    }
+  }
+}
