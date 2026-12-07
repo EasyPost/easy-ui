@@ -18,5 +18,5 @@
 }
 
 :where(.UnstyledButton)[data-focus-visible] {
-  @include native-focus-ring;
+  @include focus-ring;
 }

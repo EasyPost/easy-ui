@@ -19,7 +19,8 @@
 }
 
 .focusVisible {
-  @include native-focus-ring;
+  // Inside, since the tab list scrolls sideways and clips past its edges.
+  @include focus-ring(inside);
 }
 
 .text {

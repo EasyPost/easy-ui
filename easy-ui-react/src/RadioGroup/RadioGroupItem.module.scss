@@ -41,9 +41,7 @@
     component-token("radio-group-item", "color");
 
   .focusVisible & {
-    // without an offset the outline conflicts with the radio outline
-    outline-offset: 1px;
-    @include native-focus-ring;
+    @include focus-ring;
   }
 }
 

@@ -50,8 +50,9 @@
   span {
     color: design-token("color.primary.800");
   }
+  // Inside, so a focused day doesn't overlap its neighbors in the grid.
   &:focus-visible {
-    @include native-focus-ring;
+    @include focus-ring(inside);
   }
 
   &:hover:not(.isUnavailable, .isSelected, .isDisabled, .isReadOnly) {

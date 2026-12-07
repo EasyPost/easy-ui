@@ -81,6 +81,8 @@
   gap: design-token("space.1");
   outline: none;
   cursor: pointer;
+  // Rounds the focus ring, which follows the button's box, not the indicator.
+  border-radius: design-token("shape.border_radius.lg");
 
   &:disabled {
     cursor: not-allowed;
@@ -88,7 +90,7 @@
 }
 
 .focusVisible {
-  @include native-focus-ring;
+  @include focus-ring;
 }
 
 .statusComplete {

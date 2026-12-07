@@ -1,0 +1,11 @@
+---
+"@easypost/easy-ui": minor
+---
+
+feat: one keyboard focus ring across the library
+
+- `Checkbox`, `RadioGroup`, `Toggle`, `Tabs`, `Link`, `Stepper`, `Calendar`, `DataGrid`, `ColorPicker`, `InlineAlert`, `MultipageSection`, `UnstyledButton`, and the `NexusLayout`, `ForgeLayout`, and `CustomerPortalLayout` navs and actions now use the same focus ring as buttons: a 2px `primary.400` outline 2px clear of the element, with a soft 8% glow. They used the browser's default outline, which differed between Chrome, Safari, and Firefox.
+- Where a container clips past an element's edge, the ring is drawn inside instead: tabs, calendar days, `DataGrid` column headers, and the `ActivityTray` scroll area.
+- Scrolling regions that browsers make tab stops get the inside ring on the scroll container itself, so it isn't cut off: `CodeSnippet`, an empty or loading `DataGrid`, and the `ActivityTray` task list.
+- Step buttons in `Stepper` have rounded corners, so the ring follows them.
+- Fields and menu options keep their own focus states, since the field's border and the option's highlight carry focus there.
