@@ -54,10 +54,10 @@
   background-color: component-token("step", "color-separator-complete");
 }
 
-// Between horizontal steps, a 24px rule centered on the row.
+// Between horizontal steps, a 16px rule centered on the row.
 .orientationHorizontal .line {
   align-items: center;
-  width: design-token("space.3");
+  width: design-token("space.2");
   height: design-token("size.icon.md");
 
   &::before {
