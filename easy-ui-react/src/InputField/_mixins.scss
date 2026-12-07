@@ -112,14 +112,28 @@
   position: relative;
   width: 100%;
 
-  &:focus,
-  &:active {
-    color: component-token("inputfield", "color.text.engaged");
+  // PROTOTYPE: `[data-proto-*]` force states for the before/after sheet, and
+  // `--proto-focus-*` let the sheet compare focus treatments side by side.
+  [data-proto-hover] & {
     border-color: component-token("inputfield", "color.border.engaged");
   }
 
-  &:focus {
-    box-shadow: component-token("inputfield", "box_shadow");
+  &:focus,
+  &:active,
+  [data-proto-focus] & {
+    color: component-token("inputfield", "color.text.engaged");
+    border-color: var(
+      --proto-focus-border,
+      component-token("inputfield", "color.border.engaged")
+    );
+  }
+
+  &:focus,
+  [data-proto-focus] & {
+    box-shadow: var(
+      --proto-focus-shadow,
+      component-token("inputfield", "box_shadow")
+    );
   }
 
   &::placeholder {
@@ -161,8 +175,17 @@
   border-color: component-token("inputfield", "color.border.danger");
 
   &:focus,
-  &:active {
+  &:active,
+  [data-proto-focus] & {
     border-color: component-token("inputfield", "color.border.danger");
+  }
+
+  &:focus,
+  [data-proto-focus] & {
+    box-shadow: var(
+      --proto-focus-shadow-error,
+      component-token("inputfield", "box_shadow")
+    );
   }
 }
 
