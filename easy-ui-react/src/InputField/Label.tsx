@@ -86,7 +86,7 @@ export function Label(props: LabelProps) {
       ? "label2"
       : "label1";
   const as = isLabelEmphasized ? "strong" : "span";
-  const color = hasError ? "danger" : undefined;
+  const color = hasError ? "negative.800" : undefined;
   return (
     <AriaLabel
       {...labelProps}

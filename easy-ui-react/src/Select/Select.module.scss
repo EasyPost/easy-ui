@@ -124,7 +124,7 @@
 }
 
 .listboxOpen {
-  border-color: component-token("inputfield", "color.border.engaged");
+  border-color: component-token("inputfield", "color.border.focus");
 }
 
 // Override the absolute-positioned end icon to vertically center

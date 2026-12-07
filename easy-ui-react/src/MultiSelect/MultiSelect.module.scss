@@ -24,10 +24,11 @@
   border-radius: component-token("inputfield", "border_radius");
   min-height: design-token("space.6");
   width: 100%;
+  @include InputField.transition;
 
   &:has(.input[data-focused="true"]) {
     box-shadow: component-token("inputfield", "box_shadow");
-    border-color: component-token("inputfield", "color.border.engaged");
+    border-color: component-token("inputfield", "color.border.focus");
   }
 }
 
