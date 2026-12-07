@@ -64,21 +64,18 @@ export function TabsItem<T extends ElementType = "span">(
   );
 
   return (
-    // the indicator and scroll position are measured from the container, which
-    // hugs the tab, so the underline spans the tab's full padded width. the
-    // container is measured rather than the tab because custom `as` components
-    // aren't guaranteed to forward refs
-    <ContainerComponent
-      ref={ref as MutableRefObject<HTMLDivElement | null>}
-      className={className}
-    >
+    <ContainerComponent className={className}>
       <TabComponent
         ref={tabRef}
         {...mergeProps(hoverProps, focusProps, elementProps as object)}
         className={styles.tab}
       >
-        {icon ? <Icon symbol={icon} /> : null}
-        <span className={styles.text}>{children}</span>
+        {/* the icon sits inside the measured element so the underline spans
+            the icon and the label */}
+        <span ref={ref} className={styles.text}>
+          {icon ? <Icon symbol={icon} /> : null}
+          {children}
+        </span>
       </TabComponent>
     </ContainerComponent>
   );

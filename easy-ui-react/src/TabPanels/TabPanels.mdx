@@ -94,12 +94,10 @@ Pass an `icon` to a `TabPanels.Item` within `TabPanels.Tabs` to display it befor
 
 ## Padding
 
-`TabPanels.Tabs` has no padding of its own. Use `padding`, `paddingX`, or `paddingY` to line the tabs up with the content of a surrounding card or container. The bottom border spans the padding.
+By default the tab labels line up with 16px of surrounding padding, such as a `Card`. Use `padding`, `paddingX`, or `paddingY` to match a container with different padding. The tab adds 4px on each side, so `paddingX="1"` puts labels 12px from the edge. The bottom border spans the padding.
 
 ```tsx
-<TabPanels.Tabs paddingX="1" paddingY="1">
-  ...
-</TabPanels.Tabs>
+<TabPanels.Tabs paddingX="1">...</TabPanels.Tabs>
 ```
 
 <Canvas of={TabPanelsStories.Padding} />

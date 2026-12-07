@@ -97,11 +97,11 @@ function WithIconsTemplate(args: Partial<TabNavProps>) {
 function PaddingTemplate(args: Partial<TabNavProps>) {
   return (
     <Card.Container>
-      <CustomLinkTemplate paddingX="1" paddingY="1" {...args} />
-      <Card.Area padding="2">
+      <CustomLinkTemplate paddingX="1" {...args} />
+      <Card.Area padding="1.5">
         <Text>
-          The tab labels line up with the card&apos;s content, while the border
-          still spans the card.
+          The tab labels line up with this denser card&apos;s content, while the
+          border still spans the card.
         </Text>
       </Card.Area>
     </Card.Container>

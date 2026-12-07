@@ -52,12 +52,37 @@
 .list {
   @include unstyled.list;
   @include Tabs.border;
-  @include responsive-prop("tab-nav", "padding-top", "padding-top", 0);
-  @include responsive-prop("tab-nav", "padding-bottom", "padding-bottom", 0);
-  @include responsive-prop("tab-nav", "padding-left", "padding-left", 0);
-  @include responsive-prop("tab-nav", "padding-right", "padding-right", 0);
   display: flex;
   align-items: center;
+  gap: design-token("space.3");
+
+  // the padding can be overridden per breakpoint with the `padding`,
+  // `paddingX`, and `paddingY` props. by default the bottom is offset by the
+  // border size to ensure the nav height is not off by one
+  @include responsive-prop(
+    "tab-nav",
+    "padding-top",
+    "padding-top",
+    design-token("space.1")
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-bottom",
+    "padding-bottom",
+    calc(#{design-token("space.1")} - 1px)
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-left",
+    "padding-left",
+    design-token("space.1.5")
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-right",
+    "padding-right",
+    design-token("space.1.5")
+  );
   background: component-token("tab-nav", "background-color");
 }
 
