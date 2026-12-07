@@ -1,5 +1,6 @@
 import React, { ReactNode, RefObject, useEffect, useRef } from "react";
 import { FocusScope, Overlay, useOverlay, usePreventScroll } from "react-aria";
+import { useExitAnimation } from "@react-aria/utils";
 // `react-aria` doesn't re-export `ariaHideOutside`; the relaxable variant calls
 // it directly so it can gate page-hiding on an open third-party descendant.
 import { ariaHideOutside } from "@react-aria/overlays";
@@ -18,6 +19,48 @@ const MODAL_BOX_ATTRIBUTE = "data-easy-ui-modal-box";
 
 function shouldCloseOnInteractOutside(target: Element) {
   return !target.closest(`[${MODAL_BOX_ATTRIBUTE}]`);
+}
+
+/**
+ * Resolves once the underlay's own exit animations finish: the backdrop fade
+ * (on the underlay's `::before`) and the box slide (on its direct child).
+ * Animations deeper in the modal's content, such as an infinite spinner, are
+ * ignored so they can't hold the modal open.
+ */
+function waitForExitAnimations(underlay: HTMLElement): Promise<void> | void {
+  // JSDOM doesn't implement the Web Animations API. Return nothing so the
+  // modal unmounts right away, as it did before exit animations.
+  if (!("getAnimations" in underlay)) {
+    return;
+  }
+  const animations = underlay
+    .getAnimations({ subtree: true })
+    .filter((animation) => {
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      return target === underlay || target?.parentElement === underlay;
+    });
+  return Promise.all(animations.map((animation) => animation.finished)).then(
+    () => {},
+  );
+}
+
+/**
+ * Keeps a modal mounted after it closes until its exit animation finishes.
+ * Callers render `ModalUnderlay` only while `isMounted`, and pass `underlayRef`
+ * and `isExiting` to it.
+ */
+export function useModalPresence(state: OverlayTriggerState) {
+  const underlayRef = useRef<HTMLDivElement>(null);
+  const isExiting = useExitAnimation(
+    underlayRef,
+    state.isOpen,
+    waitForExitAnimations,
+  );
+  return {
+    underlayRef,
+    isExiting,
+    isMounted: state.isOpen || isExiting,
+  };
 }
 
 type ModalUnderlayProps = {
@@ -49,12 +92,25 @@ type ModalUnderlayProps = {
    * @default false
    */
   allowsThirdPartyOverlays?: boolean;
+
+  /**
+   * Ref for the underlay element, from `useModalPresence`.
+   */
+  underlayRef: RefObject<HTMLDivElement | null>;
+
+  /**
+   * Whether the modal has closed and is playing its exit animation, from
+   * `useModalPresence`.
+   */
+  isExiting: boolean;
 };
 
 type ModalUnderlayContentProps = {
   modalProps: DOMAttributes;
   underlayProps: DOMAttributes;
   modalRef: RefObject<HTMLDivElement | null>;
+  underlayRef: RefObject<HTMLDivElement | null>;
+  isExiting: boolean;
   children: ReactNode;
 
   /**
@@ -116,7 +172,9 @@ function FocusTrappingUnderlay(props: ModalUnderlayProps) {
     },
     ref,
   );
-  usePreventScroll({ isDisabled: !state.isOpen });
+  // The underlay is only mounted while open or exiting. Keep scrolling locked
+  // through the exit so the page's scrollbar doesn't return mid-animation.
+  usePreventScroll();
 
   // Mirror `useModalOverlay`'s page-hiding, but only while trapping.
   useEffect(() => {
@@ -130,6 +188,8 @@ function FocusTrappingUnderlay(props: ModalUnderlayProps) {
       modalProps={overlayProps}
       underlayProps={underlayProps}
       modalRef={ref}
+      underlayRef={props.underlayRef}
+      isExiting={props.isExiting}
       shouldContainFocus={shouldTrap}
     >
       {children}
@@ -164,13 +224,15 @@ function ThirdPartyOverlayUnderlay(props: ModalUnderlayProps) {
     },
     ref,
   );
-  usePreventScroll({ isDisabled: !state.isOpen });
+  usePreventScroll();
 
   return (
     <ModalUnderlayContent
       modalProps={overlayProps}
       underlayProps={underlayProps}
       modalRef={ref}
+      underlayRef={props.underlayRef}
+      isExiting={props.isExiting}
       keepVisibleUnderModal
     >
       {children}
@@ -186,6 +248,8 @@ function ModalUnderlayContent({
   modalProps,
   underlayProps,
   modalRef,
+  underlayRef,
+  isExiting,
   children,
   keepVisibleUnderModal = false,
   shouldContainFocus = false,
@@ -211,7 +275,14 @@ function ModalUnderlayContent({
     // can relax focus in place when a third-party descendant opens.
     <Overlay disableFocusManagement>
       <FocusScope contain={shouldContainFocus} restoreFocus>
-        <div className={className} {...underlayProps}>
+        <div
+          className={className}
+          {...underlayProps}
+          ref={underlayRef}
+          // Reverses the enter stagger while `useModalPresence` holds the
+          // closed modal open (see `.underlayBg[data-exiting]`).
+          data-exiting={isExiting || undefined}
+        >
           <div
             {...modalProps}
             ref={modalRef}

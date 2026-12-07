@@ -1,7 +1,7 @@
 import React, { ReactElement, cloneElement } from "react";
 import { useOverlayTrigger } from "react-aria";
 import { useOverlayTriggerState } from "react-stately";
-import { ModalUnderlay } from "./ModalUnderlay";
+import { ModalUnderlay, useModalPresence } from "./ModalUnderlay";
 import { ModalNestingBehavior, ModalTriggerProvider } from "./context";
 
 export type CloseableModalElement = (close: () => void) => ReactElement;
@@ -76,6 +76,7 @@ export function ModalTrigger(props: ModalTriggerProps) {
     { type: "dialog" },
     state,
   );
+  const { isMounted, underlayRef, isExiting } = useModalPresence(state);
 
   if (children.length !== 2) {
     throw new Error(
@@ -94,8 +95,13 @@ export function ModalTrigger(props: ModalTriggerProps) {
       allowsThirdPartyOverlays={allowsThirdPartyOverlays}
     >
       {cloneElement(trigger, triggerProps)}
-      {state.isOpen && (
-        <ModalUnderlay {...props} state={state}>
+      {isMounted && (
+        <ModalUnderlay
+          {...props}
+          state={state}
+          underlayRef={underlayRef}
+          isExiting={isExiting}
+        >
           {cloneElement(
             typeof modal === "function" ? modal(state.close) : modal,
             overlayProps,

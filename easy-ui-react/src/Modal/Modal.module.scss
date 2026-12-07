@@ -4,6 +4,10 @@
 .underlayBg {
   @include component-token("modal", "underlay-edge-max-height", 72px);
   @include component-token("modal", "underlay-edge-min-height", 2.5vh);
+  @include component-token("modal", "enter-duration", 250ms);
+  @include component-token("modal", "exit-duration", 150ms);
+  @include component-token("modal", "stagger", 60ms);
+  @include component-token("modal", "slide-distance", 16px);
 
   position: fixed;
   z-index: design-token("z-index.modal");
@@ -14,6 +18,74 @@
     position: absolute;
     background: design-token("color.primary.800");
     opacity: design-token("opacity.underlay");
+  }
+}
+
+// Open and close are staggered. On open, the backdrop fades in and the modal
+// slides up just behind it. On close, the modal slides down first and the
+// backdrop fades out behind it. The enter animations run when the underlay
+// mounts. On close, `useModalPresence` keeps the underlay mounted and sets
+// `data-exiting` until the exit animations below finish.
+//
+// Enter animations fill backwards only, so nothing animated stays on the box
+// once it's open. A lingering `transform` would make the box the containing
+// block for any fixed-position content in the modal.
+.underlayBg::before {
+  animation: modal-fade-in component-token("modal", "enter-duration")
+    cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+.underlayBox {
+  animation: modal-slide-in component-token("modal", "enter-duration")
+    cubic-bezier(0.2, 0, 0, 1) component-token("modal", "stagger") backwards;
+}
+
+.underlayBg[data-exiting] {
+  // the closed modal can't be dismissed again, so let clicks fall through to
+  // the page while it animates out
+  pointer-events: none;
+
+  &::before {
+    animation: modal-fade-out component-token("modal", "exit-duration")
+      cubic-bezier(0.4, 0, 1, 1) component-token("modal", "stagger") forwards;
+  }
+
+  .underlayBox {
+    animation: modal-slide-out component-token("modal", "exit-duration")
+      cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+// With reduced motion, the modal fades without sliding.
+@media (prefers-reduced-motion: reduce) {
+  .underlayBg {
+    @include component-token("modal", "slide-distance", 0px);
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(component-token("modal", "slide-distance"));
+  }
+}
+
+@keyframes modal-slide-out {
+  to {
+    opacity: 0;
+    transform: translateY(component-token("modal", "slide-distance"));
   }
 }
 
