@@ -295,8 +295,12 @@ export type BoxStyleProps = {
   /** Left border width of the box. */
   borderLeftWidth?: BorderWidth;
 
-  /** Shadow cast by the box. */
-  boxShadow?: ShadowLevel;
+  /**
+   * Shadow cast by the box. A `shadow.level` elevation, or `"popup"` for a
+   * surface anchored to a control, like a menu or popover, whose shadow has
+   * a crisp 1px edge.
+   */
+  boxShadow?: ShadowLevel | "popup";
 
   // -- Self-in-parent -------------------------------------------------------
 
@@ -1008,12 +1012,14 @@ export const Box = forwardRef<HTMLElement, BoxProps>((props, ref) => {
       "shape.border_width",
       borderLeftWidth ?? baseBorderWidth,
     ),
-    ...getComponentDesignToken(
-      COMPONENT_NAME,
-      "box-shadow",
-      "shadow.level",
-      boxShadow,
-    ),
+    ...(boxShadow === "popup"
+      ? getComponentDesignToken(COMPONENT_NAME, "box-shadow", "shadow", "popup")
+      : getComponentDesignToken(
+          COMPONENT_NAME,
+          "box-shadow",
+          "shadow.level",
+          boxShadow,
+        )),
 
     // -- Self-in-parent -----------------------------------------------------
     ...getResponsiveValue(COMPONENT_NAME, "flex-grow", flexGrowValue),

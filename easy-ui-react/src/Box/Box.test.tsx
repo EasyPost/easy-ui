@@ -300,6 +300,13 @@ describe("<Box />", () => {
       );
     });
 
+    it("should support the popup shadow", () => {
+      render(<Box {...props} boxShadow="popup" />);
+      expect(getBox()).toHaveCustomProperties({
+        "--ezui-c-box-box-shadow": "var(--ezui-shadow-popup)",
+      });
+    });
+
     it("should infer a solid border width from a border color", () => {
       render(<Box {...props} borderColor="neutral.100" />);
       expect(getBox()).toHaveCustomProperties({

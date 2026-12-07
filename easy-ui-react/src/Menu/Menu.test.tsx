@@ -1,3 +1,4 @@
+import EditIcon from "@easypost/easy-ui-icons/Edit";
 import { screen } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import React, { ComponentProps, forwardRef } from "react";
@@ -93,6 +94,50 @@ describe("<Menu />", () => {
     await clickMenuItem(user, screen.getAllByRole("menuitem")[0]);
     expect(handleClose).toBeCalledTimes(1);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("supports an icon at the start of an item", async () => {
+    const { user } = render(
+      getMenu({
+        items: [
+          <Menu.Item key="edit" iconAtStart={EditIcon}>
+            Edit
+          </Menu.Item>,
+          <Menu.Item key="link" href="/somewhere" iconAtStart={EditIcon}>
+            Link
+          </Menu.Item>,
+        ],
+      }),
+    );
+    await clickMenuTrigger(user, screen.getByRole("button"));
+    const [item, link] = screen.getAllByRole("menuitem");
+    expect(item).toHaveAccessibleName("Edit");
+    expect(item.querySelector("svg")).toBeInTheDocument();
+    expect(link).toHaveAccessibleName("Link");
+    expect(link.querySelector("svg")).toBeInTheDocument();
+    expect(link).not.toHaveAttribute("iconAtStart");
+  });
+
+  it("supports a danger variant", async () => {
+    const { user } = render(
+      getMenu({
+        items: [
+          <Menu.Item key="edit">Edit</Menu.Item>,
+          <Menu.Item key="delete" variant="danger">
+            Delete
+          </Menu.Item>,
+          <Menu.Item key="remove" href="/remove" variant="danger">
+            Remove
+          </Menu.Item>,
+        ],
+      }),
+    );
+    await clickMenuTrigger(user, screen.getByRole("button"));
+    const [edit, del, remove] = screen.getAllByRole("menuitem");
+    expect(edit).toHaveAttribute("data-variant", "default");
+    expect(del).toHaveAttribute("data-variant", "danger");
+    expect(remove).toHaveAttribute("data-variant", "danger");
+    expect(remove).not.toHaveAttribute("variant");
   });
 
   it("supports disabledKeys", async () => {

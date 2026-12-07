@@ -22,6 +22,7 @@ export const Y_PADDING_INSIDE_OVERLAY = 4;
 export const OVERLAY_OFFSET = 8;
 export const OVERLAY_PADDING_FROM_CONTAINER = 12;
 export const SELECT_ALL_KEY = "all";
+export const MIN_OVERLAY_WIDTH = 160;
 
 /**
  * How roomy a menu's rows are. A menu follows the size of the control that
@@ -98,6 +99,17 @@ export function getMenuSizeStyles(
   };
 }
 
+// A menu that sizes itself never gets narrower than this, so one opened from
+// a short button or an icon button still has room around its items. A width
+// set by the consumer is left alone.
+function getMinWidth(width: MenuOverlayWidth, triggerWidth: number | null) {
+  const floor = `${pxToRem(MIN_OVERLAY_WIDTH)}rem`;
+  if (width === "auto") {
+    return `max(${triggerWidth}px, ${floor})`;
+  }
+  return width === "fit-content" ? floor : undefined;
+}
+
 export function getUnmergedPopoverStyles(
   width: MenuOverlayWidth,
   triggerWidth: number | null,
@@ -105,11 +117,7 @@ export function getUnmergedPopoverStyles(
 ): React.CSSProperties {
   return {
     ...getMenuSizeStyles(density),
-    ...getComponentToken(
-      "menu",
-      "min-width",
-      width === "auto" ? `${triggerWidth}px` : undefined,
-    ),
+    ...getComponentToken("menu", "min-width", getMinWidth(width, triggerWidth)),
     ...getResponsiveValue(
       "menu",
       "width",

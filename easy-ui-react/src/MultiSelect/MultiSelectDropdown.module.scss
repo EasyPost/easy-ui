@@ -14,8 +14,7 @@
 }
 
 .menu {
-  overflow: auto;
-  padding: component-token("menu", "padding.y") 0;
+  @include Menu.menu;
 }
 
 .option,
