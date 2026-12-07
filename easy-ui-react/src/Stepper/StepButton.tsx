@@ -18,10 +18,6 @@ export type StepButtonProps = AriaButtonProps & {
    */
   status: StepStatus;
   /**
-   * The step's 1-based position in the sequence.
-   */
-  stepNumber: number;
-  /**
    * Whether or not the step can be reached. Unreachable steps render as
    * plain text rather than a disabled button.
    */
@@ -42,7 +38,7 @@ const statusIcons = {
  * @privateRemarks
  * This component serves as the button for individual steps.
  * For each step, the button is not only the step text content,
- * but also the associated left-aligned status indicator.
+ * but also the associated left-aligned status icon.
  *
  * The current step is exposed with `aria-current="step"` and completed steps
  * carry visually hidden text, so status isn't conveyed by color alone. When
@@ -53,10 +49,8 @@ const statusIcons = {
  * multi-page form pattern, so they aren't announced as dimmed controls.
  */
 export function StepButton(props: StepButtonProps) {
-  const { status, stepNumber, isDisabled, children, onPress, ...restProps } =
-    props;
-  const { color, orientation, variant, indicator } =
-    useInternalStepperContext();
+  const { status, isDisabled, children, onPress, ...restProps } = props;
+  const { color, orientation, variant } = useInternalStepperContext();
   const { isFocusVisible, focusProps } = useFocusRing();
 
   const className = classNames(
@@ -69,21 +63,7 @@ export function StepButton(props: StepButtonProps) {
 
   const content = (
     <>
-      {indicator === "number" && status !== "complete" ? (
-        <span className={styles.indicator} aria-hidden="true">
-          {status === "incomplete" && <Icon symbol={Brightness1} size="md" />}
-          <span
-            className={classNames(
-              styles.number,
-              styles[variationName("number", status)],
-            )}
-          >
-            {stepNumber}
-          </span>
-        </span>
-      ) : (
-        <Icon symbol={statusIcons[status]} size="md" />
-      )}
+      <Icon symbol={statusIcons[status]} size="md" />
       <span
         className={classNames(
           styles.label,

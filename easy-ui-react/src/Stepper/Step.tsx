@@ -62,7 +62,6 @@ export function Step(props: StepProps) {
     >
       <StepButton
         status={mapToStatus(isActive, isComplete)}
-        stepNumber={stepIndex + 1}
         isDisabled={isDisabled}
         onPress={onPress}
         {...restProps}

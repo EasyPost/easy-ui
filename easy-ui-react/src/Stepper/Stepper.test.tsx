@@ -118,16 +118,6 @@ describe("<Stepper />", () => {
     );
   });
 
-  it("should render numbered indicators that switch to a check", () => {
-    render(getStepper({ stepperProps: { indicator: "number" } }));
-    const steps = screen.getAllByRole("listitem");
-    expect(within(steps[0]).queryByText("1")).not.toBeInTheDocument();
-    expect(within(steps[2]).getByText("3")).toBeInTheDocument();
-    expect(within(steps[3]).getByText("4")).toBeInTheDocument();
-    // Numbers are decorative; the list conveys position.
-    expect(screen.getByRole("button", { name: "Step 3" })).toBeInTheDocument();
-  });
-
   it("should render steps with inverted color styles", () => {
     render(getStepper({ stepperProps: { color: "inverse" } }));
     expect(screen.getAllByRole("button")[0]).toHaveAttribute(

@@ -4,12 +4,12 @@
   @include component-token(
     "step",
     "color-separator",
-    design-token("color.neutral.300")
+    design-token("color.neutral.200")
   );
   @include component-token(
     "step",
     "color-separator-complete",
-    design-token("color.primary.500")
+    design-token("color.primary.300")
   );
 }
 
