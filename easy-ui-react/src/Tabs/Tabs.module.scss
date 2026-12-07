@@ -4,9 +4,16 @@
 
 .Tabs {
   @include Tabs.border-tokens;
-  @include component-token("tab-nav", "indicator-height", 1px);
+  @include component-token("tab-nav", "indicator-height", 2px);
   @include component-token("tab-nav", "indicator-width", 0px);
   @include component-token("tab-nav", "indicator-position", 0);
+  @include component-token("tab-nav", "hover-indicator-width", 0px);
+  @include component-token("tab-nav", "hover-indicator-position", 0);
+  @include component-token(
+    "tab-nav",
+    "hover-indicator-color",
+    design-token("color.neutral.300")
+  );
   @include component-token(
     "tab-nav",
     "background-color",
@@ -63,13 +70,13 @@
     "tab-nav",
     "padding-top",
     "padding-top",
-    design-token("space.0.5")
+    design-token("space.0.25")
   );
   @include responsive-prop(
     "tab-nav",
     "padding-bottom",
     "padding-bottom",
-    calc(#{design-token("space.0.5")} - 1px)
+    calc(#{design-token("space.0.25")} - 1px)
   );
   @include responsive-prop(
     "tab-nav",
@@ -106,4 +113,23 @@
   transition-property: transform, width;
   transition-duration: 0.2s;
   transition-timing-function: ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// a neutral underline under the hovered tab, so hover reads as more than a
+// color change. it sits beneath the selected indicator
+.hoverIndicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: component-token("tab-nav", "indicator-height");
+  width: component-token("tab-nav", "hover-indicator-width");
+  background: component-token("tab-nav", "hover-indicator-color");
+  transform: translateX(
+    #{component-token("tab-nav", "hover-indicator-position")}
+  );
+  pointer-events: none;
 }

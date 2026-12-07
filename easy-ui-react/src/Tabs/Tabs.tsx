@@ -14,7 +14,7 @@ import {
 } from "../utilities/css";
 import { Edge } from "./Edge";
 import { TabsItem } from "./TabsItem";
-import { TabsContext } from "./context";
+import { HoverIndicator, TabsContext } from "./context";
 import { useScrollbar } from "./useScrollbar";
 
 import styles from "./Tabs.module.scss";
@@ -94,8 +94,12 @@ export function Tabs(props: TabsProps) {
     { isLeftEdgeUnderScroll, isRightEdgeUnderScroll },
   ] = useEdgeInterceptors(navRef);
 
+  const [hoverIndicator, setHoverIndicator] = useState<HoverIndicator | null>(
+    null,
+  );
+
   const context = useMemo(() => {
-    return { setIndicatorWidth, setIndicatorPosition };
+    return { setIndicatorWidth, setIndicatorPosition, setHoverIndicator };
   }, []);
 
   useScrollbar({ navRef, containerRef });
@@ -107,6 +111,20 @@ export function Tabs(props: TabsProps) {
       "indicator-position",
       `${indicatorPosition}px`,
     ),
+    ...(hoverIndicator
+      ? {
+          ...getComponentToken(
+            "tab-nav",
+            "hover-indicator-width",
+            `${hoverIndicator.width}px`,
+          ),
+          ...getComponentToken(
+            "tab-nav",
+            "hover-indicator-position",
+            `${hoverIndicator.position}px`,
+          ),
+        }
+      : {}),
   };
 
   const paddingStyle = {
@@ -137,10 +155,19 @@ export function Tabs(props: TabsProps) {
             </ListComponent>
             {renderInterceptors()}
           </div>
+          {hoverIndicator ? <div className={styles.hoverIndicator} /> : null}
           {indicatorWidth !== 0 ? <div className={styles.indicator} /> : null}
         </ContainerComponent>
-        <Edge side="left" isUnderScroll={isLeftEdgeUnderScroll} />
-        <Edge side="right" isUnderScroll={isRightEdgeUnderScroll} />
+        <Edge
+          side="left"
+          isUnderScroll={isLeftEdgeUnderScroll}
+          navRef={navRef}
+        />
+        <Edge
+          side="right"
+          isUnderScroll={isRightEdgeUnderScroll}
+          navRef={navRef}
+        />
       </div>
     </TabsContext.Provider>
   );

@@ -2,7 +2,8 @@ import { useResizeObserver } from "@react-aria/utils";
 import { MutableRefObject, useCallback, useEffect } from "react";
 import { getSharedMeasurementsForTabNavItem } from "./util";
 
-export const SCROLL_PADDING = 24;
+// leaves room for the scroll button that overlays each edge
+export const SCROLL_PADDING = 40;
 
 /**
  * Manages scrolling the tab into view if it's scrolled out of the horizontal

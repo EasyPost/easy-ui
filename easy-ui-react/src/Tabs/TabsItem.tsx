@@ -10,6 +10,7 @@ import { Icon } from "../Icon";
 import { IconSymbol } from "../types";
 import { classNames } from "../utilities/css";
 import { useTabs } from "./context";
+import { useHoverIndicator } from "./useHoverIndicator";
 import { useIndicatorSizing } from "./useIndicatorSizing";
 import { useScrollIntoViewIfNeeded } from "./useScrollIntoViewIfNeeded";
 
@@ -40,7 +41,8 @@ export function TabsItem<T extends ElementType = "span">(
     icon,
     ...elementProps
   } = props;
-  const { setIndicatorWidth, setIndicatorPosition } = useTabs();
+  const { setIndicatorWidth, setIndicatorPosition, setHoverIndicator } =
+    useTabs();
 
   const ref = useRef<HTMLElement | null>(null);
   const { isHovered, hoverProps } = useHover({});
@@ -51,6 +53,12 @@ export function TabsItem<T extends ElementType = "span">(
     isSelected,
     setIndicatorPosition,
     setIndicatorWidth,
+  });
+
+  useHoverIndicator({
+    itemRef: ref,
+    isActive: isHovered && !isSelected && !isDisabled,
+    setHoverIndicator,
   });
 
   useScrollIntoViewIfNeeded({ itemRef: ref, isSelected });
@@ -73,7 +81,7 @@ export function TabsItem<T extends ElementType = "span">(
         {/* the icon sits inside the measured element so the underline spans
             the icon and the label */}
         <span ref={ref} className={styles.text}>
-          {icon ? <Icon symbol={icon} /> : null}
+          {icon ? <Icon symbol={icon} size="sm" /> : null}
           {children}
         </span>
       </TabComponent>

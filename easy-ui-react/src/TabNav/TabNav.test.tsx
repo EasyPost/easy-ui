@@ -79,6 +79,26 @@ describe("<TabNav />", () => {
     });
   });
 
+  it("should render pointer-only scroll buttons that scroll the bar", () => {
+    const { container } = render(
+      <TabNav aria-label="Test">
+        <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
+      </TabNav>,
+    );
+    const nav = screen.getByRole("navigation");
+    nav.scrollBy = vi.fn();
+    const buttons = container.querySelectorAll<HTMLButtonElement>(
+      'button[aria-hidden="true"]',
+    );
+    expect(buttons).toHaveLength(2);
+    buttons.forEach((button) => {
+      expect(button).toHaveAttribute("tabindex", "-1");
+    });
+    buttons[0].click();
+    buttons[1].click();
+    expect(nav.scrollBy).toHaveBeenCalledTimes(2);
+  });
+
   it("should render custom links", async () => {
     const onClick = vi.fn();
     const { user } = render(

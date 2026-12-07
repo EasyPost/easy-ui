@@ -10,7 +10,8 @@
   @include unstyled.button;
 
   display: inline-flex;
-  padding: 0 design-token("space.0.5");
+  // the vertical padding gives the inset focus ring room inside the tab
+  padding: design-token("space.0.25") design-token("space.0.5");
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
   outline: none;
@@ -18,19 +19,16 @@
   white-space: nowrap;
 }
 
-.focusVisible {
+// the ring is inset so the scrolling tab bar can't clip it
+.focusVisible .tab {
   @include native-focus-ring;
+  outline-offset: -2px;
 }
 
 .text {
   display: inline-flex;
   align-items: center;
   gap: design-token("space.1");
-}
-
-.disabled .tab {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .hovered {
@@ -47,4 +45,16 @@
     "link-color",
     component-token("tab-nav", "current-page-color")
   );
+}
+
+.disabled {
+  @include component-token(
+    "tab-nav",
+    "link-color",
+    design-token("color.neutral.300")
+  );
+}
+
+.disabled .tab {
+  cursor: not-allowed;
 }
