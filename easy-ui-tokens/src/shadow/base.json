@@ -1,10 +1,13 @@
 {
   "shadow": {
     "button": {
-      "value": "0px 0px 0px 3px rgba(69, 132, 255, 0.4)"
+      "value": "0px 0px 0px 3px rgba(22, 77, 255, 0.08)"
     },
     "input": {
-      "value": "0px 0px 0px 3px rgba(1, 70, 130, 0.25)"
+      "value": "0px 0px 0px 3px rgba(22, 77, 255, 0.08)"
+    },
+    "input_danger": {
+      "value": "0px 0px 0px 3px rgba(188, 69, 67, 0.08)"
     },
     "overlay": {
       "value": "0px 0px 0px 1px rgba(0, 8, 36, 0.04), 0px 2px 4px -1px rgba(0, 8, 36, 0.06), 0px 8px 20px -4px rgba(0, 8, 36, 0.14)"

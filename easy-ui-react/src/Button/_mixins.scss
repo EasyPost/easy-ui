@@ -6,6 +6,16 @@
   justify-content: center;
   border-radius: design-token("shape.border_radius.lg");
   cursor: pointer;
+  // Same timing as the fields, so the focus ring and state colors ease in.
+  transition:
+    background-color 100ms ease-out,
+    border-color 100ms ease-out,
+    color 100ms ease-out,
+    box-shadow 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   // Only keyboard focus gets a ring. `data-focus-visible` comes from
   // `<UnstyledButton />`; see its comment for why `:focus` isn't enough.
@@ -147,11 +157,6 @@
 @mixin variantGhost {
   color: component-token("button", "resting.color");
   background-color: transparent;
-  transition: background-color 100ms ease-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
 
   &[data-focus-visible] {
     color: component-token("button", "hover.focus.color");
