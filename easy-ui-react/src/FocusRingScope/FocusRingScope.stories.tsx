@@ -60,8 +60,12 @@ function PanelContent() {
     <div style={{ ...stack, gap: 12 }}>
       <TextField label="Reference" placeholder="PO-1042" />
       <Button isBlock>Buy label</Button>
-      <Checkbox>Insure this shipment</Checkbox>
-      <Toggle>Signature on delivery</Toggle>
+      {/* Too small to draw the ring inside, these keep it outside, so they
+          get room for it. */}
+      <div style={{ ...stack, gap: 12, padding: "0 8px" }}>
+        <Checkbox>Insure this shipment</Checkbox>
+        <Toggle>Signature on delivery</Toggle>
+      </div>
       <Link href="#">View rate details</Link>
       <Button variant="outlined" isBlock>
         Save as draft

@@ -41,7 +41,7 @@
     component-token("radio-group-item", "color");
 
   .focusVisible & {
-    @include focus-ring;
+    @include focus-ring($scoped: false);
   }
 }
 

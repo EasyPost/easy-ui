@@ -59,11 +59,32 @@
 /// @param $placement - `outside`, or `inside` where a container clips anything
 ///   drawn past the element's edge (grid cells, scroll viewports).
 /// @param $halo - Set to `false` where the element's own `box-shadow` must win.
-@mixin focus-ring($placement: outside, $halo: true) {
+/// @param $gap - For an `inside` ring on an element that can be filled, such
+///   as a selected calendar day: a white band under the ring keeps it legible
+///   on the fill, where `primary.400` on `primary.500` alone is about 1.4:1.
+/// @param $scoped - Set to `false` on controls too small to draw the ring
+///   inside, such as a checkbox's box: they keep the outside ring in a
+///   `FocusRingScope`, so the container needs room for it.
+@mixin focus-ring(
+  $placement: outside,
+  $halo: true,
+  $gap: false,
+  $scoped: true
+) {
   outline: 2px solid design-token("color.primary.400");
 
   @if $placement == inside {
     outline-offset: -2px;
+
+    @if $gap {
+      box-shadow: focus-ring-inside-gap();
+    }
+  } @else if not $scoped {
+    outline-offset: 2px;
+
+    @if $halo {
+      box-shadow: design-token("shadow.focus_halo");
+    }
   } @else {
     outline-offset: var(--ezui-c-focus-ring-offset, 2px);
 
@@ -76,10 +97,16 @@
   }
 }
 
+/// The white band an inside ring draws over a fill. The ring covers its outer
+/// 2px, leaving a 2px gap between the ring and the fill, as outside.
+@function focus-ring-inside-gap() {
+  @return inset 0 0 0 4px #{design-token("color.neutral.000")};
+}
+
 /// @deprecated Use `focus-ring`. Kept so stylesheets that include it keep
-/// building. It now draws the shared ring without the halo, since the
-/// browser outline it replaced had none, so any `box-shadow` you set on the
-/// element still wins.
+/// building. It draws the shared ring's outline only, with no offset or halo,
+/// as the browser outline it replaced did, so an `outline-offset` or
+/// `box-shadow` you set on the element still applies.
 @mixin native-focus-ring {
-  @include focus-ring($halo: false);
+  outline: 2px solid design-token("color.primary.400");
 }

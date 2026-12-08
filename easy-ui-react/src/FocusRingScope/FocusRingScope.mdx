@@ -17,7 +17,9 @@ Tab into each panel below to compare.
 <div style={{ overflow: "auto", maxHeight: 240 }}>
   <FocusRingScope>
     <Button isBlock>Buy label</Button>
-    <Checkbox>Insure this shipment</Checkbox>
+    <Button variant="outlined" isBlock>
+      Save as draft
+    </Button>
   </FocusRingScope>
 </div>
 ```
@@ -52,6 +54,10 @@ A nested `placement="outside"` scope restores the default ring for a region that
 ## How it works
 
 The scope renders an element with `display: contents`, so it adds no box and doesn't affect layout. It sets two CSS custom properties that Easy UI's focus ring reads, and they reach every component within it through inheritance, however deep. Content rendered in an overlay, such as a `Menu` or `Popover`, portals out of the scope and keeps its default ring.
+
+An inside ring has a white band under it, so it stays legible on a filled control, such as a primary button or a selected segment.
+
+`Checkbox`, `Toggle`, and `RadioGroup` are too small to draw the ring inside, so they keep the outside ring in a scope. Give them at least `space.1` (8px) of room from a clipping edge.
 
 Text fields keep their own focus state, a colored border with a soft halo outside it. Within an `inside` scope they drop the halo and keep the border, which a clipping edge can't cut off.
 

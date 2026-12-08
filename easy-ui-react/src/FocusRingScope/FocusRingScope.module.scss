@@ -6,9 +6,11 @@
   display: contents;
 }
 
+// The halo becomes a white band under the ring, so it stays legible on a
+// filled control, such as a primary button or a checked checkbox.
 .placementInside {
   @include component-token("focus-ring", "offset", -2px);
-  @include component-token("focus-ring", "halo", none);
+  @include component-token("focus-ring", "halo", focus-ring-inside-gap());
   @include component-token("focus-ring", "field-halo", none);
 }
 
