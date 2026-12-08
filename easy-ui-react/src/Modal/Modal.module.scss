@@ -55,17 +55,6 @@
   }
 }
 
-// On small screens the modal is a bottom sheet, so it rises from below the
-// viewport instead of nudging up. `.underlayBox` fills the viewport, so 100% of
-// its height starts the sheet just off-screen.
-.underlayBg {
-  @include component-token("modal", "slide-distance", 100%);
-
-  @include breakpoint-sm-up {
-    @include component-token("modal", "slide-distance", 16px);
-  }
-}
-
 // With reduced motion, the modal fades without sliding.
 @media (prefers-reduced-motion: reduce) {
   .underlayBg {
@@ -123,23 +112,13 @@
   flex: 0 9 auto;
   height: component-token("modal", "underlay-edge-max-height");
   min-height: component-token("modal", "underlay-edge-min-height");
-
-  // the bottom sheet sits flush with the bottom of the viewport
-  &:last-child {
-    display: none;
-
-    @include breakpoint-sm-up {
-      display: block;
-    }
-  }
 }
 
-// Small screens get a full-width bottom sheet with rounded top corners. From
-// `sm` up, the modal is a centered box. Its corners are `xl`, a step above the
-// `lg` corners of the buttons and fields inside it.
+// The modal's corners are `xl`, a step above the `lg` corners of the buttons
+// and fields inside it.
 .Modal {
   @include component-token("modal", "max-height", 762px);
-  @include component-token("modal", "width", 100%);
+  @include component-token("modal", "width", 95vw);
   @include component-token(
     "modal",
     "border-radius",
@@ -149,26 +128,16 @@
   flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  margin: auto 0 0;
+  margin: 0 auto;
   max-height: component-token("modal", "max-height");
+  max-width: component-token("modal", "max-width");
   width: component-token("modal", "width");
   overflow: hidden;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: design-token("color.neutral.000");
-  border-radius: component-token("modal", "border-radius")
-    component-token("modal", "border-radius") 0 0;
+  border-radius: component-token("modal", "border-radius");
   box-shadow: design-token("shadow.modal");
   pointer-events: auto;
   outline: none;
-
-  @include breakpoint-sm-up {
-    @include component-token("modal", "width", 95vw);
-
-    margin: 0 auto;
-    max-width: component-token("modal", "max-width");
-    padding-bottom: 0;
-    border-radius: component-token("modal", "border-radius");
-  }
 }
 
 .header {
