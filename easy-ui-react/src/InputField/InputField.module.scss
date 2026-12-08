@@ -75,9 +75,10 @@
     color: component-token("inputfield", "color.text.gray.bold");
   }
 
+  // No halo: the field around it already has one, and in a small field the
+  // halo would reach the field's border.
   &[data-focus-visible] {
-    outline: none;
-    box-shadow: component-token("inputfield", "box_shadow");
+    @include focus-ring($halo: false);
   }
 
   &:disabled {
