@@ -77,7 +77,8 @@ export type DateRangePickerProps = {
    */
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
-   * Ranges the user can select in one press, listed beside the calendar,
+   * Ranges the user can select in one press, listed beside the calendar
+   * on large screens and above it on smaller ones,
    * such as "Last 7 days". Selecting one shows it in the calendar, which
    * stays open. The preset matching the current value shows as
    * selected.
@@ -165,9 +166,13 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const selectedRange = start && end ? { start, end } : null;
   // When the picker is invalid, its error shows under the field, so the
   // calendar stays valid rather than repeating it
+  const hasPresets = !!presets && presets.length > 0;
   const calendar = (
     <RangeCalendar
       {...calendarProps}
+      // With presets, leaving a half-chosen range for one drops the range
+      // rather than finishing it at the last hovered day
+      {...(hasPresets && { commitBehavior: "reset" })}
       visibleMonths={showsTwoMonths ? 2 : 1}
       isInvalid={false}
     />
@@ -184,7 +189,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       necessityIndicator={necessityIndicator}
       aria-label={ariaLabel}
     >
-      {presets && presets.length > 0 ? (
+      {hasPresets ? (
         <div className={styles.withPresets}>
           <DateRangePresets
             presets={presets}

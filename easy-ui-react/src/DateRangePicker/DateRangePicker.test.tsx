@@ -92,6 +92,34 @@ describe("<DateRangePicker />", () => {
     ).toHaveValue(7);
   });
 
+  it("should apply a preset over a half-chosen range and stay open", async () => {
+    const firstWeek = {
+      start: new CalendarDate(year, month, 1),
+      end: new CalendarDate(year, month, 7),
+    };
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        onChange={handleChange}
+        presets={[{ label: "First week", value: firstWeek }]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    const days = screen.getAllByRole("button", { name: /, \d{4}/ });
+    await clickElement(user, days[14]);
+    await user.hover(days[20]);
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange).toHaveBeenCalledWith(firstWeek);
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+    expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(7);
+  });
+
   it("should page back to a preset, with its month first", async () => {
     const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
     const { user } = render(

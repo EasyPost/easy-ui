@@ -142,6 +142,43 @@ describe("<RangeCalendar />", () => {
     ).toBeInTheDocument();
   });
 
+  it("should keep the months where a range was finished across them", async () => {
+    const { user } = render(<RangeCalendar defaultValue={defaultValue} />);
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: /July 15, 2024/ }),
+    );
+    await clickElement(user, screen.getByRole("button", { name: "Next" }));
+    await clickElement(user, screen.getByRole("button", { name: "Next" }));
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: /September 3, 2024/ }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "September 2024" }),
+    ).toBeInTheDocument();
+  });
+
+  it("should still page forward when the selection starts before minValue", async () => {
+    const { user } = render(
+      <RangeCalendar
+        visibleMonths={2}
+        minValue={new CalendarDate(2024, 12, 8)}
+        defaultValue={{
+          start: new CalendarDate(2024, 11, 20),
+          end: new CalendarDate(2024, 12, 10),
+        }}
+      />,
+    );
+    const titles = () =>
+      screen
+        .getAllByText(/\d{4}$/, { selector: "span" })
+        .map((title) => title.textContent);
+    expect(titles()).toEqual(["December 2024", "January 2025"]);
+    await clickElement(user, screen.getByRole("button", { name: "Next" }));
+    expect(titles()).toEqual(["January 2025", "February 2025"]);
+  });
+
   it("should show error message when date is invalid", async () => {
     render(<RangeCalendar isInvalid errorMessage="This date is invalid" />);
     expect(screen.getByText("This date is invalid")).toBeInTheDocument();

@@ -139,7 +139,8 @@ export type DateRangePickerProps = {
    */
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
-   * Ranges the user can select in one press, listed beside the calendar,
+   * Ranges the user can select in one press, listed beside the calendar
+   * on large screens and above it on smaller ones,
    * such as "Last 7 days". Selecting one shows it in the calendar, which
    * stays open. The preset matching the current value shows as selected.
    */

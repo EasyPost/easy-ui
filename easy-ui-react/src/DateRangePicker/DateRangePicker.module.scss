@@ -1,7 +1,7 @@
 @use "../styles/common" as *;
 
-// Presets sit above the calendar on small screens and beside it from the md
-// breakpoint up
+// Presets sit above the calendar on smaller screens and beside it from the lg
+// breakpoint up, where there's room beside two months
 .withPresets {
   display: flex;
   flex-direction: column;
@@ -11,7 +11,7 @@
   width: min-content;
   padding: design-token("space.1");
 
-  @include breakpoint-md-up {
+  @include breakpoint-lg-up {
     flex-direction: row;
     width: auto;
   }
@@ -25,7 +25,7 @@
   padding: 0;
   list-style: none;
 
-  @include breakpoint-md-up {
+  @include breakpoint-lg-up {
     flex-direction: column;
     flex-wrap: nowrap;
     min-width: calc(#{design-token("space.10")} + #{design-token("space.6")});

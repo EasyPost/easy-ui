@@ -9,6 +9,7 @@ import { AriaButtonProps, DateValue, VisuallyHidden } from "react-aria";
 import {
   CalendarDate,
   startOfMonth,
+  toCalendar,
   toCalendarDate,
 } from "@internationalized/date";
 import { VerticalStack } from "../VerticalStack";
@@ -151,9 +152,17 @@ export function CalendarBase(props: CalendarBaseProps) {
 function useShowSelection(state: CalendarState | RangeCalendarState) {
   const { value } = state;
   const selected = value && "start" in value ? value.start : value;
-  const selectedStart = selected ? toCalendarDate(selected) : null;
+  // In the calendar system the months are shown in, which for a range can
+  // differ from its value's
+  const selectedStart = selected
+    ? toCalendar(toCalendarDate(selected), state.visibleRange.start.calendar)
+    : null;
   const selectedKey = selectedStart?.toString();
   const visibleStartKey = state.visibleRange.start.toString();
+  // A range that had an anchor on the previous render was just finished in
+  // the calendar, so the months stay where the user left them
+  const anchorDate = "anchorDate" in state ? state.anchorDate : null;
+  const previousAnchorRef = useRef(anchorDate);
   // Paging back to an earlier selection, which can take more than one step
   const pagingBackRef = useRef<{
     firstMonth: CalendarDate;
@@ -176,6 +185,11 @@ function useShowSelection(state: CalendarState | RangeCalendarState) {
       state.setFocusedDate(target.day);
       return;
     }
+    // At minValue the months can't move back, so the paging ends there
+    if (state.isPreviousVisibleRangeInvalid()) {
+      pagingBackRef.current = null;
+      return;
+    }
     const extraMonths = (state.visibleDuration.months ?? 1) - 1;
     const lastMonth = target.firstMonth.add({ months: extraMonths });
     if (lastMonth.compare(firstVisible) < 0) {
@@ -186,7 +200,7 @@ function useShowSelection(state: CalendarState | RangeCalendarState) {
   };
 
   useLayoutEffect(() => {
-    if (!selectedStart) {
+    if (!selectedStart || previousAnchorRef.current) {
       return;
     }
     if (selectedStart.compare(state.visibleRange.end) > 0) {
@@ -203,12 +217,16 @@ function useShowSelection(state: CalendarState | RangeCalendarState) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedKey]);
 
-  // Continues paging back once the previous step has moved the months. A
-  // step that can't move them, such as at minValue, ends the paging.
+  // Continues paging back once the previous step has moved the months
   useLayoutEffect(() => {
     stepBack();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleStartKey]);
+
+  // Runs after the effects above, so they see the previous render's anchor
+  useLayoutEffect(() => {
+    previousAnchorRef.current = anchorDate;
+  });
 }
 
 /**
