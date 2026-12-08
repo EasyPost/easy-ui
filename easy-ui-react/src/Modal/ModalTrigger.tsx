@@ -93,6 +93,7 @@ export function ModalTrigger(props: ModalTriggerProps) {
       childNestingBehavior={childNestingBehavior}
       selfNestingBehavior={selfNestingBehavior}
       allowsThirdPartyOverlays={allowsThirdPartyOverlays}
+      isMounted={isMounted}
     >
       {cloneElement(trigger, triggerProps)}
       {isMounted && (

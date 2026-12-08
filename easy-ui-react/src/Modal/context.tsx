@@ -56,6 +56,11 @@ type ModalTriggerContextType = {
    */
   selfNestingBehavior: ModalNestingBehavior;
   /**
+   * Whether this modal is nested and its connection to its parent resolved to
+   * `replace`, so it takes the parent's place on screen.
+   */
+  replacesParent: boolean;
+  /**
    * Registers an open nested modal with this modal. The `replaces` argument
    * records whether that nested modal's connection resolved to `replace`.
    * Returns a cleanup that unregisters it. Callers invoke this from an effect
@@ -103,6 +108,13 @@ export type ModalTriggerProviderProps = Pick<
    * registration.
    */
   allowsThirdPartyOverlays?: boolean;
+  /**
+   * Whether the modal is rendered: open, or closed but still playing its exit
+   * animation. A `replace` child keeps its parent hidden for as long as it's
+   * mounted, so the parent doesn't reappear under the child's exit. Defaults to
+   * `state.isOpen`.
+   */
+  isMounted?: boolean;
 };
 
 export const ModalContext = createContext<ModalContextType | null>(null);
@@ -143,11 +155,13 @@ function useModalNesting({
   selfNestingBehavior,
   allowsThirdPartyOverlays,
   isOpen,
+  isMounted,
 }: {
   childNestingBehavior: ModalNestingBehavior | undefined;
   selfNestingBehavior: ModalNestingBehavior | undefined;
   allowsThirdPartyOverlays: boolean;
   isOpen: boolean;
+  isMounted: boolean;
 }) {
   const parentContext = useContext(ModalTriggerContext);
   const [replacingChildCount, setReplacingChildCount] = useState(0);
@@ -192,14 +206,18 @@ function useModalNesting({
   // frame between this modal unmounting and the parent unhiding shows neither —
   // a visible flash. A layout cleanup runs synchronously during commit and the
   // parent's unhide is flushed before paint, closing that gap.
+  //
+  // Registration follows `isMounted`, not `isOpen`, so the parent stays hidden
+  // while this modal plays its exit animation and reappears only once it's gone.
   const parentRegisterNested = parentContext?.registerNested;
   const selfReplacesParent = selfNesting === "replace";
+  const replacesParent = Boolean(parentRegisterNested) && selfReplacesParent;
   useIsomorphicLayoutEffect(() => {
-    if (!parentRegisterNested || !isOpen) {
+    if (!parentRegisterNested || !isMounted) {
       return;
     }
     return parentRegisterNested(selfReplacesParent);
-  }, [parentRegisterNested, isOpen, selfReplacesParent]);
+  }, [parentRegisterNested, isMounted, selfReplacesParent]);
 
   // Counts open third-party-overlay modals anywhere in this modal's subtree. A
   // counter (not a boolean) keeps independent descendants from clobbering each
@@ -243,6 +261,7 @@ function useModalNesting({
       hasReplacingChild: replacingChildCount > 0,
       childNestingBehavior: childNesting,
       selfNestingBehavior: selfNesting,
+      replacesParent,
       registerNested,
       hasOpenThirdPartyDescendant: thirdPartyDescendantCount > 0,
       registerThirdPartyOverlay,
@@ -251,6 +270,7 @@ function useModalNesting({
       replacingChildCount,
       childNesting,
       selfNesting,
+      replacesParent,
       registerNested,
       thirdPartyDescendantCount,
       registerThirdPartyOverlay,
@@ -264,6 +284,7 @@ export function ModalTriggerProvider({
   childNestingBehavior,
   selfNestingBehavior,
   allowsThirdPartyOverlays = false,
+  isMounted = state.isOpen,
   children,
 }: ModalTriggerProviderProps) {
   const nesting = useModalNesting({
@@ -271,6 +292,7 @@ export function ModalTriggerProvider({
     selfNestingBehavior,
     allowsThirdPartyOverlays,
     isOpen: state.isOpen,
+    isMounted,
   });
 
   const context = useMemo(

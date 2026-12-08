@@ -1,4 +1,10 @@
-import React, { ReactNode, RefObject, useEffect, useRef } from "react";
+import React, {
+  ReactNode,
+  RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { FocusScope, Overlay, useOverlay, usePreventScroll } from "react-aria";
 import { useExitAnimation } from "@react-aria/utils";
 // `react-aria` doesn't re-export `ariaHideOutside`; the relaxable variant calls
@@ -7,6 +13,7 @@ import { ariaHideOutside } from "@react-aria/overlays";
 import { DOMAttributes } from "@react-types/shared";
 import { OverlayTriggerState } from "react-stately";
 import { classNames } from "../utilities/css";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 import { useModalTriggerContext } from "./context";
 
 import styles from "./Modal.module.scss";
@@ -25,7 +32,9 @@ function shouldCloseOnInteractOutside(target: Element) {
  * Resolves once the underlay's own exit animations finish: the backdrop fade
  * (on the underlay's `::before`) and the box slide (on its direct child).
  * Animations deeper in the modal's content, such as an infinite spinner, are
- * ignored so they can't hold the modal open.
+ * ignored so they can't hold the modal open. So are paused ones, matching
+ * react-aria's own check, since a paused animation would never finish and
+ * would leave the scroll lock and the modal in place.
  */
 function waitForExitAnimations(underlay: HTMLElement): Promise<void> | void {
   // JSDOM doesn't implement the Web Animations API. Return nothing so the
@@ -36,6 +45,9 @@ function waitForExitAnimations(underlay: HTMLElement): Promise<void> | void {
   const animations = underlay
     .getAnimations({ subtree: true })
     .filter((animation) => {
+      if (animation.playState !== "running") {
+        return false;
+      }
       const target = (animation.effect as KeyframeEffect | null)?.target;
       return target === underlay || target?.parentElement === underlay;
     });
@@ -254,7 +266,7 @@ function ModalUnderlayContent({
   keepVisibleUnderModal = false,
   shouldContainFocus = false,
 }: ModalUnderlayContentProps) {
-  const { hasReplacingChild } = useModalTriggerContext();
+  const { hasReplacingChild, replacesParent } = useModalTriggerContext();
 
   // A nested modal whose connection to this one resolved to `replace` hides this
   // modal entirely (tracked as `hasReplacingChild`), so only the topmost modal
@@ -263,6 +275,28 @@ function ModalUnderlayContent({
     styles.underlayBg,
     hasReplacingChild && styles.underlayBgHidden,
   );
+
+  // Once a replacing child has hidden this modal, its backdrop must not fade in
+  // again when the child closes: un-hiding (`display: none` → `flex`) restarts
+  // CSS animations, which would briefly un-dim the page. Only the box replays.
+  const [wasReplaced, setWasReplaced] = useState(false);
+  if (hasReplacingChild && !wasReplaced) {
+    setWasReplaced(true);
+  }
+
+  // A closing modal is done taking input. `inert` drops it from hit-testing
+  // and the tab order, so a second press on a button (a double-click on
+  // Confirm, say) lands on the page rather than firing `onPress` again, and a
+  // click on the page isn't pulled back into the modal. It's set on the DOM
+  // node because React before 19 doesn't support the `inert` prop.
+  useIsomorphicLayoutEffect(() => {
+    const underlay = underlayRef.current;
+    if (!isExiting || !underlay) {
+      return;
+    }
+    underlay.setAttribute("inert", "");
+    return () => underlay.removeAttribute("inert");
+  }, [isExiting, underlayRef]);
 
   return (
     // We manage focus with our own `FocusScope` instead of `Overlay`'s, because
@@ -274,7 +308,10 @@ function ModalUnderlayContent({
     // wrapping/unwrapping a `FocusScope`) doesn't remount children, so a modal
     // can relax focus in place when a third-party descendant opens.
     <Overlay disableFocusManagement>
-      <FocusScope contain={shouldContainFocus} restoreFocus>
+      {/* Stop containing focus once closed, as react-aria's own `Overlay` does
+          (`contain && !isExiting`), so focus that moves to the page during the
+          exit, or that a consumer moves in `onOpenChange`, stays there. */}
+      <FocusScope contain={shouldContainFocus && !isExiting} restoreFocus>
         <div
           className={className}
           {...underlayProps}
@@ -282,6 +319,14 @@ function ModalUnderlayContent({
           // Reverses the enter stagger while `useModalPresence` holds the
           // closed modal open (see `.underlayBg[data-exiting]`).
           data-exiting={isExiting || undefined}
+          // Keeps the backdrop still where it hands off to another modal's, so
+          // the page stays dimmed (see `.underlayBg[data-static-backdrop]`). A
+          // replacing child takes over its parent's backdrop on open and hands
+          // it back on close. A parent that reappears after a replacing child
+          // closes picks the dim back up, but still fades out when it closes.
+          data-static-backdrop={
+            replacesParent || (wasReplaced && !isExiting) || undefined
+          }
         >
           <div
             {...modalProps}

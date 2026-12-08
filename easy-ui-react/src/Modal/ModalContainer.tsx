@@ -103,6 +103,7 @@ export function ModalContainer(props: ModalContainerProps) {
       childNestingBehavior={childNestingBehavior}
       selfNestingBehavior={selfNestingBehavior}
       allowsThirdPartyOverlays={allowsThirdPartyOverlays}
+      isMounted={isMounted}
     >
       {isMounted && (
         <ModalUnderlay

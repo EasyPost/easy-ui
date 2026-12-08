@@ -39,11 +39,9 @@
     cubic-bezier(0.2, 0, 0, 1) component-token("modal", "stagger") backwards;
 }
 
+// The exiting underlay is also `inert` (set in `ModalUnderlay`), so it takes no
+// pointer or keyboard input and clicks fall through to the page.
 .underlayBg[data-exiting] {
-  // the closed modal can't be dismissed again, so let clicks fall through to
-  // the page while it animates out
-  pointer-events: none;
-
   &::before {
     animation: modal-fade-out component-token("modal", "exit-duration")
       cubic-bezier(0.4, 0, 1, 1) component-token("modal", "stagger") forwards;
@@ -53,6 +51,14 @@
     animation: modal-slide-out component-token("modal", "exit-duration")
       cubic-bezier(0.4, 0, 1, 1) forwards;
   }
+}
+
+// Under `replace` nesting, one modal's backdrop takes over from another's, so
+// it holds still instead of fading. Otherwise the page would un-dim for a frame
+// as the parent hides, and two backdrops would overlap as it reappears. Only the
+// box animates. Comes after the exit rule so it also wins while exiting.
+.underlayBg[data-static-backdrop]::before {
+  animation: none;
 }
 
 // With reduced motion, the modal fades without sliding.

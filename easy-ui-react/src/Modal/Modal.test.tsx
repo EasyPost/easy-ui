@@ -707,12 +707,29 @@ describe("<Modal />", () => {
       }
     });
 
-    function fakeAnimation(target: Element, finished: Promise<unknown>) {
+    function fakeAnimation(
+      target: Element,
+      finished: Promise<unknown>,
+      playState: AnimationPlayState = "running",
+    ) {
       return {
         effect: { target },
-        playState: "running",
+        playState,
         finished,
       } as unknown as Animation;
+    }
+
+    function mockPausedExitAnimations() {
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        // paused animations never finish on their own
+        return [fakeAnimation(this, new Promise(noop), "paused")];
+      };
     }
 
     function mockExitAnimations(getContentElement: () => Element | null) {
@@ -772,6 +789,45 @@ describe("<Modal />", () => {
 
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(document.querySelector("[inert]")).toBeNull();
+    });
+
+    it("should take no input while exiting", async () => {
+      const [{ user }, mocks] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userClick(user, screen.getByRole("button", { name: "Button 1" }));
+      expect(mocks.onPrimaryAction).toHaveBeenCalledTimes(1);
+
+      // `inert` keeps a second press (a double-click on a confirm button, say)
+      // from firing the action again while the modal animates out
+      const underlay = document.querySelector("[data-exiting]");
+      expect(underlay).toHaveAttribute("inert");
+    });
+
+    it("should stop containing focus while exiting", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // focus moved to the page during the exit (by a click, or by a consumer
+      // in `onOpenChange`) isn't pulled back into the closed modal
+      const trigger = screen.getByRole("button", { name: "Open modal" });
+      act(() => trigger.focus());
+      await flushFocus();
+      expect(trigger).toHaveFocus();
+    });
+
+    it("should not wait on paused animations", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockPausedExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      await act(async () => {});
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 });
