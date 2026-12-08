@@ -34,7 +34,7 @@ export type ModalProps = {
   /**
    * Size of the modal.
    *
-   * @default md
+   * @default lg
    */
   size?: ModalSize;
 
@@ -77,7 +77,7 @@ export type ModalProps = {
  * </Modal.Trigger>
  */
 export function Modal(props: ModalProps) {
-  const { children, size = "md", role = "dialog" } = props;
+  const { children, size = "lg", role = "dialog" } = props;
 
   const bodyRef = useRef<ElementRef<"div">>(null);
   const headerInterceptorRef = useRef<ElementRef<"div">>(null);

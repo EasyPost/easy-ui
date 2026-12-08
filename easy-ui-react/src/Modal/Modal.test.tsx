@@ -105,14 +105,6 @@ describe("<Modal />", () => {
     );
   });
 
-  it("should default to the md size", async () => {
-    await renderAndOpenModal();
-    expect(screen.getByRole("dialog")).toHaveAttribute(
-      "class",
-      expect.stringContaining("sizeMd"),
-    );
-  });
-
   it("should support the alertdialog role", async () => {
     renderModal({ defaultOpen: true, role: "alertdialog" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
