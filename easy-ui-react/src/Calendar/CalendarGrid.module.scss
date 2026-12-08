@@ -12,5 +12,12 @@
     // the one in Bootstrap's reboot, can't left align the weekday letters.
     text-align: center;
     vertical-align: middle;
+
+    // Trims the letters' line box to their capitals, so they center in the
+    // row by their ink rather than sitting high in the font's tall ascent
+    > span {
+      display: block;
+      text-box: trim-both cap alphabetic;
+    }
   }
 }

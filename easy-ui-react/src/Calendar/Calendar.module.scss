@@ -20,7 +20,7 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   @include component-token(
     "calendar",
     "weekdays-height",
-    design-token("space.4")
+    design-token("space.3.5")
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
@@ -80,6 +80,8 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     height: calc(
       var(--calendar-weekdays-start) + #{$ezui-calendar-weekdays-height}
     );
+    // The rule sits below the weekdays rather than taking from their height
+    box-sizing: content-box;
     background: linear-gradient(
       component-token("calendar", "header.color.background")
         var(--calendar-weekdays-start),
