@@ -6,7 +6,8 @@ import {
   getSharedMeasurementsForTabNavItem,
 } from "./util";
 
-// leaves room for the scroll button that overlays each edge
+// leaves room for the scroll button that overlays each edge. matches
+// `scroll-padding-inline` on `.nav` in Tabs.module.scss
 export const SCROLL_PADDING = 40;
 
 const scrollAnimations = new WeakMap<Element, number>();
@@ -57,6 +58,12 @@ const INDICATOR_START_TIMEOUT = 100;
  * scrolling right away would lead it by a few frames.
  */
 function animateScrollLeftWithIndicator($nav: Element, left: number) {
+  // the indicator doesn't transition with reduced motion, so there's nothing
+  // to wait for
+  if (prefersReducedMotion()) {
+    animateScrollLeft($nav, left);
+    return;
+  }
   const $indicator = $nav.querySelector("[data-ezui-tabs-indicator]");
   let hasStarted = false;
   const start = () => {
@@ -71,14 +78,42 @@ function animateScrollLeftWithIndicator($nav: Element, left: number) {
 }
 
 /**
+ * Returns where to scroll the bar so the item clears the scroll buttons, or
+ * `null` if it already does.
+ */
+function getRevealingScrollLeft($item: HTMLElement) {
+  const { $nav, navRect, itemPosition, itemWidth, navScrollLeft } =
+    getSharedMeasurementsForTabNavItem($item);
+
+  const navWidth = navRect.width;
+
+  const itemEndEdge = itemPosition + itemWidth + SCROLL_PADDING;
+  const navEndEdge = navScrollLeft + navWidth;
+
+  const itemStartEdge = itemPosition - SCROLL_PADDING;
+  const navStartEdge = navScrollLeft;
+
+  let left: number | null = null;
+  if (itemEndEdge > navEndEdge) {
+    left = itemPosition - (navWidth - itemWidth) + SCROLL_PADDING;
+  }
+  if (itemStartEdge < navStartEdge) {
+    left = itemPosition - SCROLL_PADDING;
+  }
+  return { $nav, left };
+}
+
+/**
  * Manages scrolling the tab into view if it's scrolled out of the horizontal
- * line of sight.
+ * line of sight: the selected tab, and any tab that receives keyboard focus.
  */
 export function useScrollIntoViewIfNeeded({
   isSelected,
+  isFocusVisible,
   itemRef,
 }: {
   isSelected: boolean;
+  isFocusVisible: boolean;
   itemRef: MutableRefObject<HTMLElement | null>;
 }) {
   const hasMountedRef = useRef(false);
@@ -86,25 +121,7 @@ export function useScrollIntoViewIfNeeded({
   const scrollIntoView = useCallback(
     (shouldAnimate: boolean) => {
       if (isSelected && itemRef.current) {
-        const $item = itemRef.current;
-        const { $nav, navRect, itemPosition, itemWidth, navScrollLeft } =
-          getSharedMeasurementsForTabNavItem($item);
-
-        const navWidth = navRect.width;
-
-        const itemEndEdge = itemPosition + itemWidth + SCROLL_PADDING;
-        const navEndEdge = navScrollLeft + navWidth;
-
-        const itemStartEdge = itemPosition - SCROLL_PADDING;
-        const navStartEdge = navScrollLeft;
-
-        let left: number | null = null;
-        if (itemEndEdge > navEndEdge) {
-          left = itemPosition - (navWidth - itemWidth) + SCROLL_PADDING;
-        }
-        if (itemStartEdge < navStartEdge) {
-          left = itemPosition - SCROLL_PADDING;
-        }
+        const { $nav, left } = getRevealingScrollLeft(itemRef.current);
         if (left === null) {
           return;
         }
@@ -124,6 +141,19 @@ export function useScrollIntoViewIfNeeded({
     scrollIntoView(hasMountedRef.current);
     hasMountedRef.current = true;
   }, [scrollIntoView]);
+
+  // browsers scroll a focused element into view, but stop it flush against
+  // the scroll buttons that overlay the edges, or leave it partly under them.
+  // selected tabs are handled above, in step with the indicator, and pointer
+  // focus is left alone so a click doesn't scroll ahead of the indicator
+  useEffect(() => {
+    if (isFocusVisible && !isSelected && itemRef.current) {
+      const { $nav, left } = getRevealingScrollLeft(itemRef.current);
+      if (left !== null) {
+        animateScrollLeft($nav, left);
+      }
+    }
+  }, [isFocusVisible, isSelected, itemRef]);
 
   useResizeObserver({
     ref: itemRef,

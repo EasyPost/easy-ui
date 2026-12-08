@@ -16,7 +16,9 @@ type EdgeProps = {
  * it, with a button that scrolls them back into view.
  *
  * @privateRemarks
- * The button is for pointer users without a trackpad or scroll wheel. It's
+ * The button is for mouse users without a trackpad or scroll wheel, so it's
+ * inert on touch screens, where it would otherwise take taps meant for the
+ * tabs beneath it. It's
  * hidden from assistive technology and skipped by the keyboard because
  * keyboard users already move through the tabs and each focused or selected
  * tab scrolls itself into view.
@@ -46,6 +48,8 @@ export function Edge({ side, isUnderScroll, navRef }: EdgeProps) {
         className={styles.button}
         tabIndex={-1}
         aria-hidden="true"
+        // keeps a click from focusing the hidden button
+        onMouseDown={(event) => event.preventDefault()}
         onClick={handleClick}
       >
         <Icon symbol={ChevronRight400} size="xs" />

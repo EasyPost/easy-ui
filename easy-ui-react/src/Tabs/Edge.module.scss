@@ -67,3 +67,15 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+// on touch screens the edge is just a fade: the bar scrolls by swiping, and
+// the chevron would otherwise take taps meant for the tabs beneath it
+@media (hover: none), (pointer: coarse) {
+  .activated {
+    pointer-events: none;
+  }
+
+  .button svg {
+    visibility: hidden;
+  }
+}

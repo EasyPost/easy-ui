@@ -65,6 +65,10 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   position: relative;
   display: flex;
   overflow-x: auto;
+  // keeps tabs that the browser scrolls into view on focus clear of the
+  // scroll buttons. matches SCROLL_PADDING in useScrollIntoViewIfNeeded.ts,
+  // which does the same for the selected tab
+  scroll-padding-inline: design-token("space.5");
 }
 
 .listContainer {

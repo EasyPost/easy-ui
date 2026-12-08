@@ -1,5 +1,5 @@
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import React, { ComponentProps } from "react";
 import { vi } from "vitest";
 import {
@@ -97,6 +97,8 @@ describe("<TabNav />", () => {
     buttons[0].click();
     buttons[1].click();
     expect(nav.scrollBy).toHaveBeenCalledTimes(2);
+    // pressing doesn't focus the hidden buttons
+    expect(fireEvent.mouseDown(buttons[0])).toBe(false);
   });
 
   it("should render custom links", async () => {

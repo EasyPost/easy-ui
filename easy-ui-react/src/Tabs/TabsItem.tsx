@@ -53,7 +53,7 @@ export function TabsItem<T extends ElementType = "span">(
     setIndicatorWidth,
   });
 
-  useScrollIntoViewIfNeeded({ itemRef: ref, isSelected });
+  useScrollIntoViewIfNeeded({ itemRef: ref, isSelected, isFocusVisible });
 
   const className = classNames(
     styles.TabsItem,
