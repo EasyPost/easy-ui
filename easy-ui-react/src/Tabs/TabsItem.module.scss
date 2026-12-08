@@ -59,7 +59,7 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
 }
 
 .selected .tab {
-  background: component-token("tab-nav", "fill-color");
+  background: component-token("tab-nav", "selected-fill-color");
 }
 
 .disabled .tab {

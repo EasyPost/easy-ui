@@ -20,6 +20,12 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
     "fill-color",
     color-mix(in srgb, #{design-token("color.neutral.800")} 5%, transparent)
   );
+  // lighter still, so the underline carries the selected state
+  @include component-token(
+    "tab-nav",
+    "selected-fill-color",
+    color-mix(in srgb, #{design-token("color.neutral.800")} 3%, transparent)
+  );
   @include component-token(
     "tab-nav",
     "background-color",
