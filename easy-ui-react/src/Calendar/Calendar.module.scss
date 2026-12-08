@@ -182,27 +182,30 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   }
 }
 
-.enterNext,
-.enterPrevious {
-  animation: 200ms cubic-bezier(0.2, 0, 0, 1) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+// Only when motion is welcome, so the names below can't bring the slide
+// back under reduced motion. Longhands, since minifiers can drop the
+// timing from an `animation` shorthand without a name.
+@media (prefers-reduced-motion: no-preference) {
+  .enterNext,
+  .enterPrevious {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    animation-fill-mode: both;
   }
-}
 
-.enterNext {
-  animation-name: enterFromEnd;
-
-  &:dir(rtl) {
-    animation-name: enterFromStart;
-  }
-}
-
-.enterPrevious {
-  animation-name: enterFromStart;
-
-  &:dir(rtl) {
+  .enterNext {
     animation-name: enterFromEnd;
+
+    &:dir(rtl) {
+      animation-name: enterFromStart;
+    }
+  }
+
+  .enterPrevious {
+    animation-name: enterFromStart;
+
+    &:dir(rtl) {
+      animation-name: enterFromEnd;
+    }
   }
 }
