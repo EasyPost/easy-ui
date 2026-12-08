@@ -69,7 +69,13 @@
   color: design-token("color.primary.800");
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 100ms ease-out;
+  transition:
+    background-color 100ms ease-out,
+    color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &:focus-visible {
     position: relative;
@@ -79,6 +85,10 @@
 
   &:hover:not(.isUnavailable, .isSelected, .isDisabled, .isReadOnly) {
     background-color: design-token("color.neutral.100");
+  }
+
+  &:active:not(.isUnavailable, .isSelected, .isDisabled, .isReadOnly) {
+    background-color: design-token("color.neutral.200");
   }
 
   &.isToday {
@@ -112,6 +122,10 @@
 
     &:hover:not(.isUnavailable, .isDisabled, .isReadOnly) {
       background-color: design-token("color.primary.200");
+    }
+
+    &:active:not(.isUnavailable, .isDisabled, .isReadOnly) {
+      background-color: design-token("color.primary.300");
     }
   }
 

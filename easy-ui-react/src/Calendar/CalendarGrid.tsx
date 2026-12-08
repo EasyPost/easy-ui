@@ -1,16 +1,19 @@
 import React from "react";
-import { useCalendarGrid, useLocale } from "react-aria";
+import { useCalendarGrid } from "react-aria";
 import { CalendarState, RangeCalendarState } from "react-stately";
-import {
-  CalendarDate,
-  getWeeksInMonth,
-  isSameMonth,
-} from "@internationalized/date";
+import { CalendarDate, isSameMonth } from "@internationalized/date";
 import { Text } from "../Text";
 import { CalendarCell } from "./CalendarCell";
 import { transitionClassName } from "./CalendarHeader";
 import type { MonthTransition } from "./CalendarBase";
 import styles from "./CalendarGrid.module.scss";
+
+/**
+ * Every month shows the most weeks any month can span, so the calendar keeps
+ * its height as it pages. A popover opened above its field would otherwise
+ * move its previous and next buttons out from under the pointer.
+ */
+const WEEKS_SHOWN = 6;
 
 export type CalendarGridProps = {
   state: CalendarState | RangeCalendarState;
@@ -33,7 +36,6 @@ export function CalendarGrid({
   weekdayStyle,
   showDaysOutsideCurrentMonth,
 }: CalendarGridProps) {
-  const { locale } = useLocale();
   const { gridProps, headerProps, weekDays } = useCalendarGrid(
     {
       startDate,
@@ -43,8 +45,6 @@ export function CalendarGrid({
     state,
   );
 
-  // Get the number of weeks in the month so we can render the proper number of rows.
-  const weeksInMonth = getWeeksInMonth(startDate, locale);
   return (
     <table {...gridProps} className={styles.CalendarGrid}>
       <thead {...headerProps} className={styles.CalendarGridHeader}>
@@ -60,7 +60,7 @@ export function CalendarGrid({
         </tr>
       </thead>
       <tbody className={transitionClassName(transition)}>
-        {[...new Array(weeksInMonth).keys()].map((weekIndex) => (
+        {[...new Array(WEEKS_SHOWN).keys()].map((weekIndex) => (
           <tr key={weekIndex}>
             {state
               .getDatesInWeek(weekIndex, startDate)

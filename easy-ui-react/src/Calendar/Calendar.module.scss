@@ -23,6 +23,7 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     design-token("space.3.5")
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
+  @include component-token("calendar", "week-height", design-token("space.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
   @include component-token(
     "calendar",
@@ -132,9 +133,22 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   border-radius: design-token("shape.border_radius.md");
   color: design-token("color.primary.800");
   cursor: pointer;
+  transition:
+    background-color 100ms ease-out,
+    color 100ms ease-out;
 
-  &:hover:not(:disabled) {
-    background-color: design-token("color.primary.100");
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  // Like a ghost button, a translucent square of the arrow's color, lighter
+  // than a ghost button's so it doesn't outweigh the header's wash
+  &:hover:not(:disabled):not(:active) {
+    background-color: color-mix(in srgb, currentcolor 6%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    background-color: color-mix(in srgb, currentcolor 10%, transparent);
   }
 
   &:focus-visible {

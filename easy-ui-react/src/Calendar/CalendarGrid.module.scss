@@ -2,6 +2,12 @@
 
 .CalendarGrid {
   border-collapse: collapse;
+
+  // Weeks without days, past the end of a short month, keep the height of
+  // the weeks with them
+  tbody tr {
+    height: component-token("calendar", "week-height");
+  }
 }
 
 .CalendarGridHeader {

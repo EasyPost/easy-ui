@@ -43,9 +43,20 @@
   color: design-token("color.primary.800");
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 100ms ease-out,
+    color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &:hover:not(.presetActive) {
     background-color: design-token("color.primary.050");
+  }
+
+  &:active:not(.presetActive) {
+    background-color: design-token("color.primary.100");
   }
 
   &:focus-visible {
