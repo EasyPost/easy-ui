@@ -207,7 +207,9 @@ function MenuOverlayContent<T extends object>(
 
   const style = {
     ...popoverProps.style,
-    ...getUnmergedPopoverStyles(width, triggerWidth),
+    ...getUnmergedPopoverStyles(width, triggerWidth, "default", {
+      hasMinWidth: true,
+    }),
   } as React.CSSProperties;
 
   return (

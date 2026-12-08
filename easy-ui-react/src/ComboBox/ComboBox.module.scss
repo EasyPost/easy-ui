@@ -129,9 +129,14 @@
     component-token("menu", "padding.x");
 }
 
+// Sits outside the list, and so outside its inset, so it adds the inset back
+// to line its text up with the options'.
 .footer {
   flex: 0 0 auto;
   border-top: design-token("shape.border_width.1") solid
     component-token("menu", "color.separator");
-  padding: design-token("space.1") component-token("menu", "padding.x");
+  padding: design-token("space.1")
+    calc(
+      component-token("menu", "inset") + component-token("menu", "padding.x")
+    );
 }

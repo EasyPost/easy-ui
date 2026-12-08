@@ -1,5 +1,5 @@
 import EditIcon from "@easypost/easy-ui-icons/Edit";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import React, { ComponentProps, forwardRef } from "react";
 import { vi } from "vitest";
@@ -489,7 +489,100 @@ describe("<Menu />", () => {
     const checkboxes = screen.getAllByRole("menuitemcheckbox");
     checkboxes.forEach((checkbox) => expect(checkbox).toBeChecked());
   });
+
+  it("should be at least 160px wide when it sizes itself", async () => {
+    const { user } = render(getMenu());
+    await clickMenuTrigger(user, screen.getByRole("button"));
+    expect(getMenuSurface()).toHaveStyle({
+      "--ezui-c-menu-min-width": "max(0px, 10rem)",
+    });
+  });
+
+  it("should leave a set width without a floor", async () => {
+    const { user } = render(getMenu({ menuOverlayProps: { width: 100 } }));
+    await clickMenuTrigger(user, screen.getByRole("button"));
+    expect(
+      getMenuSurface().style.getPropertyValue("--ezui-c-menu-min-width"),
+    ).toBe("");
+  });
+
+  describe("closing animation", () => {
+    let exitAnimation: ReturnType<typeof stubExitAnimation>;
+
+    beforeEach(() => {
+      exitAnimation = stubExitAnimation();
+    });
+
+    afterEach(() => {
+      exitAnimation.restore();
+    });
+
+    it("should stay mounted while closing, then unmount", async () => {
+      const { user } = render(getMenu());
+      await clickMenuTrigger(user, getTrigger());
+      await userKeyboard(user, "{Escape}");
+
+      // Closed, but still on screen while it fades out, and without the
+      // underlay, so the page takes clicks right away.
+      expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
+      expect(getMenuSurface()).toHaveAttribute("data-exiting", "true");
+      expect(document.querySelector('[class*="underlay"]')).toBeNull();
+
+      await act(async () => exitAnimation.finish());
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
+    it("should take focus when reopened while closing", async () => {
+      const { user } = render(getMenu());
+      await clickMenuTrigger(user, getTrigger());
+      await userKeyboard(user, "{Escape}");
+      expect(getMenuSurface()).toHaveAttribute("data-exiting", "true");
+
+      await clickMenuTrigger(user, getTrigger());
+      const menus = screen.getAllByRole("menu");
+      expect(menus).toHaveLength(1);
+      expect(getMenuSurface()).not.toHaveAttribute("data-exiting");
+      expect(menus[0]).toContainElement(document.activeElement as HTMLElement);
+    });
+  });
 });
+
+function getTrigger() {
+  return screen.getByRole("button", { name: "Click me" });
+}
+
+// The positioned surface around the menu, which carries its transition
+// attributes and sizing.
+function getMenuSurface() {
+  return screen.getByRole("menu").parentElement as HTMLElement;
+}
+
+// JSDOM has no animations, so React Aria's exit hook unmounts a surface right
+// away. This stands in a running animation on a closing surface, with a
+// `finished` promise the test settles.
+function stubExitAnimation() {
+  let finish = () => {};
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const prototype = HTMLElement.prototype as Partial<HTMLElement>;
+  const original = prototype.getAnimations;
+  prototype.getAnimations = function (this: HTMLElement) {
+    return this.hasAttribute("data-exiting")
+      ? ([{ playState: "running", finished }] as unknown as Animation[])
+      : [];
+  };
+  return {
+    finish: () => finish(),
+    restore: () => {
+      if (original) {
+        prototype.getAnimations = original;
+      } else {
+        delete prototype.getAnimations;
+      }
+    },
+  };
+}
 
 function getMenu({
   menuProps = {},

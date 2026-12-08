@@ -145,25 +145,44 @@ export function useOpenCount(isOpen: boolean) {
   return count;
 }
 
-// A menu that sizes itself never gets narrower than this, so one opened from
-// a short button or an icon button still has room around its items. A width
-// set by the consumer is left alone.
-function getMinWidth(width: MenuOverlayWidth, triggerWidth: number | null) {
-  const floor = `${pxToRem(MIN_OVERLAY_WIDTH)}rem`;
+// With `hasMinWidth`, a menu that sizes itself never gets narrower than
+// `MIN_OVERLAY_WIDTH`, so one opened from a short button or an icon button
+// still has room around its items. A width set by the consumer is left
+// alone, and without it, an `"auto"` menu is exactly its trigger's width.
+function getMinWidth(
+  width: MenuOverlayWidth,
+  triggerWidth: number | null,
+  hasMinWidth: boolean,
+) {
+  const floor = hasMinWidth ? `${pxToRem(MIN_OVERLAY_WIDTH)}rem` : null;
   if (width === "auto") {
-    return `max(${triggerWidth}px, ${floor})`;
+    return floor ? `max(${triggerWidth}px, ${floor})` : `${triggerWidth}px`;
   }
-  return width === "fit-content" ? floor : undefined;
+  return width === "fit-content" && floor ? floor : undefined;
 }
 
 export function getUnmergedPopoverStyles(
   width: MenuOverlayWidth,
   triggerWidth: number | null,
   density: MenuDensity = "default",
+  {
+    hasMinWidth = false,
+  }: {
+    /**
+     * Whether the surface has the 160px floor. `Menu` does, since it opens
+     * from buttons of any width. A field's listbox (`Select`) matches its
+     * field instead.
+     */
+    hasMinWidth?: boolean;
+  } = {},
 ): React.CSSProperties {
   return {
     ...getMenuSizeStyles(density),
-    ...getComponentToken("menu", "min-width", getMinWidth(width, triggerWidth)),
+    ...getComponentToken(
+      "menu",
+      "min-width",
+      getMinWidth(width, triggerWidth, hasMinWidth),
+    ),
     ...getResponsiveValue(
       "menu",
       "width",

@@ -49,9 +49,9 @@ The `crossOffset={116}` in `ForgeLayoutControls` is the clearest symptom. It's a
 
 **A `Popover` inside a `Modal` is safe by construction, and only barely.** `ModalUnderlay`'s `shouldCloseOnInteractOutside` reads a portaled popover click as outside, so the only thing preventing the modal from dismissing is `useOverlay`'s module-level `visibleOverlays` stack, which acts only for the topmost overlay. That's the same mechanism that makes `Select`-in-`Modal` work today, and it's the thing most likely to regress silently on a react-aria bump.
 
-**The surface tokens had three conflicting precedents**, and were settled by counting: `Menu`, `Select`, and `MultiSelect` all render the same surface out of `Menu/_mixins.scss`, so `Popover` renders it too — white, `border_radius.md`, a 1px `neutral.300` border, `space.2` padding. A popover is a fourth anchored surface, and a fourth look was the one outcome worth avoiding. `DatePicker`'s heavier `border_radius.lg` + `shadow.modal` treatment reads as its own thing and stays that way.
+**The surface tokens had three conflicting precedents**, and were settled by counting: `Menu`, `Select`, and `MultiSelect` all render the same surface out of `Menu/_mixins.scss`, so `Popover` renders it too — white, `border_radius.lg`, no border (the shadow's 1px edge stands in for one), `space.2` padding. A popover is a fourth anchored surface, and a fourth look was the one outcome worth avoiding. `DatePicker`'s heavier `border_radius.lg` + `shadow.modal` treatment reads as its own thing and stays that way.
 
-**The shadow is the one value that couldn't match.** The dropdown family uses `shadow.overlay`; `Box`'s `boxShadow` prop is typed to the `shadow.level` namespace (`types.ts`), so the surface takes `shadow.level.1` — the same 8px blur and 0.25 alpha, but 1px of y-offset instead of 4px and a darker navy instead of a light periwinkle. Closing the gap means widening `Box.boxShadow` to the whole `shadow` namespace, which is a change to a shipped primitive and belongs in its own PR. Until then this is the one place a popover doesn't sit exactly on top of a menu. Realigning is otherwise cheap: the surface is a `Box`, so it's a prop change rather than a stylesheet change.
+**The shadow now matches too.** The surfaces anchored to a control share `shadow.popup`, the overlay shadow with a crisp 12% 1px edge in place of a border. `Box`'s `boxShadow` prop was typed to the `shadow.level` namespace alone, so it gained a single `"popup"` value rather than the whole `shadow` namespace, and the surface takes `boxShadow="popup"`. Since #2089 the menu surfaces have used `border_radius.lg` and no border, and `Popover` follows. `DatePicker`'s calendar keeps `shadow.overlay`, because the calendar draws its own solid border and the two edges would double up.
 
 ### Prior Art
 
@@ -240,9 +240,8 @@ Header and Footer earn their place beyond scroll containment. They **pin**, whic
     class="_Box_p7q8r9"
     style="
       --ezui-c-box-background-xs: var(--ezui-color-neutral-000);
-      --ezui-c-box-border-color: var(--ezui-color-neutral-300);
-      --ezui-c-box-border-top-left-radius-xs: var(--ezui-shape-border-radius-md);
-      --ezui-c-box-box-shadow: var(--ezui-shadow-level-1);
+      --ezui-c-box-border-top-left-radius-xs: var(--ezui-shape-border-radius-lg);
+      --ezui-c-box-box-shadow: var(--ezui-shadow-popup);
       …
     "
   >
@@ -293,6 +292,8 @@ Open and closed, from `useOverlayTriggerState`, controlled or uncontrolled. Open
 Two behaviors are worth stating precisely, because both surprised the implementation:
 
 _A `Popover` is aria-modal in effect._ `usePopover` runs `ariaHideOutside`, so while the popover is open the rest of the page — including an enclosing `Modal` — leaves the accessibility tree. This matches `Menu` and `Select`, and it means a test can't re-query an ancestor dialog by role while a popover is up.
+
+_It animates in and out._ React Aria Components' `Popover` sets `data-entering` and `data-exiting` and stays mounted until the closing animation ends. The positioned element takes the `transition` mixin from `Menu/_mixins.scss`, shared with the menus: a 150ms fade as it eases 4px out from the trigger, and a 100ms fade back out, with only the fade under `prefers-reduced-motion`. Focus returns to the trigger once the closing animation ends.
 
 _Moving focus out of the popover closes it._ `usePopover` hardcodes `shouldCloseOnBlur: true`. Containment means keyboard focus can't leave on its own, so there's no surprise close in practice — but a programmatic `.focus()` on an outside element does dismiss the popover, which is why the containment test tabs rather than focusing directly.
 
@@ -360,9 +361,10 @@ So the visual is extracted into a public presentational component and the intern
 
 - **`isNonModal`**, if a combobox-shaped popover is ever needed outside `MultiSelect`. The recipe is `ModalUnderlay`'s: drop the `Dialog`, render `<Overlay disableFocusManagement>` with an explicit `FocusScope`.
 - **An arrow or tip**, via React Aria Components' `OverlayArrow`.
-- **Entry and exit motion**, via `data-entering` / `data-exiting`. `Drawer` had to pull in `react-transition-group` for the equivalent; this needs one CSS rule.
 - **Promoting `SummaryCard`** out of the story file, once a second consumer wants it.
-- **Aligning `MenuOverlay`, `SelectOverlay`, and `DatePickerOverlay` to the same surface tokens.** They disagree with each other and now with `Popover` too, but each change is visible in a shipped component and wants its own review.
+
+Entry and exit motion, and aligning the menu surfaces with `Popover`, were deferred here and have since shipped. See Risks and Behavior.
+
 - **An image or thumbnail component.** There is no `Avatar`/`Image`/`Thumbnail` in the library, so the `Items` story renders its product photos as `<Box as="img">`.
 - **A `Link` component.** `Text`'s `as` union excludes `"a"`, so SKU links in the stories are `<Button variant="link">`.
 - **Pointing `MultiSelect`, `DatePicker`, and `ForgeLayoutControls` at `SelectButton`**, which removes the three remaining copies of the field visual but changes pixels in shipped components.

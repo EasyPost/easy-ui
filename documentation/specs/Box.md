@@ -66,7 +66,7 @@ What a `Box` cannot absorb is narrow, specific, and mostly by design:
 | Custom breakpoints (768px, 992px, 1300px)             | 2 modules                                                   | Token gap — responsive props are keyed to the token scale         |
 | `scroll-margin-top`, `font-family`, background images | 1 each                                                      | Prop omission                                                     |
 
-Two of these are worth restating because they read like Box gaps and are not. **Raw hex values that have a token are fine** — the app's `#fff` is `neutral.000` and its `#061340` is `primary.800`; only a value computed at runtime has no token to name. And **`box-shadow` has three levels** (`1`, `2`, `3`), so the hover-shadow pattern's resting state is expressible even though its hover is not.
+Two of these are worth restating because they read like Box gaps and are not. **Raw hex values that have a token are fine** — the app's `#fff` is `neutral.000` and its `#061340` is `primary.800`; only a value computed at runtime has no token to name. And **`box-shadow` has three levels** (`1`, `2`, `3`), so the hover-shadow pattern's resting state is expressible even though its hover is not. A fourth value, `"popup"`, was added later for anchored surfaces like `Popover`. It's a role rather than a level, so it sits outside the elevation scale.
 
 Two gaps this audit found have since been closed. `transform` and `transformOrigin` are now responsive string props, and `overscrollBehavior` is a non-responsive three-value enum — the natural partner to `overflow`, since `Box` already owns scroll containment. Neither needs the `revert` fallback that `display`, `overflow`, and `text-align` need: an unset variable resolves each of them to `none`, `50% 50%`, and `auto`, which is what they already are by default. Together they cost 3,151 raw and 105 gzipped bytes in the built library stylesheet, nearly all of it the two responsive props. A responsive property is roughly four times the raw size of a non-responsive one, because it emits six custom-property declarations and five `@media` blocks rather than a single declaration; gzip absorbs most of that, since the boilerplate is near-identical across properties.
 
@@ -190,7 +190,9 @@ type BoxProps = {
   borderRightWidth?: BorderWidth;
   borderBottomWidth?: BorderWidth;
   borderLeftWidth?: BorderWidth;
-  boxShadow?: ShadowLevel;
+  // A `shadow.level` elevation, or `"popup"` (`shadow.popup`) for a surface
+  // anchored to a control, like a menu or popover.
+  boxShadow?: ShadowLevel | "popup";
 
   // Self in parent — flex and grid
   flex?: ResponsiveProp<BoxFlex>;

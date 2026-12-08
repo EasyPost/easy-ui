@@ -85,6 +85,12 @@
   );
 }
 
+// In multiple selection, the label sits inside the checkbox's own text, which
+// sets its own color, so the danger color is set on the label itself.
+.item[data-variant="danger"]:not([data-is-disabled="true"]) .itemLabel {
+  color: component-token("menu", "color.text");
+}
+
 .item[data-is-disabled="true"] .itemContent {
   @include Menu.itemDataDisabled;
 }

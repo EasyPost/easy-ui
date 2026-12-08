@@ -92,6 +92,13 @@ describe("<Select />", () => {
     ).toHaveAttribute("class", expect.stringContaining("label2"));
   });
 
+  it("should match its menu's width to the field, with no floor", () => {
+    render(getSelect({ selectProps: { defaultOpen: true } }));
+    // The positioned surface around the listbox.
+    const surface = screen.getByRole("listbox").parentElement as HTMLElement;
+    expect(surface).toHaveStyle({ "--ezui-c-menu-min-width": "0px" });
+  });
+
   it("should size its menu to a small field", () => {
     render(
       getSelect({
