@@ -24,26 +24,22 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
+  // The header's navy bars: the month on primary.800, the weekdays a step
+  // lighter on primary.700
   @include component-token(
     "calendar",
     "header.color.background",
-    design-token("color.primary.050")
+    design-token("color.primary.800")
   );
-  @include component-token(
-    "calendar",
-    "header.color.border",
-    design-token("color.primary.100")
-  );
-  // A touch deeper than the header, so the weekdays read as their own row
-  // without drawing the eye from the days
   @include component-token(
     "calendar",
     "weekdays.color.background",
-    color-mix(
-      in srgb,
-      design-token("color.primary.100") 20%,
-      design-token("color.primary.050")
-    )
+    design-token("color.primary.700")
+  );
+  @include component-token(
+    "calendar",
+    "header.color.text",
+    design-token("color.neutral.000")
   );
 }
 
@@ -61,9 +57,8 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   border-radius: design-token("shape.border_radius.lg");
   user-select: none;
 
-  // A light wash of blue behind the captions, and a slightly deeper one
-  // behind the weekdays, running the full width of the calendar, keeps the
-  // header apart from the days without the weight of a solid bar
+  // Navy bars behind the captions and the weekdays, running the full width
+  // of the calendar
   &::before {
     content: "";
     position: absolute;
@@ -80,16 +75,12 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     height: calc(
       var(--calendar-weekdays-start) + #{$ezui-calendar-weekdays-height}
     );
-    // The rule sits below the weekdays rather than taking from their height
-    box-sizing: content-box;
     background: linear-gradient(
       component-token("calendar", "header.color.background")
         var(--calendar-weekdays-start),
       component-token("calendar", "weekdays.color.background")
         var(--calendar-weekdays-start)
     );
-    border-block-end: design-token("shape.border_width.1") solid
-      component-token("calendar", "header.color.border");
   }
 }
 
@@ -130,7 +121,7 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   width: component-token("calendar", "caption-height");
   height: component-token("calendar", "caption-height");
   border-radius: design-token("shape.border_radius.md");
-  color: design-token("color.primary.800");
+  color: component-token("calendar", "header.color.text");
   cursor: pointer;
   transition:
     background-color 100ms ease-out,
@@ -140,14 +131,14 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     transition: none;
   }
 
-  // Like a ghost button, a translucent square of the arrow's color, lighter
-  // than a ghost button's so it doesn't outweigh the header's wash
+  // Like a ghost button, a translucent square of the arrow's color, here
+  // white over the navy
   &:hover:not(:disabled):not(:active) {
-    background-color: color-mix(in srgb, currentcolor 6%, transparent);
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
   }
 
   &:active:not(:disabled) {
-    background-color: color-mix(in srgb, currentcolor 10%, transparent);
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
 
   &:focus-visible {
@@ -155,7 +146,11 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   }
 
   &:disabled {
-    color: design-token("color.neutral.300");
+    color: color-mix(
+      in srgb,
+      component-token("calendar", "header.color.text") 40%,
+      transparent
+    );
     cursor: not-allowed;
   }
 

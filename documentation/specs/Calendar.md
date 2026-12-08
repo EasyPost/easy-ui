@@ -236,7 +236,7 @@ function Component() {
 
 Each day is a 40px square, the height of a `md` field or button: a 36px day with 4px between it and its neighbors. The calendar is the same size at every width.
 
-The header carries a light wash of `primary.050` behind the month and a slightly deeper one behind the weekdays, with the previous and next buttons at the end of the first month's row.
+The header keeps its navy bars, `primary.800` behind the month and `primary.700` behind the weekdays, with the previous and next buttons at the end of the first month's row.
 
 ### Accessibility
 
