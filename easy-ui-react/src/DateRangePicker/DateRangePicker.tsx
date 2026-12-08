@@ -9,6 +9,14 @@ import { useDateRangePickerState } from "react-stately";
 import { RangeCalendar } from "../RangeCalendar";
 import { DatePickerBase } from "../DatePicker/DatePickerBase";
 import { NecessityIndicator } from "../InputField";
+import { useMediaQuery } from "../utilities/useMediaQuery";
+import { DateRangePreset, DateRangePresets } from "./DateRangePresets";
+import tokens from "@easypost/easy-ui-tokens/js/tokens";
+import styles from "./DateRangePicker.module.scss";
+
+export type { DateRangePreset };
+
+const twoMonthsMediaQuery = `(min-width: ${tokens["breakpoint.md"]})`;
 
 export type DateRangePickerProps = {
   /**
@@ -69,6 +77,12 @@ export type DateRangePickerProps = {
    */
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
+   * Ranges the user can select in one press, listed beside the calendar,
+   * such as "Last 7 days". The preset matching the current value shows as
+   * selected.
+   */
+  presets?: DateRangePreset[];
+  /**
    * The size of the DateRangePicker.
    * @default md
    */
@@ -117,7 +131,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
     necessityIndicator,
     errorMessage,
     "aria-label": ariaLabel,
+    presets,
   } = props;
+  // Two months side by side from the md breakpoint up, so a range across a
+  // month boundary is visible at once
+  const showsTwoMonths = useMediaQuery(twoMonthsMediaQuery);
   const datePickerRef = React.useRef(null);
   const state = useDateRangePickerState(props);
   const {
@@ -142,6 +160,17 @@ export function DateRangePicker(props: DateRangePickerProps) {
     errorMessage: errorMessage || calendarProps.errorMessage,
   };
   const overlayProps = { dialogProps };
+  const { start, end } = state.value;
+  const selectedRange = start && end ? { start, end } : null;
+  // When the picker is invalid, its error shows under the field, so the
+  // calendar stays valid rather than repeating it
+  const calendar = (
+    <RangeCalendar
+      {...calendarProps}
+      visibleMonths={showsTwoMonths ? 2 : 1}
+      isInvalid={false}
+    />
+  );
 
   return (
     <DatePickerBase
@@ -154,8 +183,21 @@ export function DateRangePicker(props: DateRangePickerProps) {
       necessityIndicator={necessityIndicator}
       aria-label={ariaLabel}
     >
-      {/** When DatePicker is invalid, error message display under both DatePicker and Calendar. Set calendar to valid prevent error message displaying twice  */}
-      <RangeCalendar {...calendarProps} isInvalid={false} />
+      {presets && presets.length > 0 ? (
+        <div className={styles.withPresets}>
+          <DateRangePresets
+            presets={presets}
+            value={selectedRange}
+            onSelect={(value) => {
+              state.setValue(value);
+              state.close();
+            }}
+          />
+          {calendar}
+        </div>
+      ) : (
+        calendar
+      )}
     </DatePickerBase>
   );
 }

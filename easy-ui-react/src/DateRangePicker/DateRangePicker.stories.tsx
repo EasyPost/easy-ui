@@ -1,6 +1,11 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import { today, getLocalTimeZone } from "@internationalized/date";
+import {
+  today,
+  getLocalTimeZone,
+  startOfMonth,
+  endOfMonth,
+} from "@internationalized/date";
 import { DateRange } from "react-aria";
 import { InputDecorator } from "../utilities/storybook";
 import { TextField } from "../TextField";
@@ -47,6 +52,39 @@ export const Sizes: Story = {
   render: Template.bind({}),
   args: {
     size: "sm",
+  },
+};
+
+const now = today(getLocalTimeZone());
+const lastMonth = now.subtract({ months: 1 });
+
+export const Presets: Story = {
+  render: Template.bind({}),
+  args: {
+    label: "Date range",
+    presets: [
+      { label: "Today", value: { start: now, end: now } },
+      {
+        label: "Last 7 days",
+        value: { start: now.subtract({ days: 6 }), end: now },
+      },
+      {
+        label: "Last 30 days",
+        value: { start: now.subtract({ days: 29 }), end: now },
+      },
+      {
+        label: "Last 90 days",
+        value: { start: now.subtract({ days: 89 }), end: now },
+      },
+      {
+        label: "This month",
+        value: { start: startOfMonth(now), end: endOfMonth(now) },
+      },
+      {
+        label: "Last month",
+        value: { start: startOfMonth(lastMonth), end: endOfMonth(lastMonth) },
+      },
+    ],
   },
 };
 

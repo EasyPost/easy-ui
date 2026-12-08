@@ -1,68 +1,94 @@
 @use "../styles/common" as *;
 
-@mixin rangeSelection {
-  content: "";
-  background-color: design-token("color.primary.100");
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  z-index: -1;
-  // Move by half of the container size.
-  // prettier-ignore
-  left: calc(
-    (
-      component-token("calendar-cell", "mobile-size") + design-token("space.0-5")
-    ) / 2
+@mixin tokens {
+  @include component-token("calendar-cell", "size", design-token("space.4.5"));
+  @include component-token("calendar-cell", "width", design-token("space.5"));
+  @include component-token(
+    "calendar-cell",
+    "range.color.background",
+    design-token("color.primary.100")
   );
-  @include breakpoint-md-up {
-    left: calc(
-      (component-token("calendar-cell", "size") + design-token("space.1")) / 2
-    );
-  }
 }
 
 .CellContainer {
-  padding: design-token("space.0-5");
-  .rangeSelectionStart:before {
-    @include rangeSelection;
-  }
+  @include tokens;
+  padding: component-token("calendar", "row-gap") 0 0;
+}
 
-  @include breakpoint-md-up {
-    padding: 10px design-token("space.1");
-  }
+// Spans the full width of a cell, so a range's band runs unbroken from day
+// to day across a week
+.band {
+  display: flex;
+  justify-content: center;
+  width: component-token("calendar-cell", "width");
+  height: component-token("calendar-cell", "size");
+}
+
+.rangeMiddle {
+  background-color: component-token("calendar-cell", "range.color.background");
+}
+
+.roundedStart {
+  border-start-start-radius: design-token("shape.border_radius.md");
+  border-end-start-radius: design-token("shape.border_radius.md");
+}
+
+.roundedEnd {
+  border-start-end-radius: design-token("shape.border_radius.md");
+  border-end-end-radius: design-token("shape.border_radius.md");
+}
+
+// The ends of a range fill only the half facing the rest of the range
+.rangeStart,
+.rangeEnd {
+  --calendar-cell-band-direction: to right;
+  background: linear-gradient(
+    var(--calendar-cell-band-direction),
+    transparent 50%,
+    component-token("calendar-cell", "range.color.background") 50%
+  );
+}
+
+.rangeEnd,
+.rangeStart:dir(rtl) {
+  --calendar-cell-band-direction: to left;
+}
+
+.rangeEnd:dir(rtl) {
+  --calendar-cell-band-direction: to right;
 }
 
 .CalendarCell {
-  @include component-token("calendar-cell", "size", design-token("space.4"));
-  @include component-token(
-    "calendar-cell",
-    "mobile-size",
-    design-token("space.3")
-  );
-  position: relative;
+  @include font-style("body1");
   display: flex;
   justify-content: center;
   align-items: center;
-  width: component-token("calendar-cell", "mobile-size");
-  height: component-token("calendar-cell", "mobile-size");
+  width: component-token("calendar-cell", "size");
+  height: component-token("calendar-cell", "size");
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.primary.800");
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  border-radius: design-token("shape.border_radius.lg");
-  span {
-    color: design-token("color.primary.800");
-  }
+  transition: background-color 100ms ease-out;
+
   &:focus-visible {
+    position: relative;
+    z-index: 1;
     @include native-focus-ring;
   }
 
   &:hover:not(.isUnavailable, .isSelected, .isDisabled, .isReadOnly) {
-    background-color: design-token("color.primary.100");
+    background-color: design-token("color.neutral.100");
+  }
+
+  &.isToday {
+    color: design-token("color.primary.500");
+    font-weight: design-token("font.weight.semibold");
   }
 
   &.isOutsideCurrentMonth,
   &.isDisabled {
-    span {
-      color: design-token("color.neutral.300");
-    }
+    color: design-token("color.neutral.300");
   }
 
   &.isDisabled,
@@ -72,33 +98,36 @@
 
   &.isSelected {
     background-color: design-token("color.primary.500");
-    span {
-      color: design-token("color.neutral.000");
+    color: design-token("color.neutral.000");
+  }
+
+  // Days between a range's ends sit on its band, not a fill of their own
+  &.isRangeMiddle {
+    background-color: transparent;
+    color: design-token("color.primary.800");
+
+    &.isToday {
+      color: design-token("color.primary.500");
     }
+
+    &:hover:not(.isUnavailable, .isDisabled, .isReadOnly) {
+      background-color: design-token("color.primary.200");
+    }
+  }
+
+  &.joinsNextDay {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  &.joinsPreviousDay {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 
   &.isUnavailable {
     cursor: not-allowed;
-    span {
-      text-decoration: line-through;
-    }
-  }
-  &.rangeSelection {
-    background-color: design-token("color.primary.100");
-    span {
-      color: design-token("color.primary.800");
-    }
-    &:before {
-      @include rangeSelection;
-    }
-  }
-
-  &.roundedRight:before {
-    content: none;
-  }
-
-  @include breakpoint-md-up {
-    width: component-token("calendar-cell", "size");
-    height: component-token("calendar-cell", "size");
+    color: design-token("color.neutral.400");
+    text-decoration: line-through;
   }
 }

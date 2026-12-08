@@ -1,21 +1,55 @@
-import React, { AriaAttributes } from "react";
+import React from "react";
 import { CalendarState, RangeCalendarState } from "react-stately";
-import { AriaButtonProps, useDateFormatter, VisuallyHidden } from "react-aria";
+import { AriaButtonProps, useDateFormatter } from "react-aria";
+import { CalendarDate } from "@internationalized/date";
+import ChevronRight400 from "@easypost/easy-ui-icons/ChevronRight400";
 import { Text } from "../Text";
 import { Icon } from "../Icon";
-import { HorizontalStack } from "../HorizontalStack";
-import DoubleArrowLeftIcon from "@easypost/easy-ui-icons/KeyboardDoubleArrowLeft";
-import DoubleArrowRightIcon from "@easypost/easy-ui-icons/KeyboardDoubleArrowRight";
 import { UnstyledButton } from "../UnstyledButton";
+import { classNames } from "../utilities/css";
+import type { MonthTransition } from "./CalendarBase";
 
-import styles from "./CalendarHeader.module.scss";
+import styles from "./Calendar.module.scss";
 
 export type CalendarHeaderProps = {
   state: CalendarState | RangeCalendarState;
   /**
-   * Props for the calendar grouping element.
+   * The first day of the month the header titles.
    */
-  calendarProps: AriaAttributes;
+  startDate: CalendarDate;
+  /**
+   * Which way the months last moved.
+   */
+  transition: MonthTransition;
+};
+
+/**
+ * The month and year above one month's grid.
+ */
+export function CalendarHeader({
+  state,
+  startDate,
+  transition,
+}: CalendarHeaderProps) {
+  const monthDateFormatter = useDateFormatter({
+    month: "long",
+    year: "numeric",
+    timeZone: state.timeZone,
+  });
+  const title = monthDateFormatter.format(startDate.toDate(state.timeZone));
+
+  return (
+    <div
+      className={classNames(styles.caption, transitionClassName(transition))}
+    >
+      <Text variant="subtitle1" color="primary.800">
+        {title}
+      </Text>
+    </div>
+  );
+}
+
+export type CalendarNavigationProps = {
   /**
    * Props for the previous button.
    */
@@ -26,9 +60,10 @@ export type CalendarHeaderProps = {
   nextButtonProps: AriaButtonProps;
 };
 
-export function CalendarHeader({
-  state,
-  calendarProps,
+/**
+ * The previous and next buttons, at the end of the first row of captions.
+ */
+export function CalendarNavigation({
   prevButtonProps: {
     onFocusChange: _onFocusChangePrevButton,
     ...restPrevButtonProps
@@ -37,32 +72,31 @@ export function CalendarHeader({
     onFocusChange: _onFocusChangeNextButton,
     ...restNextButtonProps
   },
-}: CalendarHeaderProps) {
-  const monthDateFormatter = useDateFormatter({
-    month: "long",
-    year: "numeric",
-    timeZone: state.timeZone,
-  });
-  const title = monthDateFormatter.format(
-    state.visibleRange.start.toDate(state.timeZone),
-  );
-
+}: CalendarNavigationProps) {
   return (
-    <div className={styles.CalendarHeader}>
-      <VisuallyHidden>
-        <h2>{calendarProps["aria-label"]}</h2>
-      </VisuallyHidden>
-      <HorizontalStack align="space-between" blockAlign="center">
-        <UnstyledButton {...restPrevButtonProps}>
-          <Icon symbol={DoubleArrowLeftIcon} color="neutral.000" />
-        </UnstyledButton>
-        <Text variant="subtitle2" color="neutral.000">
-          {title}
-        </Text>
-        <UnstyledButton {...restNextButtonProps}>
-          <Icon symbol={DoubleArrowRightIcon} color="neutral.000" />
-        </UnstyledButton>
-      </HorizontalStack>
+    <div className={styles.navigation}>
+      <UnstyledButton
+        {...restPrevButtonProps}
+        className={classNames(styles.navigationButton, styles.previous)}
+      >
+        <Icon symbol={ChevronRight400} />
+      </UnstyledButton>
+      <UnstyledButton
+        {...restNextButtonProps}
+        className={styles.navigationButton}
+      >
+        <Icon symbol={ChevronRight400} />
+      </UnstyledButton>
     </div>
   );
+}
+
+export function transitionClassName(transition: MonthTransition) {
+  if (transition === "next") {
+    return styles.enterNext;
+  }
+  if (transition === "previous") {
+    return styles.enterPrevious;
+  }
+  return undefined;
 }

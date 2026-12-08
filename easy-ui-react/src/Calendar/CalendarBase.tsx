@@ -1,10 +1,11 @@
-import React, { ReactNode, HTMLAttributes } from "react";
-import { AriaButtonProps, DateValue } from "react-aria";
+import React, { ReactNode, HTMLAttributes, useState } from "react";
+import { AriaButtonProps, DateValue, VisuallyHidden } from "react-aria";
+import { CalendarDate } from "@internationalized/date";
 import { VerticalStack } from "../VerticalStack";
 import { Text } from "../Text";
 import { CalendarState, RangeCalendarState } from "react-stately";
 import { RefObject } from "@react-types/shared";
-import { CalendarHeader } from "./CalendarHeader";
+import { CalendarHeader, CalendarNavigation } from "./CalendarHeader";
 import { CalendarGrid } from "./CalendarGrid";
 import styles from "./Calendar.module.scss";
 
@@ -41,16 +42,26 @@ export type CalendarBaseStateProps = {
    */
   errorMessage?: ReactNode;
   /**
-   * Display the days falling into the other months.
+   * Display the days falling into the other months. Ignored when more than
+   * one month is visible, so no day shows twice.
    * @default false
    */
   showDaysOutsideCurrentMonth?: boolean;
+  /**
+   * The number of months shown side by side. The previous and next buttons
+   * move one month at a time.
+   * @default 1
+   */
+  visibleMonths?: number;
 };
+
+export type MonthTransition = "next" | "previous" | null;
 
 type CalendarBaseProps = {
   state: CalendarState | RangeCalendarState;
   isInvalid?: boolean;
   showDaysOutsideCurrentMonth?: boolean;
+  visibleMonths?: number;
   errorMessage?: ReactNode;
   calendarProps: HTMLAttributes<HTMLElement>;
   nextButtonProps: AriaButtonProps;
@@ -69,22 +80,47 @@ export function CalendarBase(props: CalendarBaseProps) {
     prevButtonProps,
     calendarRef,
     showDaysOutsideCurrentMonth,
-    ...restProps
+    visibleMonths = 1,
   } = props;
+  const transition = useMonthTransition(state.visibleRange.start);
+  const months = [...new Array(visibleMonths).keys()].map((index) =>
+    state.visibleRange.start.add({ months: index }),
+  );
+
   return (
     <VerticalStack gap="1">
       <div {...calendarProps} className={styles.Calendar} ref={calendarRef}>
-        <CalendarHeader
-          state={state}
-          calendarProps={calendarProps}
+        <VisuallyHidden>
+          <h2>{calendarProps["aria-label"]}</h2>
+        </VisuallyHidden>
+        <CalendarNavigation
           prevButtonProps={prevButtonProps}
           nextButtonProps={nextButtonProps}
         />
-        <CalendarGrid
-          state={state}
-          showDaysOutsideCurrentMonth={showDaysOutsideCurrentMonth}
-          {...restProps}
-        />
+        <div className={styles.months}>
+          {months.map((startDate) => (
+            // Keyed by the first visible month too, so every month remounts,
+            // and slides in, when the calendar pages
+            <div
+              key={`${state.visibleRange.start}-${startDate}`}
+              className={styles.month}
+            >
+              <CalendarHeader
+                state={state}
+                startDate={startDate}
+                transition={transition}
+              />
+              <CalendarGrid
+                state={state}
+                startDate={startDate}
+                transition={transition}
+                showDaysOutsideCurrentMonth={
+                  visibleMonths === 1 && showDaysOutsideCurrentMonth
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
       {isInvalid && (
         <Text color="negative.500" variant="caption">
@@ -93,4 +129,18 @@ export function CalendarBase(props: CalendarBaseProps) {
       )}
     </VerticalStack>
   );
+}
+
+/**
+ * Which way the visible months last moved, so the newly shown month can
+ * slide in from that side. `null` until the months first change.
+ */
+function useMonthTransition(start: CalendarDate): MonthTransition {
+  const [previousStart, setPreviousStart] = useState(start);
+  const [transition, setTransition] = useState<MonthTransition>(null);
+  if (start.compare(previousStart) !== 0) {
+    setTransition(start.compare(previousStart) > 0 ? "next" : "previous");
+    setPreviousStart(start);
+  }
+  return transition;
 }

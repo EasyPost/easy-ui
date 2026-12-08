@@ -67,8 +67,16 @@ export type CalendarProps = CalendarBaseStateProps & {
 export function Calendar(props: CalendarProps) {
   const { locale } = useLocale();
   const calendarRef = React.useRef(null);
+  const { visibleMonths = 1 } = props;
+  const visibleDuration = React.useMemo(
+    () => ({ months: visibleMonths }),
+    [visibleMonths],
+  );
   const state = useCalendarState({
     ...props,
+    visibleDuration,
+    // Page a month at a time, even when several are visible
+    pageBehavior: "single",
     locale,
     createCalendar,
   });

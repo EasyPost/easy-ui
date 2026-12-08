@@ -25,6 +25,54 @@ describe("<RangeCalendar />", () => {
     expect(screen.getByText("13")).toBeInTheDocument();
   });
 
+  it("should show several months side by side, paging one at a time", async () => {
+    const { user } = render(
+      <RangeCalendar visibleMonths={2} defaultValue={defaultValue} />,
+    );
+    expect(screen.getAllByRole("grid")).toHaveLength(2);
+    expect(screen.getByText("July 2024")).toBeInTheDocument();
+    expect(screen.getByText("August 2024")).toBeInTheDocument();
+    await clickElement(user, screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("August 2024")).toBeInTheDocument();
+    expect(screen.getByText("September 2024")).toBeInTheDocument();
+    expect(screen.queryByText("July 2024")).not.toBeInTheDocument();
+  });
+
+  it("should hide days outside each month when several are visible", () => {
+    render(
+      <RangeCalendar
+        visibleMonths={2}
+        defaultValue={defaultValue}
+        showDaysOutsideCurrentMonth
+      />,
+    );
+    // July 31 and August 1 each show once, in their own month
+    expect(screen.getAllByText("31")).toHaveLength(2);
+    expect(screen.getAllByText("1")).toHaveLength(2);
+  });
+
+  it("should draw the range as a band joining its ends", () => {
+    render(<RangeCalendar defaultValue={defaultValue} />);
+    const [first, ...rest] = screen.getAllByRole("gridcell", {
+      selected: true,
+    });
+    const last = rest.pop()!;
+    expect(first.firstElementChild).toHaveAttribute(
+      "class",
+      expect.stringContaining("rangeStart"),
+    );
+    for (const cell of rest) {
+      expect(cell.firstElementChild).toHaveAttribute(
+        "class",
+        expect.stringContaining("rangeMiddle"),
+      );
+    }
+    expect(last.firstElementChild).toHaveAttribute(
+      "class",
+      expect.stringContaining("rangeEnd"),
+    );
+  });
+
   it("should have default selected values", () => {
     render(<RangeCalendar defaultValue={defaultValue} />);
     expect(

@@ -8,7 +8,7 @@ import {
   getLocalTimeZone,
 } from "@internationalized/date";
 import { DateValue } from "react-aria";
-import { render } from "../utilities/test";
+import { mockMatchMedia, render } from "../utilities/test";
 import { DateRangePicker } from "./DateRangePicker";
 import { clickElement } from "../RangeCalendar/RangeCalendar.test";
 
@@ -32,6 +32,59 @@ describe("<DateRangePicker />", () => {
     expect(
       screen.getByRole("button", { name: /calendar/i }),
     ).toBeInTheDocument();
+  });
+
+  it("should show two months from the md breakpoint up", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
+    const { user } = render(<DateRangePicker aria-label="Date range picker" />);
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getAllByRole("grid")).toHaveLength(2);
+    restoreMatchMedia();
+  });
+
+  it("should show one month below the md breakpoint", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => false });
+    const { user } = render(<DateRangePicker aria-label="Date range picker" />);
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getAllByRole("grid")).toHaveLength(1);
+    restoreMatchMedia();
+  });
+
+  it("should select a preset's range and close", async () => {
+    const firstWeek = {
+      start: new CalendarDate(year, month, 1),
+      end: new CalendarDate(year, month, 7),
+    };
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        onChange={handleChange}
+        presets={[
+          { label: "First week", value: firstWeek },
+          { label: "Picked", value: defaultValue },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getByRole("button", { name: "Picked" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "First week" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    expect(handleChange).toHaveBeenCalledWith(firstWeek);
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("spinbutton", { name: /day, end date/i }),
+    ).toHaveValue(7);
   });
 
   it("should open up a popover with calendar", async () => {
