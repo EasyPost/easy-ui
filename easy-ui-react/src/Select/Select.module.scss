@@ -123,7 +123,9 @@
   white-space: nowrap;
 }
 
-.listboxOpen {
+// Two classes, so it beats `.selectField:hover` while the pointer is still on
+// the trigger it just opened. An invalid field stays red.
+.selectField.listboxOpen:not(.selectFieldError) {
   border-color: component-token("inputfield", "color.border.focus");
 }
 

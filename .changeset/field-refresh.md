@@ -11,3 +11,5 @@ feat: refresh the field styles shared by `TextField`, `Textarea`, `Select`, `Com
 - Errors are carried by the border and label, and the value stays in the resting text color. The border moves to `negative.600`, the label to `negative.800`, and the error message to `negative.700`.
 - Helper text moves from `neutral.600` to `neutral.800`.
 - A field's label only spans its text, so clicking the empty space beside it no longer focuses the field.
+- A focused field under the pointer keeps its focus border instead of switching to the hover border. An open `Select` keeps it too, and an open invalid `Select` stays red.
+- The password visibility toggle draws the shared focus ring on keyboard focus. Its old focus style was nearly invisible.
