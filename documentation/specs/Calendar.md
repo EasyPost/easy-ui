@@ -2,7 +2,7 @@
 
 ## Overview
 
-Calendar displays a grid of days in one month and allow users to select a single date.
+Calendar displays a grid of days in one or more months and allow users to select a single date. RangeCalendar shares its design and selects a range of dates.
 
 ### Use Cases
 
@@ -14,12 +14,18 @@ Calendar displays a grid of days in one month and allow users to select a single
 - Supports readonly state
 - Can be controlled or uncontrolled
 - Can set date availability
+- Can show several months side by side, paging a month at a time
+- Marks today
+- Shows a range as a band that breaks at the ends of each week and month, previewing the range while its end is chosen
+- Slides the new month in from the side it came from when paging, without motion when reduced motion is set
+- Pages to a selection set from outside the calendar, such as a controlled value, with the month it starts in first
 
 ### Prior Art
 
 - [Aria's `useCalendar`](https://react-spectrum.adobe.com/react-aria/useCalendar.html)
 - [Aria's `useCalendarGrid`](https://react-spectrum.adobe.com/react-aria/useCalendar.html#usecalendargrid)
 - [Aria's `useCalendarCell`](https://react-spectrum.adobe.com/react-aria/useCalendar.html#usecalendarcell)
+- [Kumo `DatePicker`](https://kumo-ui.com/components/date-picker/), the model for the calendar's sizing, header layout, range band, and paging animation
 
 ---
 
@@ -75,10 +81,17 @@ type CalendarProps = {
    */
   errorMessage?: ReactNode;
   /**
-   * Display the days falling into the other months.
+   * Display the days falling into the other months. Ignored when more than
+   * one month is visible, so no day shows twice.
    * @default false
    */
   showDaysOutsideCurrentMonth?: boolean;
+  /**
+   * The number of months shown side by side. The previous and next buttons
+   * move one month at a time.
+   * @default 1
+   */
+  visibleMonths?: number;
 };
 ```
 
@@ -164,6 +177,16 @@ function Component() {
 }
 ```
 
+_Two months side by side:_
+
+```tsx
+import { RangeCalendar } from "@easypost/easy-ui/RangeCalendar";
+
+function Component() {
+  return <RangeCalendar visibleMonths={2} />;
+}
+```
+
 _Controlled selection:_
 
 ```tsx
@@ -208,6 +231,12 @@ function Component() {
 ---
 
 ## Behavior
+
+### Layout
+
+Each day is a 40px square, the height of a `md` field or button: a 36px day with 4px between it and its neighbors. The calendar is the same size at every width.
+
+The header carries a light wash of `primary.050` behind the month and a slightly deeper one behind the weekdays, with the previous and next buttons at the end of the first month's row.
 
 ### Accessibility
 
