@@ -9,7 +9,11 @@ import {
 } from "react-aria";
 import { useRangeCalendarState } from "react-stately";
 import { CalendarDate, createCalendar } from "@internationalized/date";
-import { CalendarBase, CalendarBaseStateProps } from "../Calendar/CalendarBase";
+import {
+  CalendarBase,
+  CalendarBaseStateProps,
+  getVisibleMonths,
+} from "../Calendar/CalendarBase";
 
 export type RangeCalendarProps = Omit<
   CalendarBaseStateProps,
@@ -91,7 +95,7 @@ export type RangeCalendarProps = Omit<
 export function RangeCalendar(props: RangeCalendarProps) {
   const { locale } = useLocale();
   const calendarRef = React.useRef(null);
-  const { visibleMonths = 1 } = props;
+  const visibleMonths = getVisibleMonths(props.visibleMonths);
   const visibleDuration = React.useMemo(
     () => ({ months: visibleMonths }),
     [visibleMonths],

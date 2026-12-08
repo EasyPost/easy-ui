@@ -116,8 +116,14 @@
     background-color: transparent;
     color: design-token("color.primary.800");
 
+    // A step deeper than today elsewhere, so it holds 4.5:1 on the band
+    // and its hover fill, and on the pressed fill below
     &.isToday {
-      color: design-token("color.primary.500");
+      color: design-token("color.primary.600");
+
+      &:active:not(.isUnavailable, .isDisabled, .isReadOnly) {
+        color: design-token("color.primary.700");
+      }
     }
 
     &:hover:not(.isUnavailable, .isDisabled, .isReadOnly) {

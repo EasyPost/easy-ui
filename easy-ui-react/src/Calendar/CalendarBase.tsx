@@ -59,12 +59,25 @@ export type CalendarBaseStateProps = {
    */
   showDaysOutsideCurrentMonth?: boolean;
   /**
-   * The number of months shown side by side. The previous and next buttons
-   * move one month at a time.
+   * The number of months shown side by side, a whole number of at least 1.
+   * The previous and next buttons move one month at a time. When the
+   * keyboard moves focus past the visible months, the focused day's month
+   * comes first, or last when moving back, so the view can move by more
+   * than a month.
    * @default 1
    */
   visibleMonths?: number;
 };
+
+/**
+ * `visibleMonths` as a whole number of at least 1, so a stray 0 or
+ * fraction still renders a month.
+ */
+export function getVisibleMonths(visibleMonths: number | undefined) {
+  return visibleMonths !== undefined && Number.isFinite(visibleMonths)
+    ? Math.max(1, Math.floor(visibleMonths))
+    : 1;
+}
 
 export type MonthTransition = "next" | "previous" | null;
 
@@ -91,8 +104,8 @@ export function CalendarBase(props: CalendarBaseProps) {
     prevButtonProps,
     calendarRef,
     showDaysOutsideCurrentMonth,
-    visibleMonths = 1,
   } = props;
+  const visibleMonths = getVisibleMonths(props.visibleMonths);
   useShowSelection(state);
   const transition = useMonthTransition(state.visibleRange.start);
   const months = [...new Array(visibleMonths).keys()].map((index) =>

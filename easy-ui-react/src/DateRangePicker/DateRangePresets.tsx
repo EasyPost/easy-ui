@@ -42,7 +42,9 @@ export function DateRangePresets({
                 styles.preset,
                 isActive && styles.presetActive,
               )}
-              aria-pressed={isActive}
+              // Marks the preset matching the value. Pressing it again
+              // doesn't undo it, so it isn't a toggle.
+              aria-current={isActive || undefined}
               onPress={() => onSelect(preset.value)}
             >
               {preset.label}

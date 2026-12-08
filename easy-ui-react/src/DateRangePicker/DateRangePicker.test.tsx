@@ -3,6 +3,7 @@ import { vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import {
   CalendarDate,
+  parseDateTime,
   startOfMonth,
   today,
   getLocalTimeZone,
@@ -34,7 +35,7 @@ describe("<DateRangePicker />", () => {
     ).toBeInTheDocument();
   });
 
-  it("should show two months from the md breakpoint up", async () => {
+  it("should show two months from 720px up", async () => {
     const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
     const { user } = render(<DateRangePicker aria-label="Date range picker" />);
     await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
@@ -42,7 +43,7 @@ describe("<DateRangePicker />", () => {
     restoreMatchMedia();
   });
 
-  it("should show one month below the md breakpoint", async () => {
+  it("should show one month below 720px", async () => {
     const restoreMatchMedia = mockMatchMedia({ getMatches: () => false });
     const { user } = render(<DateRangePicker aria-label="Date range picker" />);
     await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
@@ -69,13 +70,12 @@ describe("<DateRangePicker />", () => {
     );
     await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
     expect(screen.getByRole("button", { name: "Picked" })).toHaveAttribute(
-      "aria-pressed",
+      "aria-current",
       "true",
     );
-    expect(screen.getByRole("button", { name: "First week" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(
+      screen.getByRole("button", { name: "First week" }),
+    ).not.toHaveAttribute("aria-current");
     await clickElement(
       user,
       screen.getByRole("button", { name: "First week" }),
@@ -83,13 +83,44 @@ describe("<DateRangePicker />", () => {
     expect(handleChange).toHaveBeenCalledWith(firstWeek);
     expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(7);
     expect(screen.getByRole("button", { name: "First week" })).toHaveAttribute(
-      "aria-pressed",
+      "aria-current",
       "true",
     );
     await user.keyboard("{Escape}");
     expect(
       screen.getByRole("spinbutton", { name: /day, end date/i }),
     ).toHaveValue(7);
+  });
+
+  it("should give a preset's range the value's type and time", async () => {
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={{
+          start: parseDateTime("2024-07-04T09:30"),
+          end: parseDateTime("2024-07-10T17:00"),
+        }}
+        onChange={handleChange}
+        presets={[
+          {
+            label: "First week",
+            value: {
+              start: new CalendarDate(2024, 7, 1),
+              end: new CalendarDate(2024, 7, 7),
+            },
+          },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    const [{ start, end }] = handleChange.mock.calls[0];
+    expect(start.toString()).toBe("2024-07-01T09:30:00");
+    expect(end.toString()).toBe("2024-07-07T17:00:00");
   });
 
   it("should apply a preset over a half-chosen range and stay open", async () => {

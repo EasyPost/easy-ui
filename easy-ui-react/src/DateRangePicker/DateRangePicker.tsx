@@ -6,17 +6,20 @@ import {
   RangeValue,
 } from "react-aria";
 import { useDateRangePickerState } from "react-stately";
+import { toCalendar, toCalendarDate } from "@internationalized/date";
 import { RangeCalendar } from "../RangeCalendar";
 import { DatePickerBase } from "../DatePicker/DatePickerBase";
 import { NecessityIndicator } from "../InputField";
 import { useMediaQuery } from "../utilities/useMediaQuery";
 import { DateRangePreset, DateRangePresets } from "./DateRangePresets";
-import tokens from "@easypost/easy-ui-tokens/js/tokens";
 import styles from "./DateRangePicker.module.scss";
 
 export type { DateRangePreset };
 
-const twoMonthsMediaQuery = `(min-width: ${tokens["breakpoint.md"]})`;
+// Two months take about 626px with the popover's padding. From the md
+// breakpoint, 640px, they'd overflow until the viewport left room on
+// either side, so they wait until 720px.
+const twoMonthsMediaQuery = "(min-width: 720px)";
 
 export type DateRangePickerProps = {
   /**
@@ -135,7 +138,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     "aria-label": ariaLabel,
     presets,
   } = props;
-  // Two months side by side from the md breakpoint up, so a range across a
+  // Two months side by side from 720px up, so a range across a
   // month boundary is visible at once
   const showsTwoMonths = useMediaQuery(twoMonthsMediaQuery);
   const datePickerRef = React.useRef(null);
@@ -194,7 +197,15 @@ export function DateRangePicker(props: DateRangePickerProps) {
           <DateRangePresets
             presets={presets}
             value={selectedRange}
-            onSelect={(value) => state.setValue(value)}
+            onSelect={(value) => {
+              // In the type of the picker's value, keeping any time and
+              // time zone, so a preset doesn't change what onChange gets
+              const { start, end } = state.value;
+              state.setValue({
+                start: toValueType(value.start, start ?? end),
+                end: toValueType(value.end, end ?? start),
+              });
+            }}
           />
           {calendar}
         </div>
@@ -203,4 +214,21 @@ export function DateRangePicker(props: DateRangePickerProps) {
       )}
     </DatePickerBase>
   );
+}
+
+/**
+ * A preset's day in the calendar and type of `like`, such as a
+ * `ZonedDateTime`, keeping its time and time zone.
+ */
+function toValueType(date: DateValue, like: DateValue | null) {
+  if (!like) {
+    return date;
+  }
+  const day = toCalendar(toCalendarDate(date), like.calendar);
+  return like.set({
+    era: day.era,
+    year: day.year,
+    month: day.month,
+    day: day.day,
+  });
 }

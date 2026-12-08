@@ -1,7 +1,7 @@
 import React from "react";
 import { vi } from "vitest";
 import { UserEvent } from "@testing-library/user-event";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { CalendarDate } from "@internationalized/date";
 import { DateValue } from "react-aria";
 import { render, userClick } from "../utilities/test";
@@ -37,6 +37,51 @@ describe("<RangeCalendar />", () => {
     expect(screen.getByText("September 2024")).toBeInTheDocument();
     expect(screen.queryByText("July 2024")).not.toBeInTheDocument();
   });
+
+  it("should move focus by keyboard across several months", async () => {
+    const { user } = render(
+      <RangeCalendar visibleMonths={2} defaultValue={defaultValue} />,
+    );
+    const titles = () =>
+      screen
+        .getAllByText(/\d{4}$/, { selector: "span" })
+        .map((title) => title.textContent);
+    const day = (name: RegExp) => screen.getByRole("button", { name });
+    act(() => day(/July 4, 2024/).focus());
+    await user.keyboard("{ArrowRight}");
+    expect(day(/July 5, 2024/)).toHaveFocus();
+    // Into the second visible month, without paging
+    await user.keyboard("{PageDown}");
+    expect(day(/August 5, 2024/)).toHaveFocus();
+    expect(titles()).toEqual(["July 2024", "August 2024"]);
+    // Past the last visible month, its month comes first, with focus kept
+    // on the day in the remounted month
+    await user.keyboard("{PageDown}");
+    expect(titles()).toEqual(["September 2024", "October 2024"]);
+    expect(day(/September 5, 2024/)).toHaveFocus();
+    // Back past the first visible month, its month comes last
+    await user.keyboard("{PageUp}");
+    expect(titles()).toEqual(["July 2024", "August 2024"]);
+    expect(day(/August 5, 2024/)).toHaveFocus();
+    // Arrowing past the last visible day works the same way
+    act(() => day(/August 31, 2024/).focus());
+    await user.keyboard("{ArrowRight}");
+    expect(titles()).toEqual(["September 2024", "October 2024"]);
+    expect(day(/September 1, 2024/)).toHaveFocus();
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])(
+    "should show at least one whole month when visibleMonths is %s",
+    (visibleMonths) => {
+      render(
+        <RangeCalendar
+          visibleMonths={visibleMonths}
+          defaultValue={defaultValue}
+        />,
+      );
+      expect(screen.getAllByRole("grid")).toHaveLength(1);
+    },
+  );
 
   it("should hide days outside each month when several are visible", () => {
     render(

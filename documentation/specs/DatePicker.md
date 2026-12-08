@@ -13,7 +13,7 @@ DatePicker combine a date field and a calendar popver to allow users to enter or
 - Supports setting dates availability
 - Support minimum and maximum allowed dates
 - Supports being controlled
-- DateRangePicker shows two months side by side from the `md` breakpoint up, and one below it
+- DateRangePicker shows two months side by side from 720px up, and one below it
 - DateRangePicker supports presets, such as "Last 7 days", beside the calendar. Selecting one shows its range in the calendar, which stays open
 
 ### Prior Art
@@ -289,7 +289,7 @@ function PageWithDateRangePicker() {
 ### Accessibility
 
 - Accessibility are handle by `useDatePicker` and `useDateRangePicker` from `Reat Aria`.
-- Presets are a labeled list of buttons, each marked `aria-pressed` when its range matches the current value.
+- Presets are a labeled list of buttons, the one whose range matches the current value marked `aria-current`. Pressing it again doesn't undo it, so they aren't toggles.
 
 ### Dependencies
 
