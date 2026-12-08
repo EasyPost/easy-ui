@@ -10,7 +10,9 @@
   @include component-token(
     "step-button",
     "color-incomplete",
-    design-token("color.neutral.500")
+    // neutral.600 keeps upcoming labels and numbers above 4.5:1 on white;
+    // neutral.500 was 3.66:1.
+    design-token("color.neutral.600")
   );
   @include component-token(
     "step-button",

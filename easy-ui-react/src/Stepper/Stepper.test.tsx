@@ -78,6 +78,40 @@ describe("<Stepper />", () => {
     expect(screen.getByRole("button", { name: "Step 3" })).toBeInTheDocument();
   });
 
+  it("should localize the completed step announcement", () => {
+    render(getStepper({ stepperProps: { completedLabel: "terminé" } }));
+    expect(
+      screen.getByRole("button", { name: /^Step 1\s*, terminé$/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("should set an explicit list role so WebKit keeps list semantics", () => {
+    render(getStepper({}));
+    expect(screen.getByTestId("root")).toHaveAttribute("role", "list");
+  });
+
+  it("should keep DOM props on unreachable steps", () => {
+    render(
+      <Stepper activeStepIndex={0}>
+        <Stepper.Step stepIndex={0} isComplete={false} isAccessible>
+          Step 1
+        </Stepper.Step>
+        <Stepper.Step
+          stepIndex={1}
+          isComplete={false}
+          isAccessible={false}
+          id="step-2"
+          aria-describedby="step-2-hint"
+        >
+          Step 2
+        </Stepper.Step>
+      </Stepper>,
+    );
+    const step = screen.getByText("Step 2").closest("#step-2");
+    expect(step).not.toBe(null);
+    expect(step).toHaveAttribute("aria-describedby", "step-2-hint");
+  });
+
   it("should keep labels accessible in the simple variant", () => {
     render(getStepper({ stepperProps: { variant: "simple" } }));
     const step = screen.getByRole("button", { name: "Step 3" });

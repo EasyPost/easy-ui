@@ -26,7 +26,7 @@ In contrast to most Easy UI components, the `Stepper` component does not have an
 
 The `Stepper` component has two considerations: The outer container and individual steps. The outer container is an `<ol>` labelled by `accessibilityLabel` and handles orientation. Individual steps are represented as `Stepper.Step`, and each `Stepper.Step` renders an `<li>` containing a `StepButton` and, except for the last step, a decorative line separator. The `StepButton` uses the `UnstyledButton` component, and the clickable area includes both the label and the left-aligned number or check. Representing reachable steps as buttons supports a non-linear step sequence where previously completed steps can be clicked and returned to; steps that can't be reached render as plain text, following the W3C multi-page form pattern.
 
-The active step has `aria-current="step"` and completed steps carry visually hidden ", completed" text, so status isn't conveyed by color alone. Step numbers and separators are `aria-hidden`; the ordered list already conveys position.
+The active step has `aria-current="step"` and completed steps carry visually hidden ", completed" text (localizable via `completedLabel`), so status isn't conveyed by color alone. Step numbers and separators are `aria-hidden`; the ordered list already conveys position. The `<ol>` carries an explicit `role="list"` because WebKit drops list semantics from lists styled with `list-style: none`.
 
 Numbers follow the convention of MUI, Mantine and Chakra (numbers that switch to a check). They were chosen over status-only icons (the Carbon approach) because they convey position even when labels are hidden in the `simple` variant or on small screens.
 
@@ -60,6 +60,12 @@ export type StepperProps = {
    * @default Progress
    */
   accessibilityLabel?: string;
+  /**
+   * The visually hidden text announced after a completed step's label, e.g.
+   * "Addresses, completed". Override it to localize.
+   * @default "completed"
+   */
+  completedLabel?: string;
   /**
    * The active step, represented as an index of the sequence.
    */

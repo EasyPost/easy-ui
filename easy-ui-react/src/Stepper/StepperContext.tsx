@@ -5,6 +5,7 @@ type InternalStepperContextType = {
   color: StepperColor;
   orientation: StepperOrientation;
   variant: StepperVariant;
+  completedLabel: string;
   activeStepIndex: number;
   totalSteps: number;
 };

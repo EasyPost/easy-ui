@@ -11,6 +11,8 @@ export type StepperOrientation = "horizontal" | "vertical";
 
 export type StepperVariant = "detailed" | "simple";
 
+export const DEFAULT_COMPLETED_LABEL = "completed";
+
 export type StepperProps = {
   /**
    * Color scheme that applies to steps in various states.
@@ -37,6 +39,12 @@ export type StepperProps = {
    * @default Progress
    */
   accessibilityLabel?: string;
+  /**
+   * The visually hidden text announced after a completed step's label, e.g.
+   * "Addresses, completed". Override it to localize.
+   * @default "completed"
+   */
+  completedLabel?: string;
   /**
    * The active step, represented as an index of the sequence.
    */
@@ -129,6 +137,7 @@ export function Stepper(props: StepperProps) {
     orientation = "horizontal",
     variant = "detailed",
     accessibilityLabel = "Progress",
+    completedLabel = DEFAULT_COMPLETED_LABEL,
     activeStepIndex,
     children,
   } = props;
@@ -140,14 +149,28 @@ export function Stepper(props: StepperProps) {
       color,
       orientation,
       variant,
+      completedLabel,
       activeStepIndex,
       totalSteps,
     };
-  }, [color, orientation, variant, activeStepIndex, totalSteps]);
+  }, [
+    color,
+    orientation,
+    variant,
+    completedLabel,
+    activeStepIndex,
+    totalSteps,
+  ]);
 
   return (
     <InternalStepperContext.Provider value={context}>
+      {/*
+        WebKit drops list semantics from lists styled with
+        `list-style: none`; the explicit role restores them so Safari users
+        still hear each step's position.
+      */}
       <ol
+        role="list"
         aria-label={accessibilityLabel}
         className={classNames(
           styles.Stepper,

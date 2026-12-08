@@ -47,7 +47,8 @@ A `<Stepper />` with inverted colors can be achieved by setting `color="inverse"
 - Steps render as an ordered list, labelled "Progress" by default. Pass
   `accessibilityLabel` to describe the process, e.g. "Label purchase".
 - The active step is marked with `aria-current="step"` and completed steps
-  announce ", completed", so state isn't conveyed by color alone.
+  announce ", completed", so state isn't conveyed by color alone. Pass
+  `completedLabel` to localize that text.
 - Horizontal labels are hidden visually on small screens but stay available to
   assistive technology.
 - Steps that are neither active, complete, nor accessible render as plain

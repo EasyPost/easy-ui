@@ -2,6 +2,7 @@ import React, { ReactNode } from "react";
 import Brightness1 from "@easypost/easy-ui-icons/Brightness1";
 import CheckCircle from "@easypost/easy-ui-icons/CheckCircle";
 import { AriaButtonProps, useFocusRing, mergeProps } from "react-aria";
+import { filterDOMProps } from "@react-aria/utils";
 import { useInternalStepperContext } from "./StepperContext";
 import { UnstyledButton } from "../UnstyledButton";
 import { classNames, variationName } from "../utilities/css";
@@ -52,7 +53,8 @@ export type StepButtonProps = AriaButtonProps & {
 export function StepButton(props: StepButtonProps) {
   const { status, stepNumber, isDisabled, children, onPress, ...restProps } =
     props;
-  const { color, orientation, variant } = useInternalStepperContext();
+  const { color, orientation, variant, completedLabel } =
+    useInternalStepperContext();
   const { isFocusVisible, focusProps } = useFocusRing();
 
   const className = classNames(
@@ -89,14 +91,23 @@ export function StepButton(props: StepButtonProps) {
       >
         {children}
         {status === "complete" && (
-          <span className={styles.visuallyHidden}>, completed</span>
+          <span className={styles.visuallyHidden}>, {completedLabel}</span>
         )}
       </span>
     </>
   );
 
   if (isDisabled) {
-    return <span className={className}>{content}</span>;
+    // Keep DOM attributes like `id` and `aria-describedby` while the step is
+    // unreachable; only the button-specific props are dropped.
+    return (
+      <span
+        {...filterDOMProps(restProps, { labelable: true })}
+        className={className}
+      >
+        {content}
+      </span>
+    );
   }
 
   return (
