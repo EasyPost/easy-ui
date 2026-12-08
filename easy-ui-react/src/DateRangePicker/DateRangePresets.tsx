@@ -23,7 +23,8 @@ type DateRangePresetsProps = {
 };
 
 /**
- * Ranges a user can pick in one press, beside the calendar.
+ * Ranges a user can pick in one press, beside the calendar. Picking one
+ * shows it in the calendar, leaving the calendar open to adjust it.
  */
 export function DateRangePresets({
   presets,

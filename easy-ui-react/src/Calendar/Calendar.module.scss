@@ -33,6 +33,17 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
     "header.color.border",
     design-token("color.primary.100")
   );
+  // Between primary.050 and primary.100, a step deeper than the header so
+  // the weekdays read as their own row
+  @include component-token(
+    "calendar",
+    "weekdays.color.background",
+    color-mix(
+      in srgb,
+      design-token("color.primary.100") 45%,
+      design-token("color.primary.050")
+    )
+  );
 }
 
 .Calendar {
@@ -48,9 +59,9 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
   border-radius: design-token("shape.border_radius.lg");
   user-select: none;
 
-  // A light wash of blue behind the captions and weekdays, running the full
-  // width of the calendar, keeps the header apart from the days without
-  // the weight of a solid bar
+  // A light wash of blue behind the captions, and a slightly deeper one
+  // behind the weekdays, running the full width of the calendar, keeps the
+  // header apart from the days without the weight of a solid bar
   &::before {
     content: "";
     position: absolute;
@@ -68,7 +79,19 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
       var(--calendar-caption-end) + var(--calendar-weekdays)
     );
     height: calc(var(--calendar-weekdays-end) + #{$ezui-calendar-row-gap});
-    background: component-token("calendar", "header.color.background");
+    // The weekday row starts as far above its letters as it ends below them
+    --calendar-weekdays-start: calc(
+      var(--calendar-caption-end) + #{$ezui-calendar-caption-gap}
+    );
+    --calendar-weekdays-row-start: calc(
+      var(--calendar-weekdays-start) - #{$ezui-calendar-row-gap}
+    );
+    background: linear-gradient(
+      component-token("calendar", "header.color.background")
+        var(--calendar-weekdays-row-start),
+      component-token("calendar", "weekdays.color.background")
+        var(--calendar-weekdays-row-start)
+    );
     border-block-end: design-token("shape.border_width.1") solid
       component-token("calendar", "header.color.border");
   }

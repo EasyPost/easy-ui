@@ -1,6 +1,16 @@
-import React, { ReactNode, HTMLAttributes, useState } from "react";
+import React, {
+  ReactNode,
+  HTMLAttributes,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { AriaButtonProps, DateValue, VisuallyHidden } from "react-aria";
-import { CalendarDate } from "@internationalized/date";
+import {
+  CalendarDate,
+  startOfMonth,
+  toCalendarDate,
+} from "@internationalized/date";
 import { VerticalStack } from "../VerticalStack";
 import { Text } from "../Text";
 import { CalendarState, RangeCalendarState } from "react-stately";
@@ -82,6 +92,7 @@ export function CalendarBase(props: CalendarBaseProps) {
     showDaysOutsideCurrentMonth,
     visibleMonths = 1,
   } = props;
+  useShowSelection(state);
   const transition = useMonthTransition(state.visibleRange.start);
   const months = [...new Array(visibleMonths).keys()].map((index) =>
     state.visibleRange.start.add({ months: index }),
@@ -129,6 +140,75 @@ export function CalendarBase(props: CalendarBaseProps) {
       )}
     </VerticalStack>
   );
+}
+
+/**
+ * When the selection changes from outside the calendar, such as by a preset
+ * or a controlled value, pages to it if it isn't already in view, with the
+ * month it starts in first. Choosing days in the calendar leaves the months
+ * where they are.
+ */
+function useShowSelection(state: CalendarState | RangeCalendarState) {
+  const { value } = state;
+  const selected = value && "start" in value ? value.start : value;
+  const selectedStart = selected ? toCalendarDate(selected) : null;
+  const selectedKey = selectedStart?.toString();
+  const visibleStartKey = state.visibleRange.start.toString();
+  // Paging back to an earlier selection, which can take more than one step
+  const pagingBackRef = useRef<{
+    firstMonth: CalendarDate;
+    day: CalendarDate;
+  } | null>(null);
+
+  // Focusing a later day puts its month first, so paging forward is one
+  // step. Focusing an earlier day puts its month last, so paging back aims
+  // a later day at the last month, or steps back a month at a time when
+  // the selection's month is already partly in view. Each step runs before
+  // paint, so only the final months show, sliding in once.
+  const stepBack = () => {
+    const target = pagingBackRef.current;
+    if (!target) {
+      return;
+    }
+    const firstVisible = state.visibleRange.start;
+    if (target.firstMonth.compare(firstVisible) >= 0) {
+      pagingBackRef.current = null;
+      state.setFocusedDate(target.day);
+      return;
+    }
+    const extraMonths = (state.visibleDuration.months ?? 1) - 1;
+    const lastMonth = target.firstMonth.add({ months: extraMonths });
+    if (lastMonth.compare(firstVisible) < 0) {
+      state.setFocusedDate(lastMonth);
+    } else {
+      state.focusPreviousPage();
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (!selectedStart) {
+      return;
+    }
+    if (selectedStart.compare(state.visibleRange.end) > 0) {
+      state.setFocusedDate(selectedStart);
+    } else if (selectedStart.compare(state.visibleRange.start) < 0) {
+      pagingBackRef.current = {
+        firstMonth: startOfMonth(selectedStart),
+        day: selectedStart,
+      };
+      stepBack();
+    }
+    // Runs when the selected day changes, not when the visible months do,
+    // so paging away from the selection still works
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedKey]);
+
+  // Continues paging back once the previous step has moved the months. A
+  // step that can't move them, such as at minValue, ends the paging.
+  useLayoutEffect(() => {
+    stepBack();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleStartKey]);
 }
 
 /**

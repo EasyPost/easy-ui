@@ -29,9 +29,6 @@
     flex-direction: column;
     flex-wrap: nowrap;
     min-width: calc(#{design-token("space.10")} + #{design-token("space.6")});
-    padding-inline-end: design-token("space.1");
-    border-inline-end: design-token("shape.border_width.1") solid
-      design-token("color.neutral.200");
   }
 }
 
@@ -48,7 +45,7 @@
   cursor: pointer;
 
   &:hover:not(.presetActive) {
-    background-color: design-token("color.neutral.100");
+    background-color: design-token("color.primary.050");
   }
 
   &:focus-visible {
@@ -56,7 +53,9 @@
   }
 }
 
+// A light fill marks the matching preset without competing with the
+// selected days in the calendar
 .presetActive {
-  background-color: design-token("color.primary.500");
-  color: design-token("color.neutral.000");
+  background-color: design-token("color.primary.100");
+  font-weight: design-token("font.weight.medium");
 }

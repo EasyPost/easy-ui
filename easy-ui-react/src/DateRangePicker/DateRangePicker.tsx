@@ -78,7 +78,8 @@ export type DateRangePickerProps = {
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
    * Ranges the user can select in one press, listed beside the calendar,
-   * such as "Last 7 days". The preset matching the current value shows as
+   * such as "Last 7 days". Selecting one shows it in the calendar, which
+   * stays open. The preset matching the current value shows as
    * selected.
    */
   presets?: DateRangePreset[];
@@ -188,10 +189,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           <DateRangePresets
             presets={presets}
             value={selectedRange}
-            onSelect={(value) => {
-              state.setValue(value);
-              state.close();
-            }}
+            onSelect={(value) => state.setValue(value)}
           />
           {calendar}
         </div>
