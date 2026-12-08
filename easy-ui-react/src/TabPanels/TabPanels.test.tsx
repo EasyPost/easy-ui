@@ -63,11 +63,7 @@ describe("<TabPanels />", () => {
       screen.getByRole("tab", { name: "Two" }).querySelector("svg"),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Panel one").querySelector("svg")).toBeNull();
-    expect(
-      screen
-        .getByRole("tablist")
-        .closest('[style*="--ezui-c-tab-nav-padding"]'),
-    ).toHaveCustomProperties({
+    expect(screen.getByRole("tablist")).toHaveCustomProperties({
       ...getResponsiveDesignToken("tab-nav", "padding-left", "space", "2"),
       ...getResponsiveDesignToken("tab-nav", "padding-right", "space", "2"),
     });

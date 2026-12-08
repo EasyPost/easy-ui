@@ -1,19 +1,13 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
 
+// between the md and lg radii, which suits the fill's short height
+$ezui-tab-radius-md: design-token("shape.border_radius.md");
+$ezui-tab-radius-sm: design-token("shape.border_radius.sm");
+$ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
+
 .TabsItem {
   display: inline-flex;
-
-  // the end tabs pull out by their own padding so the bar's horizontal
-  // padding measures to the labels. keep this, and the tab padding below, in
-  // sync with TAB_INLINE_PADDING in util.ts, which sizes the bar's bleed
-  &:first-child {
-    margin-inline-start: calc(-1 * #{design-token("space.0.5")});
-  }
-
-  &:last-child {
-    margin-inline-end: calc(-1 * #{design-token("space.0.5")});
-  }
 }
 
 .tab {
@@ -21,15 +15,19 @@
   @include unstyled.button;
 
   display: inline-flex;
-  // the vertical padding gives the inset focus ring room inside the tab
-  padding: design-token("space.0.5");
+  // the padding frames the label with the hover and selected fill, and gives
+  // the inset focus ring the same room
+  padding: design-token("space.0.125") design-token("space.0.5");
+  border-radius: $ezui-tab-radius;
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
   outline: none;
   text-decoration: none;
   white-space: nowrap;
   // the icon follows the text color, so it eases along with it
-  transition: color 100ms ease-out;
+  transition:
+    color 100ms ease-out,
+    background-color 100ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -54,6 +52,18 @@
     "link-color",
     design-token("color.blue.700")
   );
+}
+
+.hovered .tab {
+  background: component-token("tab-nav", "fill-color");
+}
+
+.selected .tab {
+  background: component-token("tab-nav", "fill-color");
+}
+
+.disabled .tab {
+  background: none;
 }
 
 .selected {

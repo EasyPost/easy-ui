@@ -71,41 +71,12 @@ describe("<TabNav />", () => {
         <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
       </TabNav>,
     );
-    expect(
-      screen.getByRole("list").closest('[style*="--ezui-c-tab-nav-padding"]'),
-    ).toHaveCustomProperties({
+    expect(screen.getByRole("list")).toHaveCustomProperties({
       ...getResponsiveDesignToken("tab-nav", "padding-left", "space", "1"),
       ...getResponsiveDesignToken("tab-nav", "padding-right", "space", "1"),
       ...getResponsiveDesignToken("tab-nav", "padding-top", "space", "2"),
       ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", "2"),
     });
-  });
-
-  it("should bleed the bar so flush end tabs keep their focus rings", () => {
-    render(
-      <TabNav aria-label="Test" paddingX={{ xs: "0", sm: "0.25", md: "2" }}>
-        <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
-      </TabNav>,
-    );
-    expect(
-      screen.getByRole("list").closest('[style*="--ezui-c-tab-nav-padding"]'),
-    ).toHaveCustomProperties({
-      "--ezui-c-tab-nav-bleed-xs": "var(--ezui-space-0-5)",
-      "--ezui-c-tab-nav-bleed-sm":
-        "calc(var(--ezui-space-0-5) - var(--ezui-space-0-25))",
-      "--ezui-c-tab-nav-bleed-md": "0px",
-    });
-  });
-
-  it("should not bleed the bar by default", () => {
-    render(
-      <TabNav aria-label="Test">
-        <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
-      </TabNav>,
-    );
-    expect(
-      screen.getByRole("list").closest('[style*="--ezui-c-tab-nav-bleed"]'),
-    ).toBeNull();
   });
 
   it("should render pointer-only scroll buttons that scroll the bar", () => {

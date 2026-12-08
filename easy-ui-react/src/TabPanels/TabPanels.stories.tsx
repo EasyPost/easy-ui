@@ -167,7 +167,7 @@ export const Padding: Story = {
   args: {
     children: (
       <Card.Container>
-        <TabPanels.Tabs paddingX="1.5">
+        <TabPanels.Tabs paddingX="1">
           <TabPanels.Item key="for">Founding of Rome</TabPanels.Item>
           <TabPanels.Item key="mar">Monarchy and Republic</TabPanels.Item>
           <TabPanels.Item key="emp">Empire</TabPanels.Item>

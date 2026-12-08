@@ -1,7 +1,6 @@
 import React, {
   MutableRefObject,
   ReactNode,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,28 +9,15 @@ import { useEdgeInterceptors } from "../DataGrid/useEdgeInterceptors";
 import { DesignTokenNamespace } from "../types";
 import {
   ResponsiveProp,
-  classNames,
   getComponentToken,
   getResponsiveDesignToken,
-  getResponsiveValue,
 } from "../utilities/css";
 import { Edge } from "./Edge";
 import { TabsItem } from "./TabsItem";
-import { HoverIndicator, TabsContext } from "./context";
+import { TabsContext } from "./context";
 import { useScrollbar } from "./useScrollbar";
-import { getBleed } from "./util";
 
 import styles from "./Tabs.module.scss";
-
-// how long the hover indicator lingers after the pointer leaves a tab, so it
-// can slide to a neighboring tab instead of fading out and back in
-const HOVER_HIDE_DELAY = 50;
-
-type HoverIndicatorState = {
-  geometry: HoverIndicator;
-  isVisible: boolean;
-  isSliding: boolean;
-};
 
 export type TabsPadding = ResponsiveProp<DesignTokenNamespace<"space">>;
 
@@ -50,10 +36,11 @@ export type TabsPaddingProps = {
 
   /**
    * The horizontal spacing around the tab list, measured to the first and
-   * last labels. `'0'` makes the labels and their underlines flush with the
-   * edge. Takes precedence over `padding`.
+   * last tabs' hover and selected fills, which extend 4px past their labels.
+   * `'0'` makes the fills and underlines flush with the edge. Takes
+   * precedence over `padding`.
    *
-   * @default '2'
+   * @default '1.5'
    * @example
    * paddingX='0'
    */
@@ -110,40 +97,10 @@ export function Tabs(props: TabsProps) {
     { isLeftEdgeUnderScroll, isRightEdgeUnderScroll },
   ] = useEdgeInterceptors(navRef);
 
-  const [hoverIndicator, setHoverIndicator] =
-    useState<HoverIndicatorState | null>(null);
-  const hideHoverTimeoutRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(hideHoverTimeoutRef.current), []);
-
-  const context = useMemo(() => {
-    return {
-      setIndicatorWidth,
-      setIndicatorPosition,
-      showHoverIndicator: (geometry: HoverIndicator) => {
-        window.clearTimeout(hideHoverTimeoutRef.current);
-        // slide when moving straight from one tab to another; otherwise
-        // appear in place
-        setHoverIndicator((prev) => ({
-          geometry,
-          isVisible: true,
-          isSliding: Boolean(prev?.isVisible),
-        }));
-      },
-      hideHoverIndicator: (owner: string) => {
-        // hiding waits briefly so that moving onto the next tab can claim the
-        // indicator and slide it there, rather than fading out and back in
-        window.clearTimeout(hideHoverTimeoutRef.current);
-        hideHoverTimeoutRef.current = window.setTimeout(() => {
-          setHoverIndicator((prev) =>
-            prev?.geometry.owner === owner
-              ? { ...prev, isVisible: false, isSliding: false }
-              : prev,
-          );
-        }, HOVER_HIDE_DELAY);
-      },
-    };
-  }, []);
+  const context = useMemo(
+    () => ({ setIndicatorWidth, setIndicatorPosition }),
+    [],
+  );
 
   useScrollbar({ navRef, containerRef });
 
@@ -154,20 +111,6 @@ export function Tabs(props: TabsProps) {
       "indicator-position",
       `${indicatorPosition}px`,
     ),
-    ...(hoverIndicator
-      ? {
-          ...getComponentToken(
-            "tab-nav",
-            "hover-indicator-width",
-            `${hoverIndicator.geometry.width}px`,
-          ),
-          ...getComponentToken(
-            "tab-nav",
-            "hover-indicator-position",
-            `${hoverIndicator.geometry.position}px`,
-          ),
-        }
-      : {}),
   };
 
   const paddingStyle = {
@@ -175,54 +118,43 @@ export function Tabs(props: TabsProps) {
     ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", paddingY),
     ...getResponsiveDesignToken("tab-nav", "padding-left", "space", paddingX),
     ...getResponsiveDesignToken("tab-nav", "padding-right", "space", paddingX),
-    ...getResponsiveValue("tab-nav", "bleed", getBleed(paddingX)),
   } as React.CSSProperties;
 
   return (
     <TabsContext.Provider value={context}>
-      <div className={styles.root} style={paddingStyle}>
-        <div className={styles.Tabs} ref={containerRef}>
-          <ContainerComponent
-            {...containerProps}
-            ref={navRef}
-            className={styles.nav}
-            style={style}
-            data-ezui-tabs-indicator-parent="true"
-          >
-            <div className={styles.listContainer}>
-              <ListComponent
-                ref={listRef}
-                {...listProps}
-                className={styles.list}
-              >
-                {children}
-              </ListComponent>
-              {renderInterceptors()}
-            </div>
-            {/* always rendered, so the first hover can fade in from hidden */}
-            <div
-              aria-hidden="true"
-              className={classNames(
-                styles.hoverIndicator,
-                hoverIndicator?.isVisible && styles.hoverIndicatorVisible,
-                hoverIndicator?.isSliding && styles.hoverIndicatorSliding,
-              )}
-            />
-            {indicatorWidth !== 0 ? (
-              <div className={styles.indicator} data-ezui-tabs-indicator="" />
-            ) : null}
-          </ContainerComponent>
-          <Edge
-            side="left"
-            isUnderScroll={isLeftEdgeUnderScroll}
-            navRef={navRef}
-          />
-          <Edge
-            side="right"
-            isUnderScroll={isRightEdgeUnderScroll}
-            navRef={navRef}
-          />
-        </div>
+      <div className={styles.Tabs} ref={containerRef}>
+        <ContainerComponent
+          {...containerProps}
+          ref={navRef}
+          className={styles.nav}
+          style={style}
+          data-ezui-tabs-indicator-parent="true"
+        >
+          <div className={styles.listContainer}>
+            <ListComponent
+              ref={listRef}
+              {...listProps}
+              className={styles.list}
+              style={paddingStyle}
+            >
+              {children}
+            </ListComponent>
+            {renderInterceptors()}
+          </div>
+          {indicatorWidth !== 0 ? (
+            <div className={styles.indicator} data-ezui-tabs-indicator="" />
+          ) : null}
+        </ContainerComponent>
+        <Edge
+          side="left"
+          isUnderScroll={isLeftEdgeUnderScroll}
+          navRef={navRef}
+        />
+        <Edge
+          side="right"
+          isUnderScroll={isRightEdgeUnderScroll}
+          navRef={navRef}
+        />
       </div>
     </TabsContext.Provider>
   );

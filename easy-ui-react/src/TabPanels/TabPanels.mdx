@@ -94,7 +94,7 @@ Pass an `icon` to a `TabPanels.Item` within `TabPanels.Tabs` to display it befor
 
 ## Padding
 
-By default the tab labels line up with 16px of surrounding padding, such as a `Card`. Use `padding`, `paddingX`, or `paddingY` to match a container with different padding. The horizontal padding is measured to the first and last labels, so `paddingX="1.5"` puts them 12px from the edge, and `paddingX="0"` makes the labels and their underlines flush with it. The bottom border spans the padding.
+By default the tab labels line up with 16px of surrounding padding, such as a `Card`. Use `padding`, `paddingX`, or `paddingY` to match a container with different padding. The horizontal padding is measured to the first and last tabs' hover and selected fills, which extend 4px past their labels. So `paddingX="1"` puts the labels 12px from the edge, and `paddingX="0"` makes the fills and underlines flush with it. The bottom border spans the padding.
 
 ```tsx
 <TabPanels.Tabs paddingX="1.5">...</TabPanels.Tabs>

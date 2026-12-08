@@ -101,7 +101,7 @@ function WithIconsTemplate(args: Partial<TabNavProps>) {
 function PaddingTemplate(args: Partial<TabNavProps>) {
   return (
     <Card.Container>
-      <CustomLinkTemplate paddingX="1.5" {...args} />
+      <CustomLinkTemplate paddingX="1" {...args} />
       <Card.Area padding="1.5">
         <Text>
           The tab labels line up with this denser card&apos;s content, while the
@@ -121,9 +121,9 @@ function FlushTemplate(args: Partial<TabNavProps>) {
           Billing
         </Text>
         <Text>
-          With <code>paddingX=&quot;0&quot;</code>, the first label and its
-          underline sit flush with the card&apos;s content edge, in line with
-          this text.
+          With <code>paddingX=&quot;0&quot;</code>, the first tab&apos;s fill
+          and underline sit flush with the card&apos;s content edge, in line
+          with this text.
         </Text>
       </div>
     </Card>

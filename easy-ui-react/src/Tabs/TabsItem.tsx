@@ -10,7 +10,6 @@ import { Icon } from "../Icon";
 import { IconSymbol } from "../types";
 import { classNames } from "../utilities/css";
 import { useTabs } from "./context";
-import { useHoverIndicator } from "./useHoverIndicator";
 import { useIndicatorSizing } from "./useIndicatorSizing";
 import { useScrollIntoViewIfNeeded } from "./useScrollIntoViewIfNeeded";
 
@@ -41,12 +40,7 @@ export function TabsItem<T extends ElementType = "span">(
     icon,
     ...elementProps
   } = props;
-  const {
-    setIndicatorWidth,
-    setIndicatorPosition,
-    showHoverIndicator,
-    hideHoverIndicator,
-  } = useTabs();
+  const { setIndicatorWidth, setIndicatorPosition } = useTabs();
 
   const ref = useRef<HTMLElement | null>(null);
   const { isHovered, hoverProps } = useHover({});
@@ -57,13 +51,6 @@ export function TabsItem<T extends ElementType = "span">(
     isSelected,
     setIndicatorPosition,
     setIndicatorWidth,
-  });
-
-  useHoverIndicator({
-    itemRef: ref,
-    isActive: isHovered && !isSelected && !isDisabled,
-    showHoverIndicator,
-    hideHoverIndicator,
   });
 
   useScrollIntoViewIfNeeded({ itemRef: ref, isSelected });
@@ -77,15 +64,15 @@ export function TabsItem<T extends ElementType = "span">(
   );
 
   return (
-    <ContainerComponent className={className}>
+    // the whole tab is measured, so the underline spans the label and its
+    // padding, matching the hover and selected fill
+    <ContainerComponent ref={ref} className={className}>
       <TabComponent
         ref={tabRef}
         {...mergeProps(hoverProps, focusProps, elementProps as object)}
         className={styles.tab}
       >
-        {/* the icon sits inside the measured element so the underline spans
-            the icon and the label */}
-        <span ref={ref} className={styles.text}>
+        <span className={styles.text}>
           {icon ? <Icon symbol={icon} size="sm" /> : null}
           {children}
         </span>
