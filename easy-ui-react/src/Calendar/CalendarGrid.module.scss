@@ -6,8 +6,8 @@
 
 .CalendarGridHeader {
   th {
-    height: component-token("calendar", "weekday-height");
-    padding: 0 0 component-token("calendar", "row-gap");
+    height: component-token("calendar", "weekdays-height");
+    padding: 0;
     // Set explicitly so a global `th { text-align: inherit }` reset, such as
     // the one in Bootstrap's reboot, can't left align the weekday letters.
     text-align: center;

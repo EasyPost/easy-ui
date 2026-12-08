@@ -52,7 +52,7 @@ export function CalendarGrid({
           {weekDays.map((day, index) => (
             // eslint-disable-next-line @eslint-react/no-array-index-key -- narrow weekday labels repeat (e.g. two "T"s)
             <th key={index}>
-              <Text variant="caption" color="primary.600">
+              <Text variant="caption" color="neutral.600">
                 {day}
               </Text>
             </th>

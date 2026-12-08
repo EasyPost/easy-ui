@@ -1,15 +1,16 @@
 @use "../styles/common" as *;
 
-$ezui-calendar-padding: component-token("calendar", "padding");
+$ezui-calendar-header-inset: component-token("calendar", "header-inset");
 $ezui-calendar-caption-height: component-token("calendar", "caption-height");
 $ezui-calendar-caption-gap: component-token("calendar", "caption-gap");
-$ezui-calendar-weekday-height: component-token("calendar", "weekday-height");
-$ezui-calendar-row-gap: component-token("calendar", "row-gap");
+$ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
 
 // A day is a 40px square, the height of a md field or button: a 36px day
-// with 4px between it and its neighbors.
+// with 4px between it and its neighbors. The month sits centered in its row,
+// as far below the top of the calendar as above the weekdays.
 @mixin tokens {
   @include component-token("calendar", "padding", design-token("space.1.5"));
+  @include component-token("calendar", "header-inset", design-token("space.1"));
   @include component-token(
     "calendar",
     "caption-height",
@@ -18,8 +19,8 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
   @include component-token("calendar", "caption-gap", design-token("space.1"));
   @include component-token(
     "calendar",
-    "weekday-height",
-    design-token("space.3")
+    "weekdays-height",
+    design-token("space.4")
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
@@ -33,14 +34,14 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
     "header.color.border",
     design-token("color.primary.100")
   );
-  // Between primary.050 and primary.100, a step deeper than the header so
-  // the weekdays read as their own row
+  // A touch deeper than the header, so the weekdays read as their own row
+  // without drawing the eye from the days
   @include component-token(
     "calendar",
     "weekdays.color.background",
     color-mix(
       in srgb,
-      design-token("color.primary.100") 45%,
+      design-token("color.primary.100") 20%,
       design-token("color.primary.050")
     )
   );
@@ -53,6 +54,7 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
   overflow: hidden;
   width: fit-content;
   padding: component-token("calendar", "padding");
+  padding-block-start: component-token("calendar", "header-inset");
   background: design-token("color.neutral.000");
   border: design-token("shape.border_width.1") solid
     design-token("color.neutral.200");
@@ -68,29 +70,21 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
     z-index: -1;
     inset-block-start: 0;
     inset-inline: 0;
-    // Down to the gap under the weekdays
+    // Down to the bottom of the weekdays
     --calendar-caption-end: calc(
-      #{$ezui-calendar-padding} + #{$ezui-calendar-caption-height}
+      #{$ezui-calendar-header-inset} + #{$ezui-calendar-caption-height}
     );
-    --calendar-weekdays: calc(
-      #{$ezui-calendar-caption-gap} + #{$ezui-calendar-weekday-height}
-    );
-    --calendar-weekdays-end: calc(
-      var(--calendar-caption-end) + var(--calendar-weekdays)
-    );
-    height: calc(var(--calendar-weekdays-end) + #{$ezui-calendar-row-gap});
-    // The weekday row starts as far above its letters as it ends below them
     --calendar-weekdays-start: calc(
       var(--calendar-caption-end) + #{$ezui-calendar-caption-gap}
     );
-    --calendar-weekdays-row-start: calc(
-      var(--calendar-weekdays-start) - #{$ezui-calendar-row-gap}
+    height: calc(
+      var(--calendar-weekdays-start) + #{$ezui-calendar-weekdays-height}
     );
     background: linear-gradient(
       component-token("calendar", "header.color.background")
-        var(--calendar-weekdays-row-start),
+        var(--calendar-weekdays-start),
       component-token("calendar", "weekdays.color.background")
-        var(--calendar-weekdays-row-start)
+        var(--calendar-weekdays-start)
     );
     border-block-end: design-token("shape.border_width.1") solid
       component-token("calendar", "header.color.border");
@@ -119,7 +113,7 @@ $ezui-calendar-row-gap: component-token("calendar", "row-gap");
 .navigation {
   position: absolute;
   z-index: 1;
-  inset-block-start: component-token("calendar", "padding");
+  inset-block-start: component-token("calendar", "header-inset");
   inset-inline-end: component-token("calendar", "padding");
   display: flex;
   align-items: center;
