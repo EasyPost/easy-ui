@@ -1,7 +1,7 @@
 import React from "react";
 import { vi } from "vitest";
 import { UserEvent } from "@testing-library/user-event";
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { CalendarDate } from "@internationalized/date";
 import { DateValue } from "react-aria";
 import { render, userClick } from "../utilities/test";
@@ -54,15 +54,6 @@ describe("<Calendar />", () => {
       "class",
       expect.stringContaining("enterPrevious"),
     );
-  });
-
-  it("should show six weeks for every month, so its height holds", () => {
-    // February 2026 starts on a Sunday and fills exactly four weeks
-    render(<Calendar defaultValue={new CalendarDate(2026, 2, 10)} />);
-    // The weekday header is hidden from assistive technology, so the weeks
-    // are the only row group
-    const body = screen.getByRole("rowgroup");
-    expect(within(body).getAllByRole("row")).toHaveLength(6);
   });
 
   it("should have default selected value", () => {

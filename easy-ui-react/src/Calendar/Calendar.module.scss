@@ -23,7 +23,6 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     design-token("space.3.5")
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
-  @include component-token("calendar", "week-height", design-token("space.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
   @include component-token(
     "calendar",
