@@ -1,16 +1,39 @@
 @use "../styles/common" as *;
+@use "sass:list";
 @use "@easypost/easy-ui-tokens/scss/variables" as *;
 
 // A card's scroll cue toward `$direction`: a soft shadow tight against the
 // edge, over a fade that holds solid for its first third, so the clipped
 // control reads as cut off rather than faintly dimmed.
 @mixin edge-fade($direction) {
+  // An eased falloff, not a straight ramp: a linear one ends in a visible
+  // band. Each pair is the shadow's strength, as a share of `fade.shadow`, at
+  // a distance from the edge.
+  $falloff: (
+    100% 0,
+    74% 2px,
+    52% 4px,
+    34% 6px,
+    20% 9px,
+    10% 12px,
+    4% 16px,
+    0% 20px
+  );
+  $stops: ();
+  @each $strength, $at in $falloff {
+    $stops: list.append(
+      $stops,
+      color-mix(
+          in srgb,
+          #{component-token("toolbar", "fade.shadow")} $strength,
+          transparent
+        )
+        $at,
+      comma
+    );
+  }
   background:
-    linear-gradient(
-      to #{$direction},
-      component-token("toolbar", "fade.shadow"),
-      transparent design-token("space.1")
-    ),
+    linear-gradient(to #{$direction}, $stops),
     linear-gradient(
       to #{$direction},
       component-token("toolbar", "fade.color") 30%,
