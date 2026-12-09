@@ -3,11 +3,18 @@
 
 .DataGrid {
   // A light tint of primary, set apart from the rows by a line rather than a
-  // dark fill, so the header doesn't outweigh the data under it
+  // dark fill, so the header doesn't outweigh the data under it. primary.050
+  // alone is close enough to white to read as part of the rows, and
+  // primary.100 is too saturated across a whole grid, so it's a fifth of the
+  // way between them.
   @include component-token(
     "data-grid",
     "header-bg",
-    design-token("color.primary.050")
+    color-mix(
+      in srgb,
+      design-token("color.primary.100") 20%,
+      design-token("color.primary.050")
+    )
   );
   @include component-token(
     "data-grid",
@@ -17,7 +24,7 @@
   @include component-token(
     "data-grid",
     "header-border-color",
-    design-token("color.neutral.100")
+    component-token("data-grid", "border-color")
   );
   @include component-token("data-grid", "header-row-height", 48px);
   @include component-token("data-grid", "body-row-height", 48px);
@@ -40,17 +47,22 @@
   @include component-token(
     "data-grid",
     "border-color",
-    design-token("color.neutral.100")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.200") 35%,
+      design-token("color.neutral.100")
+    )
   );
-  // The lines between rows sit a step under the frame. The scale has no step
-  // between neutral.050, a flat gray, and neutral.100, so this is
+  // The frame and the header's line sit between neutral.100 and neutral.200,
+  // and the lines between rows a step under them. The scale has no step
+  // between neutral.050, a flat gray, and neutral.100, so the row lines are
   // neutral.100 thinned toward white.
   @include component-token(
     "data-grid",
     "cell-border-color",
     color-mix(
       in srgb,
-      design-token("color.neutral.100") 60%,
+      design-token("color.neutral.100") 80%,
       design-token("color.neutral.000")
     )
   );
