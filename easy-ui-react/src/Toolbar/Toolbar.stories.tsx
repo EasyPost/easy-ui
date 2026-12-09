@@ -447,10 +447,44 @@ export const FoldIntoRows: Story = {
 };
 
 /**
+ * Responsive widths. `width` takes any CSS length, or one per breakpoint. The
+ * filters group takes a full line, `{ xs: "100%", lg: "auto" }`, and splits
+ * it 50/50 between the environment and the date range. From `lg` up, it's
+ * back to its natural width beside the search, and the environment select to
+ * a fixed `200px`. Below `sm`, the filters stack.
+ */
+export const FoldWithWidths: Story = {
+  render: () => (
+    <Toolbar isBlock aria-label="Shipments">
+      <Toolbar.Group
+        aria-label="Filters"
+        width={{ xs: "100%", lg: "auto" }}
+        orientation={{ xs: "vertical", sm: "horizontal" }}
+      >
+        <Toolbar.Item width={{ xs: "50%", lg: "200px" }}>
+          <EnvironmentSelect />
+        </Toolbar.Item>
+        <Toolbar.Item width={{ xs: "50%", lg: "auto" }}>
+          <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
+        </Toolbar.Item>
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="Search" isExpanded orientation="horizontal">
+        <ShipmentSearch />
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="Actions">
+        <ShipmentActions />
+      </Toolbar.Group>
+    </Toolbar>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
  * Order Fulfillment page. The date range and the status and tag filters form
  * one group, the add-filter and save-view actions another. The result count
- * is a `Toolbar.Slot`, so it sits at the row's end and wraps with the groups
- * rather than dangling on a line of its own.
+ * is a `Toolbar.Slot`, in a group of groups with the actions, so the two
+ * wrap together as one unit: the actions at the start of the line and the
+ * count at its end.
  */
 export const OrderFulfillmentPage: Story = {
   render: () => (
@@ -478,25 +512,27 @@ export const OrderFulfillmentPage: Story = {
               />
             </Toolbar.Item>
           </Toolbar.Group>
-          <Toolbar.Group aria-label="View">
-            <IconButtonWithTooltip label="Add filter">
-              <Toolbar.Button
-                icon={AddIcon}
-                aria-label="Add filter"
-                onPress={action("add filter")}
-              />
-            </IconButtonWithTooltip>
-            <IconButtonWithTooltip label="Save view">
-              <Toolbar.Button
-                icon={BookmarkAddIcon}
-                aria-label="Save view"
-                onPress={action("save view")}
-              />
-            </IconButtonWithTooltip>
+          <Toolbar.Group aria-label="View" isExpanded>
+            <Toolbar.Group aria-label="View actions">
+              <IconButtonWithTooltip label="Add filter">
+                <Toolbar.Button
+                  icon={AddIcon}
+                  aria-label="Add filter"
+                  onPress={action("add filter")}
+                />
+              </IconButtonWithTooltip>
+              <IconButtonWithTooltip label="Save view">
+                <Toolbar.Button
+                  icon={BookmarkAddIcon}
+                  aria-label="Save view"
+                  onPress={action("save view")}
+                />
+              </IconButtonWithTooltip>
+            </Toolbar.Group>
+            <Toolbar.Slot align="end">
+              <Text variant="body2">Showing: 25 / 210</Text>
+            </Toolbar.Slot>
           </Toolbar.Group>
-          <Toolbar.Slot align="end">
-            <Text variant="body2">Showing: 25 / 210</Text>
-          </Toolbar.Slot>
         </Toolbar>
         <OrdersGrid />
       </VerticalStack>

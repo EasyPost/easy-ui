@@ -26,6 +26,12 @@
   width: 100%;
   @include InputField.transition;
 
+  // Matches `Select`: the border darkens under the pointer, unless the field
+  // has focus and keeps its focus border.
+  &:hover {
+    @include InputField.hovered;
+  }
+
   &:has(.input[data-focused="true"]) {
     box-shadow: component-token("inputfield", "box_shadow");
     border-color: component-token("inputfield", "color.border.focus");

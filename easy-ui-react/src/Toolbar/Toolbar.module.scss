@@ -53,6 +53,21 @@
 }
 
 $ezui-toolbar-r: component-token("toolbar", "inner_radius");
+$ezui-toolbar-divider: design-token("shape.border_width.1");
+
+// The line between a control and the one before it: a hard shadow cast into
+// a 1px gap just outside the control, rather than the control's border. A
+// field's own border is left to the field, so its focus border sits inside
+// its segment, whether it's wrapped in `Toolbar.Item` or not, and never
+// recolors the divider. Fields read the same shadow through
+// `--ezui-c-toolbar-field-box-shadow`, so focusing one keeps its divider.
+@mixin divider($x, $y) {
+  $shadow: $x $y 0 component-token("toolbar", "divider.color");
+  --ezui-c-toolbar-field-box-shadow: #{$shadow};
+  box-shadow: $shadow;
+}
+
+$ezui-toolbar-divider-out: calc(-1 * #{$ezui-toolbar-divider});
 
 // Controls side by side, divided by vertical lines. The first and last round
 // their outer corners to sit just inside the card's, so their hover and focus
@@ -61,9 +76,14 @@ $ezui-toolbar-r: component-token("toolbar", "inner_radius");
   flex-direction: row;
 
   > * + * {
-    border-block-start: 0;
-    border-inline-start: design-token("shape.border_width.1") solid
-      component-token("toolbar", "divider.color");
+    margin-block-start: 0;
+    margin-inline-start: $ezui-toolbar-divider;
+    @include divider($ezui-toolbar-divider-out, 0);
+  }
+
+  // The start side is on the right in right-to-left.
+  &:dir(rtl) > * + * {
+    @include divider($ezui-toolbar-divider, 0);
   }
 
   > :first-child {
@@ -106,10 +126,11 @@ $ezui-toolbar-r: component-token("toolbar", "inner_radius");
     display: none;
   }
 
-  > * + * {
-    border-inline-start: 0;
-    border-block-start: design-token("shape.border_width.1") solid
-      component-token("toolbar", "divider.color");
+  > * + *,
+  &:dir(rtl) > * + * {
+    margin-inline-start: 0;
+    margin-block-start: $ezui-toolbar-divider;
+    @include divider(0, $ezui-toolbar-divider-out);
   }
 
   > :first-child,
@@ -264,9 +285,10 @@ $ezui-toolbar-r: component-token("toolbar", "inner_radius");
   --ezui-c-toolbar-field-border-radius: #{$corners};
 }
 
-// The toolbar is the card when it has no groups; with groups, each is.
+// The toolbar is the card when it has no groups; with groups, each is. A
+// group of groups is a cluster of cards, not a card.
 .Toolbar:not(:has(> .group)),
-.group {
+.group:not(:has(> .group)) {
   @include card;
 }
 
@@ -274,7 +296,7 @@ $ezui-toolbar-r: component-token("toolbar", "inner_radius");
 // where a card with a field stacks: a row of fields wider than a phone can
 // only scroll out of sight. Cards of buttons alone stay a row.
 .Toolbar:not(:has(> .group)),
-.group {
+.group:not(:has(> .group)) {
   @include horizontal;
 }
 
@@ -319,6 +341,14 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
     .vertical#{$suffix}:not(:has(> .group)) {
       @include vertical;
     }
+
+    // A `width`. It can shrink, so two 50% items fit beside the divider
+    // between them, but never past what its content needs.
+    .width#{$suffix} {
+      flex: 0 1 var(--ezui-c-toolbar-width-#{$bp});
+      width: var(--ezui-c-toolbar-width-#{$bp});
+      max-width: 100%;
+    }
   }
 }
 
@@ -335,8 +365,12 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
   --ezui-c-toolbar-row-bl: var(--ezui-c-toolbar-corner-bl);
 
   > * + * {
-    border-inline-start: design-token("shape.border_width.1") solid
-      component-token("toolbar", "divider.color");
+    margin-inline-start: $ezui-toolbar-divider;
+    @include divider($ezui-toolbar-divider-out, 0);
+  }
+
+  &:dir(rtl) > * + * {
+    @include divider($ezui-toolbar-divider, 0);
   }
 
   > :first-child {
@@ -386,11 +420,20 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
 }
 
 // Groups sit apart on one row, and wrap whole onto the next when the row runs
-// out of room. The toolbar itself draws nothing.
-.Toolbar:has(> .group) {
+// out of room. The toolbar itself draws nothing, and nor does a group of
+// groups, whose cards and slots wrap together as one unit.
+.Toolbar:has(> .group),
+.group:has(> .group) {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: design-token("space.1.5");
+}
+
+// A group of groups keeps to one line, so it wraps onto the next as a whole
+// rather than splitting its cards and slots apart.
+.group:has(> .group) {
+  flex-wrap: nowrap;
 }
 
 // Grows into the spare room, but wraps to a row of its own before shrinking
@@ -411,7 +454,7 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
   white-space: nowrap;
 }
 
-:where(.Toolbar:not(:has(> .group)), .group, .row) > .slot {
+:where(.Toolbar:not(:has(> .group)), .group:not(:has(> .group)), .row) > .slot {
   padding: 0 design-token("space.2");
 }
 

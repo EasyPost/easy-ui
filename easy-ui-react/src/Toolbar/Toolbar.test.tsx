@@ -215,6 +215,45 @@ describe("<Toolbar />", () => {
     expect(screen.getByRole("button", { name: "One" })).toHaveFocus();
   });
 
+  it("carries a width forward from the first breakpoint it names", () => {
+    render(
+      <Toolbar aria-label="Filters">
+        <Toolbar.Item width={{ sm: "50%", lg: "200px" }}>
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Item>
+      </Toolbar>,
+    );
+    const item = screen.getByRole("button", { name: "One" }).parentElement!;
+    expect(item.className).not.toMatch(/widthXs/);
+    expect(item.className).toMatch(/widthSm/);
+    expect(item.className).toMatch(/widthXxl/);
+    expect(item.style.getPropertyValue("--ezui-c-toolbar-width-md")).toBe(
+      "50%",
+    );
+    expect(item.style.getPropertyValue("--ezui-c-toolbar-width-xl")).toBe(
+      "200px",
+    );
+  });
+
+  it("moves across the cards in a group of groups", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Orders">
+        <Toolbar.Group aria-label="Filters">
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Group>
+        <Toolbar.Group aria-label="View">
+          <Toolbar.Group aria-label="View actions">
+            <Toolbar.Button>Two</Toolbar.Button>
+          </Toolbar.Group>
+          <Toolbar.Slot>Showing 25 of 210</Toolbar.Slot>
+        </Toolbar.Group>
+      </Toolbar>,
+    );
+    screen.getByRole("button", { name: "One" }).focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
+  });
+
   it("keeps a toolbar with only rows as one card", () => {
     render(
       <Toolbar aria-label="Search">

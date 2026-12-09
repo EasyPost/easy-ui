@@ -77,11 +77,13 @@ Groups make the most of this: without them, the whole toolbar is one card, so on
 
 ## Controlling the fold
 
-Three tools override the automatic layout:
+These tools override the automatic layout:
 
 - **`orientation`**, on `Toolbar` or a `Toolbar.Group`, sets whether a card is a row or a stack, per breakpoint. Each value holds until the next breakpoint you name, so `{ xs: "vertical", lg: "horizontal" }` stacks below `lg` and is a row from there up. A plain `"horizontal"` keeps a card a row everywhere, such as a search field with its button.
 - **`Toolbar.Row`** keeps a set of controls on one row inside its card, even when the card stacks—a search field with its button, or a run of icon buttons. It has no card of its own; it takes its corners from its place in the card. Use it in a `Toolbar.Group`, or straight in a toolbar that's one card.
 - **`Toolbar.Slot`** puts any other content—a result count, a status, a link—into the toolbar's layout. Among groups, it's a card-less cell that sits and wraps with them; `align="end"` pushes it to the row's far end. Inside a card, it's a padded cell. It isn't a control, so the arrow keys pass over it.
+- **`width`**, on `Toolbar.Item`, `Toolbar.Group`, `Toolbar.Row`, and `Toolbar.Slot`, takes any CSS length—`200px`, `50%`, `20rem`, `auto`—or one per breakpoint, carried forward like `orientation`. A width can shrink, so two `50%` items fit beside the divider between them, but never below what its content needs. When a card stacks, its items take the full width.
+- **A group of groups** has no card of its own. Its cards and slots stay on one line and wrap onto the next together, such as a set of buttons and the result count beside them.
 
 One card that stacks below `lg`, with rows keeping the search and actions together:
 
@@ -107,9 +109,13 @@ A wide card that stays one row down to `xl`, then folds into three rows rather t
 
 <Canvas of={ToolbarStories.FoldIntoRows} />
 
+Widths per breakpoint—the filters take a full line, split 50/50, until `lg`, where they go back to their natural width:
+
+<Canvas of={ToolbarStories.FoldWithWidths} />
+
 ## Above a data grid
 
-The filters, search, and actions above a data grid collapse into one row, with the result count as a `Toolbar.Slot` at its end.
+The filters, search, and actions above a data grid collapse into one row. The result count is a `Toolbar.Slot` in a group of groups with the actions, so the two wrap together.
 
 <Canvas of={ToolbarStories.OrderFulfillmentPage} />
 

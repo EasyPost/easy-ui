@@ -1,4 +1,5 @@
 import React, {
+  CSSProperties,
   KeyboardEvent,
   ReactNode,
   createContext,
@@ -155,6 +156,12 @@ export type ToolbarGroupProps = {
   isExpanded?: boolean;
 
   /**
+   * The group's width, as any CSS length, at each breakpoint, such as
+   * `{ xs: "100%", lg: "auto" }` to take a line of its own until `lg`.
+   */
+  width?: ToolbarWidth;
+
+  /**
    * Whether the group's card lays its controls out in a row or a stack, at
    * each breakpoint. Without it, the card is a row, and stacks below the `md`
    * breakpoint if it holds a field.
@@ -169,15 +176,21 @@ export type ToolbarGroupProps = {
  * Splits a `<Toolbar />` into separate cards on one row, one per set of
  * related controls—filters, search, actions. Arrow keys still move across
  * every group, since they're all one toolbar.
+ *
+ * A group of groups has no card of its own: its cards, and any slots in it,
+ * sit and wrap together as one unit, such as a set of buttons and the result
+ * count beside them.
  */
 function ToolbarGroup(props: ToolbarGroupProps) {
   const {
     children,
     isExpanded = false,
+    width,
     orientation,
     "aria-label": ariaLabel,
   } = props;
   useToolbarContext();
+  const sizing = getWidth(width);
   return (
     <div
       role="group"
@@ -186,7 +199,9 @@ function ToolbarGroup(props: ToolbarGroupProps) {
         styles.group,
         getOrientationClasses(orientation),
         isExpanded && styles.groupExpanded,
+        sizing.className,
       )}
+      style={sizing.style}
     >
       {children}
     </div>
@@ -202,6 +217,9 @@ export type ToolbarRowProps = {
   /** Whether the row grows to take its card's remaining width. */
   isExpanded?: boolean;
 
+  /** The row's width, as any CSS length, at each breakpoint. */
+  width?: ToolbarWidth;
+
   /** Names the row for assistive technology, such as "Search". */
   "aria-label"?: string;
 };
@@ -213,13 +231,24 @@ export type ToolbarRowProps = {
  * in the card.
  */
 function ToolbarRow(props: ToolbarRowProps) {
-  const { children, isExpanded = false, "aria-label": ariaLabel } = props;
+  const {
+    children,
+    isExpanded = false,
+    width,
+    "aria-label": ariaLabel,
+  } = props;
   useToolbarContext();
+  const sizing = getWidth(width);
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className={classNames(styles.row, isExpanded && styles.rowExpanded)}
+      className={classNames(
+        styles.row,
+        isExpanded && styles.rowExpanded,
+        sizing.className,
+      )}
+      style={sizing.style}
     >
       {children}
     </div>
@@ -238,19 +267,31 @@ export type ToolbarSlotProps = {
    * @default start
    */
   align?: "start" | "end";
+
+  /** The slot's width, as any CSS length, at each breakpoint. */
+  width?: ToolbarWidth;
 };
 
 /**
  * Puts any content into the toolbar's layout, such as "Showing 25 of 210"
  * beside the filters. Among groups, a slot is a card-less cell that sits and
- * wraps with them; inside a card, it's a cell of the card. It isn't a control,
+ * wraps with them; inside a card, it's a cell of the card. To keep it with a
+ * card when they wrap, put both in a group of their own. It isn't a control,
  * so the arrow keys pass over it unless it holds one.
  */
 function ToolbarSlot(props: ToolbarSlotProps) {
-  const { children, align = "start" } = props;
+  const { children, align = "start", width } = props;
   useToolbarContext();
+  const sizing = getWidth(width);
   return (
-    <div className={classNames(styles.slot, align === "end" && styles.slotEnd)}>
+    <div
+      className={classNames(
+        styles.slot,
+        align === "end" && styles.slotEnd,
+        sizing.className,
+      )}
+      style={sizing.style}
+    >
       {children}
     </div>
   );
@@ -288,6 +329,40 @@ function getOrientationClasses(
   );
 }
 
+/**
+ * A width as any CSS length—`240px`, `50%`, `20rem`, `auto`—or one per
+ * breakpoint, such as `{ xs: "100%", md: "50%" }`. Each value holds until
+ * the next breakpoint named.
+ */
+export type ToolbarWidth = ResponsiveProp<string>;
+
+/**
+ * The classes and variables for a `width`: a `width` class, such as
+ * `widthMd`, for each breakpoint from the first one named, with its value in
+ * `--ezui-c-toolbar-width-md`. Carried forward, like `orientation`.
+ */
+function getWidth(width?: ToolbarWidth): {
+  className?: string;
+  style?: CSSProperties;
+} {
+  if (!width) {
+    return {};
+  }
+  const byBreakpoint: Partial<Record<BreakpointsAlias, string>> =
+    typeof width === "string" ? { xs: width } : width;
+  const classes: string[] = [];
+  const style: Record<string, string> = {};
+  let current: string | undefined;
+  BREAKPOINTS.forEach((bp) => {
+    current = byBreakpoint[bp] ?? current;
+    if (current) {
+      classes.push(styles[`width${bp[0].toUpperCase()}${bp.slice(1)}`]);
+      style[`--ezui-c-toolbar-width-${bp}`] = current;
+    }
+  });
+  return { className: classNames(...classes), style: style as CSSProperties };
+}
+
 export type ToolbarItemProps = {
   /** The control to size. */
   children: ReactNode;
@@ -296,10 +371,11 @@ export type ToolbarItemProps = {
   isExpanded?: boolean;
 
   /**
-   * A fixed width for the item, as any CSS length. On small screens, where
-   * a card's fields stack, the item takes the full width instead.
+   * The item's width, as any CSS length, at each breakpoint, such as
+   * `"200px"` or `{ xs: "50%", lg: "200px" }`. When a card stacks, its items
+   * take the full width instead.
    */
-  width?: string;
+  width?: ToolbarWidth;
 };
 
 /**
@@ -309,10 +385,15 @@ export type ToolbarItemProps = {
 function ToolbarItem(props: ToolbarItemProps) {
   const { children, isExpanded = false, width } = props;
   useToolbarContext();
+  const sizing = getWidth(width);
   return (
     <div
-      className={classNames(styles.item, isExpanded && styles.itemExpanded)}
-      style={width ? { flexBasis: width, width } : undefined}
+      className={classNames(
+        styles.item,
+        isExpanded && styles.itemExpanded,
+        sizing.className,
+      )}
+      style={sizing.style}
     >
       {children}
     </div>
@@ -493,15 +574,22 @@ function useScrollEdges(ref: RefObject<HTMLDivElement | null>) {
       mutationObserver.disconnect();
       mutationObserver.observe(toolbar, { childList: true });
       const groups = Array.from(
-        toolbar.querySelectorAll<HTMLElement>(`:scope > .${styles.group}`),
+        toolbar.querySelectorAll<HTMLElement>(`.${styles.group}`),
       );
-      cards = groups.length > 0 ? groups : [toolbar];
+      // A group of groups isn't a card; the groups in it are.
+      groups.forEach((group) =>
+        mutationObserver.observe(group, { childList: true }),
+      );
+      const cardGroups = groups.filter(
+        (group) =>
+          !Array.from(group.children).some((child) =>
+            child.classList.contains(styles.group),
+          ),
+      );
+      cards = cardGroups.length > 0 ? cardGroups : [toolbar];
       cards.forEach((card) => {
         card.addEventListener("scroll", onScroll, { passive: true });
         resizeObserver.observe(card);
-        if (card !== toolbar) {
-          mutationObserver.observe(card, { childList: true });
-        }
         Array.from(card.children).forEach((child) =>
           resizeObserver.observe(child),
         );
@@ -557,9 +645,7 @@ function getTabbables(toolbar: HTMLElement) {
 /** The control `el` is part of: the child of the toolbar, or of a group in it. */
 function getItem(toolbar: HTMLElement, el: Element) {
   const isContainer = (parent: Element | null) =>
-    parent === toolbar ||
-    (parent?.parentElement === toolbar &&
-      parent.classList.contains(styles.group));
+    parent === toolbar || !!parent?.classList.contains(styles.group);
   let node: Element | null = el;
   while (node && !isContainer(node.parentElement)) {
     node = node.parentElement;
