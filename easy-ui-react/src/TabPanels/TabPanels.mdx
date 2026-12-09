@@ -74,9 +74,35 @@ This is a good idea to enable if the tab requires an asynchronous process on loa
 
 ## Responsive
 
-`TabPanels` scrolls horizontally when it's wider than the width of its container.
+`TabPanels` scrolls horizontally when it's wider than the width of its container. Buttons at the faded edges scroll it for mouse users, and the selected tab scrolls itself into view.
 
 <Canvas of={TabPanelsStories.Responsive} />
+
+## With Icons
+
+Pass an `icon` to a `TabPanels.Item` within `TabPanels.Tabs` to display it before the tab's label.
+
+```tsx
+<TabPanels.Tabs>
+  <TabPanels.Item key="shipments" icon={LocalShippingIcon}>
+    Shipments
+  </TabPanels.Item>
+</TabPanels.Tabs>
+```
+
+<Canvas of={TabPanelsStories.WithIcons} />
+
+## Padding
+
+By default the tab labels line up with 16px of surrounding padding, such as a `Card`. Use `padding`, `paddingX`, or `paddingY` to match a container with different padding. The horizontal padding is measured to the first and last tabs' hover and selected fills, which extend 4px past their labels. So `paddingX="1"` puts the labels 12px from the edge, and `paddingX="0"` makes the fills and underlines flush with it. The bottom border spans the padding.
+
+Unlike `Card`, where `padding` wins, `paddingX` and `paddingY` take precedence over `padding`, so `padding="2" paddingX="1"` gives 8px of horizontal and 16px of vertical padding.
+
+```tsx
+<TabPanels.Tabs paddingX="1.5">...</TabPanels.Tabs>
+```
+
+<Canvas of={TabPanelsStories.Padding} />
 
 ## Custom Layout
 
