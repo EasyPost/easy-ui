@@ -55,12 +55,25 @@
     )
   );
   @include component-token("data-grid", "sticky-shadow-size", 8px);
-  // The header and frozen columns can't carry the `shadow.stuck-from-*` tokens:
-  // they're cast by table cells, and box shadows don't paint on those once the
-  // table's borders are collapsed. Their gradient band mimics the token instead,
-  // which is `color.neutral.300` at a quarter, so every sticky edge of the grid
-  // reads at the weight the footer's real shadow does.
-  @include component-token("data-grid", "sticky-shadow-opacity", 0.25);
+  // The header and frozen columns can't carry box shadows: they're cast by
+  // table cells, and box shadows don't paint on those once the table's borders
+  // are collapsed. Their gradient band stands in, `color.neutral.300` at 15%,
+  // so every sticky edge of the grid reads at the weight of the footer's
+  // shadow. Both sit a little under the `shadow.stuck-from-*` tokens, so the
+  // grid's edges stay quiet next to the data.
+  @include component-token("data-grid", "sticky-shadow-opacity", 0.15);
+  // `shadow.stuck-from-bottom`'s two layers at about 60% of their alpha, in
+  // the same navy the token is built from
+  @include component-token(
+    "data-grid",
+    "footer-shadow",
+    (
+      0 -1px 2px 0
+        color-mix(in srgb, design-token("color.primary.900") 2.5%, transparent),
+      0 -4px 8px -2px
+        color-mix(in srgb, design-token("color.primary.900") 5%, transparent)
+    )
+  );
   // The header's shadow matches the other sticky edges. `.headerEmphasized`
   // is a hard dark edge against the rows, which swamps a shadow this light, so
   // it carries its own weight.
@@ -343,7 +356,7 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
 }
 
 .scrollModePage[data-ezui-data-grid-footer-stuck] [data-ezui-data-grid-footer] {
-  box-shadow: design-token("shadow.stuck-from-bottom");
+  box-shadow: component-token("data-grid", "footer-shadow");
 }
 
 // Draws the frame's border as real borders that are never clipped, so their
@@ -515,7 +528,7 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
     design-token("color.neutral.000")
   );
   @include component-token("data-grid", "header-border-color", transparent);
-  @include component-token("data-grid", "header-shadow-opacity", 0.65);
+  @include component-token("data-grid", "header-shadow-opacity", 0.4);
 }
 
 // Table layout renders extra height on visuallyHidden text elements
