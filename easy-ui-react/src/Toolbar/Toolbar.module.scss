@@ -7,6 +7,11 @@
     "divider.color",
     design-token("color.neutral.200")
   );
+  // The card's corner radius, less its border, for the controls at its ends.
+  $radius: design-token("shape.border_radius.lg");
+  $border: design-token("shape.border_width.1");
+  @include component-token("toolbar", "inner_radius", calc($radius - $border));
+  @include component-token("toolbar", "item.border_radius", 0);
 
   // Read by the shared field tokens in `InputField/_mixins.scss`, so every
   // Easy UI field in the toolbar drops its own border, corners, and focus halo
@@ -37,6 +42,63 @@
   > * + * {
     border-inline-start: design-token("shape.border_width.1") solid
       component-token("toolbar", "divider.color");
+  }
+
+  // The first and last controls round their outer corners to sit just inside
+  // the card's, so their hover and focus borders follow the curve rather than
+  // being clipped by it. Fields read it through the token above; buttons
+  // through `item.border_radius`.
+  > :first-child {
+    @include component-token(
+      "toolbar",
+      "item.border_radius",
+      component-token("toolbar", "inner_radius") 0 0
+        component-token("toolbar", "inner_radius")
+    );
+  }
+
+  > :last-child {
+    @include component-token(
+      "toolbar",
+      "item.border_radius",
+      0 component-token("toolbar", "inner_radius")
+        component-token("toolbar", "inner_radius") 0
+    );
+  }
+
+  > :only-child {
+    @include component-token(
+      "toolbar",
+      "item.border_radius",
+      component-token("toolbar", "inner_radius")
+    );
+  }
+
+  // `border-radius` corners are physical, so swap the ends for right-to-left.
+  &:dir(rtl) > :first-child:not(:only-child) {
+    @include component-token(
+      "toolbar",
+      "item.border_radius",
+      0 component-token("toolbar", "inner_radius")
+        component-token("toolbar", "inner_radius") 0
+    );
+  }
+
+  &:dir(rtl) > :last-child:not(:only-child) {
+    @include component-token(
+      "toolbar",
+      "item.border_radius",
+      component-token("toolbar", "inner_radius") 0 0
+        component-token("toolbar", "inner_radius")
+    );
+  }
+
+  > :first-child,
+  > :last-child {
+    --ezui-c-toolbar-field-border-radius: #{component-token(
+        "toolbar",
+        "item.border_radius"
+      )};
   }
 }
 
@@ -71,6 +133,7 @@
   gap: design-token("space.1");
   min-height: component-token("toolbar", "height");
   padding: 0 design-token("space.2");
+  border-radius: component-token("toolbar", "item.border_radius");
   white-space: nowrap;
   background-color: transparent;
   cursor: pointer;
