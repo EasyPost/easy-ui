@@ -16,7 +16,12 @@ import { MenuOverlayProps } from "../Menu/MenuOverlay";
 import { IconSymbol } from "../types";
 import { UnstyledButton } from "../UnstyledButton";
 import { RouterLinkProps } from "../utilities/router";
-import { classNames, variationName } from "../utilities/css";
+import {
+  BreakpointsAlias,
+  ResponsiveProp,
+  classNames,
+  variationName,
+} from "../utilities/css";
 
 import styles from "./Toolbar.module.scss";
 
@@ -47,6 +52,15 @@ export type ToolbarProps = {
 
   /** Whether the toolbar fills the width of its container. */
   isBlock?: boolean;
+
+  /**
+   * Whether the toolbar lays its controls out in a row or a stack, at each
+   * breakpoint, such as `{ xs: "vertical", md: "horizontal" }`. Without it,
+   * the toolbar is a row, and stacks below the `md` breakpoint if it holds a
+   * field. Applies when the toolbar is one card; with groups, set it on each
+   * `Toolbar.Group`.
+   */
+  orientation?: ResponsiveProp<ToolbarOrientation>;
 
   /** Names the toolbar for assistive technology. */
   "aria-label"?: string;
@@ -98,6 +112,7 @@ export function Toolbar(props: ToolbarProps) {
     children,
     size = "md",
     isBlock = false,
+    orientation,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
   } = props;
@@ -117,6 +132,7 @@ export function Toolbar(props: ToolbarProps) {
           styles.Toolbar,
           styles[variationName("size", size)],
           isBlock && styles.block,
+          getOrientationClasses(orientation),
         )}
         // Capture phase, so the toolbar moves focus before a control's own
         // arrow handling runs—a closed `Select` would otherwise change its
@@ -133,29 +149,86 @@ export type ToolbarGroupProps = {
   /** The controls in the group. */
   children: ReactNode;
 
-  /** Whether the group grows to take the toolbar's remaining width. */
+  /** Whether the group grows to take the remaining width. */
   isExpanded?: boolean;
+
+  /**
+   * Whether the group's card lays its controls out in a row or a stack, at
+   * each breakpoint. Without it, the card is a row, and stacks below the `md`
+   * breakpoint if it holds a field. Has no effect on a nested group, which is
+   * always a row.
+   */
+  orientation?: ResponsiveProp<ToolbarOrientation>;
 
   /** Names the group for assistive technology, such as "Filters". */
   "aria-label"?: string;
 };
 
+/** Whether a group is nested inside another, so renders as a row in it. */
+const GroupContext = createContext(false);
+
 /**
  * Splits a `<Toolbar />` into separate cards on one row, one per set of
  * related controls—filters, search, actions. Arrow keys still move across
  * every group, since they're all one toolbar.
+ *
+ * Nested inside another group, a group keeps its controls together on one
+ * row of that card, even when the card stacks—such as a search field and its
+ * button, or a set of icon buttons.
  */
 function ToolbarGroup(props: ToolbarGroupProps) {
-  const { children, isExpanded = false, "aria-label": ariaLabel } = props;
+  const {
+    children,
+    isExpanded = false,
+    orientation,
+    "aria-label": ariaLabel,
+  } = props;
   useToolbarContext();
+  const isNested = useContext(GroupContext);
   return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={classNames(styles.group, isExpanded && styles.groupExpanded)}
-    >
-      {children}
-    </div>
+    <GroupContext.Provider value={true}>
+      <div
+        role="group"
+        aria-label={ariaLabel}
+        className={classNames(
+          isNested ? styles.row : styles.group,
+          !isNested && getOrientationClasses(orientation),
+          isExpanded && styles.groupExpanded,
+        )}
+      >
+        {children}
+      </div>
+    </GroupContext.Provider>
+  );
+}
+
+export type ToolbarOrientation = "horizontal" | "vertical";
+
+const BREAKPOINTS: BreakpointsAlias[] = ["xs", "sm", "md", "lg", "xl", "xxl"];
+
+/**
+ * The classes for a card's `orientation`: a `vertical` class, such as
+ * `verticalMd`, for each breakpoint where it stacks, carrying each value
+ * forward until the next breakpoint names one; or the automatic layout when
+ * there's no `orientation`. A row needs no class—it's the card's base.
+ */
+function getOrientationClasses(
+  orientation?: ResponsiveProp<ToolbarOrientation>,
+) {
+  if (!orientation) {
+    return styles.orientationAuto;
+  }
+  const byBreakpoint: Partial<Record<BreakpointsAlias, ToolbarOrientation>> =
+    typeof orientation === "string" ? { xs: orientation } : orientation;
+  let current: ToolbarOrientation = "horizontal";
+  return classNames(
+    ...BREAKPOINTS.map((bp) => {
+      current = byBreakpoint[bp] ?? current;
+      return (
+        current === "vertical" &&
+        styles[`vertical${bp[0].toUpperCase()}${bp.slice(1)}`]
+      );
+    }),
   );
 }
 

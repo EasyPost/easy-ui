@@ -222,7 +222,9 @@ export const WithError: Story = {
 /**
  * Shipments page. The filters, search, and CSV export that sat in two rows
  * above the data grid share one row, split by `Toolbar.Group` into scope
- * filters, search, and actions. The search group takes the remaining width.
+ * filters, search, and actions. The search group takes the remaining width,
+ * and its `orientation` keeps the field and its button side by side on a
+ * phone, where the filters stack.
  */
 export const ShipmentsPage: Story = {
   render: () => (
@@ -232,7 +234,11 @@ export const ShipmentsPage: Story = {
           <Toolbar.Group aria-label="Filters">
             <ShipmentFilters />
           </Toolbar.Group>
-          <Toolbar.Group aria-label="Search" isExpanded>
+          <Toolbar.Group
+            aria-label="Search"
+            isExpanded
+            orientation="horizontal"
+          >
             <ShipmentSearch />
           </Toolbar.Group>
           <Toolbar.Group aria-label="Actions">
@@ -257,6 +263,38 @@ export const ShipmentsPageOneCard: Story = {
           <ShipmentFilters />
           <ShipmentSearch />
           <ShipmentActions />
+        </Toolbar>
+        <ShipmentsGrid />
+      </VerticalStack>
+    </Card>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * Controlling the fold. One card, whose `orientation` stacks it below the
+ * `lg` breakpoint and lays it out as a row from there up. Nested groups keep
+ * the search field with its button, and the icon buttons together, as rows
+ * of their own when the card stacks. Resize the canvas to see it fold.
+ */
+export const ControllingTheFold: Story = {
+  render: () => (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <Toolbar isBlock aria-label="Shipments">
+          <Toolbar.Group
+            aria-label="Shipments"
+            isExpanded
+            orientation={{ xs: "vertical", lg: "horizontal" }}
+          >
+            <ShipmentFilters />
+            <Toolbar.Group aria-label="Search" isExpanded>
+              <ShipmentSearch />
+            </Toolbar.Group>
+            <Toolbar.Group aria-label="Actions">
+              <ShipmentActions />
+            </Toolbar.Group>
+          </Toolbar.Group>
         </Toolbar>
         <ShipmentsGrid />
       </VerticalStack>

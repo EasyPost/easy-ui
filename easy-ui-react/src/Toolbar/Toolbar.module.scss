@@ -1,5 +1,7 @@
 @use "../styles/common" as *;
 @use "sass:list";
+@use "sass:map";
+@use "sass:string";
 @use "@easypost/easy-ui-tokens/scss/variables" as *;
 
 // A card's scroll cue toward `$direction`: a soft shadow tight against the
@@ -41,8 +43,105 @@
     );
 }
 
-// A card of flush controls with dividers between them. The whole toolbar is
-// one card, unless it holds `Toolbar.Group`s; then each group is.
+// The four corner radii of a control in a card, as variables so a nested row
+// can pass its own corners on to the controls inside it.
+@mixin corners($tl, $tr, $br, $bl) {
+  --ezui-c-toolbar-corner-tl: #{$tl};
+  --ezui-c-toolbar-corner-tr: #{$tr};
+  --ezui-c-toolbar-corner-br: #{$br};
+  --ezui-c-toolbar-corner-bl: #{$bl};
+}
+
+$ezui-toolbar-r: component-token("toolbar", "inner_radius");
+
+// Controls side by side, divided by vertical lines. The first and last round
+// their outer corners to sit just inside the card's, so their hover and focus
+// borders follow the curve rather than being clipped by it.
+@mixin horizontal {
+  flex-direction: row;
+
+  > * + * {
+    border-block-start: 0;
+    border-inline-start: design-token("shape.border_width.1") solid
+      component-token("toolbar", "divider.color");
+  }
+
+  > :first-child {
+    @include corners($ezui-toolbar-r, 0, 0, $ezui-toolbar-r);
+  }
+
+  > :last-child {
+    @include corners(0, $ezui-toolbar-r, $ezui-toolbar-r, 0);
+  }
+
+  // `border-radius` corners are physical, so swap the ends for right-to-left.
+  &:dir(rtl) > :first-child {
+    @include corners(0, $ezui-toolbar-r, $ezui-toolbar-r, 0);
+  }
+
+  &:dir(rtl) > :last-child {
+    @include corners($ezui-toolbar-r, 0, 0, $ezui-toolbar-r);
+  }
+
+  > :only-child {
+    @include corners(
+      $ezui-toolbar-r,
+      $ezui-toolbar-r,
+      $ezui-toolbar-r,
+      $ezui-toolbar-r
+    );
+  }
+}
+
+// Controls stacked, each the full width, divided by horizontal lines. The
+// first rounds its top corners and the last its bottom ones.
+@mixin vertical {
+  flex: 1 1 100%;
+  flex-direction: column;
+  width: 100%;
+
+  // A column never scrolls sideways, and the fades would take up height.
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  > * + * {
+    border-inline-start: 0;
+    border-block-start: design-token("shape.border_width.1") solid
+      component-token("toolbar", "divider.color");
+  }
+
+  > :first-child,
+  &:dir(rtl) > :first-child {
+    @include corners($ezui-toolbar-r, $ezui-toolbar-r, 0, 0);
+  }
+
+  > :last-child,
+  &:dir(rtl) > :last-child {
+    @include corners(0, 0, $ezui-toolbar-r, $ezui-toolbar-r);
+  }
+
+  > :only-child {
+    @include corners(
+      $ezui-toolbar-r,
+      $ezui-toolbar-r,
+      $ezui-toolbar-r,
+      $ezui-toolbar-r
+    );
+  }
+
+  // In a column, `flex-basis` is a height, so drop an item's width and flex
+  // settings; every item takes its natural height and the full width.
+  > * {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0;
+  }
+}
+
+// A card of flush controls with dividers between them: the whole toolbar, or
+// each `Toolbar.Group` in it.
 @mixin card {
   display: inline-flex;
   align-items: stretch;
@@ -106,128 +205,6 @@
   &[data-scroll-end]::after {
     opacity: 1;
   }
-
-  > * + * {
-    border-inline-start: design-token("shape.border_width.1") solid
-      component-token("toolbar", "divider.color");
-  }
-
-  // The first and last controls round their outer corners to sit just inside
-  // the card's, so their hover and focus borders follow the curve rather than
-  // being clipped by it. Buttons read `item.border_radius`; fields read it
-  // through `--ezui-c-toolbar-field-border-radius`, set below.
-  > :first-child {
-    @include component-token(
-      "toolbar",
-      "item.border_radius",
-      component-token("toolbar", "inner_radius") 0 0
-        component-token("toolbar", "inner_radius")
-    );
-  }
-
-  > :last-child {
-    @include component-token(
-      "toolbar",
-      "item.border_radius",
-      0 component-token("toolbar", "inner_radius")
-        component-token("toolbar", "inner_radius") 0
-    );
-  }
-
-  > :only-child {
-    @include component-token(
-      "toolbar",
-      "item.border_radius",
-      component-token("toolbar", "inner_radius")
-    );
-  }
-
-  // `border-radius` corners are physical, so swap the ends for right-to-left.
-  &:dir(rtl) > :first-child:not(:only-child) {
-    @include component-token(
-      "toolbar",
-      "item.border_radius",
-      0 component-token("toolbar", "inner_radius")
-        component-token("toolbar", "inner_radius") 0
-    );
-  }
-
-  &:dir(rtl) > :last-child:not(:only-child) {
-    @include component-token(
-      "toolbar",
-      "item.border_radius",
-      component-token("toolbar", "inner_radius") 0 0
-        component-token("toolbar", "inner_radius")
-    );
-  }
-
-  > :first-child,
-  > :last-child {
-    --ezui-c-toolbar-field-border-radius: #{component-token(
-        "toolbar",
-        "item.border_radius"
-      )};
-  }
-
-  // On small screens, a card with fields in it stacks them, each the full
-  // width, since a row of fields wider than a phone can only scroll out of
-  // sight. Cards of buttons alone stay a row. Dividers and the rounded ends
-  // move from the sides to the top and bottom.
-  @media (width < $ezui-breakpoint-md) {
-    &:has(input, select, [role="spinbutton"]) {
-      flex: 1 1 100%;
-      flex-direction: column;
-      width: 100%;
-
-      // A column never scrolls sideways, and the fades would take up height.
-      &::before,
-      &::after {
-        display: none;
-      }
-
-      > * + * {
-        border-inline-start: 0;
-        border-block-start: design-token("shape.border_width.1") solid
-          component-token("toolbar", "divider.color");
-      }
-
-      > :first-child,
-      &:dir(rtl) > :first-child:not(:only-child) {
-        @include component-token(
-          "toolbar",
-          "item.border_radius",
-          component-token("toolbar", "inner_radius")
-            component-token("toolbar", "inner_radius") 0 0
-        );
-      }
-
-      > :last-child,
-      &:dir(rtl) > :last-child:not(:only-child) {
-        @include component-token(
-          "toolbar",
-          "item.border_radius",
-          0 0 component-token("toolbar", "inner_radius")
-            component-token("toolbar", "inner_radius")
-        );
-      }
-
-      > :only-child {
-        @include component-token(
-          "toolbar",
-          "item.border_radius",
-          component-token("toolbar", "inner_radius")
-        );
-      }
-
-      // In a column, `flex-basis` is a height, so drop an item's width and
-      // flex settings; every item takes its natural height and the full width.
-      > * {
-        flex: 0 0 auto !important;
-        width: 100% !important;
-        min-width: 0;
-      }
-    }
-  }
 }
 
 .Toolbar {
@@ -241,7 +218,6 @@
   $radius: design-token("shape.border_radius.lg");
   $border: design-token("shape.border_width.1");
   @include component-token("toolbar", "inner_radius", calc($radius - $border));
-  @include component-token("toolbar", "item.border_radius", 0);
   // The narrowest an `isExpanded` item gets, such as a search field.
   @include component-token("toolbar", "item.min_width", 12rem);
   // The fade at a card's edge when it scrolls, matching its background.
@@ -272,15 +248,141 @@
   max-width: 100%;
 }
 
-// Controls keep their natural width; squeezed, a date range truncates and a
-// multi-select stacks its icon above its text. Only `isExpanded` items and
-// groups flex. Zero specificity, so those always win.
-:where(.Toolbar, .group) > * {
+// Every control in a card or nested row. Zero specificity, so the position
+// and orientation rules below, and `isExpanded`, always win.
+:where(.Toolbar, .group, .row) > * {
+  // Controls keep their natural width; squeezed, a date range truncates and
+  // a multi-select stacks its icon above its text.
   flex: 0 0 auto;
+  @include corners(0, 0, 0, 0);
+
+  // Buttons read `item.border_radius`; fields read it through
+  // `--ezui-c-toolbar-field-border-radius`.
+  $corners: var(--ezui-c-toolbar-corner-tl) var(--ezui-c-toolbar-corner-tr)
+    var(--ezui-c-toolbar-corner-br) var(--ezui-c-toolbar-corner-bl);
+  @include component-token("toolbar", "item.border_radius", $corners);
+  --ezui-c-toolbar-field-border-radius: #{$corners};
 }
 
-.Toolbar:not(:has(> .group)) {
+// The toolbar is the card when it has no groups; with groups, each is.
+.Toolbar:not(:has(> .group)),
+.group {
   @include card;
+}
+
+// Without `orientation`, a card is a row, except below the `md` breakpoint,
+// where a card with a field stacks: a row of fields wider than a phone can
+// only scroll out of sight. Cards of buttons alone stay a row.
+.Toolbar:not(:has(> .group)),
+.group {
+  @include horizontal;
+}
+
+@media (width < $ezui-breakpoint-md) {
+  .orientationAuto:not(:has(> .group)):has(input, select, [role="spinbutton"]) {
+    @include vertical;
+  }
+}
+
+// An explicit `orientation`. `Toolbar` carries each value forward to every
+// breakpoint up to the next one named, and adds a `vertical` class for each
+// breakpoint that stacks. Each class holds only from its breakpoint to the
+// next, so no two layouts ever apply at once; a row is the card's base.
+$ezui-toolbar-breakpoints: (
+  xs: $ezui-breakpoint-xs,
+  sm: $ezui-breakpoint-sm,
+  md: $ezui-breakpoint-md,
+  lg: $ezui-breakpoint-lg,
+  xl: $ezui-breakpoint-xl,
+  xxl: $ezui-breakpoint-xxl,
+);
+$ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
+
+@each $bp, $width in $ezui-toolbar-breakpoints {
+  $suffix: string.to-upper-case(string.slice($bp, 1, 1)) + string.slice($bp, 2);
+  $index: list.index($ezui-toolbar-breakpoint-keys, $bp);
+  $is-last: $index == list.length($ezui-toolbar-breakpoint-keys);
+  $next: if(
+    $is-last,
+    null,
+    map.get(
+      $ezui-toolbar-breakpoints,
+      list.nth($ezui-toolbar-breakpoint-keys, $index + 1)
+    )
+  );
+  $query: if(
+    $is-last,
+    "(min-width: #{$width})",
+    "(min-width: #{$width}) and (width < #{$next})"
+  );
+  @media #{$query} {
+    .vertical#{$suffix}:not(:has(> .group)) {
+      @include vertical;
+    }
+  }
+}
+
+// A group nested in a card: no card of its own, just its controls kept on one
+// row, even when the card around it stacks. It takes its corners from its
+// place in the card and hands them to its own first and last controls.
+.row {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  --ezui-c-toolbar-row-tl: var(--ezui-c-toolbar-corner-tl);
+  --ezui-c-toolbar-row-tr: var(--ezui-c-toolbar-corner-tr);
+  --ezui-c-toolbar-row-br: var(--ezui-c-toolbar-corner-br);
+  --ezui-c-toolbar-row-bl: var(--ezui-c-toolbar-corner-bl);
+
+  > * + * {
+    border-inline-start: design-token("shape.border_width.1") solid
+      component-token("toolbar", "divider.color");
+  }
+
+  > :first-child {
+    @include corners(
+      var(--ezui-c-toolbar-row-tl),
+      0,
+      0,
+      var(--ezui-c-toolbar-row-bl)
+    );
+  }
+
+  > :last-child {
+    @include corners(
+      0,
+      var(--ezui-c-toolbar-row-tr),
+      var(--ezui-c-toolbar-row-br),
+      0
+    );
+  }
+
+  &:dir(rtl) > :first-child {
+    @include corners(
+      0,
+      var(--ezui-c-toolbar-row-tr),
+      var(--ezui-c-toolbar-row-br),
+      0
+    );
+  }
+
+  &:dir(rtl) > :last-child {
+    @include corners(
+      var(--ezui-c-toolbar-row-tl),
+      0,
+      0,
+      var(--ezui-c-toolbar-row-bl)
+    );
+  }
+
+  > :only-child {
+    @include corners(
+      var(--ezui-c-toolbar-row-tl),
+      var(--ezui-c-toolbar-row-tr),
+      var(--ezui-c-toolbar-row-br),
+      var(--ezui-c-toolbar-row-bl)
+    );
+  }
 }
 
 // Groups sit apart on one row, and wrap whole onto the next when the row runs
@@ -291,12 +393,8 @@
   gap: design-token("space.1.5");
 }
 
-.group {
-  @include card;
-}
-
-// Grows into the row's spare room, but wraps to a row of its own before
-// shrinking past what its controls need.
+// Grows into the spare room, but wraps to a row of its own before shrinking
+// past what its controls need.
 .groupExpanded {
   flex: 1 1 0;
   min-width: min-content;

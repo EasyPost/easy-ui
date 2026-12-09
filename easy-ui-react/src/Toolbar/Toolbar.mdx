@@ -75,6 +75,15 @@ A toolbar never squeezes its controls; a crushed date range truncates and a crus
 
 Groups make the most of this: without them, the whole toolbar is one card, so on a phone every control—icon buttons too—takes a full row.
 
+## Controlling the fold
+
+Two tools override the automatic layout:
+
+- **`orientation`**, on `Toolbar` or a `Toolbar.Group`, sets whether a card is a row or a stack, per breakpoint. Each value holds until the next breakpoint you name, so `{ xs: "vertical", lg: "horizontal" }` stacks below `lg` and is a row from there up. A plain `"horizontal"` keeps a card a row everywhere, such as a search field with its button.
+- **A nested `Toolbar.Group`** keeps a set of controls on one row inside its card, even when the card stacks—a search field with its button, or a run of icon buttons. It has no card of its own; it takes its corners from its place in the card.
+
+<Canvas of={ToolbarStories.ControllingTheFold} />
+
 ## Above a data grid
 
 The filters, search, and actions above a data grid collapse into one row.
