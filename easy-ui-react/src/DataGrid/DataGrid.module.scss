@@ -2,19 +2,23 @@
 @use "mixins" as DataGrid;
 
 .DataGrid {
+  // A light tint of primary, set apart from the rows by a line rather than a
+  // dark fill, so the header doesn't outweigh the data under it
   @include component-token(
     "data-grid",
     "header-bg",
-    design-token("color.primary.700")
+    design-token("color.primary.050")
   );
   @include component-token(
     "data-grid",
     "header-text",
-    design-token("color.neutral.000")
+    design-token("color.primary.800")
   );
-  // A line under the header, for header colors too light to stand apart from
-  // the rows on their own
-  @include component-token("data-grid", "header-border-color", transparent);
+  @include component-token(
+    "data-grid",
+    "header-border-color",
+    design-token("color.neutral.200")
+  );
   @include component-token("data-grid", "header-row-height", 48px);
   @include component-token("data-grid", "body-row-height", 48px);
   @include component-token(
@@ -26,7 +30,7 @@
   @include component-token(
     "data-grid",
     "sort-icon-color",
-    design-token("color.neutral.500")
+    design-token("color.neutral.400")
   );
   @include component-token(
     "data-grid",
@@ -50,10 +54,14 @@
   // which is `color.neutral.300` at a quarter, so every sticky edge of the grid
   // reads at the weight the footer's real shadow does.
   @include component-token("data-grid", "sticky-shadow-opacity", 0.25);
-  // A dark header is a hard edge against the rows, which swamps a shadow this
-  // light, so the header carries its own weight. `.headerSecondary` is light
-  // enough not to need it and drops back to the weight of the other edges.
-  @include component-token("data-grid", "header-shadow-opacity", 0.65);
+  // The header's shadow matches the other sticky edges. `.headerEmphasized`
+  // is a hard dark edge against the rows, which swamps a shadow this light, so
+  // it carries its own weight.
+  @include component-token(
+    "data-grid",
+    "header-shadow-opacity",
+    component-token("data-grid", "sticky-shadow-opacity")
+  );
   @include component-token(
     "data-grid",
     "sticky-shadow-color",
@@ -467,11 +475,6 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
 .headerSecondary {
   @include component-token(
     "data-grid",
-    "header-shadow-opacity",
-    component-token("data-grid", "sticky-shadow-opacity")
-  );
-  @include component-token(
-    "data-grid",
     "header-bg",
     design-token("color.neutral.050")
   );
@@ -488,6 +491,13 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
     "header-bg",
     design-token("color.primary.900")
   );
+  @include component-token(
+    "data-grid",
+    "header-text",
+    design-token("color.neutral.000")
+  );
+  @include component-token("data-grid", "header-border-color", transparent);
+  @include component-token("data-grid", "header-shadow-opacity", 0.65);
 }
 
 // Table layout renders extra height on visuallyHidden text elements
