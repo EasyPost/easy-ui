@@ -83,7 +83,9 @@ export type ToolbarProps = {
  * Wrap a control in `Toolbar.Item` to size it, such as `isExpanded` for a
  * search field that takes the remaining width. To split a busy toolbar into
  * separate cards on one row—filters, search, actions—wrap each set of
- * controls in `Toolbar.Group`.
+ * controls in `Toolbar.Group`. `Toolbar.Row` keeps controls together on one
+ * row of a card when it stacks, and `Toolbar.Slot` puts any other content,
+ * such as a result count, into the toolbar's layout.
  *
  * Fields in a toolbar have no visible label, so give each one an
  * `aria-label`. Validation messages don't fit in a toolbar; use `validationState`
@@ -155,8 +157,7 @@ export type ToolbarGroupProps = {
   /**
    * Whether the group's card lays its controls out in a row or a stack, at
    * each breakpoint. Without it, the card is a row, and stacks below the `md`
-   * breakpoint if it holds a field. Has no effect on a nested group, which is
-   * always a row.
+   * breakpoint if it holds a field.
    */
   orientation?: ResponsiveProp<ToolbarOrientation>;
 
@@ -164,17 +165,10 @@ export type ToolbarGroupProps = {
   "aria-label"?: string;
 };
 
-/** Whether a group is nested inside another, so renders as a row in it. */
-const GroupContext = createContext(false);
-
 /**
  * Splits a `<Toolbar />` into separate cards on one row, one per set of
  * related controls—filters, search, actions. Arrow keys still move across
  * every group, since they're all one toolbar.
- *
- * Nested inside another group, a group keeps its controls together on one
- * row of that card, even when the card stacks—such as a search field and its
- * button, or a set of icon buttons.
  */
 function ToolbarGroup(props: ToolbarGroupProps) {
   const {
@@ -184,23 +178,85 @@ function ToolbarGroup(props: ToolbarGroupProps) {
     "aria-label": ariaLabel,
   } = props;
   useToolbarContext();
-  const isNested = useContext(GroupContext);
   return (
-    <GroupContext.Provider value={true}>
-      <div
-        role="group"
-        aria-label={ariaLabel}
-        className={classNames(
-          isNested ? styles.row : styles.group,
-          !isNested && getOrientationClasses(orientation),
-          isExpanded && styles.groupExpanded,
-        )}
-      >
-        {children}
-      </div>
-    </GroupContext.Provider>
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={classNames(
+        styles.group,
+        getOrientationClasses(orientation),
+        isExpanded && styles.groupExpanded,
+      )}
+    >
+      {children}
+    </div>
   );
 }
+
+ToolbarGroup.displayName = "Toolbar.Group";
+
+export type ToolbarRowProps = {
+  /** The controls to keep on one row. */
+  children: ReactNode;
+
+  /** Whether the row grows to take its card's remaining width. */
+  isExpanded?: boolean;
+
+  /** Names the row for assistive technology, such as "Search". */
+  "aria-label"?: string;
+};
+
+/**
+ * Keeps a set of controls together on one row of their card, even when the
+ * card stacks—such as a search field and its button, or a run of icon
+ * buttons. A row has no card of its own; it takes its corners from its place
+ * in the card.
+ */
+function ToolbarRow(props: ToolbarRowProps) {
+  const { children, isExpanded = false, "aria-label": ariaLabel } = props;
+  useToolbarContext();
+  return (
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={classNames(styles.row, isExpanded && styles.rowExpanded)}
+    >
+      {children}
+    </div>
+  );
+}
+
+ToolbarRow.displayName = "Toolbar.Row";
+
+export type ToolbarSlotProps = {
+  /** Any content, such as a result count. */
+  children: ReactNode;
+
+  /**
+   * Which end of the row the slot sits at. `end` pushes it, and anything
+   * after it, to the far end, and keeps it there when it wraps.
+   * @default start
+   */
+  align?: "start" | "end";
+};
+
+/**
+ * Puts any content into the toolbar's layout, such as "Showing 25 of 210"
+ * beside the filters. Among groups, a slot is a card-less cell that sits and
+ * wraps with them; inside a card, it's a cell of the card. It isn't a control,
+ * so the arrow keys pass over it unless it holds one.
+ */
+function ToolbarSlot(props: ToolbarSlotProps) {
+  const { children, align = "start" } = props;
+  useToolbarContext();
+  return (
+    <div className={classNames(styles.slot, align === "end" && styles.slotEnd)}>
+      {children}
+    </div>
+  );
+}
+
+ToolbarSlot.displayName = "Toolbar.Slot";
 
 export type ToolbarOrientation = "horizontal" | "vertical";
 
@@ -231,8 +287,6 @@ function getOrientationClasses(
     }),
   );
 }
-
-ToolbarGroup.displayName = "Toolbar.Group";
 
 export type ToolbarItemProps = {
   /** The control to size. */
@@ -398,6 +452,8 @@ function ToolbarMenu<T extends object>(props: ToolbarMenuProps<T>) {
 ToolbarMenu.displayName = "Toolbar.Menu";
 
 Toolbar.Group = ToolbarGroup;
+Toolbar.Row = ToolbarRow;
+Toolbar.Slot = ToolbarSlot;
 Toolbar.Item = ToolbarItem;
 Toolbar.Button = ToolbarButton;
 Toolbar.Menu = ToolbarMenu;
@@ -437,7 +493,7 @@ function useScrollEdges(ref: RefObject<HTMLDivElement | null>) {
       mutationObserver.disconnect();
       mutationObserver.observe(toolbar, { childList: true });
       const groups = Array.from(
-        toolbar.querySelectorAll<HTMLElement>(":scope > [role='group']"),
+        toolbar.querySelectorAll<HTMLElement>(`:scope > .${styles.group}`),
       );
       cards = groups.length > 0 ? groups : [toolbar];
       cards.forEach((card) => {
@@ -503,7 +559,7 @@ function getItem(toolbar: HTMLElement, el: Element) {
   const isContainer = (parent: Element | null) =>
     parent === toolbar ||
     (parent?.parentElement === toolbar &&
-      parent.getAttribute("role") === "group");
+      parent.classList.contains(styles.group));
   let node: Element | null = el;
   while (node && !isContainer(node.parentElement)) {
     node = node.parentElement;

@@ -273,7 +273,7 @@ export const ShipmentsPageOneCard: Story = {
 
 /**
  * Controlling the fold. One card, whose `orientation` stacks it below the
- * `lg` breakpoint and lays it out as a row from there up. Nested groups keep
+ * `lg` breakpoint and lays it out as a row from there up. `Toolbar.Row`s keep
  * the search field with its button, and the icon buttons together, as rows
  * of their own when the card stacks. Resize the canvas to see it fold.
  */
@@ -288,12 +288,12 @@ export const ControllingTheFold: Story = {
             orientation={{ xs: "vertical", lg: "horizontal" }}
           >
             <ShipmentFilters />
-            <Toolbar.Group aria-label="Search" isExpanded>
+            <Toolbar.Row aria-label="Search" isExpanded>
               <ShipmentSearch />
-            </Toolbar.Group>
-            <Toolbar.Group aria-label="Actions">
+            </Toolbar.Row>
+            <Toolbar.Row aria-label="Actions">
               <ShipmentActions />
-            </Toolbar.Group>
+            </Toolbar.Row>
           </Toolbar.Group>
         </Toolbar>
         <ShipmentsGrid />
@@ -304,56 +304,200 @@ export const ControllingTheFold: Story = {
 };
 
 /**
+ * `orientation` on the toolbar itself, without groups. The one card stacks
+ * on a phone and becomes a row from the `md` breakpoint up, the same as the
+ * automatic layout, but stated outright. A `Toolbar.Row` still keeps the
+ * search field with its button.
+ */
+export const FoldWithoutGroups: Story = {
+  render: () => (
+    <Toolbar
+      isBlock
+      aria-label="Shipments"
+      orientation={{ xs: "vertical", md: "horizontal" }}
+    >
+      <ShipmentFilters />
+      <Toolbar.Row aria-label="Search" isExpanded>
+        <ShipmentSearch />
+      </Toolbar.Row>
+    </Toolbar>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * `orientation="horizontal"` keeps a card a row at every width. Fields that
+ * would stack on a phone stay side by side and the card scrolls sideways
+ * instead, with its edges faded. Suits a card that has to stay short, such
+ * as one pinned in a header.
+ */
+export const FoldNeverStack: Story = {
+  render: () => (
+    <Toolbar aria-label="Filters" orientation="horizontal">
+      <ShipmentFilters />
+      <IconButtonWithTooltip label="Add filter">
+        <Toolbar.Button icon={AddIcon} aria-label="Add filter" />
+      </IconButtonWithTooltip>
+    </Toolbar>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * `orientation="vertical"` stacks a card at every width, such as a filter
+ * panel in a narrow sidebar. A `Toolbar.Row` keeps the multi-selects, and the
+ * icon buttons, together on rows of their own.
+ */
+export const FoldAlwaysStack: Story = {
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <Toolbar
+        isBlock
+        size="sm"
+        aria-label="Order filters"
+        orientation="vertical"
+      >
+        <DateRangePicker
+          aria-label="Date range"
+          defaultValue={lastMonth}
+          size="sm"
+        />
+        <MultiSelectFilter
+          placeholder="Order Status"
+          iconAtStart={SearchIcon}
+          items={orderStatuses}
+        />
+        <Toolbar.Row aria-label="Tags and view">
+          <Toolbar.Item isExpanded>
+            <MultiSelectFilter
+              placeholder="Tags"
+              iconAtStart={FilterAltIcon}
+              items={tags}
+            />
+          </Toolbar.Item>
+          <IconButtonWithTooltip label="Add filter">
+            <Toolbar.Button icon={AddIcon} aria-label="Add filter" />
+          </IconButtonWithTooltip>
+          <IconButtonWithTooltip label="Save view">
+            <Toolbar.Button icon={BookmarkAddIcon} aria-label="Save view" />
+          </IconButtonWithTooltip>
+        </Toolbar.Row>
+      </Toolbar>
+    </div>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * Each group folds on its own schedule. The filters stack only on the
+ * smallest screens, `{ xs: "vertical", sm: "horizontal" }`; the search never
+ * stacks; the actions, buttons alone, are always a row. Resize the canvas to
+ * see the filters fold first.
+ */
+export const FoldPerGroup: Story = {
+  render: () => (
+    <Toolbar isBlock aria-label="Shipments">
+      <Toolbar.Group
+        aria-label="Filters"
+        orientation={{ xs: "vertical", sm: "horizontal" }}
+      >
+        <ShipmentFilters />
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="Search" isExpanded orientation="horizontal">
+        <ShipmentSearch />
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="Actions">
+        <ShipmentActions />
+      </Toolbar.Group>
+    </Toolbar>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * A wide card that holds out longer. The whole Shipments set stays one row
+ * down to the `xl` breakpoint, stacks below it, and `Toolbar.Row`s keep the
+ * filters, the search, and the actions each on one row of the stack, so the
+ * card folds into three rows rather than six.
+ */
+export const FoldIntoRows: Story = {
+  render: () => (
+    <Toolbar isBlock aria-label="Shipments">
+      <Toolbar.Group
+        aria-label="Shipments"
+        isExpanded
+        orientation={{ xs: "vertical", xl: "horizontal" }}
+      >
+        <Toolbar.Row aria-label="Filters">
+          <Toolbar.Item isExpanded>
+            <EnvironmentSelect />
+          </Toolbar.Item>
+          <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
+        </Toolbar.Row>
+        <Toolbar.Row aria-label="Search" isExpanded>
+          <ShipmentSearch />
+        </Toolbar.Row>
+        <Toolbar.Row aria-label="Actions">
+          <ShipmentActions />
+        </Toolbar.Row>
+      </Toolbar.Group>
+    </Toolbar>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
  * Order Fulfillment page. The date range and the status and tag filters form
- * one group, the add-filter and save-view actions another, with the result
- * count beside them.
+ * one group, the add-filter and save-view actions another. The result count
+ * is a `Toolbar.Slot`, so it sits at the row's end and wraps with the groups
+ * rather than dangling on a line of its own.
  */
 export const OrderFulfillmentPage: Story = {
   render: () => (
     <Card padding="3">
       <VerticalStack gap="2">
-        <HorizontalStack align="space-between" blockAlign="center" gap="2">
-          <Toolbar size="sm" aria-label="Orders">
-            <Toolbar.Group aria-label="Filters">
-              <DateRangePicker
-                aria-label="Date range"
-                defaultValue={lastMonth}
-                size="sm"
+        <Toolbar isBlock size="sm" aria-label="Orders">
+          <Toolbar.Group aria-label="Filters">
+            <DateRangePicker
+              aria-label="Date range"
+              defaultValue={lastMonth}
+              size="sm"
+            />
+            <Toolbar.Item width="220px">
+              <MultiSelectFilter
+                placeholder="Order Status"
+                iconAtStart={SearchIcon}
+                items={orderStatuses}
               />
-              <Toolbar.Item width="220px">
-                <MultiSelectFilter
-                  placeholder="Order Status"
-                  iconAtStart={SearchIcon}
-                  items={orderStatuses}
-                />
-              </Toolbar.Item>
-              <Toolbar.Item width="220px">
-                <MultiSelectFilter
-                  placeholder="Tags"
-                  iconAtStart={FilterAltIcon}
-                  items={tags}
-                />
-              </Toolbar.Item>
-            </Toolbar.Group>
-            <Toolbar.Group aria-label="View">
-              <IconButtonWithTooltip label="Add filter">
-                <Toolbar.Button
-                  icon={AddIcon}
-                  aria-label="Add filter"
-                  onPress={action("add filter")}
-                />
-              </IconButtonWithTooltip>
-              <IconButtonWithTooltip label="Save view">
-                <Toolbar.Button
-                  icon={BookmarkAddIcon}
-                  aria-label="Save view"
-                  onPress={action("save view")}
-                />
-              </IconButtonWithTooltip>
-            </Toolbar.Group>
-          </Toolbar>
-          <Text variant="body2">Showing: 25 / 210</Text>
-        </HorizontalStack>
+            </Toolbar.Item>
+            <Toolbar.Item width="220px">
+              <MultiSelectFilter
+                placeholder="Tags"
+                iconAtStart={FilterAltIcon}
+                items={tags}
+              />
+            </Toolbar.Item>
+          </Toolbar.Group>
+          <Toolbar.Group aria-label="View">
+            <IconButtonWithTooltip label="Add filter">
+              <Toolbar.Button
+                icon={AddIcon}
+                aria-label="Add filter"
+                onPress={action("add filter")}
+              />
+            </IconButtonWithTooltip>
+            <IconButtonWithTooltip label="Save view">
+              <Toolbar.Button
+                icon={BookmarkAddIcon}
+                aria-label="Save view"
+                onPress={action("save view")}
+              />
+            </IconButtonWithTooltip>
+          </Toolbar.Group>
+          <Toolbar.Slot align="end">
+            <Text variant="body2">Showing: 25 / 210</Text>
+          </Toolbar.Slot>
+        </Toolbar>
         <OrdersGrid />
       </VerticalStack>
     </Card>

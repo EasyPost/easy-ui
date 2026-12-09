@@ -177,9 +177,9 @@ describe("<Toolbar />", () => {
           orientation={{ xs: "vertical", lg: "horizontal" }}
         >
           <Toolbar.Button>One</Toolbar.Button>
-          <Toolbar.Group aria-label="Row">
+          <Toolbar.Row aria-label="Row">
             <Toolbar.Button>Two</Toolbar.Button>
-          </Toolbar.Group>
+          </Toolbar.Row>
         </Toolbar.Group>
       </Toolbar>,
     );
@@ -188,21 +188,21 @@ describe("<Toolbar />", () => {
     expect(card).toMatch(/verticalSm/);
     expect(card).toMatch(/verticalMd/);
     expect(card).not.toMatch(/verticalLg|verticalXl|verticalXxl/);
-    // A nested group is a row of its card, not a card of its own.
+    // A row is part of its card, not a card of its own.
     const row = screen.getByRole("group", { name: "Row" }).className;
     expect(row).toMatch(/row/);
     expect(row).not.toMatch(/group|vertical/);
   });
 
-  it("moves into and out of a nested group with the arrow keys", async () => {
+  it("moves into and out of a row with the arrow keys", async () => {
     const { user } = render(
       <Toolbar aria-label="Shipments">
         <Toolbar.Group aria-label="Card">
           <Toolbar.Button>One</Toolbar.Button>
-          <Toolbar.Group aria-label="Row">
+          <Toolbar.Row aria-label="Row">
             <Toolbar.Button>Two</Toolbar.Button>
             <Toolbar.Button>Three</Toolbar.Button>
-          </Toolbar.Group>
+          </Toolbar.Row>
         </Toolbar.Group>
       </Toolbar>,
     );
@@ -213,6 +213,37 @@ describe("<Toolbar />", () => {
     expect(screen.getByRole("button", { name: "Three" })).toHaveFocus();
     await userKeyboard(user, "{ArrowLeft}{ArrowLeft}");
     expect(screen.getByRole("button", { name: "One" })).toHaveFocus();
+  });
+
+  it("keeps a toolbar with only rows as one card", () => {
+    render(
+      <Toolbar aria-label="Search">
+        <Toolbar.Row aria-label="Row">
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Row>
+      </Toolbar>,
+    );
+    expect(screen.getByRole("group", { name: "Row" }).className).not.toMatch(
+      /group/,
+    );
+  });
+
+  it("passes over a slot's content with the arrow keys", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Orders">
+        <Toolbar.Group aria-label="Filters">
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Group>
+        <Toolbar.Slot align="end">Showing 25 of 210</Toolbar.Slot>
+        <Toolbar.Group aria-label="View">
+          <Toolbar.Button>Two</Toolbar.Button>
+        </Toolbar.Group>
+      </Toolbar>,
+    );
+    expect(screen.getByText("Showing 25 of 210").className).toMatch(/slotEnd/);
+    screen.getByRole("button", { name: "One" }).focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
   });
 
   it("throws when a subcomponent is rendered outside a toolbar", () => {
