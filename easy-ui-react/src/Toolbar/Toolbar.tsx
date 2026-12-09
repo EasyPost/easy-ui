@@ -646,9 +646,20 @@ function getTabbables(toolbar: HTMLElement) {
       el.tabIndex >= 0 &&
       !(el as HTMLButtonElement).disabled &&
       !el.closest("[aria-hidden='true'], [inert]") &&
-      // Skips controls that are rendered but not shown, such as `display: none`.
-      (el.checkVisibility?.() ?? true),
+      isShown(el),
   );
+}
+
+/**
+ * Whether a control is shown, skipping ones that are rendered but hidden,
+ * such as by `display: none`. Assumes it is where `checkVisibility` isn't
+ * supported, such as jsdom.
+ */
+function isShown(el: HTMLElement) {
+  if (typeof el.checkVisibility !== "function") {
+    return true;
+  }
+  return el.checkVisibility();
 }
 
 /** The control `el` is part of: the child of the toolbar, or of a group in it. */
