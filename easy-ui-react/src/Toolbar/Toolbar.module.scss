@@ -162,6 +162,62 @@ $ezui-toolbar-divider-out: calc(-1 * #{$ezui-toolbar-divider});
     width: 100% !important;
     min-width: 0;
   }
+
+  // A row of the stack already has the card's full width, so an expanded
+  // field in it, such as a search beside its buttons, gives up its usual
+  // minimum rather than push the row past the card on a phone.
+  > .row > .itemExpanded {
+    min-width: 0;
+  }
+}
+
+// A `Toolbar.Row` stacked: its controls one above another, each the full
+// width, taking the row's own corners from its place in the card rather than
+// the card's.
+@mixin row-vertical {
+  flex-direction: column;
+
+  > * + *,
+  &:dir(rtl) > * + * {
+    margin-inline-start: 0;
+    margin-block-start: $ezui-toolbar-divider;
+    @include divider(0, $ezui-toolbar-divider-out);
+  }
+
+  > :first-child,
+  &:dir(rtl) > :first-child {
+    @include corners(
+      var(--ezui-c-toolbar-row-tl),
+      var(--ezui-c-toolbar-row-tr),
+      0,
+      0
+    );
+  }
+
+  > :last-child,
+  &:dir(rtl) > :last-child {
+    @include corners(
+      0,
+      0,
+      var(--ezui-c-toolbar-row-br),
+      var(--ezui-c-toolbar-row-bl)
+    );
+  }
+
+  > :only-child {
+    @include corners(
+      var(--ezui-c-toolbar-row-tl),
+      var(--ezui-c-toolbar-row-tr),
+      var(--ezui-c-toolbar-row-br),
+      var(--ezui-c-toolbar-row-bl)
+    );
+  }
+
+  > * {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0;
+  }
 }
 
 // A card of flush controls with dividers between them: the whole toolbar, or
@@ -351,8 +407,12 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
     "(min-width: #{$width}) and (width < #{$next})"
   );
   @media #{$query} {
-    .vertical#{$suffix}:not(:has(> .group)) {
+    .vertical#{$suffix}:not(:has(> .group), .row) {
       @include vertical;
+    }
+
+    .row.vertical#{$suffix} {
+      @include row-vertical;
     }
 
     // A `width`. It can shrink, so two 50% items fit beside the divider

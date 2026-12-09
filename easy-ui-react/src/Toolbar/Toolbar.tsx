@@ -229,6 +229,13 @@ export type ToolbarRowProps = {
   /** The row's width, as any CSS length, at each breakpoint. */
   width?: ToolbarWidth;
 
+  /**
+   * Whether the row lays its controls out side by side or stacks them, at
+   * each breakpoint, such as `{ xs: "vertical", md: "horizontal" }` for a row
+   * too wide for a phone. Without it, the row is always side by side.
+   */
+  orientation?: ResponsiveProp<ToolbarOrientation>;
+
   /** Names the row for assistive technology, such as "Search". */
   "aria-label"?: string;
 };
@@ -244,6 +251,7 @@ function ToolbarRow(props: ToolbarRowProps) {
     children,
     isExpanded = false,
     width,
+    orientation,
     "aria-label": ariaLabel,
   } = props;
   useToolbarContext();
@@ -254,6 +262,8 @@ function ToolbarRow(props: ToolbarRowProps) {
       aria-label={ariaLabel}
       className={classNames(
         styles.row,
+        // Only when given: a row has no automatic layout.
+        orientation && getOrientationClasses(orientation),
         isExpanded && styles.rowExpanded,
         sizing.className,
       )}

@@ -273,9 +273,10 @@ export const ShipmentsPageOneCard: Story = {
 
 /**
  * Controlling the fold. One card, whose `orientation` stacks it below the
- * `lg` breakpoint and lays it out as a row from there up. `Toolbar.Row`s keep
- * the search field with its button, and the icon buttons together, as rows
- * of their own when the card stacks. Resize the canvas to see it fold.
+ * `lg` breakpoint and lays it out as a row from there up. A `Toolbar.Row`
+ * keeps the search field, its button, and the icon buttons together on one
+ * row when the card stacks, so the icon buttons don't sit alone on a
+ * full-width row. Resize the canvas to see it fold.
  */
 export const ControllingTheFold: Story = {
   render: () => (
@@ -288,10 +289,8 @@ export const ControllingTheFold: Story = {
             orientation={{ xs: "vertical", lg: "horizontal" }}
           >
             <ShipmentFilters />
-            <Toolbar.Row aria-label="Search" isExpanded>
+            <Toolbar.Row aria-label="Search and actions" isExpanded>
               <ShipmentSearch />
-            </Toolbar.Row>
-            <Toolbar.Row aria-label="Actions">
               <ShipmentActions />
             </Toolbar.Row>
           </Toolbar.Group>
@@ -417,8 +416,9 @@ export const FoldPerGroup: Story = {
 /**
  * A wide card that holds out longer. The whole Shipments set stays one row
  * down to the `xl` breakpoint, stacks below it, and `Toolbar.Row`s keep the
- * filters, the search, and the actions each on one row of the stack, so the
- * card folds into three rows rather than six.
+ * filters on one row of the stack and the search and actions on another, so
+ * the card folds into two rows rather than six. Below `md`, too narrow for
+ * the select beside the date range, the filters row stacks too.
  */
 export const FoldIntoRows: Story = {
   render: () => (
@@ -428,16 +428,17 @@ export const FoldIntoRows: Story = {
         isExpanded
         orientation={{ xs: "vertical", xl: "horizontal" }}
       >
-        <Toolbar.Row aria-label="Filters">
+        <Toolbar.Row
+          aria-label="Filters"
+          orientation={{ xs: "vertical", md: "horizontal" }}
+        >
           <Toolbar.Item isExpanded>
             <EnvironmentSelect />
           </Toolbar.Item>
           <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
         </Toolbar.Row>
-        <Toolbar.Row aria-label="Search" isExpanded>
+        <Toolbar.Row aria-label="Search and actions" isExpanded>
           <ShipmentSearch />
-        </Toolbar.Row>
-        <Toolbar.Row aria-label="Actions">
           <ShipmentActions />
         </Toolbar.Row>
       </Toolbar.Group>

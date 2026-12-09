@@ -267,6 +267,30 @@ describe("<Toolbar />", () => {
     expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
   });
 
+  it("stacks a row only where its orientation says so", () => {
+    render(
+      <Toolbar aria-label="Shipments">
+        <Toolbar.Row aria-label="Plain">
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Row>
+        <Toolbar.Row
+          aria-label="Folding"
+          orientation={{ xs: "vertical", md: "horizontal" }}
+        >
+          <Toolbar.Button>Two</Toolbar.Button>
+        </Toolbar.Row>
+      </Toolbar>,
+    );
+    // A row without `orientation` has no automatic layout.
+    expect(screen.getByRole("group", { name: "Plain" }).className).not.toMatch(
+      /orientationAuto|vertical/,
+    );
+    const folding = screen.getByRole("group", { name: "Folding" }).className;
+    expect(folding).toMatch(/verticalXs/);
+    expect(folding).toMatch(/verticalSm/);
+    expect(folding).not.toMatch(/verticalMd/);
+  });
+
   it("keeps a toolbar with only rows as one card", () => {
     render(
       <Toolbar aria-label="Search">
