@@ -9,8 +9,12 @@
   @include Input.inputIconContainer;
 }
 
+// Shrink-wrap the label so only its text focuses the field, not the empty
+// space beside it across the field's full width.
 .label {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   margin-bottom: design-token("space.0.5");
   // Defer to inner Text for line-height
   line-height: 0;
@@ -71,9 +75,10 @@
     color: component-token("inputfield", "color.text.gray.bold");
   }
 
+  // No halo: the field around it already has one, and in a small field the
+  // halo would reach the field's border.
   &[data-focus-visible] {
-    outline: none;
-    box-shadow: component-token("inputfield", "box_shadow");
+    @include focus-ring($halo: false);
   }
 
   &:disabled {
@@ -96,10 +101,10 @@
   }
 }
 
-// Keep the field reading as engaged while keyboard focus is on its toggle.
+// Keep the field reading as focused while keyboard focus is on its toggle.
 .inputIconContainer:has(.passwordBtn[data-focus-visible])
   .input:not(.errorInput) {
-  border-color: component-token("inputfield", "color.border.engaged");
+  border-color: component-token("inputfield", "color.border.focus");
 }
 
 .hovered {

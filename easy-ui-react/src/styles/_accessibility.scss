@@ -1,3 +1,5 @@
+@use "token-helpers" as *;
+
 /// Used to hide an element visually, but keeping it accessible for
 /// accessibility tools.
 
@@ -39,6 +41,30 @@
   button {
     position: relative;
     z-index: 2;
+  }
+}
+
+/// The keyboard focus ring for everything that can take focus, except fields,
+/// whose border carries focus, and menu options, which highlight instead.
+///
+/// It's an `outline`, not a `box-shadow`, so the 2px gap stays clear over any
+/// surface and the ring survives forced-colors mode, which drops shadows. The
+/// soft halo beyond it is a shadow, and so is decoration only.
+///
+/// @param $placement - `outside`, or `inside` where a container clips anything
+///   drawn past the element's edge (grid cells, scroll viewports).
+/// @param $halo - Set to `false` where the element's own `box-shadow` must win.
+@mixin focus-ring($placement: outside, $halo: true) {
+  outline: 2px solid design-token("color.primary.400");
+
+  @if $placement == inside {
+    outline-offset: -2px;
+  } @else {
+    outline-offset: 2px;
+
+    @if $halo {
+      box-shadow: design-token("shadow.focus_halo");
+    }
   }
 }
 

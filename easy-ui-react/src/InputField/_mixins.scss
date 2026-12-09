@@ -11,7 +11,7 @@
   @include component-token(
     "inputfield",
     "border_radius",
-    design-token("shape.border_radius.md")
+    design-token("shape.border_radius.lg")
   );
   @include component-token(
     "inputfield",
@@ -20,8 +20,13 @@
   );
   @include component-token(
     "inputfield",
+    "box_shadow.danger",
+    design-token("shadow.input_danger")
+  );
+  @include component-token(
+    "inputfield",
     "color.text.resting",
-    design-token("color.primary.800")
+    design-token("color.neutral.800")
   );
   @include component-token(
     "inputfield",
@@ -46,7 +51,7 @@
   @include component-token(
     "inputfield",
     "color.text.engaged",
-    design-token("color.neutral.900")
+    design-token("color.neutral.800")
   );
   @include component-token(
     "inputfield",
@@ -65,8 +70,13 @@
   );
   @include component-token(
     "inputfield",
+    "color.border.focus",
+    design-token("color.primary.400")
+  );
+  @include component-token(
+    "inputfield",
     "color.border.danger",
-    design-token("color.negative.500")
+    design-token("color.negative.600")
   );
   @include component-token(
     "inputfield",
@@ -84,6 +94,19 @@
     "z-index",
     design-token("z_index.input_icon")
   );
+}
+
+/// Eases hover, focus, error, and disabled changes in rather than snapping.
+@mixin transition {
+  transition:
+    border-color 100ms ease-out,
+    box-shadow 100ms ease-out,
+    background-color 100ms ease-out,
+    color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 @mixin root {
@@ -111,11 +134,12 @@
   outline: none;
   position: relative;
   width: 100%;
+  @include transition;
 
   &:focus,
   &:active {
     color: component-token("inputfield", "color.text.engaged");
-    border-color: component-token("inputfield", "color.border.engaged");
+    border-color: component-token("inputfield", "color.border.focus");
   }
 
   &:focus {
@@ -156,18 +180,28 @@
   @include component-token("inputfield", "min-height-textarea", 56px);
 }
 
+// The border and label carry the error; the value stays readable in the
+// resting text color.
 @mixin error {
-  color: component-token("inputfield", "color.text.danger");
   border-color: component-token("inputfield", "color.border.danger");
 
   &:focus,
   &:active {
     border-color: component-token("inputfield", "color.border.danger");
   }
+
+  &:focus {
+    box-shadow: component-token("inputfield", "box_shadow.danger");
+  }
 }
 
+/// Skipped while the field has focus, so a focused field under the pointer
+/// keeps its focus border. `:where()` keeps the specificity of the rule it's
+/// included in, so error borders still win where they did.
 @mixin hovered {
-  border-color: component-token("inputfield", "color.border.engaged");
+  &:not(:where(:focus, :focus-within)) {
+    border-color: component-token("inputfield", "color.border.engaged");
+  }
 }
 
 @mixin iconStartInput {
