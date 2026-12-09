@@ -13,7 +13,13 @@ type Story = StoryObj<typeof Stepper>;
 
 const meta: Meta<typeof Stepper> = {
   title: "Components/Stepper",
-  argTypes: {},
+  component: Stepper,
+  subcomponents: { "Stepper.Step": Stepper.Step },
+  parameters: {
+    controls: {
+      exclude: ["children"],
+    },
+  },
 };
 
 const Template = (args: StepperProps) => {
