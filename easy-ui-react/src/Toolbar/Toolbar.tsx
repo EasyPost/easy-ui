@@ -7,7 +7,10 @@ import React, {
   useRef,
 } from "react";
 import { AriaButtonProps } from "react-aria";
+import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
 import { Icon } from "../Icon";
+import { Menu } from "../Menu";
+import { MenuOverlayProps } from "../Menu/MenuOverlay";
 import { IconSymbol } from "../types";
 import { UnstyledButton } from "../UnstyledButton";
 import { RouterLinkProps } from "../utilities/router";
@@ -230,8 +233,63 @@ const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
 
 ToolbarButton.displayName = "Toolbar.Button";
 
+export type ToolbarMenuProps<T> = Pick<
+  MenuOverlayProps<T>,
+  "children" | "onAction" | "disabledKeys" | "maxItemsUntilScroll"
+> & {
+  /**
+   * Names the menu's button for assistive technology.
+   * @default More actions
+   */
+  label?: string;
+
+  /**
+   * The menu button's icon.
+   * @default MoreVert
+   */
+  icon?: IconSymbol;
+
+  /** Disables the menu button. */
+  isDisabled?: boolean;
+};
+
+/**
+ * An icon button that opens a menu of extra actions, for the ones that don't
+ * earn a place of their own in the toolbar. Fill it with `Menu.Item`s and
+ * `Menu.Section`s.
+ */
+function ToolbarMenu<T extends object>(props: ToolbarMenuProps<T>) {
+  const {
+    children,
+    label = "More actions",
+    icon = MoreVertIcon,
+    isDisabled,
+    ...overlayProps
+  } = props;
+  return (
+    <Menu>
+      <Menu.Trigger>
+        <ToolbarButton icon={icon} aria-label={label} isDisabled={isDisabled} />
+      </Menu.Trigger>
+      {/* Sized to the items, since a square icon button is too narrow to
+      match, and aligned to the button's end so it opens inward from the
+      toolbar's edge. */}
+      <Menu.Overlay<T>
+        {...overlayProps}
+        placement="bottom end"
+        width="fit-content"
+      >
+        {children}
+      </Menu.Overlay>
+    </Menu>
+  );
+}
+
+ToolbarMenu.displayName = "Toolbar.Menu";
+
 Toolbar.Item = ToolbarItem;
 Toolbar.Button = ToolbarButton;
+Toolbar.Menu = ToolbarMenu;
 
 const TABBABLE_SELECTOR = [
   "a[href]",

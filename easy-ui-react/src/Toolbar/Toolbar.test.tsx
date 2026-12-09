@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
+import { Menu } from "../Menu";
 import { Select } from "../Select";
 import { TextField } from "../TextField";
 import { render, userClick, userKeyboard } from "../utilities/test";
@@ -133,6 +134,22 @@ describe("<Toolbar />", () => {
     screen.getByRole("spinbutton").focus();
     await userKeyboard(user, "{ArrowRight}");
     expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
+  });
+
+  it("opens an overflow menu and runs its actions", async () => {
+    const onAction = vi.fn();
+    const { user } = render(
+      <Toolbar aria-label="Actions">
+        <Toolbar.Button>Upload</Toolbar.Button>
+        <Toolbar.Menu onAction={onAction}>
+          <Menu.Item key="print">Print labels</Menu.Item>
+          <Menu.Item key="void">Void label</Menu.Item>
+        </Toolbar.Menu>
+      </Toolbar>,
+    );
+    await userClick(user, screen.getByRole("button", { name: "More actions" }));
+    await userClick(user, screen.getByRole("menuitem", { name: "Void label" }));
+    expect(onAction).toHaveBeenCalledWith("void");
   });
 
   it("throws when a subcomponent is rendered outside a toolbar", () => {

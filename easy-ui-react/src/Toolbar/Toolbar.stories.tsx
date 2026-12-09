@@ -15,6 +15,7 @@ import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
 import { DateRangePicker } from "../DateRangePicker";
 import { HorizontalStack } from "../HorizontalStack";
+import { Menu } from "../Menu";
 import { Item, MultiSelect, useFilter, useListData } from "../MultiSelect";
 import { Select } from "../Select";
 import { Text } from "../Text";
@@ -143,6 +144,38 @@ export const WithFields: Story = {
 };
 
 /**
+ * `Toolbar.Menu` puts the actions that don't earn their own button behind a
+ * "More actions" menu at the toolbar's end. Fill it with `Menu.Item`s and
+ * `Menu.Section`s; `label` and `icon` change the button.
+ */
+export const WithOverflowMenu: Story = {
+  render: (args) => (
+    <Toolbar {...args} aria-label="Shipment actions">
+      <Toolbar.Button iconAtStart={UploadIcon} onPress={action("upload")}>
+        Upload
+      </Toolbar.Button>
+      <IconButtonWithTooltip label="Download">
+        <Toolbar.Button
+          icon={DownloadIcon}
+          aria-label="Download"
+          onPress={action("download")}
+        />
+      </IconButtonWithTooltip>
+      <Toolbar.Menu onAction={action("more actions")} disabledKeys={["void"]}>
+        <Menu.Section aria-label="Labels">
+          <Menu.Item key="print">Print labels</Menu.Item>
+          <Menu.Item key="scan-form">Create scan form</Menu.Item>
+        </Menu.Section>
+        <Menu.Section aria-label="Shipment">
+          <Menu.Item key="duplicate">Duplicate</Menu.Item>
+          <Menu.Item key="void">Void label</Menu.Item>
+        </Menu.Section>
+      </Toolbar.Menu>
+    </Toolbar>
+  ),
+};
+
+/**
  * `size="sm"` makes the buttons 32px tall. Give the fields `size="sm"` too.
  */
 export const Small: Story = {
@@ -209,12 +242,18 @@ export const ShipmentsPage: Story = {
           <Toolbar.Button color="primary" onPress={action("search")}>
             Search
           </Toolbar.Button>
-          <Toolbar.Button
-            iconAtStart={DownloadIcon}
-            onPress={action("request csv")}
-          >
-            Request CSV
-          </Toolbar.Button>
+          <IconButtonWithTooltip label="Request CSV">
+            <Toolbar.Button
+              icon={DownloadIcon}
+              aria-label="Request CSV"
+              onPress={action("request csv")}
+            />
+          </IconButtonWithTooltip>
+          <Toolbar.Menu onAction={action("more actions")}>
+            <Menu.Item key="print">Print labels</Menu.Item>
+            <Menu.Item key="scan-form">Create scan form</Menu.Item>
+            <Menu.Item key="columns">Customize columns</Menu.Item>
+          </Toolbar.Menu>
         </Toolbar>
         <ShipmentsGrid />
       </VerticalStack>
