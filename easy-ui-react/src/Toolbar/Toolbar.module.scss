@@ -15,7 +15,73 @@
   // When the card is wider than the space it has—a phone, or a group too
   // big to wrap—it scrolls sideways rather than crushing its controls.
   overflow: auto hidden;
-  scrollbar-width: thin;
+  // The scrollbar hides; a fade at each edge with more past it shows the card
+  // scrolls instead. Keeps the fades' stacking local to the card.
+  scrollbar-width: none;
+  isolation: isolate;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // Pinned to the card's edges as it scrolls, and drawn over the controls.
+  // The negative margins keep them from taking up room in the row. Shown by
+  // `data-scroll-start` and `data-scroll-end`, which `Toolbar` sets.
+  &::before,
+  &::after {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    flex: 0 0 component-token("toolbar", "fade.size");
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &::before {
+    inset-inline-start: 0;
+    margin-inline-end: calc(-1 * #{component-token("toolbar", "fade.size")});
+    background: linear-gradient(
+      to right,
+      component-token("toolbar", "fade.color"),
+      transparent
+    );
+  }
+
+  &::after {
+    inset-inline-end: 0;
+    margin-inline-start: calc(-1 * #{component-token("toolbar", "fade.size")});
+    background: linear-gradient(
+      to left,
+      component-token("toolbar", "fade.color"),
+      transparent
+    );
+  }
+
+  &:dir(rtl)::before {
+    background: linear-gradient(
+      to left,
+      component-token("toolbar", "fade.color"),
+      transparent
+    );
+  }
+
+  &:dir(rtl)::after {
+    background: linear-gradient(
+      to right,
+      component-token("toolbar", "fade.color"),
+      transparent
+    );
+  }
+
+  &[data-scroll-start]::before,
+  &[data-scroll-end]::after {
+    opacity: 1;
+  }
 
   > * + * {
     border-inline-start: design-token("shape.border_width.1") solid
@@ -89,6 +155,12 @@
       flex-direction: column;
       width: 100%;
 
+      // A column never scrolls sideways, and the fades would take up height.
+      &::before,
+      &::after {
+        display: none;
+      }
+
       > * + * {
         border-inline-start: 0;
         border-block-start: design-token("shape.border_width.1") solid
@@ -148,6 +220,13 @@
   @include component-token("toolbar", "item.border_radius", 0);
   // The narrowest an `isExpanded` item gets, such as a search field.
   @include component-token("toolbar", "item.min_width", 12rem);
+  // The fade at a card's edge when it scrolls, matching its background.
+  @include component-token("toolbar", "fade.size", design-token("space.6"));
+  @include component-token(
+    "toolbar",
+    "fade.color",
+    design-token("color.neutral.000")
+  );
 
   // Read by the shared field tokens in `InputField/_mixins.scss`, so every
   // Easy UI field in the toolbar drops its own border, corners, and focus halo

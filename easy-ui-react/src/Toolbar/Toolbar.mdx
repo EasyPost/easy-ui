@@ -71,7 +71,7 @@ A toolbar never squeezes its controls; a crushed date range truncates and a crus
 1. `isExpanded` items give up their spare width first, down to 12rem.
 2. Groups wrap, whole, onto the next row. An `isExpanded` group wraps to a row of its own before shrinking past what its controls need.
 3. Below the `md` breakpoint (40em), each card with a field in it stacks its controls, each the full width, with dividers between rows. Cards of buttons alone, such as an actions group, stay a row.
-4. A card that's still wider than its container scrolls sideways.
+4. A card that's still wider than its container scrolls sideways. Its scrollbar is hidden; instead, each edge with more controls past it fades out, and the fade clears once that edge is reached.
 
 Groups make the most of this: without them, the whole toolbar is one card, so on a phone every control—icon buttons too—takes a full row.
 

@@ -3,7 +3,9 @@ import React, {
   ReactNode,
   createContext,
   forwardRef,
+  RefObject,
   useContext,
+  useEffect,
   useRef,
 } from "react";
 import { AriaButtonProps } from "react-aria";
@@ -101,6 +103,7 @@ export function Toolbar(props: ToolbarProps) {
   } = props;
 
   const ref = useRef<HTMLDivElement>(null);
+  useScrollEdges(ref);
 
   return (
     <ToolbarContext.Provider value={{ size }}>
@@ -325,6 +328,67 @@ Toolbar.Group = ToolbarGroup;
 Toolbar.Item = ToolbarItem;
 Toolbar.Button = ToolbarButton;
 Toolbar.Menu = ToolbarMenu;
+
+/**
+ * Marks each of the toolbar's cards—the toolbar itself, or each group in it—
+ * with `data-scroll-start` and `data-scroll-end` while it has content scrolled
+ * past that edge, so the card can fade the edge to show it scrolls.
+ */
+function useScrollEdges(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const toolbar = ref.current;
+    if (!toolbar || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const update = (card: HTMLElement) => {
+      // Negative in right-to-left, so measure the distance from the start.
+      const scrolled = Math.abs(card.scrollLeft);
+      const max = card.scrollWidth - card.clientWidth;
+      card.toggleAttribute("data-scroll-start", scrolled > 1);
+      card.toggleAttribute("data-scroll-end", max - scrolled > 1);
+    };
+    const onScroll = (e: Event) => update(e.currentTarget as HTMLElement);
+
+    let cards: HTMLElement[] = [];
+    // Catches the card resizing and its controls resizing within it.
+    const resizeObserver = new ResizeObserver(() => cards.forEach(update));
+
+    // Re-watches when controls or groups are added or removed. Only the
+    // toolbar's and cards' own children, so typing in a field doesn't count.
+    const mutationObserver = new MutationObserver(() => watch());
+
+    const watch = () => {
+      cards.forEach((card) => card.removeEventListener("scroll", onScroll));
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      mutationObserver.observe(toolbar, { childList: true });
+      const groups = Array.from(
+        toolbar.querySelectorAll<HTMLElement>(":scope > [role='group']"),
+      );
+      cards = groups.length > 0 ? groups : [toolbar];
+      cards.forEach((card) => {
+        card.addEventListener("scroll", onScroll, { passive: true });
+        resizeObserver.observe(card);
+        if (card !== toolbar) {
+          mutationObserver.observe(card, { childList: true });
+        }
+        Array.from(card.children).forEach((child) =>
+          resizeObserver.observe(child),
+        );
+        update(card);
+      });
+    };
+
+    watch();
+
+    return () => {
+      mutationObserver.disconnect();
+      resizeObserver.disconnect();
+      cards.forEach((card) => card.removeEventListener("scroll", onScroll));
+    };
+  }, [ref]);
+}
 
 const TABBABLE_SELECTOR = [
   "a[href]",
