@@ -40,7 +40,11 @@ By default, a `<Menu />` is the width of its trigger element and stretches to th
 
 <Canvas of={MenuStories.WithLongItems} />
 
-By setting `width="fit-content"` the menu will fit to the width of its content regardless of the width of its trigger.
+A menu that sizes itself is never narrower than 160px, so a short trigger, such as an icon button, still opens a menu with room around its items.
+
+<Canvas of={MenuStories.ShortTrigger} />
+
+By setting `width="fit-content"` the menu will fit to the width of its content regardless of the width of its trigger, down to the same 160px minimum.
 
 <Canvas of={MenuStories.MatchContentWidth} />
 
@@ -51,6 +55,18 @@ The `width` of the `<Menu.Overlay />` can also be set to any arbitrary value.
 The `width` of the `<Menu.Overlay />` can also be set to any arbitrary value based on breakpoints.
 
 <Canvas of={MenuStories.DefinedResponsiveWidth} />
+
+## With Icons
+
+Use `iconAtStart` on a `Menu.Item` to show an icon before its label. Once any item has an icon, items without one indent so every label lines up.
+
+<Canvas of={MenuStories.WithIcons} />
+
+## Destructive Items
+
+Set `variant="danger"` on a `Menu.Item` for a destructive action, such as deleting something. It turns the item's label and icon red, with a faint red highlight. Color alone shouldn't carry the meaning, so keep the label explicit, and consider setting a destructive item apart in its own section at the end of the menu.
+
+<Canvas of={MenuStories.DestructiveItem} />
 
 ## Item Types
 

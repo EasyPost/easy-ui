@@ -1,8 +1,16 @@
+import ContentCopyIcon from "@easypost/easy-ui-icons/ContentCopy";
+import DeleteIcon from "@easypost/easy-ui-icons/Delete";
+import DownloadIcon from "@easypost/easy-ui-icons/Download";
+import EditIcon from "@easypost/easy-ui-icons/Edit";
+import LinkIcon from "@easypost/easy-ui-icons/Link";
+import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
 import { action } from "storybook/actions";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import type { Selection } from "react-stately";
 import React from "react";
 import { DropdownButton } from "../DropdownButton";
+import { HorizontalStack } from "../HorizontalStack";
+import { IconButton } from "../IconButton";
 import {
   FakeClientSideRouter,
   OverlayLayoutDecorator,
@@ -220,6 +228,87 @@ const Link = React.forwardRef<null, LinkProps>(({ replace, ...props }, ref) => (
   <a ref={ref} data-replace={replace} {...props} />
 ));
 Link.displayName = "Link";
+export const WithIcons: Story = {
+  render: Template.bind({}),
+  args: {
+    children: (
+      <Menu.Overlay onAction={action("onAction")}>
+        <Menu.Section aria-label="Edit commands">
+          <Menu.Item key="edit" iconAtStart={EditIcon}>
+            Edit
+          </Menu.Item>
+          <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
+            Duplicate
+          </Menu.Item>
+          <Menu.Item key="download" iconAtStart={DownloadIcon}>
+            Download
+          </Menu.Item>
+          <Menu.Item key="copy-link" iconAtStart={LinkIcon}>
+            Copy link
+          </Menu.Item>
+          <Menu.Item key="rename">Rename</Menu.Item>
+        </Menu.Section>
+        <Menu.Section aria-label="Danger zone">
+          <Menu.Item key="delete" iconAtStart={DeleteIcon} variant="danger">
+            Delete
+          </Menu.Item>
+        </Menu.Section>
+      </Menu.Overlay>
+    ),
+  },
+};
+
+// A menu is never narrower than 160px, so a short trigger still opens a menu
+// with room around its items.
+export const ShortTrigger: Story = {
+  render: () => (
+    <Menu>
+      <Menu.Trigger>
+        <IconButton icon={MoreVertIcon} accessibilityLabel="More actions" />
+      </Menu.Trigger>
+      <Menu.Overlay onAction={action("onAction")} placement="bottom start">
+        <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
+          Duplicate
+        </Menu.Item>
+        <Menu.Item key="rename" iconAtStart={EditIcon}>
+          Rename
+        </Menu.Item>
+        <Menu.Item key="delete" iconAtStart={DeleteIcon} variant="danger">
+          Delete
+        </Menu.Item>
+      </Menu.Overlay>
+    </Menu>
+  ),
+};
+
+export const DestructiveItem: Story = {
+  render: () => (
+    <Menu>
+      <Menu.Trigger>
+        <DropdownButton variant="outlined">Actions</DropdownButton>
+      </Menu.Trigger>
+      <Menu.Overlay onAction={action("onAction")} placement="bottom start">
+        <Menu.Section aria-label="Shipment actions">
+          <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
+            Duplicate
+          </Menu.Item>
+          <Menu.Item key="rename" iconAtStart={EditIcon}>
+            Rename
+          </Menu.Item>
+          <Menu.Item key="download" iconAtStart={DownloadIcon}>
+            Download
+          </Menu.Item>
+        </Menu.Section>
+        <Menu.Section aria-label="Danger zone">
+          <Menu.Item key="delete" iconAtStart={DeleteIcon} variant="danger">
+            Delete
+          </Menu.Item>
+        </Menu.Section>
+      </Menu.Overlay>
+    </Menu>
+  ),
+};
+
 export const MixedItemTypes: Story = {
   render: Template.bind({}),
   args: {
@@ -253,26 +342,29 @@ export const MixedItemTypes: Story = {
 export const ClientSideRouting: Story = {
   render: () => (
     <FakeClientSideRouter>
-      <Menu>
-        <Menu.Trigger>
-          <DropdownButton>Click me</DropdownButton>
-        </Menu.Trigger>
-        <Menu.Overlay onAction={action("onAction")}>
-          <Menu.Item key="shipments" href="/shipments">
-            Shipments
-          </Menu.Item>
-          <Menu.Item key="trackers" href="/trackers">
-            Trackers
-          </Menu.Item>
-          <Menu.Item
-            key="docs"
-            href="https://www.easypost.com/docs/api"
-            target="_blank"
-          >
-            Docs, loads normally
-          </Menu.Item>
-        </Menu.Overlay>
-      </Menu>
+      {/* Keeps the trigger its natural width in the router's stacked layout */}
+      <HorizontalStack>
+        <Menu>
+          <Menu.Trigger>
+            <DropdownButton>Click me</DropdownButton>
+          </Menu.Trigger>
+          <Menu.Overlay onAction={action("onAction")}>
+            <Menu.Item key="shipments" href="/shipments">
+              Shipments
+            </Menu.Item>
+            <Menu.Item key="trackers" href="/trackers">
+              Trackers
+            </Menu.Item>
+            <Menu.Item
+              key="docs"
+              href="https://www.easypost.com/docs/api"
+              target="_blank"
+            >
+              Docs, loads normally
+            </Menu.Item>
+          </Menu.Overlay>
+        </Menu>
+      </HorizontalStack>
     </FakeClientSideRouter>
   ),
 };

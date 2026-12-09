@@ -300,7 +300,7 @@ describe("<Popover />", () => {
       "--ezui-c-box-background-xs": "var(--ezui-color-neutral-000)",
       "--ezui-c-box-border-top-left-radius-xs":
         "var(--ezui-shape-border-radius-lg)",
-      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-2)",
+      "--ezui-c-box-box-shadow": "var(--ezui-shadow-popup)",
     });
     expect(
       getContainer().style.getPropertyValue("--ezui-c-box-border-color"),
@@ -325,7 +325,7 @@ describe("<Popover />", () => {
         "var(--ezui-shape-border-radius-xl)",
       "--ezui-c-box-padding-top-xs": "var(--ezui-space-2)",
       // Untouched defaults survive an override of their neighbors.
-      "--ezui-c-box-box-shadow": "var(--ezui-shadow-level-2)",
+      "--ezui-c-box-box-shadow": "var(--ezui-shadow-popup)",
     });
   });
 

@@ -156,12 +156,11 @@ export function PopoverOverlay(props: PopoverOverlayProps) {
         overflow="hidden"
         // The same surface `Menu`, `Select`, and `MultiSelect` share through
         // `Menu/_mixins.scss`, so the anchored surfaces read as one family.
-        // Theirs is `shadow.overlay`; `Box`'s `boxShadow` only takes the
-        // `shadow.level` scale, and `2` carries the same value. Like theirs,
-        // it has no border; the shadow carries a faint edge of its own.
+        // Like theirs, it has no border; `shadow.popup` carries a crisp 1px
+        // edge of its own.
         background="neutral.000"
         borderRadius="lg"
-        boxShadow="2"
+        boxShadow="popup"
         {...containerStyleProps}
       >
         {/* This must stay unconditional. React Aria gives its own positioned

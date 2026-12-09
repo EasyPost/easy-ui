@@ -3,6 +3,7 @@
 
 .popover {
   @include Menu.tokens;
+  @include Menu.transition;
 
   display: flex;
   flex-direction: column;
@@ -14,8 +15,7 @@
 }
 
 .menu {
-  overflow: auto;
-  padding: component-token("menu", "padding.y") 0;
+  @include Menu.menu;
 }
 
 .option,

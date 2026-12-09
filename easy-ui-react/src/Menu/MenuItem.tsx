@@ -9,8 +9,9 @@ import React, {
 import { mergeProps, useMenuItem } from "react-aria";
 import { Item, Node, TreeState } from "react-stately";
 import { Checkbox } from "../Checkbox";
+import { Icon } from "../Icon";
 import { Text } from "../Text";
-import { NoInfer } from "../types";
+import { IconSymbol, NoInfer } from "../types";
 import {
   isSelectAllIndeterminate,
   isSelectAllSelected,
@@ -31,6 +32,12 @@ export type MenuItemProps = {
    * @default true
    */
   closeOnSelect?: boolean;
+
+  /**
+   * An icon to show before the item's label. When any item in a menu has an
+   * icon, items without one indent so every label lines up.
+   */
+  iconAtStart?: IconSymbol;
 
   /**
    * Whether the item is disabled. Equivalent to including its key in
@@ -63,7 +70,17 @@ export type MenuItemProps = {
 
   /** If `href` is provided, options for the client-side router set on `<Provider />`. */
   routerOptions?: RouterOptions;
+
+  /**
+   * The item's visual treatment. Use `"danger"` for a destructive action,
+   * such as deleting something. Its color is a cue, not the whole message, so
+   * the label should still say what the action does.
+   * @default "default"
+   */
+  variant?: MenuItemVariant;
 };
+
+export type MenuItemVariant = "default" | "danger";
 
 /**
  * @privateRemarks
@@ -86,7 +103,13 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
   const {
     selectionManager: { selectionMode },
   } = state;
-  const { closeOnSelect, href, hrefComponent } = item.props;
+  const {
+    closeOnSelect,
+    href,
+    hrefComponent,
+    iconAtStart,
+    variant = "default",
+  } = item.props;
   const { menuItemProps, isFocused, isSelected, isDisabled } = useMenuItem(
     { ...item, closeOnSelect },
     state,
@@ -105,9 +128,11 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
           "as",
           "children",
           "closeOnSelect",
+          "iconAtStart",
           "isDisabled",
           "routerOptions",
           "textValue",
+          "variant",
           // a native anchor takes the href `useMenuItem()` resolved through the
           // client-side router, and re-applying the raw one here would undo it.
           // A custom `hrefComponent` keeps the raw value; it resolves its own
@@ -129,15 +154,16 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
       className={styles.item}
       data-is-disabled={isDisabled}
       data-is-focused={isFocused}
+      data-variant={variant}
       data-is-selected={
         item.key === SELECT_ALL_KEY ? isSelectAllSelected(state) : isSelected
       }
     >
       <div className={styles.itemContent}>
         {selectionMode !== "multiple" ? (
-          <Text variant="body1" truncate>
+          <MenuItemLabel iconAtStart={iconAtStart}>
             {item.rendered}
-          </Text>
+          </MenuItemLabel>
         ) : (
           <Checkbox
             isDisabled={isDisabled}
@@ -152,11 +178,46 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
                 : isSelected
             }
           >
-            {item.rendered}
+            <MenuItemLabel iconAtStart={iconAtStart} isCheckboxLabel>
+              {item.rendered}
+            </MenuItemLabel>
           </Checkbox>
         )}
       </div>
     </MenuItemContainer>
+  );
+}
+
+type MenuItemLabelProps = {
+  children: ReactNode;
+  iconAtStart?: IconSymbol;
+  /** A checkbox styles its own label text, so it gets no `<Text />`. */
+  isCheckboxLabel?: boolean;
+};
+
+// An item's label, with its icon ahead of it. The icon is decorative—the
+// label names the item—and takes the item's text color, disabled included.
+function MenuItemLabel({
+  children,
+  iconAtStart,
+  isCheckboxLabel = false,
+}: MenuItemLabelProps) {
+  const text = isCheckboxLabel ? (
+    children
+  ) : (
+    <Text variant="body1" truncate>
+      {children}
+    </Text>
+  );
+  return (
+    <span className={styles.itemLabel}>
+      {iconAtStart && (
+        <span className={styles.itemIcon}>
+          <Icon symbol={iconAtStart} size="sm" />
+        </span>
+      )}
+      {text}
+    </span>
   );
 }
 

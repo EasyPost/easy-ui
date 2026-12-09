@@ -1,0 +1,12 @@
+{
+  "motion": {
+    "duration": {
+      "fast": { "value": "100ms" },
+      "medium": { "value": "150ms" }
+    },
+    "easing": {
+      "enter": { "value": "cubic-bezier(0.2, 0, 0, 1)" },
+      "exit": { "value": "cubic-bezier(0.4, 0, 1, 1)" }
+    }
+  }
+}
