@@ -36,8 +36,7 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
 
 // the ring is inset so the scrolling tab bar can't clip it
 .focusVisible .tab {
-  @include native-focus-ring;
-  outline-offset: -2px;
+  @include focus-ring(inside);
 }
 
 .text {

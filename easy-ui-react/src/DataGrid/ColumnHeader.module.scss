@@ -49,8 +49,8 @@
 }
 
 .focused {
-  outline-offset: -1px;
-  @include native-focus-ring;
+  // Inside, since the grid's scroll container clips past the header's edge.
+  @include focus-ring(inside);
 }
 
 .first {

@@ -169,6 +169,12 @@ $ezui-activity-tray-row-height: component-token("activity-tray", "row-height");
   overflow-y: auto;
   overscroll-behavior: contain;
 
+  // Browsers make a scrolling list a tab stop. Inside, since the tray's
+  // rounded corners clip anything drawn outside it.
+  &:focus-visible {
+    @include focus-ring(inside);
+  }
+
   // Only meaningful once a header sits above it.
   &:not(:first-child) {
     border-top: design-token("shape.border_width.1") solid
@@ -184,8 +190,7 @@ $ezui-activity-tray-row-height: component-token("activity-tray", "row-height");
   // The viewport is a tab stop while it overflows—see `ActivityTray.tsx`. Inset,
   // since the tray's rounded corners clip anything drawn outside it.
   [data-overlayscrollbars-viewport]:focus-visible {
-    outline-offset: -2px;
-    @include native-focus-ring;
+    @include focus-ring(inside);
   }
 }
 

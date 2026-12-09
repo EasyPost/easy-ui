@@ -77,10 +77,12 @@
     transition: none;
   }
 
+  // Outside, so it reads on a selected day's fill. The days' gap leaves room
+  // for it, and the lift draws it over its neighbors.
   &:focus-visible {
     position: relative;
     z-index: 1;
-    @include native-focus-ring;
+    @include focus-ring;
   }
 
   &:hover:not(.isUnavailable, .isSelected, .isDisabled, .isReadOnly) {

@@ -1,0 +1,66 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as FocusRingScopeStories from "./FocusRingScope.stories";
+
+<Meta of={FocusRingScopeStories} />
+
+# FocusRingScope
+
+A `<FocusRingScope />` draws the keyboard focus rings of the Easy UI components within it inside their edges instead of outside.
+
+An Easy UI focus ring sits 2px outside the focused element, with a soft halo beyond it: 7px in all. A container that clips its overflow, such as your app's own scrolling panel, cuts that off for anything flush with its edge. Wrap the container's content in a `<FocusRingScope />` and the rings stay whole.
+
+Tab into each panel below to compare.
+
+<Canvas of={FocusRingScopeStories.Default} />
+
+```tsx
+<div style={{ overflow: "auto", maxHeight: 240 }}>
+  <FocusRingScope>
+    <Button isBlock>Buy label</Button>
+    <Button variant="outlined" isBlock>
+      Save as draft
+    </Button>
+  </FocusRingScope>
+</div>
+```
+
+## When to use it
+
+- Your own `overflow: auto`, `scroll`, or `hidden` container holds Easy UI controls that touch its edges, and you can't give it room for the ring.
+- Rows, menus, or toolbars that run edge to edge in a scrolling region.
+
+You don't need it inside Easy UI's own containers. `Modal`, `Drawer`, `DataGrid`, `Tabs`, and the others already leave room for the ring or draw it inside.
+
+If you can, prefer giving the container padding of at least `space.1` (8px). That keeps the default ring, halo included.
+
+## Edge-to-edge list
+
+Full-width rows in a scrolling sidebar. An outside ring would be cut off on every side.
+
+<Canvas of={FocusRingScopeStories.EdgeToEdgeList} />
+
+## Scrolling toolbar
+
+A toolbar that scrolls sideways, with buttons touching its top and bottom edges.
+
+<Canvas of={FocusRingScopeStories.ScrollingToolbar} />
+
+## Restoring the default
+
+A nested `placement="outside"` scope restores the default ring for a region that has room for it.
+
+<Canvas of={FocusRingScopeStories.NestedOutside} />
+
+## How it works
+
+The scope renders an element with `display: contents`, so it adds no box and doesn't affect layout. It sets two CSS custom properties that Easy UI's focus ring reads, and they reach every component within it through inheritance, however deep. Content rendered in an overlay, such as a `Menu` or `Popover`, portals out of the scope and keeps its default ring.
+
+An inside ring has a white band under it, so it stays legible on a filled control, such as a primary button or a selected segment.
+
+`Checkbox`, `Toggle`, and `RadioGroup` are too small to draw the ring inside, so they keep the outside ring in a scope. Give them at least `space.1` (8px) of room from a clipping edge.
+
+Text fields keep their own focus state, a colored border with a soft halo outside it. Within an `inside` scope they drop the halo and keep the border, which a clipping edge can't cut off.
+
+## Properties
+
+<ArgTypes of={FocusRingScopeStories} />

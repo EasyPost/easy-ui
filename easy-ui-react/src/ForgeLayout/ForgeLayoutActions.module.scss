@@ -19,7 +19,7 @@
 
 .focused,
 .button[data-focus-visible="true"] {
-  @include native-focus-ring;
+  @include focus-ring;
 }
 
 .hovered,
