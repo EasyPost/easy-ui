@@ -1,12 +1,17 @@
 import React, { ReactNode, useMemo, Children } from "react";
 import { InternalStepperContext } from "./StepperContext";
-import { HorizontalStack } from "../HorizontalStack";
-import { VerticalStack } from "../VerticalStack";
+import { classNames, variationName } from "../utilities/css";
 import { Step } from "./Step";
+
+import styles from "./Stepper.module.scss";
 
 export type StepperColor = "primary" | "inverse";
 
 export type StepperOrientation = "horizontal" | "vertical";
+
+export type StepperVariant = "detailed" | "simple";
+
+export const DEFAULT_COMPLETED_LABEL = "completed";
 
 export type StepperProps = {
   /**
@@ -15,10 +20,31 @@ export type StepperProps = {
    */
   color?: StepperColor;
   /**
-   * Orientation of stepper, vertical replaces arrow icon with line.
+   * Orientation of stepper.
    * @default horizontal
    */
   orientation?: StepperOrientation;
+  /**
+   * Visual style of the steps. `detailed` shows each step's label next to
+   * its number (or check, once complete); `simple` shows only the number or
+   * check while keeping the label available to assistive technology.
+   *
+   * Horizontal `detailed` steppers also hide their labels visually on
+   * small screens.
+   * @default detailed
+   */
+  variant?: StepperVariant;
+  /**
+   * Accessible label for the list of steps, e.g. "Checkout progress".
+   * @default Progress
+   */
+  accessibilityLabel?: string;
+  /**
+   * The visually hidden text announced after a completed step's label, e.g.
+   * "Addresses, completed". Override it to localize.
+   * @default "completed"
+   */
+  completedLabel?: string;
   /**
    * The active step, represented as an index of the sequence.
    */
@@ -109,35 +135,51 @@ export function Stepper(props: StepperProps) {
   const {
     color = "primary",
     orientation = "horizontal",
+    variant = "detailed",
+    accessibilityLabel = "Progress",
+    completedLabel = DEFAULT_COMPLETED_LABEL,
     activeStepIndex,
     children,
   } = props;
 
   const totalSteps = Children.toArray(children).filter(Boolean).length;
-  const isVertical = orientation === "vertical";
-  const Component = isVertical ? VerticalStack : HorizontalStack;
-  const alignProp = isVertical
-    ? ({ inlineAlign: "start" } as const)
-    : ({ blockAlign: "center" } as const);
 
   const context = useMemo(() => {
     return {
       color,
       orientation,
+      variant,
+      completedLabel,
       activeStepIndex,
       totalSteps,
     };
-  }, [color, orientation, activeStepIndex, totalSteps]);
+  }, [
+    color,
+    orientation,
+    variant,
+    completedLabel,
+    activeStepIndex,
+    totalSteps,
+  ]);
 
   return (
     <InternalStepperContext.Provider value={context}>
-      <Component
-        {...alignProp}
-        gap={isVertical ? "0.5" : undefined}
+      {/*
+        WebKit drops list semantics from lists styled with
+        `list-style: none`; the explicit role restores them so Safari users
+        still hear each step's position.
+      */}
+      <ol
+        role="list"
+        aria-label={accessibilityLabel}
+        className={classNames(
+          styles.Stepper,
+          styles[variationName("orientation", orientation)],
+        )}
         data-testid="root"
       >
         {children}
-      </Component>
+      </ol>
     </InternalStepperContext.Provider>
   );
 }

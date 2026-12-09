@@ -1,28 +1,80 @@
 @use "../styles/common" as *;
 
-.separatorPrimary {
+.colorPrimary {
   @include component-token(
     "step",
     "color-separator",
-    design-token("color.primary.800")
+    design-token("color.neutral.200")
+  );
+  @include component-token(
+    "step",
+    "color-separator-complete",
+    design-token("color.primary.300")
   );
 }
 
-.separatorInverse {
+.colorInverse {
   @include component-token(
     "step",
     "color-separator",
+    design-token("color.neutral.400")
+  );
+  @include component-token(
+    "step",
+    "color-separator-complete",
     design-token("color.neutral.000")
   );
 }
 
-.separator {
-  width: design-token("space.0");
+.Step {
+  display: flex;
+}
+
+.orientationHorizontal {
+  flex-direction: row;
+  align-items: center;
+}
+
+.orientationVertical {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.line {
+  display: flex;
+
+  &::before {
+    content: "";
+    background-color: component-token("step", "color-separator");
+  }
+}
+
+// The line after a completed step shows progress through the sequence.
+.lineComplete::before {
+  background-color: component-token("step", "color-separator-complete");
+}
+
+// Between horizontal steps, a 16px rule centered on the row.
+.orientationHorizontal .line {
+  align-items: center;
+  width: design-token("space.2");
+  height: design-token("size.icon.md");
+
+  &::before {
+    width: 100%;
+    height: design-token("shape.border_width.1");
+  }
+}
+
+// Between vertical steps, a 24px rule under the center of the status icon:
+// the box spans the step's inline padding plus the icon, and centers the
+// rule within that.
+.orientationVertical .line {
+  justify-content: center;
+  width: calc(#{design-token("space.1")} * 2 + #{design-token("size.icon.md")});
   height: design-token("space.3");
-  border-left-width: design-token("shape.border_width.1");
-  border-left-style: solid;
-  border-color: component-token("step", "color-separator");
-  margin-left: calc(
-    #{design-token("space.1")} - #{design-token("space.0.125")}
-  );
+
+  &::before {
+    width: design-token("shape.border_width.1");
+  }
 }

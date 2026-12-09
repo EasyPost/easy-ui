@@ -1,7 +1,14 @@
+@use "@easypost/easy-ui-tokens/scss/variables" as *;
 @use "../styles/common" as *;
 
 @mixin breakpoint-fold-up {
   @include breakpoint-md-up {
+    @content;
+  }
+}
+
+@mixin breakpoint-fold-down {
+  @media not all and (min-width: #{$ezui-breakpoint-md}) {
     @content;
   }
 }

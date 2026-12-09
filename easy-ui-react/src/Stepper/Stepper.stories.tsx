@@ -13,7 +13,13 @@ type Story = StoryObj<typeof Stepper>;
 
 const meta: Meta<typeof Stepper> = {
   title: "Components/Stepper",
-  argTypes: {},
+  component: Stepper,
+  subcomponents: { "Stepper.Step": Stepper.Step },
+  parameters: {
+    controls: {
+      exclude: ["children"],
+    },
+  },
 };
 
 const Template = (args: StepperProps) => {
@@ -105,6 +111,23 @@ export const HorizontalStepper: Story = {
         </HorizontalStack>
       </VerticalStack>
     );
+  },
+  decorators: [InlineStoryDecorator],
+};
+
+export const SimpleHorizontalStepper: Story = {
+  render: Template.bind({}),
+  args: {
+    variant: "simple",
+  },
+  decorators: [InlineStoryDecorator],
+};
+
+export const SimpleVerticalStepper: Story = {
+  render: Template.bind({}),
+  args: {
+    orientation: "vertical",
+    variant: "simple",
   },
   decorators: [InlineStoryDecorator],
 };
