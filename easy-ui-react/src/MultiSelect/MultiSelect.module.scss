@@ -94,6 +94,86 @@
   height: design-token("space.3");
 }
 
+// `pillOverflow="collapse"`. The frame holds the field's place in the layout.
+.collapseFrame {
+  position: relative;
+  width: 100%;
+}
+
+// At rest: one line. Pills past the end are hidden, and counted by the "+N"
+// pill. With pills showing, the input shrinks out of their way and drops its
+// placeholder; pressing the field focuses it.
+.collapse:not(.openedOut) {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  cursor: text;
+
+  [role="row"] {
+    flex-shrink: 0;
+  }
+
+  [data-collapsed] {
+    display: none;
+  }
+
+  &:has([role="row"]) .input {
+    min-width: design-token("space.2");
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+}
+
+.overflowCount {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: calc(
+    #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+  );
+  border: design-token("shape.border_width.1") solid
+    design-token("color.gray.400");
+  border-radius: design-token("shape.border_radius.md");
+  background-color: design-token("color.neutral.050");
+  white-space: nowrap;
+  cursor: pointer;
+
+  // Nothing collapsed: kept for measuring, but out of sight and the flow.
+  &[data-empty] {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.sizeSm .overflowCount {
+  padding: calc(
+    #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
+  );
+}
+
+// Focused: lifted out of the flow over the frame, every pill showing. It
+// wraps downward over the content below rather than pushing it.
+.openedOut {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+
+  .overflowCount {
+    display: none;
+  }
+}
+
+// Grown past its one line: a popup's lower corners and shadow, since it now
+// floats over the page.
+.overlaying {
+  border-end-start-radius: design-token("shape.border_radius.lg");
+  border-end-end-radius: design-token("shape.border_radius.lg");
+  box-shadow: design-token("shadow.popup");
+}
+
 .sizeSm {
   min-height: component-token("inputfield", "max-height-sm");
   padding: calc(

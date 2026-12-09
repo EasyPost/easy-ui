@@ -290,6 +290,16 @@ $ezui-toolbar-divider-out: calc(-1 * #{$ezui-toolbar-divider});
 .Toolbar:not(:has(> .group)),
 .group:not(:has(> .group)) {
   @include card;
+
+  // A field opened out over the page, such as a collapsing `MultiSelect`
+  // showing all its pills, can't be clipped to the card, and has to sit above
+  // what follows it. Only when the card isn't scrolled, since showing its
+  // overflow would undo the scroll.
+  &:has([data-pill-overlay]):not([data-scroll-start], [data-scroll-end]) {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+  }
 }
 
 // Without `orientation`, a card is a row, except below the `md` breakpoint,

@@ -490,55 +490,49 @@ export const OrderFulfillmentPage: Story = {
   render: () => (
     <Card padding="3">
       <VerticalStack gap="2">
-        <Toolbar isBlock size="sm" aria-label="Orders">
-          <Toolbar.Group aria-label="Filters">
-            <DateRangePicker
-              aria-label="Date range"
-              defaultValue={lastMonth}
-              size="sm"
-            />
-            <Toolbar.Item width="220px">
-              <MultiSelectFilter
-                placeholder="Order Status"
-                iconAtStart={SearchIcon}
-                items={orderStatuses}
-              />
-            </Toolbar.Item>
-            <Toolbar.Item width="220px">
-              <MultiSelectFilter
-                placeholder="Tags"
-                iconAtStart={FilterAltIcon}
-                items={tags}
-              />
-            </Toolbar.Item>
-          </Toolbar.Group>
-          <Toolbar.Group aria-label="View" isExpanded>
-            <Toolbar.Group aria-label="View actions">
-              <IconButtonWithTooltip label="Add filter">
-                <Toolbar.Button
-                  icon={AddIcon}
-                  aria-label="Add filter"
-                  onPress={action("add filter")}
-                />
-              </IconButtonWithTooltip>
-              <IconButtonWithTooltip label="Save view">
-                <Toolbar.Button
-                  icon={BookmarkAddIcon}
-                  aria-label="Save view"
-                  onPress={action("save view")}
-                />
-              </IconButtonWithTooltip>
-            </Toolbar.Group>
-            <Toolbar.Slot align="end">
-              <Text variant="body2">Showing: 25 / 210</Text>
-            </Toolbar.Slot>
-          </Toolbar.Group>
-        </Toolbar>
+        <OrdersToolbar />
         <OrdersGrid />
       </VerticalStack>
     </Card>
   ),
   parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * On a gray page. With groups, the toolbar draws nothing itself: each group is
+ * a white card, and the page shows through the gaps between them. Without
+ * groups, the toolbar is one white card.
+ */
+export const OnGrayBackground: Story = {
+  render: () => (
+    <div
+      style={{
+        background: "var(--ezui-color-neutral-100)",
+        padding: "var(--ezui-space-3)",
+        display: "grid",
+        gap: "var(--ezui-space-3)",
+      }}
+    >
+      <OrdersToolbar />
+      <Toolbar isBlock aria-label="Shipments">
+        <Toolbar.Group aria-label="Filters">
+          <ShipmentFilters />
+        </Toolbar.Group>
+        <Toolbar.Group aria-label="Search" isExpanded orientation="horizontal">
+          <ShipmentSearch />
+        </Toolbar.Group>
+        <Toolbar.Group aria-label="Actions">
+          <ShipmentActions />
+        </Toolbar.Group>
+      </Toolbar>
+      <Toolbar isBlock aria-label="Shipments, one card">
+        <ShipmentFilters />
+        <ShipmentSearch />
+        <ShipmentActions />
+      </Toolbar>
+    </div>
+  ),
+  parameters: { layout: "fullscreen", controls: { include: [] } },
 };
 
 /**
@@ -576,6 +570,56 @@ export const BeforeToolbar: Story = {
   ),
   parameters: { layout: "padded", controls: { include: [] } },
 };
+
+function OrdersToolbar() {
+  return (
+    <Toolbar isBlock size="sm" aria-label="Orders">
+      <Toolbar.Group aria-label="Filters">
+        <DateRangePicker
+          aria-label="Date range"
+          defaultValue={lastMonth}
+          size="sm"
+        />
+        <Toolbar.Item width="220px">
+          <MultiSelectFilter
+            placeholder="Order Status"
+            iconAtStart={SearchIcon}
+            items={orderStatuses}
+            defaultSelected={["on-hold", "fulfilled", "cancelled"]}
+          />
+        </Toolbar.Item>
+        <Toolbar.Item width="220px">
+          <MultiSelectFilter
+            placeholder="Tags"
+            iconAtStart={FilterAltIcon}
+            items={tags}
+          />
+        </Toolbar.Item>
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="View" isExpanded>
+        <Toolbar.Group aria-label="View actions">
+          <IconButtonWithTooltip label="Add filter">
+            <Toolbar.Button
+              icon={AddIcon}
+              aria-label="Add filter"
+              onPress={action("add filter")}
+            />
+          </IconButtonWithTooltip>
+          <IconButtonWithTooltip label="Save view">
+            <Toolbar.Button
+              icon={BookmarkAddIcon}
+              aria-label="Save view"
+              onPress={action("save view")}
+            />
+          </IconButtonWithTooltip>
+        </Toolbar.Group>
+        <Toolbar.Slot align="end">
+          <Text variant="body2">Showing: 25 / 210</Text>
+        </Toolbar.Slot>
+      </Toolbar.Group>
+    </Toolbar>
+  );
+}
 
 function ShipmentFilters() {
   return (
@@ -666,12 +710,16 @@ function MultiSelectFilter({
   placeholder,
   iconAtStart,
   items,
+  defaultSelected = [],
 }: {
   placeholder: string;
   iconAtStart: React.ComponentProps<typeof MultiSelect>["iconAtStart"];
   items: Item[];
+  defaultSelected?: string[];
 }) {
-  const [selectedItems, setSelectedItems] = useState<Item[]>([]);
+  const [selectedItems, setSelectedItems] = useState<Item[]>(
+    items.filter((item) => defaultSelected.includes(String(item.key))),
+  );
   const { contains } = useFilter({ sensitivity: "base" });
   const filter = useCallback(
     (item: Item, filterText: string) => contains(item.label, filterText),
@@ -687,7 +735,9 @@ function MultiSelectFilter({
       onInputChange={list.setFilterText}
       selectedItems={selectedItems}
       onSelectionChange={setSelectedItems}
+      disabledKeys={selectedItems.map((item) => item.key)}
       placeholder={placeholder}
+      pillOverflow="collapse"
       renderPill={(item) => <MultiSelect.Pill label={item.label} />}
     >
       {(item) => (
