@@ -166,8 +166,8 @@ export type ToolbarItemProps = {
   isExpanded?: boolean;
 
   /**
-   * A fixed width for the item, as any CSS length. The item still shrinks
-   * when the toolbar runs out of room.
+   * A fixed width for the item, as any CSS length. On small screens, where
+   * a card's fields stack, the item takes the full width instead.
    */
   width?: string;
 };

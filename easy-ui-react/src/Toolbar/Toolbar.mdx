@@ -64,6 +64,17 @@ Without groups, the same controls form one card:
 
 <Canvas of={ToolbarStories.ShipmentsPageOneCard} />
 
+## Narrow screens
+
+A toolbar never squeezes its controls; a crushed date range truncates and a crushed multi-select stacks its icon over its text. Instead, as room runs out:
+
+1. `isExpanded` items give up their spare width first, down to 12rem.
+2. Groups wrap, whole, onto the next row. An `isExpanded` group wraps to a row of its own before shrinking past what its controls need.
+3. Below the `md` breakpoint (40em), each card with a field in it stacks its controls, each the full width, with dividers between rows. Cards of buttons alone, such as an actions group, stay a row.
+4. A card that's still wider than its container scrolls sideways.
+
+Groups make the most of this: without them, the whole toolbar is one card, so on a phone every control—icon buttons too—takes a full row.
+
 ## Above a data grid
 
 The filters, search, and actions above a data grid collapse into one row.

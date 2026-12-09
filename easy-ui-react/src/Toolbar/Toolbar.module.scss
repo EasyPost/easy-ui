@@ -1,4 +1,5 @@
 @use "../styles/common" as *;
+@use "@easypost/easy-ui-tokens/scss/variables" as *;
 
 // A card of flush controls with dividers between them. The whole toolbar is
 // one card, unless it holds `Toolbar.Group`s; then each group is.
@@ -11,7 +12,10 @@
     component-token("toolbar", "divider.color");
   border-radius: design-token("shape.border_radius.lg");
   // Clips the square corners of the first and last controls to the card's.
-  overflow: hidden;
+  // When the card is wider than the space it has—a phone, or a group too
+  // big to wrap—it scrolls sideways rather than crushing its controls.
+  overflow: auto hidden;
+  scrollbar-width: thin;
 
   > * + * {
     border-inline-start: design-token("shape.border_width.1") solid
@@ -74,6 +78,60 @@
         "item.border_radius"
       )};
   }
+
+  // On small screens, a card with fields in it stacks them, each the full
+  // width, since a row of fields wider than a phone can only scroll out of
+  // sight. Cards of buttons alone stay a row. Dividers and the rounded ends
+  // move from the sides to the top and bottom.
+  @media (width < $ezui-breakpoint-md) {
+    &:has(input, select, [role="spinbutton"]) {
+      flex: 1 1 100%;
+      flex-direction: column;
+      width: 100%;
+
+      > * + * {
+        border-inline-start: 0;
+        border-block-start: design-token("shape.border_width.1") solid
+          component-token("toolbar", "divider.color");
+      }
+
+      > :first-child,
+      &:dir(rtl) > :first-child:not(:only-child) {
+        @include component-token(
+          "toolbar",
+          "item.border_radius",
+          component-token("toolbar", "inner_radius")
+            component-token("toolbar", "inner_radius") 0 0
+        );
+      }
+
+      > :last-child,
+      &:dir(rtl) > :last-child:not(:only-child) {
+        @include component-token(
+          "toolbar",
+          "item.border_radius",
+          0 0 component-token("toolbar", "inner_radius")
+            component-token("toolbar", "inner_radius")
+        );
+      }
+
+      > :only-child {
+        @include component-token(
+          "toolbar",
+          "item.border_radius",
+          component-token("toolbar", "inner_radius")
+        );
+      }
+
+      // In a column, `flex-basis` is a height, so drop an item's width and
+      // flex settings; every item takes its natural height and the full width.
+      > * {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0;
+      }
+    }
+  }
 }
 
 .Toolbar {
@@ -88,6 +146,8 @@
   $border: design-token("shape.border_width.1");
   @include component-token("toolbar", "inner_radius", calc($radius - $border));
   @include component-token("toolbar", "item.border_radius", 0);
+  // The narrowest an `isExpanded` item gets, such as a search field.
+  @include component-token("toolbar", "item.min_width", 12rem);
 
   // Read by the shared field tokens in `InputField/_mixins.scss`, so every
   // Easy UI field in the toolbar drops its own border, corners, and focus halo
@@ -104,18 +164,21 @@
   max-width: 100%;
 }
 
-// Zero specificity, so `isExpanded` on an item or group always wins.
+// Controls keep their natural width; squeezed, a date range truncates and a
+// multi-select stacks its icon above its text. Only `isExpanded` items and
+// groups flex. Zero specificity, so those always win.
 :where(.Toolbar, .group) > * {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
 }
 
 .Toolbar:not(:has(> .group)) {
   @include card;
 }
 
-// Groups sit apart on one row; the toolbar itself draws nothing.
+// Groups sit apart on one row, and wrap whole onto the next when the row runs
+// out of room. The toolbar itself draws nothing.
 .Toolbar:has(> .group) {
+  flex-wrap: wrap;
   align-items: center;
   gap: design-token("space.1.5");
 }
@@ -124,8 +187,11 @@
   @include card;
 }
 
+// Grows into the row's spare room, but wraps to a row of its own before
+// shrinking past what its controls need.
 .groupExpanded {
   flex: 1 1 0;
+  min-width: min-content;
 }
 
 .Toolbar.block {
@@ -147,8 +213,10 @@
   }
 }
 
+// Grows into spare room and gives it back first, down to a usable width.
 .itemExpanded {
   flex: 1 1 0;
+  min-width: component-token("toolbar", "item.min_width");
 }
 
 .button {
