@@ -27,7 +27,7 @@
   @include InputField.transition;
 
   &:has(.input[data-focused="true"]) {
-    box-shadow: component-token("inputfield", "box_shadow");
+    @include InputField.focus-halo;
     border-color: component-token("inputfield", "color.border.focus");
   }
 }

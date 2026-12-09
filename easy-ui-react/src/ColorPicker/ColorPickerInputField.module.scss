@@ -52,7 +52,7 @@
   justify-content: center;
 
   &[data-focus-visible] {
-    @include native-focus-ring;
+    @include focus-ring;
   }
 }
 

@@ -31,6 +31,7 @@
   @include Menu.itemContentColor;
   position: relative;
   cursor: pointer;
+  @include Menu.itemTransition;
 
   &[data-hovered],
   &[data-focused] {

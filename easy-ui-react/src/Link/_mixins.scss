@@ -52,9 +52,7 @@
   }
 
   &[data-focus-visible] {
-    @include native-focus-ring;
-    // Clear of the glyphs and underline, as Spectrum's link ring is.
-    outline-offset: 2px;
+    @include focus-ring;
   }
 
   @media (prefers-reduced-motion: reduce) {

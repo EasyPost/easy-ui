@@ -59,7 +59,7 @@
   margin-top: component-token("checkbox", "box-margin-top");
 
   .focusVisible & {
-    @include native-focus-ring;
+    @include focus-ring($scoped: false);
   }
 }
 

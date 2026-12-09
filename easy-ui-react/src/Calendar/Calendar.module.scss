@@ -142,7 +142,7 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   }
 
   &:focus-visible {
-    @include native-focus-ring;
+    @include focus-ring;
   }
 
   &:disabled {

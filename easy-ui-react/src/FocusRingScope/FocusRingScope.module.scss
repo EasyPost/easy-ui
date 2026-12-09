@@ -1,0 +1,28 @@
+@use "../styles/common" as *;
+
+// No box of its own: the scope only sets the variables `focus-ring` reads,
+// which its descendants inherit.
+.FocusRingScope {
+  display: contents;
+}
+
+// The halo becomes a white band under the ring, so it stays legible on a
+// filled control, such as a primary button or a checked checkbox.
+.placementInside {
+  @include component-token("focus-ring", "offset", -2px);
+  @include component-token("focus-ring", "halo", focus-ring-inside-gap());
+  @include component-token("focus-ring", "field-halo", none);
+}
+
+// Restores the default within an `inside` scope.
+.placementOutside {
+  @include component-token("focus-ring", "offset", 2px);
+  @include component-token(
+    "focus-ring",
+    "halo",
+    design-token("shadow.focus_halo")
+  );
+  // `initial` unsets it, so each field falls back to its own halo, including
+  // the error one.
+  @include component-token("focus-ring", "field-halo", initial);
+}

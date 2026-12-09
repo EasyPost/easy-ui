@@ -14,7 +14,7 @@
 }
 
 .focused {
-  @include native-focus-ring;
+  @include focus-ring;
 }
 
 .hovered {
