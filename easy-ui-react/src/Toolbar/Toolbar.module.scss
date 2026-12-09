@@ -1,6 +1,23 @@
 @use "../styles/common" as *;
 @use "@easypost/easy-ui-tokens/scss/variables" as *;
 
+// A card's scroll cue toward `$direction`: a soft shadow tight against the
+// edge, over a fade that holds solid for its first third, so the clipped
+// control reads as cut off rather than faintly dimmed.
+@mixin edge-fade($direction) {
+  background:
+    linear-gradient(
+      to #{$direction},
+      component-token("toolbar", "fade.shadow"),
+      transparent design-token("space.1")
+    ),
+    linear-gradient(
+      to #{$direction},
+      component-token("toolbar", "fade.color") 30%,
+      transparent
+    );
+}
+
 // A card of flush controls with dividers between them. The whole toolbar is
 // one card, unless it holds `Toolbar.Group`s; then each group is.
 @mixin card {
@@ -45,37 +62,21 @@
   &::before {
     inset-inline-start: 0;
     margin-inline-end: calc(-1 * #{component-token("toolbar", "fade.size")});
-    background: linear-gradient(
-      to right,
-      component-token("toolbar", "fade.color"),
-      transparent
-    );
+    @include edge-fade(right);
   }
 
   &::after {
     inset-inline-end: 0;
     margin-inline-start: calc(-1 * #{component-token("toolbar", "fade.size")});
-    background: linear-gradient(
-      to left,
-      component-token("toolbar", "fade.color"),
-      transparent
-    );
+    @include edge-fade(left);
   }
 
   &:dir(rtl)::before {
-    background: linear-gradient(
-      to left,
-      component-token("toolbar", "fade.color"),
-      transparent
-    );
+    @include edge-fade(left);
   }
 
   &:dir(rtl)::after {
-    background: linear-gradient(
-      to right,
-      component-token("toolbar", "fade.color"),
-      transparent
-    );
+    @include edge-fade(right);
   }
 
   &[data-scroll-start]::before,
@@ -221,11 +222,16 @@
   // The narrowest an `isExpanded` item gets, such as a search field.
   @include component-token("toolbar", "item.min_width", 12rem);
   // The fade at a card's edge when it scrolls, matching its background.
-  @include component-token("toolbar", "fade.size", design-token("space.6"));
+  @include component-token("toolbar", "fade.size", design-token("space.8"));
   @include component-token(
     "toolbar",
     "fade.color",
     design-token("color.neutral.000")
+  );
+  @include component-token(
+    "toolbar",
+    "fade.shadow",
+    color-mix(in srgb, #{design-token("color.neutral.800")} 14%, transparent)
   );
 
   // Read by the shared field tokens in `InputField/_mixins.scss`, so every
