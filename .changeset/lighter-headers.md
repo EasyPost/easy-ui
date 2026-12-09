@@ -8,3 +8,5 @@ feat(DataGrid, Calendar): lighten the default DataGrid and Calendar headers
 - New `--ezui-c-data-grid-header-border-color` token sets the line under the header.
 - The `Calendar`, `RangeCalendar`, `DatePicker`, and `DateRangePicker` header is now a light `primary.050` tint behind the month and the weekdays, replacing the navy bars. The month and the previous and next buttons are `primary.800`, and the weekday letters are `neutral.600`.
 - New `--ezui-c-calendar-weekdays-color-text` token sets the weekday letters' color. The month and weekday text now follow `--ezui-c-calendar-header-color-text` and `--ezui-c-calendar-weekdays-color-text` instead of being fixed to white.
+- `DataGrid` lines are a step softer: the frame, footer, and header line move from `neutral.200` to `neutral.100`, and the lines between rows from `neutral.100` to `neutral.100` thinned 60% toward white.
+- `DataGrid` row backgrounds fade over `motion.duration.fast` (100ms) on hover, focus, and selection, with no fade under reduced motion.

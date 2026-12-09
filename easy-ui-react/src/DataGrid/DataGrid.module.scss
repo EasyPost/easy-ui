@@ -17,7 +17,7 @@
   @include component-token(
     "data-grid",
     "header-border-color",
-    design-token("color.neutral.200")
+    design-token("color.neutral.100")
   );
   @include component-token("data-grid", "header-row-height", 48px);
   @include component-token("data-grid", "body-row-height", 48px);
@@ -40,12 +40,19 @@
   @include component-token(
     "data-grid",
     "border-color",
-    design-token("color.neutral.200")
+    design-token("color.neutral.100")
   );
+  // The lines between rows sit a step under the frame. The scale has no step
+  // between neutral.050, a flat gray, and neutral.100, so this is
+  // neutral.100 thinned toward white.
   @include component-token(
     "data-grid",
     "cell-border-color",
-    design-token("color.neutral.100")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.100") 60%,
+      design-token("color.neutral.000")
+    )
   );
   @include component-token("data-grid", "sticky-shadow-size", 8px);
   // The header and frozen columns can't carry the `shadow.stuck-from-*` tokens:
