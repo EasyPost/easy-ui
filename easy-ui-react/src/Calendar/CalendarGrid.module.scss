@@ -1,15 +1,23 @@
 @use "../styles/common" as *;
+
 .CalendarGrid {
   border-collapse: collapse;
 }
+
 .CalendarGridHeader {
-  background-color: design-token("color.primary.700");
   th {
+    height: component-token("calendar", "weekdays-height");
+    padding: 0;
     // Set explicitly so a global `th { text-align: inherit }` reset, such as
     // the one in Bootstrap's reboot, can't left align the weekday letters.
     text-align: center;
-  }
-  span {
     vertical-align: middle;
+
+    // Trims the letters' line box to their capitals, so they center in the
+    // row by their ink rather than sitting high in the font's tall ascent
+    > span {
+      display: block;
+      text-box: trim-both cap alphabetic;
+    }
   }
 }

@@ -17,6 +17,12 @@ A `<RangeCalendar />` component allows users to set default selected date (uncon
 
 <Canvas of={RangeCalendarStories.DefaultValue} />
 
+## Two months
+
+Use `visibleMonths` to show several months side by side. The previous and next buttons still move one month at a time, and days outside each month are hidden so no day shows twice.
+
+<Canvas of={RangeCalendarStories.TwoMonths} />
+
 ## Set minimum and maximum value
 
 Set minimum and maximum allowed date that a user may select. Dates outside the minimum and maximum value are disabled and unreachable.

@@ -6,9 +6,20 @@ import {
   RangeValue,
 } from "react-aria";
 import { useDateRangePickerState } from "react-stately";
+import { toCalendar, toCalendarDate } from "@internationalized/date";
 import { RangeCalendar } from "../RangeCalendar";
 import { DatePickerBase } from "../DatePicker/DatePickerBase";
 import { NecessityIndicator } from "../InputField";
+import { useMediaQuery } from "../utilities/useMediaQuery";
+import { DateRangePreset, DateRangePresets } from "./DateRangePresets";
+import styles from "./DateRangePicker.module.scss";
+
+export type { DateRangePreset };
+
+// Two months take about 626px with the popover's padding. From the md
+// breakpoint, 640px, they'd overflow until the viewport left room on
+// either side, so they wait until 720px.
+const twoMonthsMediaQuery = "(min-width: 720px)";
 
 export type DateRangePickerProps = {
   /**
@@ -69,6 +80,14 @@ export type DateRangePickerProps = {
    */
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
+   * Ranges the user can select in one press, listed beside the calendar
+   * on large screens and above it on smaller ones,
+   * such as "Last 7 days". Selecting one shows it in the calendar, which
+   * stays open. The preset matching the current value shows as
+   * selected.
+   */
+  presets?: DateRangePreset[];
+  /**
    * The size of the DateRangePicker.
    * @default md
    */
@@ -117,7 +136,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
     necessityIndicator,
     errorMessage,
     "aria-label": ariaLabel,
+    presets,
   } = props;
+  // Two months side by side from 720px up, so a range across a
+  // month boundary is visible at once
+  const showsTwoMonths = useMediaQuery(twoMonthsMediaQuery);
   const datePickerRef = React.useRef(null);
   const state = useDateRangePickerState(props);
   const {
@@ -142,6 +165,21 @@ export function DateRangePicker(props: DateRangePickerProps) {
     errorMessage: errorMessage || calendarProps.errorMessage,
   };
   const overlayProps = { dialogProps };
+  const { start, end } = state.value;
+  const selectedRange = start && end ? { start, end } : null;
+  // When the picker is invalid, its error shows under the field, so the
+  // calendar stays valid rather than repeating it
+  const hasPresets = !!presets && presets.length > 0;
+  const calendar = (
+    <RangeCalendar
+      {...calendarProps}
+      // With presets, leaving a half-chosen range for one drops the range
+      // rather than finishing it at the last hovered day
+      {...(hasPresets && { commitBehavior: "reset" })}
+      visibleMonths={showsTwoMonths ? 2 : 1}
+      isInvalid={false}
+    />
+  );
 
   return (
     <DatePickerBase
@@ -154,8 +192,43 @@ export function DateRangePicker(props: DateRangePickerProps) {
       necessityIndicator={necessityIndicator}
       aria-label={ariaLabel}
     >
-      {/** When DatePicker is invalid, error message display under both DatePicker and Calendar. Set calendar to valid prevent error message displaying twice  */}
-      <RangeCalendar {...calendarProps} isInvalid={false} />
+      {hasPresets ? (
+        <div className={styles.withPresets}>
+          <DateRangePresets
+            presets={presets}
+            value={selectedRange}
+            onSelect={(value) => {
+              // In the type of the picker's value, keeping any time and
+              // time zone, so a preset doesn't change what onChange gets
+              const { start, end } = state.value;
+              state.setValue({
+                start: toValueType(value.start, start ?? end),
+                end: toValueType(value.end, end ?? start),
+              });
+            }}
+          />
+          {calendar}
+        </div>
+      ) : (
+        calendar
+      )}
     </DatePickerBase>
   );
+}
+
+/**
+ * A preset's day in the calendar and type of `like`, such as a
+ * `ZonedDateTime`, keeping its time and time zone.
+ */
+function toValueType(date: DateValue, like: DateValue | null) {
+  if (!like) {
+    return date;
+  }
+  const day = toCalendar(toCalendarDate(date), like.calendar);
+  return like.set({
+    era: day.era,
+    year: day.year,
+    month: day.month,
+    day: day.day,
+  });
 }

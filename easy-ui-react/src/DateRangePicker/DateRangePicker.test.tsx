@@ -3,12 +3,13 @@ import { vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import {
   CalendarDate,
+  parseDateTime,
   startOfMonth,
   today,
   getLocalTimeZone,
 } from "@internationalized/date";
 import { DateValue } from "react-aria";
-import { render } from "../utilities/test";
+import { mockMatchMedia, render } from "../utilities/test";
 import { DateRangePicker } from "./DateRangePicker";
 import { clickElement } from "../RangeCalendar/RangeCalendar.test";
 
@@ -32,6 +33,184 @@ describe("<DateRangePicker />", () => {
     expect(
       screen.getByRole("button", { name: /calendar/i }),
     ).toBeInTheDocument();
+  });
+
+  it("should show two months from 720px up", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
+    const { user } = render(<DateRangePicker aria-label="Date range picker" />);
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getAllByRole("grid")).toHaveLength(2);
+    restoreMatchMedia();
+  });
+
+  it("should show one month below 720px", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => false });
+    const { user } = render(<DateRangePicker aria-label="Date range picker" />);
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getAllByRole("grid")).toHaveLength(1);
+    restoreMatchMedia();
+  });
+
+  it("should select a preset's range and show it in the calendar", async () => {
+    const firstWeek = {
+      start: new CalendarDate(year, month, 1),
+      end: new CalendarDate(year, month, 7),
+    };
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        onChange={handleChange}
+        presets={[
+          { label: "First week", value: firstWeek },
+          { label: "Picked", value: defaultValue },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    expect(screen.getByRole("button", { name: "Picked" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(
+      screen.getByRole("button", { name: "First week" }),
+    ).not.toHaveAttribute("aria-current");
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    expect(handleChange).toHaveBeenCalledWith(firstWeek);
+    expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "First week" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await user.keyboard("{Escape}");
+    expect(
+      screen.getByRole("spinbutton", { name: /day, end date/i }),
+    ).toHaveValue(7);
+  });
+
+  it("should give a preset's range the value's type and time", async () => {
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={{
+          start: parseDateTime("2024-07-04T09:30"),
+          end: parseDateTime("2024-07-10T17:00"),
+        }}
+        onChange={handleChange}
+        presets={[
+          {
+            label: "First week",
+            value: {
+              start: new CalendarDate(2024, 7, 1),
+              end: new CalendarDate(2024, 7, 7),
+            },
+          },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    const [{ start, end }] = handleChange.mock.calls[0];
+    expect(start.toString()).toBe("2024-07-01T09:30:00");
+    expect(end.toString()).toBe("2024-07-07T17:00:00");
+  });
+
+  it("should apply a preset over a half-chosen range and stay open", async () => {
+    const firstWeek = {
+      start: new CalendarDate(year, month, 1),
+      end: new CalendarDate(year, month, 7),
+    };
+    const handleChange = vi.fn();
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        onChange={handleChange}
+        presets={[{ label: "First week", value: firstWeek }]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    const days = screen.getAllByRole("button", { name: /, \d{4}/ });
+    await clickElement(user, days[14]);
+    await user.hover(days[20]);
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "First week" }),
+    );
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange).toHaveBeenCalledWith(firstWeek);
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+    expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(7);
+  });
+
+  it("should page back to a preset, with its month first", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        presets={[
+          {
+            label: "Last March",
+            value: {
+              start: new CalendarDate(2023, 3, 6),
+              end: new CalendarDate(2023, 3, 12),
+            },
+          },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    const titles = () =>
+      screen
+        .getAllByText(/\d{4}$/, { selector: "span" })
+        .map((title) => title.textContent);
+    expect(titles()).toEqual(["July 2024", "August 2024"]);
+    await clickElement(
+      user,
+      screen.getByRole("button", { name: "Last March" }),
+    );
+    expect(titles()).toEqual(["March 2023", "April 2023"]);
+    expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(7);
+    restoreMatchMedia();
+  });
+
+  it("should step back a month to a preset already partly in view", async () => {
+    const restoreMatchMedia = mockMatchMedia({ getMatches: () => true });
+    const { user } = render(
+      <DateRangePicker
+        aria-label="Date range picker"
+        defaultValue={defaultValue}
+        presets={[
+          {
+            label: "Late June",
+            value: {
+              start: new CalendarDate(2024, 6, 20),
+              end: new CalendarDate(2024, 7, 5),
+            },
+          },
+        ]}
+      />,
+    );
+    await clickElement(user, screen.getByRole("button", { name: /calendar/i }));
+    await clickElement(user, screen.getByRole("button", { name: "Late June" }));
+    expect(
+      screen
+        .getAllByText(/\d{4}$/, { selector: "span" })
+        .map((title) => title.textContent),
+    ).toEqual(["June 2024", "July 2024"]);
+    expect(screen.getAllByRole("gridcell", { selected: true })).toHaveLength(
+      16,
+    );
+    restoreMatchMedia();
   });
 
   it("should open up a popover with calendar", async () => {
