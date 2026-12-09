@@ -136,6 +136,23 @@ describe("<Toolbar />", () => {
     expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
   });
 
+  it("labels groups and moves across them with the arrow keys", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Shipments">
+        <Toolbar.Group aria-label="Filters">
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Group>
+        <Toolbar.Group aria-label="Actions">
+          <Toolbar.Button>Two</Toolbar.Button>
+        </Toolbar.Group>
+      </Toolbar>,
+    );
+    expect(screen.getByRole("group", { name: "Filters" })).toBeInTheDocument();
+    screen.getByRole("button", { name: "One" }).focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
+  });
+
   it("opens an overflow menu and runs its actions", async () => {
     const onAction = vi.fn();
     const { user } = render(

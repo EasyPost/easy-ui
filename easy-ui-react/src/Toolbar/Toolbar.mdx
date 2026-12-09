@@ -54,11 +54,19 @@ Each control is its own Tab stop. Left and Right arrows also move between contro
 - In a date field, the arrows step between the date's segments until the first or last one.
 - In an open popup, such as a select's listbox, the arrows belong to the popup.
 
-## Above a data grid
+## Groups
 
-The filters, search, and actions above a data grid collapse into one toolbar.
+A toolbar with many controls reads better split by purpose. Wrap each set—scope filters, search, actions—in `Toolbar.Group` to give it its own card on the same row. Name each group with an `aria-label`. `isExpanded` lets a group take the remaining width. The arrow keys still move across every group, since they're all one toolbar.
 
 <Canvas of={ToolbarStories.ShipmentsPage} />
+
+Without groups, the same controls form one card:
+
+<Canvas of={ToolbarStories.ShipmentsPageOneCard} />
+
+## Above a data grid
+
+The filters, search, and actions above a data grid collapse into one row.
 
 <Canvas of={ToolbarStories.OrderFulfillmentPage} />
 
@@ -67,6 +75,10 @@ The filters, search, and actions above a data grid collapse into one toolbar.
 ### Toolbar
 
 <ArgTypes of={Toolbar} />
+
+### Toolbar.Group
+
+<ArgTypes of={Toolbar.Group} />
 
 ### Toolbar.Item
 

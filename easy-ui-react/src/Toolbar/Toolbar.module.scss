@@ -1,29 +1,8 @@
 @use "../styles/common" as *;
 
-.Toolbar {
-  @include component-token("toolbar", "height", design-token("space.6"));
-  @include component-token(
-    "toolbar",
-    "divider.color",
-    design-token("color.neutral.200")
-  );
-  // The card's corner radius, less its border, for the controls at its ends.
-  $radius: design-token("shape.border_radius.lg");
-  $border: design-token("shape.border_width.1");
-  @include component-token("toolbar", "inner_radius", calc($radius - $border));
-  @include component-token("toolbar", "item.border_radius", 0);
-
-  // Read by the shared field tokens in `InputField/_mixins.scss`, so every
-  // Easy UI field in the toolbar drops its own border, corners, and focus halo
-  // and lets the toolbar draw them. Inherited, so they reach fields at any
-  // depth, but not popups, which portal out of the toolbar.
-  --ezui-c-toolbar-field-border-radius: 0;
-  --ezui-c-toolbar-field-border-color: transparent;
-  --ezui-c-toolbar-field-border-color-hover: #{design-token(
-      "color.neutral.300"
-    )};
-  --ezui-c-toolbar-field-box-shadow: none;
-
+// A card of flush controls with dividers between them. The whole toolbar is
+// one card, unless it holds `Toolbar.Group`s; then each group is.
+@mixin card {
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
@@ -34,11 +13,6 @@
   // Clips the square corners of the first and last controls to the card's.
   overflow: hidden;
 
-  > * {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
   > * + * {
     border-inline-start: design-token("shape.border_width.1") solid
       component-token("toolbar", "divider.color");
@@ -46,8 +20,8 @@
 
   // The first and last controls round their outer corners to sit just inside
   // the card's, so their hover and focus borders follow the curve rather than
-  // being clipped by it. Fields read it through the token above; buttons
-  // through `item.border_radius`.
+  // being clipped by it. Buttons read `item.border_radius`; fields read it
+  // through `--ezui-c-toolbar-field-border-radius`, set below.
   > :first-child {
     @include component-token(
       "toolbar",
@@ -102,7 +76,59 @@
   }
 }
 
-.block {
+.Toolbar {
+  @include component-token("toolbar", "height", design-token("space.6"));
+  @include component-token(
+    "toolbar",
+    "divider.color",
+    design-token("color.neutral.200")
+  );
+  // The card's corner radius, less its border, for the controls at its ends.
+  $radius: design-token("shape.border_radius.lg");
+  $border: design-token("shape.border_width.1");
+  @include component-token("toolbar", "inner_radius", calc($radius - $border));
+  @include component-token("toolbar", "item.border_radius", 0);
+
+  // Read by the shared field tokens in `InputField/_mixins.scss`, so every
+  // Easy UI field in the toolbar drops its own border, corners, and focus halo
+  // and lets the toolbar draw them. Inherited, so they reach fields at any
+  // depth, but not popups, which portal out of the toolbar.
+  --ezui-c-toolbar-field-border-radius: 0;
+  --ezui-c-toolbar-field-border-color: transparent;
+  --ezui-c-toolbar-field-border-color-hover: #{design-token(
+      "color.neutral.300"
+    )};
+  --ezui-c-toolbar-field-box-shadow: none;
+
+  display: inline-flex;
+  max-width: 100%;
+}
+
+// Zero specificity, so `isExpanded` on an item or group always wins.
+:where(.Toolbar, .group) > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.Toolbar:not(:has(> .group)) {
+  @include card;
+}
+
+// Groups sit apart on one row; the toolbar itself draws nothing.
+.Toolbar:has(> .group) {
+  align-items: center;
+  gap: design-token("space.1.5");
+}
+
+.group {
+  @include card;
+}
+
+.groupExpanded {
+  flex: 1 1 0;
+}
+
+.Toolbar.block {
   display: flex;
   width: 100%;
 }

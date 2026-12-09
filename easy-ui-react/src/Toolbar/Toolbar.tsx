@@ -65,7 +65,9 @@ export type ToolbarProps = {
  * Use `Toolbar.Button` for actions; it's a quiet button sized to the toolbar.
  *
  * Wrap a control in `Toolbar.Item` to size it, such as `isExpanded` for a
- * search field that takes the remaining width.
+ * search field that takes the remaining width. To split a busy toolbar into
+ * separate cards on one row—filters, search, actions—wrap each set of
+ * controls in `Toolbar.Group`.
  *
  * Fields in a toolbar have no visible label, so give each one an
  * `aria-label`. Validation messages don't fit in a toolbar; use `validationState`
@@ -123,6 +125,38 @@ export function Toolbar(props: ToolbarProps) {
     </ToolbarContext.Provider>
   );
 }
+
+export type ToolbarGroupProps = {
+  /** The controls in the group. */
+  children: ReactNode;
+
+  /** Whether the group grows to take the toolbar's remaining width. */
+  isExpanded?: boolean;
+
+  /** Names the group for assistive technology, such as "Filters". */
+  "aria-label"?: string;
+};
+
+/**
+ * Splits a `<Toolbar />` into separate cards on one row, one per set of
+ * related controls—filters, search, actions. Arrow keys still move across
+ * every group, since they're all one toolbar.
+ */
+function ToolbarGroup(props: ToolbarGroupProps) {
+  const { children, isExpanded = false, "aria-label": ariaLabel } = props;
+  useToolbarContext();
+  return (
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={classNames(styles.group, isExpanded && styles.groupExpanded)}
+    >
+      {children}
+    </div>
+  );
+}
+
+ToolbarGroup.displayName = "Toolbar.Group";
 
 export type ToolbarItemProps = {
   /** The control to size. */
@@ -287,6 +321,7 @@ function ToolbarMenu<T extends object>(props: ToolbarMenuProps<T>) {
 
 ToolbarMenu.displayName = "Toolbar.Menu";
 
+Toolbar.Group = ToolbarGroup;
 Toolbar.Item = ToolbarItem;
 Toolbar.Button = ToolbarButton;
 Toolbar.Menu = ToolbarMenu;
@@ -326,10 +361,14 @@ function getTabbables(toolbar: HTMLElement) {
   );
 }
 
-/** The toolbar's direct child that holds `el`, i.e. the control it's part of. */
+/** The control `el` is part of: the child of the toolbar, or of a group in it. */
 function getItem(toolbar: HTMLElement, el: Element) {
+  const isContainer = (parent: Element | null) =>
+    parent === toolbar ||
+    (parent?.parentElement === toolbar &&
+      parent.getAttribute("role") === "group");
   let node: Element | null = el;
-  while (node && node.parentElement !== toolbar) {
+  while (node && !isContainer(node.parentElement)) {
     node = node.parentElement;
   }
   return node;

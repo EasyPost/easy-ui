@@ -221,39 +221,23 @@ export const WithError: Story = {
 
 /**
  * Shipments page. The filters, search, and CSV export that sat in two rows
- * above the data grid collapse into one toolbar.
+ * above the data grid share one row, split by `Toolbar.Group` into scope
+ * filters, search, and actions. The search group takes the remaining width.
  */
 export const ShipmentsPage: Story = {
   render: () => (
     <Card padding="3">
       <VerticalStack gap="2">
-        <Toolbar isBlock aria-label="Shipment filters">
-          <Toolbar.Item width="200px">
-            <EnvironmentSelect />
-          </Toolbar.Item>
-          <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
-          <Toolbar.Item isExpanded>
-            <TextField
-              aria-label="Search shipments"
-              iconAtStart={SearchIcon}
-              placeholder="ID, reference or tracking code"
-            />
-          </Toolbar.Item>
-          <Toolbar.Button color="primary" onPress={action("search")}>
-            Search
-          </Toolbar.Button>
-          <IconButtonWithTooltip label="Request CSV">
-            <Toolbar.Button
-              icon={DownloadIcon}
-              aria-label="Request CSV"
-              onPress={action("request csv")}
-            />
-          </IconButtonWithTooltip>
-          <Toolbar.Menu onAction={action("more actions")}>
-            <Menu.Item key="print">Print labels</Menu.Item>
-            <Menu.Item key="scan-form">Create scan form</Menu.Item>
-            <Menu.Item key="columns">Customize columns</Menu.Item>
-          </Toolbar.Menu>
+        <Toolbar isBlock aria-label="Shipments">
+          <Toolbar.Group aria-label="Filters">
+            <ShipmentFilters />
+          </Toolbar.Group>
+          <Toolbar.Group aria-label="Search" isExpanded>
+            <ShipmentSearch />
+          </Toolbar.Group>
+          <Toolbar.Group aria-label="Actions">
+            <ShipmentActions />
+          </Toolbar.Group>
         </Toolbar>
         <ShipmentsGrid />
       </VerticalStack>
@@ -263,49 +247,72 @@ export const ShipmentsPage: Story = {
 };
 
 /**
- * Order Fulfillment page. The date range, status and tag filters, and the
- * add-filter and save-view actions become one small toolbar, with the result
- * count beside it.
+ * For comparison: the same controls as one card, without groups.
+ */
+export const ShipmentsPageOneCard: Story = {
+  render: () => (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <Toolbar isBlock aria-label="Shipments">
+          <ShipmentFilters />
+          <ShipmentSearch />
+          <ShipmentActions />
+        </Toolbar>
+        <ShipmentsGrid />
+      </VerticalStack>
+    </Card>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * Order Fulfillment page. The date range and the status and tag filters form
+ * one group, the add-filter and save-view actions another, with the result
+ * count beside them.
  */
 export const OrderFulfillmentPage: Story = {
   render: () => (
     <Card padding="3">
       <VerticalStack gap="2">
         <HorizontalStack align="space-between" blockAlign="center" gap="2">
-          <Toolbar size="sm" aria-label="Order filters">
-            <DateRangePicker
-              aria-label="Date range"
-              defaultValue={lastMonth}
-              size="sm"
-            />
-            <Toolbar.Item width="220px">
-              <MultiSelectFilter
-                placeholder="Order Status"
-                iconAtStart={SearchIcon}
-                items={orderStatuses}
+          <Toolbar size="sm" aria-label="Orders">
+            <Toolbar.Group aria-label="Filters">
+              <DateRangePicker
+                aria-label="Date range"
+                defaultValue={lastMonth}
+                size="sm"
               />
-            </Toolbar.Item>
-            <Toolbar.Item width="220px">
-              <MultiSelectFilter
-                placeholder="Tags"
-                iconAtStart={FilterAltIcon}
-                items={tags}
-              />
-            </Toolbar.Item>
-            <IconButtonWithTooltip label="Add filter">
-              <Toolbar.Button
-                icon={AddIcon}
-                aria-label="Add filter"
-                onPress={action("add filter")}
-              />
-            </IconButtonWithTooltip>
-            <IconButtonWithTooltip label="Save view">
-              <Toolbar.Button
-                icon={BookmarkAddIcon}
-                aria-label="Save view"
-                onPress={action("save view")}
-              />
-            </IconButtonWithTooltip>
+              <Toolbar.Item width="220px">
+                <MultiSelectFilter
+                  placeholder="Order Status"
+                  iconAtStart={SearchIcon}
+                  items={orderStatuses}
+                />
+              </Toolbar.Item>
+              <Toolbar.Item width="220px">
+                <MultiSelectFilter
+                  placeholder="Tags"
+                  iconAtStart={FilterAltIcon}
+                  items={tags}
+                />
+              </Toolbar.Item>
+            </Toolbar.Group>
+            <Toolbar.Group aria-label="View">
+              <IconButtonWithTooltip label="Add filter">
+                <Toolbar.Button
+                  icon={AddIcon}
+                  aria-label="Add filter"
+                  onPress={action("add filter")}
+                />
+              </IconButtonWithTooltip>
+              <IconButtonWithTooltip label="Save view">
+                <Toolbar.Button
+                  icon={BookmarkAddIcon}
+                  aria-label="Save view"
+                  onPress={action("save view")}
+                />
+              </IconButtonWithTooltip>
+            </Toolbar.Group>
           </Toolbar>
           <Text variant="body2">Showing: 25 / 210</Text>
         </HorizontalStack>
@@ -351,6 +358,53 @@ export const BeforeToolbar: Story = {
   ),
   parameters: { layout: "padded", controls: { include: [] } },
 };
+
+function ShipmentFilters() {
+  return (
+    <>
+      <Toolbar.Item width="200px">
+        <EnvironmentSelect />
+      </Toolbar.Item>
+      <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
+    </>
+  );
+}
+
+function ShipmentSearch() {
+  return (
+    <>
+      <Toolbar.Item isExpanded>
+        <TextField
+          aria-label="Search shipments"
+          iconAtStart={SearchIcon}
+          placeholder="ID, reference or tracking code"
+        />
+      </Toolbar.Item>
+      <Toolbar.Button color="primary" onPress={action("search")}>
+        Search
+      </Toolbar.Button>
+    </>
+  );
+}
+
+function ShipmentActions() {
+  return (
+    <>
+      <IconButtonWithTooltip label="Request CSV">
+        <Toolbar.Button
+          icon={DownloadIcon}
+          aria-label="Request CSV"
+          onPress={action("request csv")}
+        />
+      </IconButtonWithTooltip>
+      <Toolbar.Menu onAction={action("more actions")}>
+        <Menu.Item key="print">Print labels</Menu.Item>
+        <Menu.Item key="scan-form">Create scan form</Menu.Item>
+        <Menu.Item key="columns">Customize columns</Menu.Item>
+      </Toolbar.Menu>
+    </>
+  );
+}
 
 function IconButtonWithTooltip({
   label,
