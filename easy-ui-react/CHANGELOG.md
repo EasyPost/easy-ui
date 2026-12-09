@@ -1,5 +1,96 @@
 # @easypost/easy-ui
 
+## 1.0.0-alpha.161
+
+### Minor Changes
+
+- b15aa5f: feat: bring button keyboard focus in line with the soft field focus state
+
+  - `Button`, `IconButton`, `DropdownButton`, `RadioButtonGroup`, and `ActivityTray` keyboard focus is now an offset ring: a 2px `primary.400` outline 2px clear of the button, with the fields' 3px `primary.500` glow at 8% beyond it. It was a 3px brighter-blue halo at 40%. The ring is an `outline`, so the gap stays clear on any surface and the ring still shows in forced-colors mode, which drops shadows.
+  - Link and text buttons no longer draw a 1px border on focus; the ring replaces it.
+  - New `focus-ring` Sass mixin, with an `inside` placement for spots that clip, and a new `shadow.focus_halo` token for its glow.
+  - `shadow.button` is unchanged, and Easy UI no longer uses it: buttons draw their focus with the `focus-ring` mixin. `shadow.input` is now the fields' 3px `primary.500` halo at 8% (it was navy at 25%), and the new `shadow.input_danger` is the red-tinted halo a focused invalid field uses.
+  - Buttons ease their background, border, text color, and glow over 100ms, like the fields. They don't animate under `prefers-reduced-motion`.
+
+- 1be6f50: feat(Calendar): refresh `Calendar` and `RangeCalendar` with 40px days at every width, the month at the start of the navy header and ‹ › buttons at its end, a marker for today, and a range band that breaks at week and month edges. The month slides in when the calendar pages, and hover and press colors fade. Add `visibleMonths` to show months side by side. `DateRangePicker` shows two months on wider screens and takes `presets` for common ranges, which select their range and keep the calendar open.
+- b15aa5f: feat: refresh the field styles shared by `TextField`, `Textarea`, `Select`, `ComboBox`, `MultiSelect`, `DatePicker`, and `DateRangePicker`
+
+  - Fields move to `shape.border_radius.lg` (8px), matching `Button` and the menu surface.
+  - A softer focus state: a `primary.400` border and a 3px `primary.500` halo at 8%, replacing the `neutral.500` border and the navy `shadow.input` halo. Focus on an invalid field keeps its red border and gets a red-tinted halo. The new `color.border.focus` and `box_shadow.danger` component tokens hold these.
+  - Hover, focus, error, and disabled changes ease in over 100ms, matching `Button` and `Link`. They don't animate under `prefers-reduced-motion`.
+  - Value text is `neutral.800` at rest and while focused (it was `primary.800`, then `neutral.900`), including `DatePicker` segments.
+  - Errors are carried by the border and label, and the value stays in the resting text color. The border moves to `negative.600`, the label to `negative.800`, and the error message to `negative.700`.
+  - Helper text moves from `neutral.600` to `neutral.800`.
+  - A field's label only spans its text, so clicking the empty space beside it no longer focuses the field.
+  - A focused field under the pointer keeps its focus border instead of switching to the hover border. An open `Select` keeps it too, and an open invalid `Select` stays red.
+  - The password visibility toggle draws the shared focus ring on keyboard focus. Its old focus style was nearly invisible.
+
+- 4c193d1: feat: add `FocusRingScope` to draw focus rings inside clipped containers
+
+  - New `<FocusRingScope />` draws the keyboard focus rings of the Easy UI components within it inside their edges, so an app's own scrolling or `overflow: hidden` container doesn't cut them off. It adds no box to the layout. An inside ring has a white band under it, so it stays legible on a filled control. `Checkbox`, `Toggle`, and `RadioGroup` are too small to draw it inside and keep the outside ring, so they need 8px of room. Fields in the scope, such as `TextField` and `MultiSelect`, drop the soft halo outside them and keep their focus border. Nest a `placement="outside"` scope to restore the default ring for a region with room for it.
+  - `Modal` body content has 8px of padding top and bottom, so the focus ring of a control at the top or bottom of a scrolling body isn't clipped.
+
+- 79c32b5: feat(Menu): support icons and destructive actions in menu items
+
+  - `Menu.Item` takes `iconAtStart`, shown before the label. Once any item in a menu has an icon, items without one indent so every label lines up.
+  - `Menu.Item` takes `variant="danger"` for destructive actions, such as deleting something: a red label and icon on a faint red highlight.
+  - To go with them, the surface shared by `Menu`, `Select`, `ComboBox`, `MultiSelect`, and `Popover` gets a crisper 1px edge, and menu items sit inset from it with rounded, stronger highlights. Item text keeps its 12px inset, still lined up with the trigger's text.
+  - Those surfaces, and `DatePicker`'s calendar, now open and close with a subtle transition: a 150ms fade as they ease a few pixels out from the trigger, and a 100ms fade back out. With reduced motion, only the fade remains.
+  - A menu that sizes itself is now at least 160px wide, so one opened from a short button or an icon button has room around its items. Explicit `width`s are unaffected, and `Select`'s listbox still matches its field's width.
+
+- 4e3cf64: feat(Modal): round the modal's corners to `xl` (16px), a step above the buttons and fields inside it. Add a `role` prop so urgent confirmations can use `alertdialog`.
+- 4e3cf64: feat(Modal): animate opening and closing. On open, the backdrop fades in and the modal slides up just behind it. On close, the modal slides down first and the backdrop fades out behind it. The modal stays mounted until its exit animation finishes (via react-aria's `useExitAnimation`). With reduced motion, the modal fades without sliding.
+- 79c32b5: feat: add a `shadow.popup` token, the overlay shadow with a crisp 1px edge, for surfaces anchored to a control. `<Box />` takes it as `boxShadow="popup"`. Also add `motion.duration.fast` (100ms), `motion.duration.medium` (150ms), `motion.easing.enter`, and `motion.easing.exit`
+- 4c193d1: feat: one keyboard focus ring across the library
+
+  - `Checkbox`, `RadioGroup`, `Toggle`, `Tabs`, `Link`, `Stepper`, `Calendar` (days and navigation), `DateRangePicker` presets, `DataGrid`, `ColorPicker`, `InlineAlert`, `MultipageSection`, `UnstyledButton`, and the `NexusLayout`, `ForgeLayout`, and `CustomerPortalLayout` navs and actions now use the same focus ring as buttons: a 2px `primary.400` outline 2px clear of the element, with a soft 8% glow. They used the browser's default outline, which differed between Chrome, Safari, and Firefox.
+  - Where a container clips past an element's edge, the ring is drawn inside instead: tabs, `DataGrid` column headers, and the `ActivityTray` scroll area.
+  - Scrolling regions that browsers make tab stops get the inside ring on the scroll container itself, so it isn't cut off: `CodeSnippet`, an empty or loading `DataGrid`, and the `ActivityTray` task list.
+  - Step buttons in `Stepper` have rounded corners, so the ring follows them.
+  - The `native-focus-ring` Sass mixin is deprecated in favor of `focus-ring`. Stylesheets that include it keep building, and now draw the shared ring's 2px `primary.400` outline in place of the browser's default one. Like the old mixin, it sets no offset or glow, so your own `outline-offset` still applies. Switch to `focus-ring` for the full ring.
+  - Fields and menu options keep their own focus states, since the field's border and the option's highlight carry focus there.
+
+- 0ea6ce6: feat(Stepper): align the stepper to the updated design spec and list semantics
+
+  - Steps are 32px tall with 4px × 8px padding and `subtitle2` (13px medium) labels. Indicators are 24px in both orientations.
+  - Steps are numbered. The current step is a filled `primary.500` circle with a white number, upcoming steps are an outlined `neutral.600` circle with the number inside, and completed steps switch to an outlined check in `primary.900`. Numbers are decorative; the ordered list conveys position to assistive technology.
+  - Upcoming steps move from `neutral.500` to `neutral.600`, so their labels and numbers meet WCAG AA contrast on white (neutral.500 was 3.66:1).
+  - Connectors are 1px lines in both orientations, replacing the horizontal chevron. Horizontal lines are 16px long. Vertical lines are 24px, centered under the indicator, with no gaps between steps. Upcoming connectors are a subdued `neutral.200` (`neutral.400` on `inverse`). The line after a completed step is `primary.300` (white on `inverse`) to show progress.
+  - New `variant="simple"` shows the numbered indicators only. Labels stay available as each step's accessible name.
+  - New `accessibilityLabel` (default "Progress") labels the stepper.
+  - New `completedLabel` (default "completed") sets the visually hidden text announced after a completed step's label. Override it to localize.
+  - Steppers render as an `<ol role="list">` of `<li>` steps. The explicit role keeps list semantics in WebKit, which drops them from unstyled lists. The active step has `aria-current="step"`, and separators are hidden from assistive technology.
+  - Horizontal labels on small screens are now visually hidden instead of `display: none`, so those steps keep an accessible name.
+
+  **Breaking:** these DOM changes can break consumer tests and styles.
+
+  - The root is an `<ol>` instead of `HorizontalStack`/`VerticalStack`, so selectors or tests targeting those stack classes no longer match.
+  - Unreachable steps (not active, complete, or accessible) render as plain text instead of `<button disabled>`. Queries for `role="button"` on them and `toBeDisabled()` assertions fail. DOM props like `id` and `aria-*` are still applied.
+  - Completed steps' accessible names gain ", completed" (or your `completedLabel`), so exact-name queries like `getByRole("button", { name: "Addresses" })` stop matching. Use a regex or include the suffix.
+  - A step that isn't complete includes its number in its `textContent`, so `toHaveTextContent("Addresses")` with an exact match, or Cypress `have.text`, fails. Match on the label element or use a partial match.
+
+- 3bc8ddd: feat: refine `TabNav` and `TabPanels` tabs, and add icon and padding props
+
+  - The tab bar is tighter: 39px tall instead of 41px, and labels sit 24px apart instead of 32px. The labels' horizontal inset is unchanged.
+  - The selected underline is 2px instead of 1px, so it's easier to see, and spans the tab's fill, 4px past the label on each side. It slides with a firmer ease-out curve. When selecting a tab scrolls the bar, the scroll now moves in step with the underline instead of jumping, so the underline follows one smooth path. Neither animates when reduced motion is requested.
+  - Hovered and selected tabs show a subtle rounded fill, a 5% tint of `neutral.800` on hover and a 3% tint of the selected color when selected, light enough that the underline carries the selection, framing the label with 4px on each side. The color and fill ease over 100ms, and don't animate when reduced motion is requested.
+  - The focus ring is drawn inside the tab, matching the fill, so the scrolling tab bar can't clip it.
+  - Disabled tabs use `neutral.300` text, matching `Menu`, instead of 50% opacity.
+  - When tabs overflow, the faded edges become buttons that scroll the bar for pointer users. They're hidden from assistive technology and the keyboard, since focused and selected tabs already scroll themselves into view.
+  - New `icon` prop on `TabNav.Item` and on `TabPanels.Item` within `TabPanels.Tabs`. It shows a 20px icon before the label in the tab's text color, 8px apart as in `Button`, and the fill and underline span both.
+  - New `padding`, `paddingX`, and `paddingY` props on `TabNav` and `TabPanels.Tabs` override the tab bar's built-in padding, for tabs inside cards or containers with different padding. They accept a space token or a responsive object. The horizontal padding is measured to the first and last tabs' fills, so `paddingX="0"` puts the fills and underlines flush with the edge, with the labels 4px in.
+
+### Patch Changes
+
+- 4c193d1: feat: ease the highlight of `Menu`, `Select`, `ComboBox`, and `MultiSelect` options
+
+  The option highlight fades in and out over 100ms as the pointer or arrow keys move between options, instead of snapping, matching fields and buttons. It doesn't animate under `prefers-reduced-motion`.
+
+- 4e3cf64: feat(Modal): render `Modal.CloseButton` (and the title header's close button) as an `xs` ghost `IconButton` in the `support` color, so it gets the shared hover, press, and focus styles.
+- Updated dependencies [b15aa5f]
+- Updated dependencies [79c32b5]
+  - @easypost/easy-ui-tokens@1.0.0-alpha.22
+
 ## 1.0.0-alpha.160
 
 ### Minor Changes
