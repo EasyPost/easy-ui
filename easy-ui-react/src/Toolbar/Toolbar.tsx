@@ -7,9 +7,8 @@ import React, {
   RefObject,
   useContext,
   useEffect,
-  useRef,
 } from "react";
-import { AriaButtonProps } from "react-aria";
+import { AriaButtonProps, useObjectRef } from "react-aria";
 import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
 import { Icon } from "../Icon";
 import { Menu } from "../Menu";
@@ -110,43 +109,47 @@ export type ToolbarProps = {
  * </Toolbar>
  * ```
  */
-export function Toolbar(props: ToolbarProps) {
-  const {
-    children,
-    size = "md",
-    isBlock = false,
-    orientation,
-    "aria-label": ariaLabel,
-    "aria-labelledby": ariaLabelledBy,
-  } = props;
+const ToolbarRoot = forwardRef<HTMLDivElement, ToolbarProps>(
+  function Toolbar(props, forwardedRef) {
+    const {
+      children,
+      size = "md",
+      isBlock = false,
+      orientation,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+    } = props;
 
-  const ref = useRef<HTMLDivElement>(null);
-  useScrollEdges(ref);
+    // The same element as the caller's ref; the toolbar measures its cards
+    // through it.
+    const ref = useObjectRef(forwardedRef);
+    useScrollEdges(ref);
 
-  return (
-    <ToolbarContext.Provider value={{ size }}>
-      <div
-        ref={ref}
-        role="toolbar"
-        aria-orientation="horizontal"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
-        className={classNames(
-          styles.Toolbar,
-          styles[variationName("size", size)],
-          isBlock && styles.block,
-          getOrientationClasses(orientation),
-        )}
-        // Capture phase, so the toolbar moves focus before a control's own
-        // arrow handling runs—a closed `Select` would otherwise change its
-        // value on Left and Right.
-        onKeyDownCapture={(e) => handleArrowNavigation(e, ref.current)}
-      >
-        {children}
-      </div>
-    </ToolbarContext.Provider>
-  );
-}
+    return (
+      <ToolbarContext.Provider value={{ size }}>
+        <div
+          ref={ref}
+          role="toolbar"
+          aria-orientation="horizontal"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
+          className={classNames(
+            styles.Toolbar,
+            styles[variationName("size", size)],
+            isBlock && styles.block,
+            getOrientationClasses(orientation),
+          )}
+          // Capture phase, so the toolbar moves focus before a control's own
+          // arrow handling runs—a closed `Select` would otherwise change its
+          // value on Left and Right.
+          onKeyDownCapture={(e) => handleArrowNavigation(e, ref.current)}
+        >
+          {children}
+        </div>
+      </ToolbarContext.Provider>
+    );
+  },
+);
 
 export type ToolbarGroupProps = {
   /** The controls in the group. */
@@ -188,34 +191,37 @@ export type ToolbarGroupProps = {
  * sit and wrap together as one unit, such as a set of buttons and the result
  * count beside them.
  */
-function ToolbarGroup(props: ToolbarGroupProps) {
-  const {
-    children,
-    isExpanded = false,
-    isExpandedWhenAlone = false,
-    width,
-    orientation,
-    "aria-label": ariaLabel,
-  } = props;
-  useToolbarContext();
-  const sizing = getWidth(width);
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={classNames(
-        styles.group,
-        getOrientationClasses(orientation),
-        isExpanded && styles.groupExpanded,
-        isExpandedWhenAlone && styles.groupExpandedWhenAlone,
-        sizing.className,
-      )}
-      style={sizing.style}
-    >
-      {children}
-    </div>
-  );
-}
+const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(
+  function ToolbarGroup(props, ref) {
+    const {
+      children,
+      isExpanded = false,
+      isExpandedWhenAlone = false,
+      width,
+      orientation,
+      "aria-label": ariaLabel,
+    } = props;
+    useToolbarContext();
+    const sizing = getWidth(width);
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={ariaLabel}
+        className={classNames(
+          styles.group,
+          getOrientationClasses(orientation),
+          isExpanded && styles.groupExpanded,
+          isExpandedWhenAlone && styles.groupExpandedWhenAlone,
+          sizing.className,
+        )}
+        style={sizing.style}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 
 ToolbarGroup.displayName = "Toolbar.Group";
 
@@ -246,33 +252,36 @@ export type ToolbarRowProps = {
  * buttons. A row has no card of its own; it takes its corners from its place
  * in the card.
  */
-function ToolbarRow(props: ToolbarRowProps) {
-  const {
-    children,
-    isExpanded = false,
-    width,
-    orientation,
-    "aria-label": ariaLabel,
-  } = props;
-  useToolbarContext();
-  const sizing = getWidth(width);
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={classNames(
-        styles.row,
-        // Only when given: a row has no automatic layout.
-        orientation && getOrientationClasses(orientation),
-        isExpanded && styles.rowExpanded,
-        sizing.className,
-      )}
-      style={sizing.style}
-    >
-      {children}
-    </div>
-  );
-}
+const ToolbarRow = forwardRef<HTMLDivElement, ToolbarRowProps>(
+  function ToolbarRow(props, ref) {
+    const {
+      children,
+      isExpanded = false,
+      width,
+      orientation,
+      "aria-label": ariaLabel,
+    } = props;
+    useToolbarContext();
+    const sizing = getWidth(width);
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={ariaLabel}
+        className={classNames(
+          styles.row,
+          // Only when given: a row has no automatic layout.
+          orientation && getOrientationClasses(orientation),
+          isExpanded && styles.rowExpanded,
+          sizing.className,
+        )}
+        style={sizing.style}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 
 ToolbarRow.displayName = "Toolbar.Row";
 
@@ -298,23 +307,26 @@ export type ToolbarSlotProps = {
  * card when they wrap, put both in a group of their own. It isn't a control,
  * so the arrow keys pass over it unless it holds one.
  */
-function ToolbarSlot(props: ToolbarSlotProps) {
-  const { children, align = "start", width } = props;
-  useToolbarContext();
-  const sizing = getWidth(width);
-  return (
-    <div
-      className={classNames(
-        styles.slot,
-        align === "end" && styles.slotEnd,
-        sizing.className,
-      )}
-      style={sizing.style}
-    >
-      {children}
-    </div>
-  );
-}
+const ToolbarSlot = forwardRef<HTMLDivElement, ToolbarSlotProps>(
+  function ToolbarSlot(props, ref) {
+    const { children, align = "start", width } = props;
+    useToolbarContext();
+    const sizing = getWidth(width);
+    return (
+      <div
+        ref={ref}
+        className={classNames(
+          styles.slot,
+          align === "end" && styles.slotEnd,
+          sizing.className,
+        )}
+        style={sizing.style}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 
 ToolbarSlot.displayName = "Toolbar.Slot";
 
@@ -401,23 +413,26 @@ export type ToolbarItemProps = {
  * Sizes a control within a `<Toolbar />`. Controls that don't need sizing
  * can go in the toolbar directly.
  */
-function ToolbarItem(props: ToolbarItemProps) {
-  const { children, isExpanded = false, width } = props;
-  useToolbarContext();
-  const sizing = getWidth(width);
-  return (
-    <div
-      className={classNames(
-        styles.item,
-        isExpanded && styles.itemExpanded,
-        sizing.className,
-      )}
-      style={sizing.style}
-    >
-      {children}
-    </div>
-  );
-}
+const ToolbarItem = forwardRef<HTMLDivElement, ToolbarItemProps>(
+  function ToolbarItem(props, ref) {
+    const { children, isExpanded = false, width } = props;
+    useToolbarContext();
+    const sizing = getWidth(width);
+    return (
+      <div
+        ref={ref}
+        className={classNames(
+          styles.item,
+          isExpanded && styles.itemExpanded,
+          sizing.className,
+        )}
+        style={sizing.style}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 
 ToolbarItem.displayName = "Toolbar.Item";
 
@@ -551,12 +566,16 @@ function ToolbarMenu<T extends object>(props: ToolbarMenuProps<T>) {
 
 ToolbarMenu.displayName = "Toolbar.Menu";
 
-Toolbar.Group = ToolbarGroup;
-Toolbar.Row = ToolbarRow;
-Toolbar.Slot = ToolbarSlot;
-Toolbar.Item = ToolbarItem;
-Toolbar.Button = ToolbarButton;
-Toolbar.Menu = ToolbarMenu;
+ToolbarRoot.displayName = "Toolbar";
+
+export const Toolbar = Object.assign(ToolbarRoot, {
+  Group: ToolbarGroup,
+  Row: ToolbarRow,
+  Slot: ToolbarSlot,
+  Item: ToolbarItem,
+  Button: ToolbarButton,
+  Menu: ToolbarMenu,
+});
 
 /**
  * Marks each of the toolbar's cards—the toolbar itself, or each group in it—

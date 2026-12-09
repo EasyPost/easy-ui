@@ -322,6 +322,40 @@ describe("<Toolbar />", () => {
     expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
   });
 
+  it("forwards refs to the toolbar and its parts", () => {
+    const refs = {
+      toolbar: React.createRef<HTMLDivElement>(),
+      group: React.createRef<HTMLDivElement>(),
+      row: React.createRef<HTMLDivElement>(),
+      item: React.createRef<HTMLDivElement>(),
+      slot: React.createRef<HTMLDivElement>(),
+      button: React.createRef<HTMLButtonElement>(),
+    };
+    render(
+      <Toolbar ref={refs.toolbar} aria-label="Orders">
+        <Toolbar.Group ref={refs.group} aria-label="Filters">
+          <Toolbar.Row ref={refs.row} aria-label="Row">
+            <Toolbar.Item ref={refs.item}>
+              <TextField aria-label="Search" />
+            </Toolbar.Item>
+            <Toolbar.Button ref={refs.button}>Search</Toolbar.Button>
+          </Toolbar.Row>
+          <Toolbar.Slot ref={refs.slot}>Showing 25 of 210</Toolbar.Slot>
+        </Toolbar.Group>
+      </Toolbar>,
+    );
+    expect(refs.toolbar.current).toBe(screen.getByRole("toolbar"));
+    expect(refs.group.current).toBe(
+      screen.getByRole("group", { name: "Filters" }),
+    );
+    expect(refs.row.current).toBe(screen.getByRole("group", { name: "Row" }));
+    expect(refs.item.current).toContainElement(screen.getByRole("textbox"));
+    expect(refs.slot.current).toHaveTextContent("Showing 25 of 210");
+    expect(refs.button.current).toBe(
+      screen.getByRole("button", { name: "Search" }),
+    );
+  });
+
   it("throws when a subcomponent is rendered outside a toolbar", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Toolbar.Button>Orphan</Toolbar.Button>)).toThrow();
