@@ -17,6 +17,14 @@ A `<Calendar />` component allows users to set default selected date (uncontroll
 
 <Canvas of={CalendarStories.DefaultValue} />
 
+## Small
+
+Use `size="sm"` for a smaller `<Calendar />`, with 28px days in 32px columns and a smaller header, to pair with small fields and buttons. `<DatePicker size="sm" />` opens a small calendar automatically. The default `md` size pairs with medium and large controls.
+
+<Canvas of={CalendarStories.Small} />
+
+<Controls of={CalendarStories.Small} include={["size"]} />
+
 ## Set minimum and maximum value
 
 Set minimum and maximum allowed date that a user may select. Dates outside the minimum and maximum value are disabled and unreachable.

@@ -20,7 +20,7 @@ export function PaginationNavButton(props: PaginationNavButtonProps) {
   const { direction, size = "md", ...buttonProps } = props;
   // The chevron is sized in React rather than CSS, so it has to branch on the
   // size the rest of the scheme reads from component tokens
-  const iconSize = size === "sm" ? "xs" : "md";
+  const iconSize = size === "sm" ? "xs" : size === "lg" ? "md" : "sm";
   return (
     <UnstyledButton
       {...buttonProps}

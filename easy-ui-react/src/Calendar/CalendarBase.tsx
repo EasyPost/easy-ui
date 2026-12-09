@@ -18,6 +18,8 @@ import { CalendarState, RangeCalendarState } from "react-stately";
 import { RefObject } from "@react-types/shared";
 import { CalendarHeader, CalendarNavigation } from "./CalendarHeader";
 import { CalendarGrid } from "./CalendarGrid";
+import { classNames, variationName } from "../utilities/css";
+import { CalendarSize, CalendarSizeContext } from "./CalendarSizeContext";
 import styles from "./Calendar.module.scss";
 
 export type CalendarBaseStateProps = {
@@ -67,6 +69,12 @@ export type CalendarBaseStateProps = {
    * @default 1
    */
   visibleMonths?: number;
+  /**
+   * The size of the days and header. `"sm"` pairs with small fields and
+   * buttons, such as a small `<DatePicker />`.
+   * @default "md"
+   */
+  size?: CalendarSize;
 };
 
 /**
@@ -92,6 +100,7 @@ type CalendarBaseProps = {
   prevButtonProps: AriaButtonProps;
   errorMessageProps: HTMLAttributes<HTMLElement>;
   calendarRef: RefObject<HTMLDivElement | null>;
+  size?: CalendarSize;
 };
 
 export function CalendarBase(props: CalendarBaseProps) {
@@ -104,6 +113,7 @@ export function CalendarBase(props: CalendarBaseProps) {
     prevButtonProps,
     calendarRef,
     showDaysOutsideCurrentMonth,
+    size = "md",
   } = props;
   const visibleMonths = getVisibleMonths(props.visibleMonths);
   useShowSelection(state);
@@ -113,46 +123,56 @@ export function CalendarBase(props: CalendarBaseProps) {
   );
 
   return (
-    <VerticalStack gap="1">
-      <div {...calendarProps} className={styles.Calendar} ref={calendarRef}>
-        <VisuallyHidden>
-          <h2>{calendarProps["aria-label"]}</h2>
-        </VisuallyHidden>
-        <CalendarNavigation
-          prevButtonProps={prevButtonProps}
-          nextButtonProps={nextButtonProps}
-        />
-        <div className={styles.months}>
-          {months.map((startDate) => (
-            // Keyed by the first visible month too, so every month remounts,
-            // and slides in, when the calendar pages
-            <div
-              key={`${state.visibleRange.start}-${startDate}`}
-              className={styles.month}
-            >
-              <CalendarHeader
-                state={state}
-                startDate={startDate}
-                transition={transition}
-              />
-              <CalendarGrid
-                state={state}
-                startDate={startDate}
-                transition={transition}
-                showDaysOutsideCurrentMonth={
-                  visibleMonths === 1 && showDaysOutsideCurrentMonth
-                }
-              />
-            </div>
-          ))}
+    <CalendarSizeContext.Provider value={size}>
+      <VerticalStack gap="1">
+        <div
+          {...calendarProps}
+          className={classNames(
+            styles.Calendar,
+            styles[variationName("size", size)],
+          )}
+          data-calendar-size={size}
+          ref={calendarRef}
+        >
+          <VisuallyHidden>
+            <h2>{calendarProps["aria-label"]}</h2>
+          </VisuallyHidden>
+          <CalendarNavigation
+            prevButtonProps={prevButtonProps}
+            nextButtonProps={nextButtonProps}
+          />
+          <div className={styles.months}>
+            {months.map((startDate) => (
+              // Keyed by the first visible month too, so every month remounts,
+              // and slides in, when the calendar pages
+              <div
+                key={`${state.visibleRange.start}-${startDate}`}
+                className={styles.month}
+              >
+                <CalendarHeader
+                  state={state}
+                  startDate={startDate}
+                  transition={transition}
+                />
+                <CalendarGrid
+                  state={state}
+                  startDate={startDate}
+                  transition={transition}
+                  showDaysOutsideCurrentMonth={
+                    visibleMonths === 1 && showDaysOutsideCurrentMonth
+                  }
+                />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-      {isInvalid && (
-        <Text color="negative.500" variant="caption">
-          {errorMessage}
-        </Text>
-      )}
-    </VerticalStack>
+        {isInvalid && (
+          <Text color="negative.500" variant="caption">
+            {errorMessage}
+          </Text>
+        )}
+      </VerticalStack>
+    </CalendarSizeContext.Provider>
   );
 }
 

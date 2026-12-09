@@ -33,8 +33,9 @@
   @include Button.colorInverse;
 }
 
+// md is 40px tall: 8px block padding around a 24px line.
 .variantFilled {
-  padding: design-token("space.1.5") design-token("space.2");
+  padding: design-token("space.1") design-token("space.1.5");
   @include Button.variantFilled;
 }
 
@@ -54,13 +55,31 @@
 .variantLink,
 .variantText {
   padding: calc(
-      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
     )
-    calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
 }
 
 .sizeMd {
   @include font-style("button");
+}
+
+// lg is 48px tall. Its text stays at md's, as a lg field's does.
+.sizeLg {
+  @include font-style("button");
+}
+
+.sizeLg.variantFilled {
+  padding: design-token("space.1.5") design-token("space.2");
+}
+
+.sizeLg.variantOutlined,
+.sizeLg.variantLink,
+.sizeLg.variantText {
+  padding: calc(
+      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
 }
 
 .sizeSm {

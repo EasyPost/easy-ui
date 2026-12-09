@@ -13,9 +13,11 @@ import { Icon } from "../Icon";
 import { Text } from "../Text";
 import { IconSymbol, NoInfer } from "../types";
 import {
+  getMenuTextVariants,
   isSelectAllIndeterminate,
   isSelectAllSelected,
   SELECT_ALL_KEY,
+  useMenuDensity,
 } from "./utilities";
 
 import styles from "./Menu.module.scss";
@@ -202,10 +204,11 @@ function MenuItemLabel({
   iconAtStart,
   isCheckboxLabel = false,
 }: MenuItemLabelProps) {
+  const density = useMenuDensity();
   const text = isCheckboxLabel ? (
     children
   ) : (
-    <Text variant="body1" truncate>
+    <Text variant={getMenuTextVariants(density).label} truncate>
       {children}
     </Text>
   );
@@ -213,7 +216,10 @@ function MenuItemLabel({
     <span className={styles.itemLabel}>
       {iconAtStart && (
         <span className={styles.itemIcon}>
-          <Icon symbol={iconAtStart} size="sm" />
+          <Icon
+            symbol={iconAtStart}
+            size={density === "compact" ? "xs" : "sm"}
+          />
         </span>
       )}
       {text}

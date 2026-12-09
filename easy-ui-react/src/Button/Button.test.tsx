@@ -82,4 +82,32 @@ describe("<Button />", () => {
       expect.stringContaining("_Button_"),
     );
   });
+
+  it("should apply the large size class", () => {
+    render(<Button size="lg" />);
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeLg"),
+    );
+  });
+
+  it.each([
+    ["sm", "xs"],
+    ["md", "sm"],
+    ["lg", "md"],
+  ] as const)(
+    "should size the icon of a '%s' button to '%s'",
+    (size, iconSize) => {
+      const { container } = render(
+        <Button size={size} iconAtStart={CheckCircleIcon} />,
+      );
+      // The icon's size rides on an inline custom property
+      expect(
+        container.querySelector("span[style*='--ezui-c-icon-size']"),
+      ).toHaveAttribute(
+        "style",
+        expect.stringContaining(`size-icon-${iconSize})`),
+      );
+    },
+  );
 });

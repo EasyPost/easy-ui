@@ -49,6 +49,17 @@ export const DefaultValue: Story = {
   },
 };
 
+export const Small: Story = {
+  render: Template.bind({}),
+  args: {
+    size: "sm",
+    defaultValue: {
+      start: today(getLocalTimeZone()).subtract({ days: 5 }),
+      end: today(getLocalTimeZone()),
+    },
+  },
+};
+
 export const TwoMonths: Story = {
   render: Template.bind({}),
   args: {

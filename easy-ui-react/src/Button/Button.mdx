@@ -109,11 +109,23 @@ through `useHref`, so each `href` in the markup is the one the router resolved.
 
 <Canvas of={ButtonStories.ClientSideRouting} />
 
-## Small
+## Sizes
+
+A `<Button />` comes in three sizes using `size`: 32px (`sm`), 40px (`md`, the default), and 48px (`lg`). Text is 13px at `sm` and 15px at `md` and `lg`, the same as a field's text at each size. Icons step from 16px at `sm` to 20px at `md` and 24px at `lg`. Buttons share these heights with fields of the same size, so a button and a field sit level in a row.
+
+<Canvas of={ButtonStories.Sizes} />
+
+### Small
 
 Use `size="sm"` to render a smaller `<Button />`.
 
 <Canvas of={ButtonStories.Small} />
+
+### Large
+
+Use `size="lg"` to render a larger `<Button />`.
+
+<Canvas of={ButtonStories.Large} />
 
 ## Inverse
 

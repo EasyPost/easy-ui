@@ -42,4 +42,34 @@ describe("<DropdownButton />", () => {
     render(<DropdownButton isDisabled />);
     expect(screen.getByRole("button")).toBeDisabled();
   });
+
+  it("should apply the medium size class by default", () => {
+    render(<DropdownButton />);
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeMd"),
+    );
+  });
+
+  it.each([
+    ["sm", "sizeSm", "xs"],
+    ["md", "sizeMd", "sm"],
+    ["lg", "sizeLg", "md"],
+  ] as const)(
+    "should apply the '%s' size class and a matching chevron",
+    (size, className, iconSize) => {
+      const { container } = render(<DropdownButton size={size} />);
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "class",
+        expect.stringContaining(className),
+      );
+      // The icon's size rides on an inline custom property
+      expect(
+        container.querySelector("span[style*='--ezui-c-icon-size']"),
+      ).toHaveAttribute(
+        "style",
+        expect.stringContaining(`size-icon-${iconSize})`),
+      );
+    },
+  );
 });

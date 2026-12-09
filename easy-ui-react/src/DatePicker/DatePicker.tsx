@@ -65,10 +65,11 @@ export type DatePickerProps = {
    */
   isDateUnavailable?: (date: DateValue) => boolean;
   /**
-   * The size of the DatePicker.
+   * The size of the DatePicker: 32px (`sm`), 40px (`md`), or 48px (`lg`)
+   * tall, matching other fields. A `sm` picker opens a small calendar.
    * @default md
    */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 };
 
 /**
@@ -149,7 +150,11 @@ export function DatePicker(props: DatePickerProps) {
       aria-label={ariaLabel}
     >
       {/** When DatePicker is invalid, error message display under both DatePicker and Calendar. Set calendar to valid prevent error message displaying twice  */}
-      <Calendar {...calendarProps} isInvalid={false} />
+      <Calendar
+        {...calendarProps}
+        isInvalid={false}
+        size={size === "sm" ? "sm" : "md"}
+      />
     </DatePickerBase>
   );
 }

@@ -151,6 +151,34 @@ export const Small: Story = {
   decorators: [InlineStoryDecorator],
 };
 
+export const Large: Story = {
+  render: () => (
+    <>
+      <Button size="lg" />
+      <Button variant="outlined" size="lg" />
+    </>
+  ),
+  decorators: [InlineStoryDecorator],
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Button key={`filled-${size}`} size={size} iconAtStart={AddIcon}>
+          Button
+        </Button>
+      ))}
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Button key={`outlined-${size}`} size={size} variant="outlined">
+          Button
+        </Button>
+      ))}
+    </>
+  ),
+  decorators: [InlineStoryDecorator],
+};
+
 export const Inverse: Story = {
   render: () => (
     <>

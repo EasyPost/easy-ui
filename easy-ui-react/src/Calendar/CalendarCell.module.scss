@@ -15,6 +15,13 @@
   padding: component-token("calendar", "row-gap") 0 0;
 }
 
+// A small calendar's cells set on the calendar's root, which this module
+// can't name, so they key on its data attribute
+[data-calendar-size="sm"] .CellContainer {
+  @include component-token("calendar-cell", "size", design-token("space.3.5"));
+  @include component-token("calendar-cell", "width", design-token("space.4"));
+}
+
 // Spans the full width of a cell, so a range's band runs unbroken from day
 // to day across a week
 .band {
@@ -60,6 +67,11 @@
 
 .CalendarCell {
   @include font-style("body1");
+
+  [data-calendar-size="sm"] & {
+    @include font-style("label2");
+  }
+
   display: flex;
   justify-content: center;
   align-items: center;

@@ -127,20 +127,23 @@
 
 @mixin input {
   @include font-style("body1");
-  @include component-token("inputfield", "min-height-textarea", 48px);
+  @include component-token("inputfield", "min-height-textarea", 40px);
+  // 12px inset + 20px icon + an 8px gap to the text, matching sm's gap.
   @include component-token(
     "inputfield",
     "icon-input-padding",
-    design-token("space.6")
+    design-token("space.5")
   );
   color: component-token("inputfield", "color.text.resting");
   background-color: component-token("inputfield", "color.background");
   border: design-token("shape.border_width.1") solid
     component-token("inputfield", "color.border.resting");
   border-radius: component-token("inputfield", "border_radius");
+  // 40px tall: 8px block padding around a 24px line.
   padding: calc(
-    #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
-  );
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
   outline: none;
   position: relative;
   width: 100%;
@@ -184,10 +187,18 @@
 }
 
 @mixin inputLg {
+  // 48px tall: 12px block padding around a 24px line.
   padding: calc(
-    #{design-token("space.2")} - #{design-token("shape.border_width.1")}
+      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
+  @include component-token("inputfield", "min-height-textarea", 48px);
+  // 12px inset + 24px icon + an 8px gap to the text: 44px
+  @include component-token(
+    "inputfield",
+    "icon-input-padding",
+    calc(#{design-token("space.5")} + #{design-token("space.0.5")})
   );
-  @include component-token("inputfield", "min-height-textarea", 56px);
 }
 
 // The border and label carry the error; the value stays readable in the

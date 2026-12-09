@@ -21,6 +21,23 @@ describe("<Calendar />", () => {
     expect(screen.getByText("13")).toBeInTheDocument();
   });
 
+  it("should render at the medium size by default", () => {
+    const { container } = render(<Calendar />);
+    const root = container.querySelector("[data-calendar-size]");
+    expect(root).toHaveAttribute("data-calendar-size", "md");
+    expect(root).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeSm"),
+    );
+  });
+
+  it("should render at the small size", () => {
+    const { container } = render(<Calendar size="sm" />);
+    const root = container.querySelector("[data-calendar-size]");
+    expect(root).toHaveAttribute("data-calendar-size", "sm");
+    expect(root).toHaveAttribute("class", expect.stringContaining("sizeSm"));
+  });
+
   it("should mark today", () => {
     vi.setSystemTime(new Date(2024, 6, 15, 12));
     render(<Calendar />);
