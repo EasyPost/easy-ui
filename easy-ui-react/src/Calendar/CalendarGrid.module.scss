@@ -12,6 +12,7 @@
     // the one in Bootstrap's reboot, can't left align the weekday letters.
     text-align: center;
     vertical-align: middle;
+    color: component-token("calendar", "weekdays.color.text");
 
     // Trims the letters' line box to their capitals, so they center in the
     // row by their ink rather than sitting high in the font's tall ascent

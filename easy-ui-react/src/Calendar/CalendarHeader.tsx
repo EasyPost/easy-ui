@@ -42,9 +42,7 @@ export function CalendarHeader({
     <div
       className={classNames(styles.caption, transitionClassName(transition))}
     >
-      <Text variant="subtitle1" color="neutral.000">
-        {title}
-      </Text>
+      <Text variant="subtitle1">{title}</Text>
     </div>
   );
 }

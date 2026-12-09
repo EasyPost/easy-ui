@@ -835,3 +835,82 @@ function StretchedHeightLayout({ children }: { children: ReactNode }) {
     </HighlightedContainer>
   );
 }
+
+// Exploration: lighter alternatives to the navy header, side by side. Each
+// option overrides the grid's header tokens on its root element.
+const headerColorOptions: {
+  key: string;
+  label: string;
+  headerVariant?: DataGridProps["headerVariant"];
+  tokens?: Record<string, string>;
+}[] = [
+  { key: "current", label: "Current default: primary.700" },
+  {
+    key: "secondary",
+    label: "Existing secondary variant: neutral.050",
+    headerVariant: "secondary",
+  },
+  {
+    key: "primary-050",
+    label: "primary.050 + neutral.200 line (recommended)",
+    tokens: {
+      "header-bg": "var(--ezui-color-primary-050)",
+      "header-text": "var(--ezui-color-primary-800)",
+      "header-border-color": "var(--ezui-color-neutral-200)",
+      "header-shadow-opacity": "var(--ezui-c-data-grid-sticky-shadow-opacity)",
+    },
+  },
+  {
+    key: "neutral-100",
+    label: "neutral.100",
+    tokens: {
+      "header-bg": "var(--ezui-color-neutral-100)",
+      "header-text": "var(--ezui-color-primary-800)",
+      "header-shadow-opacity": "var(--ezui-c-data-grid-sticky-shadow-opacity)",
+    },
+  },
+  {
+    key: "primary-100",
+    label: "primary.100 (for reference)",
+    tokens: {
+      "header-bg": "var(--ezui-color-primary-100)",
+      "header-text": "var(--ezui-color-primary-800)",
+      "header-shadow-opacity": "var(--ezui-c-data-grid-sticky-shadow-opacity)",
+    },
+  },
+];
+
+const headerColorOptionStyles = headerColorOptions
+  .filter((option) => option.tokens)
+  .map(
+    (option) =>
+      `[data-header-option="${option.key}"] > div { ${Object.entries(
+        option.tokens!,
+      )
+        .map(([prop, value]) => `--ezui-c-data-grid-${prop}: ${value};`)
+        .join(" ")} }`,
+  )
+  .join("\n");
+
+export const HeaderColorOptions: Story = {
+  render: () => (
+    <>
+      <style>{headerColorOptionStyles}</style>
+      <div style={{ display: "grid", gap: 32 }}>
+        {headerColorOptions.map((option) => (
+          <div key={option.key} style={{ display: "grid", gap: 8 }}>
+            <Text variant="subtitle2">{option.label}</Text>
+            <div data-header-option={option.key}>
+              <WithSortTemplate
+                aria-label={option.label}
+                selectionMode="multiple"
+                maxRows={3}
+                headerVariant={option.headerVariant}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  ),
+};

@@ -41,6 +41,11 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
     "header.color.text",
     design-token("color.neutral.000")
   );
+  @include component-token(
+    "calendar",
+    "weekdays.color.text",
+    design-token("color.neutral.000")
+  );
 }
 
 .Calendar {
@@ -101,6 +106,7 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   align-items: center;
   height: component-token("calendar", "caption-height");
   padding-inline: design-token("space.1");
+  color: component-token("calendar", "header.color.text");
 }
 
 .navigation {

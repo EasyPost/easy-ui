@@ -12,6 +12,9 @@
     "header-text",
     design-token("color.neutral.000")
   );
+  // A line under the header, for header colors too light to stand apart from
+  // the rows on their own
+  @include component-token("data-grid", "header-border-color", transparent);
   @include component-token("data-grid", "header-row-height", 48px);
   @include component-token("data-grid", "body-row-height", 48px);
   @include component-token(
