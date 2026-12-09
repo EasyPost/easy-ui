@@ -117,7 +117,7 @@
   }
 
   &:has([role="row"]) .input {
-    min-width: design-token("space.2");
+    min-width: 0;
 
     &::placeholder {
       color: transparent;
@@ -125,17 +125,24 @@
   }
 }
 
+// Matches a `Pill`: its border, corners, and background, with a little more
+// room either side, since it has no remove button to balance its text.
 .overflowCount {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   padding: calc(
-    #{design-token("space.1")} - #{design-token("shape.border_width.1")}
-  );
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   border: design-token("shape.border_width.1") solid
     design-token("color.gray.400");
   border-radius: design-token("shape.border_radius.md");
-  background-color: design-token("color.neutral.050");
+  // A pill without `pillBackground` is white.
+  background: var(
+    --ezui-c-pill-background,
+    #{design-token("color.neutral.000")}
+  );
   white-space: nowrap;
   cursor: pointer;
 
@@ -147,10 +154,15 @@
   }
 }
 
+.overflowCountBorderless {
+  border: none;
+}
+
 .sizeSm .overflowCount {
   padding: calc(
-    #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
-  );
+      #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
+    )
+    design-token("space.1");
 }
 
 // Focused: lifted out of the flow over the frame, every pill showing. It

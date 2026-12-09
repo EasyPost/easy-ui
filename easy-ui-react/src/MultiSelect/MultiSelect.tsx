@@ -12,7 +12,11 @@ import {
 } from "../Menu/utilities";
 import { PillGroup, PillProps, PillBackground } from "../PillGroup";
 import { IconSymbol } from "../types";
-import { classNames, variationName } from "../utilities/css";
+import {
+  classNames,
+  getComponentThemeToken,
+  variationName,
+} from "../utilities/css";
 import {
   MultiSelectDropdown,
   MultiSelectDropdownOption,
@@ -378,12 +382,27 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
         // Always rendered while collapsing, so it can be measured; hidden
         // and out of the flow when nothing's collapsed. Pressing it, like the
         // rest of the field, opens the field out to show every pill.
+        // Styled as one of the pills: their background, border, and text.
         <span
-          className={styles.overflowCount}
+          className={classNames(
+            styles.overflowCount,
+            isPillBorderless && styles.overflowCountBorderless,
+          )}
+          style={
+            getComponentThemeToken(
+              "pill",
+              "background",
+              "color",
+              pillBackground,
+            ) as React.CSSProperties
+          }
           data-empty={hiddenCount === 0 || undefined}
           aria-hidden={hiddenCount === 0 || undefined}
         >
-          <Text variant={size === "sm" ? "caption" : "subtitle2"}>
+          <Text
+            color="primary.800"
+            variant={size === "sm" ? "caption" : "subtitle2"}
+          >
             +{hiddenCount}
           </Text>
           <Text visuallyHidden> more selected</Text>
