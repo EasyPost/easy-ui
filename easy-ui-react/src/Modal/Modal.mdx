@@ -85,6 +85,10 @@ Use the `useModalTrigger()` hook inside a Modal component to access the modal st
 
 A `<Modal />` traps focus until it's closed. When a modal is closed, it returns focus to the element that triggered the modal.
 
+### Transitions
+
+A `<Modal />` animates as it opens and closes. On open, the backdrop fades in and the modal slides up just behind it. On close, the modal slides down first and the backdrop fades out behind it. A closed modal stays in the DOM until its exit animation finishes, so code that waits for the modal to leave the page should wait for that, not for `onOpenChange`. When the user prefers reduced motion, the modal fades without sliding.
+
 ## Simple Example
 
 In its simplest form, a `<Modal />` requires a triggering element and a `<Modal />` that renders a header, body, and footer.
@@ -127,6 +131,30 @@ To override that behavior, set `isDismissable` to `false` on the `<Modal.Trigger
 <Canvas of={ModalStories.Nondismissable} />
 
 <Controls of={ModalStories.Nondismissable} />
+
+## Alert dialogs
+
+Set `role="alertdialog"` on `<Modal />` when it interrupts the user with an urgent confirmation, such as deleting something. Assistive technologies announce an alert dialog as an alert rather than a regular dialog.
+
+```tsx
+<Modal.Trigger>
+  <Button>Delete shipment</Button>
+  {(close) => (
+    <Modal role="alertdialog" size="sm">
+      <Modal.Header>Delete this shipment?</Modal.Header>
+      <Modal.Body>This can't be undone.</Modal.Body>
+      <Modal.Footer>
+        <HorizontalStack align="end" gap="2">
+          <Button variant="outlined" onPress={close}>
+            Cancel
+          </Button>
+          <Button onPress={close}>Delete</Button>
+        </HorizontalStack>
+      </Modal.Footer>
+    </Modal>
+  )}
+</Modal.Trigger>
+```
 
 ## Size
 

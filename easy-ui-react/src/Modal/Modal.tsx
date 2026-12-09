@@ -37,6 +37,15 @@ export type ModalProps = {
    * @default lg
    */
   size?: ModalSize;
+
+  /**
+   * Accessibility role of the modal. Use `alertdialog` for urgent
+   * confirmations, such as a destructive action, so assistive technologies
+   * announce the modal as an alert.
+   *
+   * @default dialog
+   */
+  role?: "dialog" | "alertdialog";
 };
 
 /**
@@ -68,7 +77,7 @@ export type ModalProps = {
  * </Modal.Trigger>
  */
 export function Modal(props: ModalProps) {
-  const { children, size = "lg" } = props;
+  const { children, size = "lg", role = "dialog" } = props;
 
   const bodyRef = useRef<ElementRef<"div">>(null);
   const headerInterceptorRef = useRef<ElementRef<"div">>(null);
@@ -78,7 +87,7 @@ export function Modal(props: ModalProps) {
   const isFooterStuck = useIntersectionDetection(footerInterceptorRef, bodyRef);
 
   const dialogRef = React.useRef(null);
-  const { dialogProps, titleProps } = useDialog({ role: "dialog" }, dialogRef);
+  const { dialogProps, titleProps } = useDialog({ role }, dialogRef);
 
   const context = useMemo(() => {
     return {

@@ -105,6 +105,14 @@ describe("<Modal />", () => {
     );
   });
 
+  it("should support the alertdialog role", async () => {
+    renderModal({ defaultOpen: true, role: "alertdialog" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("alertdialog", { name: "H4 Title" }),
+    ).toBeInTheDocument();
+  });
+
   it("should support default open", () => {
     renderModal({ defaultOpen: true });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -684,6 +692,144 @@ describe("<Modal />", () => {
     expect(inner).not.toBeNull();
     expect(inner?.contains(document.activeElement)).toBe(true);
   });
+
+  describe("exit animation", () => {
+    // JSDOM has no Web Animations API, so the modal normally unmounts as soon
+    // as it closes. Fake `getAnimations` to stand in for the CSS exit
+    // animations a browser would report.
+    const originalGetAnimations = Element.prototype.getAnimations;
+
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
+
+    function fakeAnimation(
+      target: Element,
+      finished: Promise<unknown>,
+      playState: AnimationPlayState = "running",
+    ) {
+      return {
+        effect: { target },
+        playState,
+        finished,
+      } as unknown as Animation;
+    }
+
+    function mockPausedExitAnimations() {
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        // paused animations never finish on their own
+        return [fakeAnimation(this, new Promise(noop), "paused")];
+      };
+    }
+
+    function mockExitAnimations(getContentElement: () => Element | null) {
+      let finishExit = noop;
+      const exitFinished = new Promise((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        // only the subtree query sees the underlay's `::before` and its box
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const contentElement = getContentElement();
+        return [
+          fakeAnimation(this, exitFinished),
+          fakeAnimation(this.firstElementChild as Element, exitFinished),
+          // an infinite animation deeper in the modal's content, which must
+          // not hold the modal open
+          ...(contentElement
+            ? [fakeAnimation(contentElement, new Promise(noop))]
+            : []),
+        ];
+      };
+      return finishExit;
+    }
+
+    it("should stay mounted until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      const finishExit = mockExitAnimations(() =>
+        screen.queryByText("Modal content"),
+      );
+
+      await userKeyboard(user, "{Escape}");
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should cancel the exit when reopened mid-animation", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // the exiting underlay lets clicks through to the trigger
+      await userClick(user, screen.getByRole("button", { name: "Open modal" }));
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(document.querySelector("[inert]")).toBeNull();
+    });
+
+    it("should take no input while exiting", async () => {
+      const [{ user }, mocks] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userClick(user, screen.getByRole("button", { name: "Button 1" }));
+      expect(mocks.onPrimaryAction).toHaveBeenCalledTimes(1);
+
+      // `inert` keeps a second press (a double-click on a confirm button, say)
+      // from firing the action again while the modal animates out
+      const underlay = document.querySelector("[data-exiting]");
+      expect(underlay).toHaveAttribute("inert");
+    });
+
+    it("should stop containing focus while exiting", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockExitAnimations(() => null);
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // focus moved to the page during the exit (by a click, or by a consumer
+      // in `onOpenChange`) isn't pulled back into the closed modal
+      const trigger = screen.getByRole("button", { name: "Open modal" });
+      act(() => trigger.focus());
+      await flushFocus();
+      expect(trigger).toHaveFocus();
+    });
+
+    it("should not wait on paused animations", async () => {
+      const [{ user }] = await renderAndOpenModal();
+      mockPausedExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      await act(async () => {});
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
 });
 
 // Appends a node to <body> after the modals are open (mimicking a third-party
@@ -899,6 +1045,7 @@ function renderModal({
   defaultOpen,
   isOpen,
   size,
+  role,
   isDismissable,
   iconAtEnd,
 }: Partial<ModalProps> &
@@ -916,7 +1063,7 @@ function renderModal({
     >
       <Button>Open modal</Button>
       {(close) => (
-        <Modal size={size}>
+        <Modal size={size} role={role}>
           <Modal.Header
             iconAtStart={{
               accessibilityLabel: "EasyPost Logo",

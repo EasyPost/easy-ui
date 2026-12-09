@@ -1,9 +1,12 @@
 @use "../styles/common" as *;
-@use "../styles/unstyled";
 
 .underlayBg {
   @include component-token("modal", "underlay-edge-max-height", 72px);
   @include component-token("modal", "underlay-edge-min-height", 2.5vh);
+  @include component-token("modal", "enter-duration", 250ms);
+  @include component-token("modal", "exit-duration", 150ms);
+  @include component-token("modal", "stagger", 60ms);
+  @include component-token("modal", "slide-distance", 16px);
 
   position: fixed;
   z-index: design-token("z-index.modal");
@@ -14,6 +17,80 @@
     position: absolute;
     background: design-token("color.primary.800");
     opacity: design-token("opacity.underlay");
+  }
+}
+
+// Open and close are staggered. On open, the backdrop fades in and the modal
+// slides up just behind it. On close, the modal slides down first and the
+// backdrop fades out behind it. The enter animations run when the underlay
+// mounts. On close, `useModalPresence` keeps the underlay mounted and sets
+// `data-exiting` until the exit animations below finish.
+//
+// Enter animations fill backwards only, so nothing animated stays on the box
+// once it's open. A lingering `transform` would make the box the containing
+// block for any fixed-position content in the modal.
+.underlayBg::before {
+  animation: modal-fade-in component-token("modal", "enter-duration")
+    cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+.underlayBox {
+  animation: modal-slide-in component-token("modal", "enter-duration")
+    cubic-bezier(0.2, 0, 0, 1) component-token("modal", "stagger") backwards;
+}
+
+// The exiting underlay is also `inert` (set in `ModalUnderlay`), so it takes no
+// pointer or keyboard input and clicks fall through to the page.
+.underlayBg[data-exiting] {
+  &::before {
+    animation: modal-fade-out component-token("modal", "exit-duration")
+      cubic-bezier(0.4, 0, 1, 1) component-token("modal", "stagger") forwards;
+  }
+
+  .underlayBox {
+    animation: modal-slide-out component-token("modal", "exit-duration")
+      cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+// Under `replace` nesting, one modal's backdrop takes over from another's, so
+// it holds still instead of fading. Otherwise the page would un-dim for a frame
+// as the parent hides, and two backdrops would overlap as it reappears. Only the
+// box animates. Comes after the exit rule so it also wins while exiting.
+.underlayBg[data-static-backdrop]::before {
+  animation: none;
+}
+
+// With reduced motion, the modal fades without sliding.
+@media (prefers-reduced-motion: reduce) {
+  .underlayBg {
+    @include component-token("modal", "slide-distance", 0px);
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(component-token("modal", "slide-distance"));
+  }
+}
+
+@keyframes modal-slide-out {
+  to {
+    opacity: 0;
+    transform: translateY(component-token("modal", "slide-distance"));
   }
 }
 
@@ -43,9 +120,16 @@
   min-height: component-token("modal", "underlay-edge-min-height");
 }
 
+// The modal's corners are `xl`, a step above the `lg` corners of the buttons
+// and fields inside it.
 .Modal {
   @include component-token("modal", "max-height", 762px);
   @include component-token("modal", "width", 95vw);
+  @include component-token(
+    "modal",
+    "border-radius",
+    design-token("shape.border_radius.xl")
+  );
 
   flex: 0 1 auto;
   display: flex;
@@ -56,7 +140,7 @@
   width: component-token("modal", "width");
   overflow: hidden;
   background: design-token("color.neutral.000");
-  border-radius: design-token("shape.border_radius.lg");
+  border-radius: component-token("modal", "border-radius");
   box-shadow: design-token("shadow.modal");
   pointer-events: auto;
   outline: none;
@@ -147,13 +231,6 @@
   @include breakpoint-sm-up {
     flex-direction: row;
   }
-}
-
-.closeBtn {
-  @include unstyled.button;
-  display: inline-flex;
-  padding: design-token("space.0.25");
-  cursor: pointer;
 }
 
 .iconAtEnd[data-size="2xl"] {
