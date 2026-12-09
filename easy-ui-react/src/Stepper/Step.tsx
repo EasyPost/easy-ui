@@ -1,10 +1,8 @@
 import React, { ReactNode } from "react";
-import ArrowForwardIos from "@easypost/easy-ui-icons/ArrowForwardIos";
 import { AriaButtonProps } from "react-aria";
 import { useInternalStepperContext } from "./StepperContext";
 import { StepButton } from "./StepButton";
 import { classNames, variationName } from "../utilities/css";
-import { Icon } from "../Icon";
 
 import styles from "./Step.module.scss";
 
@@ -34,9 +32,9 @@ export type StepProps = AriaButtonProps & {
 
 /**
  * @privateRemarks
- * This component is what is exposed as `<Stepper.Step />`. It handles
- * the clickable area of a step and with the exception of the last step,
- * it renders a separator.
+ * This component is what is exposed as `<Stepper.Step />`. It renders a list
+ * item containing the clickable area of a step and, with the exception of
+ * the last step, a decorative line separator.
  */
 export function Step(props: StepProps) {
   const {
@@ -55,27 +53,29 @@ export function Step(props: StepProps) {
   const isDisabled = !isActive && !isComplete && !isAccessible;
 
   return (
-    <>
+    <li
+      className={classNames(
+        styles.Step,
+        styles[variationName("orientation", orientation)],
+        styles[variationName("color", color)],
+      )}
+    >
       <StepButton
         status={mapToStatus(isActive, isComplete)}
+        stepNumber={stepIndex + 1}
         isDisabled={isDisabled}
         onPress={onPress}
         {...restProps}
       >
         {children}
       </StepButton>
-      {!isLastStep &&
-        (orientation === "horizontal" ? (
-          <Icon size="xs" symbol={ArrowForwardIos} color={color} />
-        ) : (
-          <span
-            className={classNames(
-              styles.separator,
-              styles[variationName("separator", color)],
-            )}
-          />
-        ))}
-    </>
+      {!isLastStep && (
+        <span
+          className={classNames(styles.line, isComplete && styles.lineComplete)}
+          aria-hidden="true"
+        />
+      )}
+    </li>
   );
 }
 

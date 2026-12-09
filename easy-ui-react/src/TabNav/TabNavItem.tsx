@@ -1,6 +1,7 @@
 import React, { ComponentProps, ElementType, ReactNode } from "react";
 import { mergeProps } from "react-aria";
 import { Tabs } from "../Tabs";
+import { IconSymbol } from "../types";
 import { RouterLinkProps, useRouterLinkProps } from "../utilities/router";
 
 type TabNavItemProps<T extends ElementType = "a"> = ComponentProps<T> &
@@ -13,6 +14,9 @@ type TabNavItemProps<T extends ElementType = "a"> = ComponentProps<T> &
 
     /** Sets the `<TavNav.Item>` as the current page and adds `aria-current="page"`. */
     isCurrentPage?: boolean;
+
+    /** An icon to display before the tab's label. */
+    icon?: IconSymbol;
   };
 
 export function TabNavItem<T extends ElementType = "a">(
@@ -22,6 +26,7 @@ export function TabNavItem<T extends ElementType = "a">(
     as: As = "a",
     children,
     isCurrentPage,
+    icon,
     routerOptions: _routerOptions,
     ...linkProps
   } = props;
@@ -31,6 +36,7 @@ export function TabNavItem<T extends ElementType = "a">(
       containerComponent="li"
       tabComponent={As}
       isSelected={isCurrentPage}
+      icon={icon}
       {...mergeProps(linkProps as object, routerLinkProps)}
       aria-current={isCurrentPage ? "page" : undefined}
     >

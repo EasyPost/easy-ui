@@ -1,9 +1,16 @@
 import { ReactNode } from "react";
 import { Item } from "react-stately";
+import { IconSymbol } from "../types";
 
 export type TabPanelsItemProps = {
   /** Rendered contents of the item or child items. */
   children: ReactNode;
+
+  /**
+   * An icon to display before the tab's label. Only applies to items within
+   * `<TabPanels.Tabs />`.
+   */
+  icon?: IconSymbol;
 };
 
 /**

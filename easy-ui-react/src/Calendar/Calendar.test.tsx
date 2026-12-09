@@ -21,6 +21,41 @@ describe("<Calendar />", () => {
     expect(screen.getByText("13")).toBeInTheDocument();
   });
 
+  it("should mark today", () => {
+    vi.setSystemTime(new Date(2024, 6, 15, 12));
+    render(<Calendar />);
+    expect(screen.getByText("15")).toHaveAttribute(
+      "class",
+      expect.stringContaining("isToday"),
+    );
+    expect(screen.getByText("16")).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("isToday"),
+    );
+  });
+
+  it("should slide the next month in from the side it came from", async () => {
+    const { user } = render(
+      <Calendar defaultValue={new CalendarDate(2024, 7, 4)} />,
+    );
+    const title = () =>
+      screen.getByText(/2024/, { selector: "span" }).parentElement;
+    expect(title()).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("enter"),
+    );
+    await userClick(user, screen.getByRole("button", { name: "Next" }));
+    expect(title()).toHaveAttribute(
+      "class",
+      expect.stringContaining("enterNext"),
+    );
+    await userClick(user, screen.getByRole("button", { name: "Previous" }));
+    expect(title()).toHaveAttribute(
+      "class",
+      expect.stringContaining("enterPrevious"),
+    );
+  });
+
   it("should have default selected value", () => {
     render(<Calendar defaultValue={new CalendarDate(2024, 7, 4)} />);
     expect(

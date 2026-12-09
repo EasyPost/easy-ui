@@ -12,7 +12,7 @@ export function useIndicatorSizing({
   itemRef,
   setIndicatorPosition,
   setIndicatorWidth,
-}: TabsContextType & {
+}: Pick<TabsContextType, "setIndicatorPosition" | "setIndicatorWidth"> & {
   isSelected: boolean;
   itemRef: MutableRefObject<HTMLElement | null>;
 }) {

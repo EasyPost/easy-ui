@@ -67,9 +67,35 @@ The example below uses a custom link component to mimic client-side routing.
 
 ## Responsive
 
-A `TabNav` scrolls horizontally when it's wider than the width of its container.
+A `TabNav` scrolls horizontally when it's wider than the width of its container. Buttons at the faded edges scroll it for mouse users, and the current page's tab scrolls itself into view.
 
 <Canvas of={TabNavStories.Responsive} />
+
+## With Icons
+
+Pass an `icon` to a `TabNav.Item` to display it before the tab's label.
+
+```tsx
+<TabNav.Item href="/shipments" icon={LocalShippingIcon}>
+  Shipments
+</TabNav.Item>
+```
+
+<Canvas of={TabNavStories.WithIcons} />
+
+## Padding
+
+By default the tab labels line up with 16px of surrounding padding, such as a `Card`. Use `padding`, `paddingX`, or `paddingY` to match a container with different padding. The horizontal padding is measured to the first and last tabs' hover and selected fills, which extend 4px past their labels. So `paddingX="1"` puts the labels 12px from the edge, and `paddingX="0"` makes the fills and underlines flush with it. The bottom border spans the padding.
+
+Unlike `Card`, where `padding` wins, `paddingX` and `paddingY` take precedence over `padding`, so `padding="2" paddingX="1"` gives 8px of horizontal and 16px of vertical padding.
+
+```tsx
+<TabNav aria-label="Account" paddingX="1.5">
+  ...
+</TabNav>
+```
+
+<Canvas of={TabNavStories.Padding} />
 
 ## Properties
 

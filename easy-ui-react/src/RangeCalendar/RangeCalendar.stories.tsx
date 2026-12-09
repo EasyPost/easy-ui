@@ -49,6 +49,17 @@ export const DefaultValue: Story = {
   },
 };
 
+export const TwoMonths: Story = {
+  render: Template.bind({}),
+  args: {
+    visibleMonths: 2,
+    defaultValue: {
+      start: today(getLocalTimeZone()).subtract({ days: 5 }),
+      end: today(getLocalTimeZone()).add({ days: 20 }),
+    },
+  },
+};
+
 export const LimitAvailableDates: Story = {
   render: Template.bind({}),
   args: {

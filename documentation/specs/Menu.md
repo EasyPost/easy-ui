@@ -11,9 +11,12 @@ A `Menu` presents a list of items that a user can choose to perform an action wi
 ### Features
 
 - Separators
-- Static or dynamic width
+- Static or dynamic width, with a 160px minimum when the menu sizes itself
 - Max height of 5 options before scroll
 - Default, hover, no results, and separator menu item variations
+- Icons before an item's label
+- Destructive (`danger`) items
+- A subtle open and close transition
 
 ### Risks and Challenges
 
@@ -139,6 +142,12 @@ type MenuItemProps = {
   closeOnSelect?: boolean;
 
   /**
+   * An icon to show before the item's label. When any item in a menu has an
+   * icon, items without one indent so every label lines up.
+   */
+  iconAtStart?: IconSymbol;
+
+  /**
    * Whether the item is disabled. Equivalent to including its key in
    * `disabledKeys` on `<Menu.Overlay />`.
    */
@@ -165,6 +174,14 @@ type MenuItemProps = {
 
   /** If `href` is provided, the target window for the link. */
   target?: string;
+
+  /**
+   * The item's visual treatment. Use `"danger"` for a destructive action,
+   * such as deleting something. Its color is a cue, not the whole message, so
+   * the label should still say what the action does.
+   * @default "default"
+   */
+  variant?: "default" | "danger";
 };
 ```
 
@@ -327,9 +344,45 @@ function Component() {
 }
 ```
 
+_Icons and destructive actions:_
+
+An icon goes before an item's label. Items without one indent to line up with those that have one. A destructive action takes `variant="danger"`, ideally in its own section at the end.
+
+```tsx
+import { Menu } from "@easypost/easy-ui/Menu";
+import ContentCopyIcon from "@easypost/easy-ui-icons/ContentCopy";
+import DeleteIcon from "@easypost/easy-ui-icons/Delete";
+import EditIcon from "@easypost/easy-ui-icons/Edit";
+
+function Component() {
+  return (
+    <Menu>
+      <Menu.Trigger>
+        <DropdownButton variant="outlined">Actions</DropdownButton>
+      </Menu.Trigger>
+      <Menu.Overlay onAction={(key) => {}}>
+        <Menu.Section aria-label="Shipment actions">
+          <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
+            Duplicate
+          </Menu.Item>
+          <Menu.Item key="rename" iconAtStart={EditIcon}>
+            Rename
+          </Menu.Item>
+        </Menu.Section>
+        <Menu.Section aria-label="Danger zone">
+          <Menu.Item key="delete" iconAtStart={DeleteIcon} variant="danger">
+            Delete
+          </Menu.Item>
+        </Menu.Section>
+      </Menu.Overlay>
+    </Menu>
+  );
+}
+```
+
 _Multiple Selection:_
 
-Menu items support being links and disabling closing on select and being disabled.
+Items are checkable when the overlay's `selectionMode` is `"multiple"`. An item keyed `"all"` selects or clears every other item.
 
 ```tsx
 import { Menu } from "@easypost/easy-ui/Menu";
@@ -346,7 +399,7 @@ function Component() {
         selectedKeys={selectedKeys}
       >
         <Menu.Section aria-label="All Status">
-          <Menu.Item key="all">All Statues</Menu.Item>
+          <Menu.Item key="all">All Statuses</Menu.Item>
         </Menu.Section>
         <Menu.Section aria-label="Status">
           <Menu.Item key="transit">In Transit</Menu.Item>
@@ -388,23 +441,42 @@ function Trigger({ children }: { children: ReactElement }) {
 
 function MenuOverlayToggler(props) {
   const { menuTriggerState } = useMenu();
-  if (!menuTriggerState.isOpen) {
+  const popoverRef = React.useRef();
+  // Stays true while the closing animation plays, keeping the menu mounted.
+  const isExiting = useExitAnimation(popoverRef, menuTriggerState.isOpen);
+  // A fresh key each time it opens, so one reopened mid-close mounts anew
+  // and takes focus.
+  const openCount = useOpenCount(menuTriggerState.isOpen);
+  if (!menuTriggerState.isOpen && !isExiting) {
     return null;
   }
-  return <MenuOverlay {...props} />;
+  return (
+    <MenuOverlay
+      key={openCount}
+      {...props}
+      popoverRef={popoverRef}
+      isExiting={isExiting}
+    />
+  );
 }
 
-function MenuOverlay(props) {
-  const popoverRef = React.useRef();
+function MenuOverlay({ popoverRef, isExiting, ...props }) {
   const menuRef = React.useRef();
   const menuTreeState = useTreeState();
   const { menuTriggerState, triggerRef, menuProps } = useMenu();
-  const { popoverProps, underlayProps } = usePopover();
+  const { popoverProps, underlayProps, placement } = usePopover();
+  // Hidden until positioned, then plays the opening animation.
+  const isEntering = useEnterAnimation(popoverRef, !!placement);
   const { menuProps: innerMenuProps } = useMenu();
   return (
-    <OverlayContainer>
-      <div data-underlay />
-      <div data-popover>
+    <OverlayContainer isExiting={isExiting}>
+      {!isExiting && <div data-underlay />}
+      <div
+        data-popover
+        data-placement={placement}
+        data-entering={isEntering}
+        data-exiting={isExiting}
+      >
         <div data-container style={{ maxHeight: "5 rows", scroll }}>
           <DismissButton onDismiss={menuTriggerState.close} />
           <ul data-outer-list>
@@ -422,7 +494,15 @@ function MenuOverlay(props) {
 function MenuItem({ item, state }) {
   const ref = React.useRef(null);
   const { menuItemProps, isFocused, isSelected, isDisabled } = useMenuItem();
-  return <li data-menu-item>{item.rendered}</li>;
+  const { iconAtStart, variant = "default" } = item.props;
+  return (
+    <li data-menu-item data-variant={variant}>
+      <span data-item-label>
+        {iconAtStart && <Icon symbol={iconAtStart} size="sm" />}
+        {item.rendered}
+      </span>
+    </li>
+  );
 }
 
 function MenuSection({ section, state }) {
@@ -464,8 +544,16 @@ When the user is focused on a menu trigger, the following keyboard interactions 
 
 Most accessibility issues will be handled with React Aria.
 
+An item's icon is decorative and hidden from assistive technology, so the item's accessible name is its label. A `danger` item's red is a visual cue only; its label says what it does.
+
+### Motion
+
+The menu fades in over `motion.duration.medium` (150ms) as it eases 4px out from its trigger, away from whichever side it opens on, and fades back out over `motion.duration.fast` (100ms). With `prefers-reduced-motion`, only the fade remains.
+
+The `transition` mixin in `Menu/_mixins.scss` keys this to `data-entering` and `data-exiting`, the same attributes React Aria Components' `Popover` sets. `Select`, `ComboBox`, `MultiSelect`, `Popover`, and `DatePicker`'s calendar share it. While closing, the menu takes no pointer events and has no underlay, so the page is clickable right away.
+
 ## Dependencies
 
 - `react-aria`—`DismissButton`, `OverlayContainer`, `mergeProps`, `useMenu`, `useMenuItem`, `useMenuTrigger`, `usePopover`, `useMenuSection`, `useSeparator`
 - `react-stately`—`useMenuTriggerState`, `useMenuTriggerState`, `MenuTriggerState`, `useTreeState`, `Item`, `Section`, `Node`, `TreeState`
-- `@react-aria/utils`—`mergeRefs`
+- `@react-aria/utils`—`mergeRefs`, `useEnterAnimation`, `useExitAnimation`

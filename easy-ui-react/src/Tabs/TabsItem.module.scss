@@ -1,6 +1,11 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
 
+// between the md and lg radii, which suits the fill's short height
+$ezui-tab-radius-md: design-token("shape.border_radius.md");
+$ezui-tab-radius-sm: design-token("shape.border_radius.sm");
+$ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
+
 .TabsItem {
   display: inline-flex;
 }
@@ -10,26 +15,34 @@
   @include unstyled.button;
 
   display: inline-flex;
-  padding: 0 design-token("space.0.5");
+  // the padding frames the label with the hover and selected fill, and gives
+  // the inset focus ring the same room
+  padding: design-token("space.0.125") design-token("space.0.5");
+  border-radius: $ezui-tab-radius;
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
   outline: none;
   text-decoration: none;
   white-space: nowrap;
+  // the icon follows the text color, so it eases along with it
+  transition:
+    color 100ms ease-out,
+    background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
-.focusVisible {
-  // Inside, since the tab list scrolls sideways and clips past its edges.
+// the ring is inset so the scrolling tab bar can't clip it
+.focusVisible .tab {
   @include focus-ring(inside);
 }
 
 .text {
   display: inline-flex;
-}
-
-.disabled .tab {
-  opacity: 0.5;
-  cursor: not-allowed;
+  align-items: center;
+  gap: design-token("space.1");
 }
 
 .hovered {
@@ -40,10 +53,34 @@
   );
 }
 
+.hovered .tab {
+  background: component-token("tab-nav", "fill-color");
+}
+
+.selected .tab {
+  background: component-token("tab-nav", "selected-fill-color");
+}
+
+.disabled .tab {
+  background: none;
+}
+
 .selected {
   @include component-token(
     "tab-nav",
     "link-color",
     component-token("tab-nav", "current-page-color")
   );
+}
+
+.disabled {
+  @include component-token(
+    "tab-nav",
+    "link-color",
+    design-token("color.neutral.300")
+  );
+}
+
+.disabled .tab {
+  cursor: not-allowed;
 }

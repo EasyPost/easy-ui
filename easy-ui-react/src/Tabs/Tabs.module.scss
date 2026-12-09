@@ -2,11 +2,35 @@
 @use "../styles/unstyled";
 @use "./mixins" as Tabs;
 
+// keep in sync with INDICATOR_DURATION and easeIndicator in util.ts, which
+// scroll the bar in step with the indicator. an ease-out cubic settles
+// firmly rather than easing in and out
+$ezui-tabs-indicator-duration: 200ms;
+$ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
+
 .Tabs {
   @include Tabs.border-tokens;
-  @include component-token("tab-nav", "indicator-height", 1px);
+  @include component-token("tab-nav", "indicator-height", 2px);
   @include component-token("tab-nav", "indicator-width", 0px);
   @include component-token("tab-nav", "indicator-position", 0);
+  // a faint neutral tint, so the fill reads on any surface and follows the
+  // theme without competing with the selected label's color
+  @include component-token(
+    "tab-nav",
+    "fill-color",
+    color-mix(in srgb, #{design-token("color.neutral.800")} 5%, transparent)
+  );
+  // a faint tint of the selected label's color, light enough that the
+  // underline carries the selected state
+  @include component-token(
+    "tab-nav",
+    "selected-fill-color",
+    color-mix(
+      in srgb,
+      #{component-token("tab-nav", "current-page-color")} 3%,
+      transparent
+    )
+  );
   @include component-token(
     "tab-nav",
     "background-color",
@@ -41,6 +65,10 @@
   position: relative;
   display: flex;
   overflow-x: auto;
+  // keeps tabs that the browser scrolls into view on focus clear of the
+  // scroll buttons. matches SCROLL_PADDING in useScrollIntoViewIfNeeded.ts,
+  // which does the same for the selected tab
+  scroll-padding-inline: design-token("space.5");
 }
 
 .listContainer {
@@ -54,10 +82,38 @@
   @include Tabs.border;
   display: flex;
   align-items: center;
-  gap: design-token("space.3");
-  padding: design-token("space.1") design-token("space.1.5");
-  // offset with the border size to ensure the nav height is not off by one
-  padding-bottom: calc(#{design-token("space.1")} - 1px);
+  gap: design-token("space.2");
+
+  // the padding can be overridden per breakpoint with the `padding`,
+  // `paddingX`, and `paddingY` props. by default the bottom is offset by the
+  // border size to ensure the nav height is not off by one. the horizontal
+  // padding measures to the first and last tabs' fills and underlines, so
+  // `paddingX="0"` puts them flush with the edge. the default puts the labels,
+  // inset by the tabs' own padding, 16px from the edge
+  @include responsive-prop(
+    "tab-nav",
+    "padding-top",
+    "padding-top",
+    calc(#{design-token("space.0.5")} + #{design-token("space.0.125")})
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-bottom",
+    "padding-bottom",
+    calc(#{design-token("space.1")} - #{design-token("space.0.125")} - 1px)
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-left",
+    "padding-left",
+    design-token("space.1.5")
+  );
+  @include responsive-prop(
+    "tab-nav",
+    "padding-right",
+    "padding-right",
+    design-token("space.1.5")
+  );
   background: component-token("tab-nav", "background-color");
 }
 
@@ -79,6 +135,10 @@
   transform-origin: left;
 
   transition-property: transform, width;
-  transition-duration: 0.2s;
-  transition-timing-function: ease-in-out;
+  transition-duration: $ezui-tabs-indicator-duration;
+  transition-timing-function: $ezui-tabs-indicator-easing;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

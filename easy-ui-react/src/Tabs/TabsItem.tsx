@@ -6,6 +6,8 @@ import React, {
   useRef,
 } from "react";
 import { mergeProps, useFocusRing, useHover } from "react-aria";
+import { Icon } from "../Icon";
+import { IconSymbol } from "../types";
 import { classNames } from "../utilities/css";
 import { useTabs } from "./context";
 import { useIndicatorSizing } from "./useIndicatorSizing";
@@ -22,6 +24,7 @@ type TabsItemProps<T extends ElementType = "span"> = ComponentProps<T> & {
   children: ReactNode;
   isSelected?: boolean;
   isDisabled?: boolean;
+  icon?: IconSymbol;
 };
 
 export function TabsItem<T extends ElementType = "span">(
@@ -34,6 +37,7 @@ export function TabsItem<T extends ElementType = "span">(
     children,
     isSelected,
     isDisabled,
+    icon,
     ...elementProps
   } = props;
   const { setIndicatorWidth, setIndicatorPosition } = useTabs();
@@ -49,7 +53,7 @@ export function TabsItem<T extends ElementType = "span">(
     setIndicatorWidth,
   });
 
-  useScrollIntoViewIfNeeded({ itemRef: ref, isSelected });
+  useScrollIntoViewIfNeeded({ itemRef: ref, isSelected, isFocusVisible });
 
   const className = classNames(
     styles.TabsItem,
@@ -60,13 +64,16 @@ export function TabsItem<T extends ElementType = "span">(
   );
 
   return (
-    <ContainerComponent className={className}>
+    // the whole tab is measured, so the underline spans the label and its
+    // padding, matching the hover and selected fill
+    <ContainerComponent ref={ref} className={className}>
       <TabComponent
         ref={tabRef}
         {...mergeProps(hoverProps, focusProps, elementProps as object)}
         className={styles.tab}
       >
-        <span ref={ref} className={styles.text}>
+        <span className={styles.text}>
+          {icon ? <Icon symbol={icon} size="sm" /> : null}
           {children}
         </span>
       </TabComponent>

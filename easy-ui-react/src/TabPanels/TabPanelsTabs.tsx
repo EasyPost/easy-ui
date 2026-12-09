@@ -2,16 +2,18 @@ import { AriaLabelingProps, ItemElement } from "@react-types/shared";
 import React, { useEffect } from "react";
 import { mergeProps, useTab, useTabList } from "react-aria";
 import { TabListState, useTabListState, Node } from "react-stately";
-import { Tabs } from "../Tabs";
+import { Tabs, TabsPaddingProps } from "../Tabs";
+import { TabPanelsItemProps } from "./TabPanelsItem";
 import { useTabPanels } from "./context";
 
-type TabPanelsTabsProps = AriaLabelingProps & {
-  /**
-   * The tab items to display. Item keys should match the key of the
-   * corresponding `<Item>` within the `<TabPanels.Panels>` element.
-   */
-  children: ItemElement<object> | ItemElement<object>[];
-};
+type TabPanelsTabsProps = AriaLabelingProps &
+  TabsPaddingProps & {
+    /**
+     * The tab items to display. Item keys should match the key of the
+     * corresponding `<Item>` within the `<TabPanels.Panels>` element.
+     */
+    children: ItemElement<object> | ItemElement<object>[];
+  };
 
 type TabPanelsTabProps = {
   /** The item for the tab. */
@@ -25,9 +27,10 @@ type TabPanelsTabProps = {
  * Represents a container of tabs in a `<TabPanels />`.
  */
 export function TabPanelsTabs(props: TabPanelsTabsProps) {
+  const { padding, paddingX, paddingY, ...restProps } = props;
   const { tabProps, setTabListState } = useTabPanels();
   const ref = React.useRef(null);
-  const mergedProps = mergeProps(tabProps, props);
+  const mergedProps = mergeProps(tabProps, restProps);
   // react-aria narrowed `selectedKey` to `Key | undefined`. Our public API
   // accepts `null` to mean "no selection", which react-aria now spells as
   // `undefined`.
@@ -55,6 +58,9 @@ export function TabPanelsTabs(props: TabPanelsTabsProps) {
 
   return (
     <Tabs
+      padding={padding}
+      paddingX={paddingX}
+      paddingY={paddingY}
       containerComponent="div"
       containerProps={{}}
       listComponent="div"
@@ -82,6 +88,7 @@ function TabPanelsTab({ item, state }: TabPanelsTabProps) {
       tabRef={ref}
       isSelected={isSelected}
       isDisabled={isDisabled}
+      icon={(item.props as TabPanelsItemProps | undefined)?.icon}
       {...tabProps}
     >
       {item.rendered}

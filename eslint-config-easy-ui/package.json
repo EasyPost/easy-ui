@@ -8,12 +8,12 @@
     "clean": "rm -rf node_modules"
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "^5.30.7",
+    "@eslint-react/eslint-plugin": "^5.30.8",
     "@eslint/js": "^10.0.1",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-turbo": "^2.11.13",
+    "eslint-plugin-turbo": "^2.11.14",
     "globals": "^17.15.0",
     "typescript-eslint": "^8.74.0"
   }

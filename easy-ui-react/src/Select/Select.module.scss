@@ -9,6 +9,7 @@
 
 .listboxRoot {
   @include Menu.root;
+  @include Menu.transition;
 }
 
 .listbox {

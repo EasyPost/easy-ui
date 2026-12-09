@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
 import { Button } from "../Button";
@@ -158,6 +158,75 @@ describe("<Modal /> nesting behavior", () => {
 
     // Closing the nested modal restores the parent.
     expect(isBackdropHidden("Outer")).toBe(false);
+  });
+
+  describe("with exit animations", () => {
+    // JSDOM has no Web Animations API. Fake the exiting underlay's animation so
+    // the closed modal stays mounted until the test finishes it.
+    const originalGetAnimations = Element.prototype.getAnimations;
+    let finishExit: () => void = () => {};
+
+    beforeEach(() => {
+      const exitFinished = new Promise<void>((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          {
+            effect: { target: this.firstElementChild },
+            playState: "running",
+            finished: exitFinished,
+          } as unknown as Animation,
+        ];
+      };
+    });
+
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
+
+    it("should hand the backdrop off without fading it under replace", async () => {
+      const { user } = render(<NestedReplaceModals />);
+      expect(getBackdrop("Outer")).not.toHaveAttribute("data-static-backdrop");
+
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open inner A" }),
+      );
+
+      // the replacing child takes over the parent's dim rather than fading in
+      expect(getBackdrop("Inner A")).toHaveAttribute("data-static-backdrop");
+
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Close inner A" }),
+      );
+
+      // the parent stays hidden while the child animates out, so the two
+      // backdrops never overlap
+      expect(getBackdrop("Inner A")).toHaveAttribute("data-exiting");
+      expect(getBackdrop("Inner A")).toHaveAttribute("data-static-backdrop");
+      expect(isBackdropHidden("Outer")).toBe(true);
+
+      await act(async () => {
+        finishExit();
+      });
+
+      // the parent reappears with its backdrop already in place
+      expect(screen.queryByText("Inner A")).not.toBeInTheDocument();
+      expect(isBackdropHidden("Outer")).toBe(false);
+      expect(getBackdrop("Outer")).toHaveAttribute("data-static-backdrop");
+    });
   });
 });
 

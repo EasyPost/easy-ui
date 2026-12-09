@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useState,
 } from "react";
 import { TreeState } from "react-stately";
 import {
@@ -22,6 +23,7 @@ export const Y_PADDING_INSIDE_OVERLAY = 4;
 export const OVERLAY_OFFSET = 8;
 export const OVERLAY_PADDING_FROM_CONTAINER = 12;
 export const SELECT_ALL_KEY = "all";
+export const MIN_OVERLAY_WIDTH = 160;
 
 /**
  * How roomy a menu's rows are. A menu follows the size of the control that
@@ -98,17 +100,88 @@ export function getMenuSizeStyles(
   };
 }
 
+/**
+ * The attributes the `transition` mixin in `_mixins.scss` keys on, for a
+ * surface positioned with `usePopover()`. React Aria Components' `Popover`
+ * sets these itself.
+ *
+ * Pair it with `useExitAnimation()` where the surface mounts, so it stays
+ * mounted while closing, and `useEnterAnimation()` inside, ready once
+ * `usePopover()` has placed it, so it stays hidden until then.
+ */
+export function getPopupTransitionAttributes({
+  placement,
+  isEntering,
+  isExiting,
+}: {
+  placement: string | null;
+  isEntering: boolean;
+  isExiting: boolean;
+}) {
+  return {
+    "data-placement": placement ?? undefined,
+    "data-entering": isEntering || undefined,
+    "data-exiting": isExiting || undefined,
+  };
+}
+
+/**
+ * Counts how many times a surface has opened, to key its content with.
+ *
+ * A surface reopened while it's still closing would otherwise keep the
+ * closing instance, which already ran its mount-time setup—React Aria moves
+ * focus into a menu only on mount—so the reopened menu wouldn't take focus.
+ * A new key mounts it fresh instead.
+ */
+export function useOpenCount(isOpen: boolean) {
+  const [count, setCount] = useState(isOpen ? 1 : 0);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setCount(count + 1);
+    }
+  }
+  return count;
+}
+
+// With `hasMinWidth`, a menu that sizes itself never gets narrower than
+// `MIN_OVERLAY_WIDTH`, so one opened from a short button or an icon button
+// still has room around its items. A width set by the consumer is left
+// alone, and without it, an `"auto"` menu is exactly its trigger's width.
+function getMinWidth(
+  width: MenuOverlayWidth,
+  triggerWidth: number | null,
+  hasMinWidth: boolean,
+) {
+  const floor = hasMinWidth ? `${pxToRem(MIN_OVERLAY_WIDTH)}rem` : null;
+  if (width === "auto") {
+    return floor ? `max(${triggerWidth}px, ${floor})` : `${triggerWidth}px`;
+  }
+  return width === "fit-content" && floor ? floor : undefined;
+}
+
 export function getUnmergedPopoverStyles(
   width: MenuOverlayWidth,
   triggerWidth: number | null,
   density: MenuDensity = "default",
+  {
+    hasMinWidth = false,
+  }: {
+    /**
+     * Whether the surface has the 160px floor. `Menu` does, since it opens
+     * from buttons of any width. A field's listbox (`Select`) matches its
+     * field instead.
+     */
+    hasMinWidth?: boolean;
+  } = {},
 ): React.CSSProperties {
   return {
     ...getMenuSizeStyles(density),
     ...getComponentToken(
       "menu",
       "min-width",
-      width === "auto" ? `${triggerWidth}px` : undefined,
+      getMinWidth(width, triggerWidth, hasMinWidth),
     ),
     ...getResponsiveValue(
       "menu",

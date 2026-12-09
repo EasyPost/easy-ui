@@ -1,7 +1,211 @@
 @use "../styles/common" as *;
 
+$ezui-calendar-header-inset: component-token("calendar", "header-inset");
+$ezui-calendar-caption-height: component-token("calendar", "caption-height");
+$ezui-calendar-caption-gap: component-token("calendar", "caption-gap");
+$ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
+
+// A day is a 40px square, the height of a md field or button: a 36px day
+// with 4px between it and its neighbors. The month sits centered in its row,
+// as far below the top of the calendar as above the weekdays.
+@mixin tokens {
+  @include component-token("calendar", "padding", design-token("space.1.5"));
+  @include component-token("calendar", "header-inset", design-token("space.1"));
+  @include component-token(
+    "calendar",
+    "caption-height",
+    design-token("space.4.5")
+  );
+  @include component-token("calendar", "caption-gap", design-token("space.1"));
+  @include component-token(
+    "calendar",
+    "weekdays-height",
+    design-token("space.3.5")
+  );
+  @include component-token("calendar", "row-gap", design-token("space.0.5"));
+  @include component-token("calendar", "month-gap", design-token("space.3"));
+  // The header's navy bars: the month on primary.800, the weekdays a step
+  // lighter on primary.700
+  @include component-token(
+    "calendar",
+    "header.color.background",
+    design-token("color.primary.800")
+  );
+  @include component-token(
+    "calendar",
+    "weekdays.color.background",
+    design-token("color.primary.700")
+  );
+  @include component-token(
+    "calendar",
+    "header.color.text",
+    design-token("color.neutral.000")
+  );
+}
+
 .Calendar {
+  @include tokens;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: fit-content;
+  padding: component-token("calendar", "padding");
+  padding-block-start: component-token("calendar", "header-inset");
+  background: design-token("color.neutral.000");
   border: design-token("shape.border_width.1") solid
     design-token("color.neutral.200");
   border-radius: design-token("shape.border_radius.lg");
+  user-select: none;
+
+  // Navy bars behind the captions and the weekdays, running the full width
+  // of the calendar
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    inset-inline: 0;
+    // Down to the bottom of the weekdays
+    --calendar-caption-end: calc(
+      #{$ezui-calendar-header-inset} + #{$ezui-calendar-caption-height}
+    );
+    --calendar-weekdays-start: calc(
+      var(--calendar-caption-end) + #{$ezui-calendar-caption-gap}
+    );
+    height: calc(
+      var(--calendar-weekdays-start) + #{$ezui-calendar-weekdays-height}
+    );
+    background: linear-gradient(
+      component-token("calendar", "header.color.background")
+        var(--calendar-weekdays-start),
+      component-token("calendar", "weekdays.color.background")
+        var(--calendar-weekdays-start)
+    );
+  }
+}
+
+.months {
+  display: flex;
+  align-items: flex-start;
+  gap: component-token("calendar", "month-gap");
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: component-token("calendar", "caption-gap");
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  height: component-token("calendar", "caption-height");
+  padding-inline: design-token("space.1");
+}
+
+.navigation {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: component-token("calendar", "header-inset");
+  inset-inline-end: component-token("calendar", "padding");
+  display: flex;
+  align-items: center;
+  gap: design-token("space.0.5");
+  height: component-token("calendar", "caption-height");
+}
+
+.navigationButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: component-token("calendar", "caption-height");
+  height: component-token("calendar", "caption-height");
+  border-radius: design-token("shape.border_radius.md");
+  color: component-token("calendar", "header.color.text");
+  cursor: pointer;
+  transition:
+    background-color 100ms ease-out,
+    color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  // Like a ghost button, a translucent square of the arrow's color, here
+  // white over the navy
+  &:hover:not(:disabled):not(:active) {
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    color: color-mix(
+      in srgb,
+      component-token("calendar", "header.color.text") 40%,
+      transparent
+    );
+    cursor: not-allowed;
+  }
+
+  // The previous button points back, which is right in a right-to-left
+  // calendar
+  &.previous svg,
+  &:dir(rtl):not(.previous) svg {
+    transform: scaleX(-1);
+  }
+
+  &.previous:dir(rtl) svg {
+    transform: none;
+  }
+}
+
+// Paging slides the new month in from the side it came from. The distance is
+// short, so the days read as moving without the grid sweeping across.
+@keyframes enterFromEnd {
+  from {
+    opacity: 0;
+    transform: translateX(design-token("space.3"));
+  }
+}
+
+@keyframes enterFromStart {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * #{design-token("space.3")}));
+  }
+}
+
+// Only when motion is welcome, so the names below can't bring the slide
+// back under reduced motion. Longhands, since minifiers can drop the
+// timing from an `animation` shorthand without a name.
+@media (prefers-reduced-motion: no-preference) {
+  .enterNext,
+  .enterPrevious {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    animation-fill-mode: both;
+  }
+
+  .enterNext {
+    animation-name: enterFromEnd;
+
+    &:dir(rtl) {
+      animation-name: enterFromStart;
+    }
+  }
+
+  .enterPrevious {
+    animation-name: enterFromStart;
+
+    &:dir(rtl) {
+      animation-name: enterFromEnd;
+    }
+  }
 }

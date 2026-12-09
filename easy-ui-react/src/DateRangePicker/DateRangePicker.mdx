@@ -11,6 +11,8 @@ DateRangePicker combine DateFields and a Calendar popover to allow users to ente
 
 <Canvas of={DateRangePickerStories.Standalone} />
 
+From 720px up, the calendar shows two months side by side, so a range across a month boundary is visible at once. Below that, it shows one month.
+
 ## Default values
 
 A `<DateRangePicker />` component allows users to set default selected date (uncontrolled).
@@ -30,6 +32,12 @@ Use `size="sm"` to render a smaller `<DateRangePicker />`.
 <Canvas of={DateRangePickerStories.Sizes} />
 
 <Controls of={DateRangePickerStories.Sizes} include={["size"]} />
+
+## Presets
+
+Use `presets` to offer common ranges, such as "Last 7 days", beside the calendar. Pressing a preset selects its range and pages the calendar to it, leaving the calendar open so the range can be adjusted. The preset matching the current value shows as selected.
+
+<Canvas of={DateRangePickerStories.Presets} />
 
 ## Narrow Width
 

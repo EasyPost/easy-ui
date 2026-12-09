@@ -1,3 +1,4 @@
+import { useEnterAnimation, useExitAnimation } from "@react-aria/utils";
 import { CollectionChildren } from "@react-types/shared";
 import noop from "lodash/noop";
 import React, { useCallback } from "react";
@@ -25,8 +26,10 @@ import {
   SELECT_ALL_KEY,
   filterSelectedKeys,
   getMenuPopoverMaxHeight,
+  getPopupTransitionAttributes,
   getUnmergedPopoverStyles,
   isSelectAllSelected,
+  useOpenCount,
   useSelectionCapture,
 } from "./utilities";
 
@@ -86,13 +89,31 @@ export type MenuOverlayProps<T> = {
 
 export function MenuOverlay<T extends object>(props: MenuOverlayProps<T>) {
   const { menuTriggerState, triggerWidth } = useInternalMenuContext();
-  if (!menuTriggerState.isOpen || triggerWidth === null) {
+  const popoverRef = React.useRef<HTMLDivElement>(null);
+  // Keeps the menu mounted while its closing animation plays.
+  const isExiting = useExitAnimation(popoverRef, menuTriggerState.isOpen);
+  const openCount = useOpenCount(menuTriggerState.isOpen);
+  if ((!menuTriggerState.isOpen && !isExiting) || triggerWidth === null) {
     return null;
   }
-  return <MenuOverlayContent {...props} />;
+  return (
+    <MenuOverlayContent
+      key={openCount}
+      {...props}
+      popoverRef={popoverRef}
+      isExiting={isExiting}
+    />
+  );
 }
 
-function MenuOverlayContent<T extends object>(props: MenuOverlayProps<T>) {
+type MenuOverlayContentProps<T> = MenuOverlayProps<T> & {
+  popoverRef: React.RefObject<HTMLDivElement | null>;
+  isExiting: boolean;
+};
+
+function MenuOverlayContent<T extends object>(
+  props: MenuOverlayContentProps<T>,
+) {
   const {
     children,
     defaultSelectedKeys,
@@ -105,9 +126,10 @@ function MenuOverlayContent<T extends object>(props: MenuOverlayProps<T>) {
     selectionMode,
     onSelectionChange = noop,
     selectedKeys,
+    popoverRef,
+    isExiting,
   } = props;
 
-  const popoverRef = React.useRef(null);
   const menuRef = React.useRef(null);
 
   const { isSelectionPending, markSelectionPending, markSelectionStale } =
@@ -115,7 +137,11 @@ function MenuOverlayContent<T extends object>(props: MenuOverlayProps<T>) {
   const { menuTriggerState, triggerRef, triggerWidth, menuPropsFromTrigger } =
     useInternalMenuContext();
 
-  const { popoverProps, underlayProps } = usePopover(
+  const {
+    popoverProps,
+    underlayProps,
+    placement: resolvedPlacement,
+  } = usePopover(
     {
       containerPadding: OVERLAY_PADDING_FROM_CONTAINER,
       maxHeight: getMenuPopoverMaxHeight({ maxItemsUntilScroll }),
@@ -127,6 +153,8 @@ function MenuOverlayContent<T extends object>(props: MenuOverlayProps<T>) {
     },
     menuTriggerState,
   );
+  // Holds the menu hidden until it's positioned, then plays its opening.
+  const isEntering = useEnterAnimation(popoverRef, !!resolvedPlacement);
 
   // Override the onSelectionChange handler to handle custom
   // "Select all" behavior.
@@ -179,16 +207,24 @@ function MenuOverlayContent<T extends object>(props: MenuOverlayProps<T>) {
 
   const style = {
     ...popoverProps.style,
-    ...getUnmergedPopoverStyles(width, triggerWidth),
+    ...getUnmergedPopoverStyles(width, triggerWidth, "default", {
+      hasMinWidth: true,
+    }),
   } as React.CSSProperties;
 
   return (
-    <Overlay>
-      <div {...underlayProps} className={styles.underlay} />
+    <Overlay isExiting={isExiting}>
+      {/* Gone while closing, so the page takes clicks again right away. */}
+      {!isExiting && <div {...underlayProps} className={styles.underlay} />}
       <div
         {...mergeProps(popoverProps, { style })}
         ref={popoverRef}
         className={styles.root}
+        {...getPopupTransitionAttributes({
+          placement: resolvedPlacement,
+          isEntering,
+          isExiting,
+        })}
       >
         <DismissButton onDismiss={menuTriggerState.close} />
         <div

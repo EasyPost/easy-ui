@@ -1,13 +1,22 @@
 @use "../styles/common" as *;
+@use "../styles/unstyled";
 
 .Edge {
   position: absolute;
   top: 0;
-  bottom: 0;
-  width: design-token("space.0.5");
+  // stop above the bar's bottom border so it stays continuous
+  bottom: 1px;
+  display: flex;
+  width: design-token("space.4");
   background: component-token("tab-nav", "background-color");
   opacity: 0;
+  pointer-events: none;
   z-index: 1;
+  transition: opacity 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   &::before {
     content: "";
@@ -17,10 +26,33 @@
   }
 }
 
+.button {
+  @include unstyled.button;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: component-token("tab-nav", "link-color");
+  cursor: pointer;
+  transition: color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:hover {
+    color: design-token("color.blue.700");
+  }
+}
+
 .sideLeft {
   left: 0;
   &::before {
     box-shadow: component-token("tab-nav", "edge-shadow-left");
+  }
+  .button svg {
+    transform: rotate(180deg);
   }
 }
 
@@ -33,4 +65,17 @@
 
 .activated {
   opacity: 1;
+  pointer-events: auto;
+}
+
+// on touch screens the edge is just a fade: the bar scrolls by swiping, and
+// the chevron would otherwise take taps meant for the tabs beneath it
+@media (hover: none), (pointer: coarse) {
+  .activated {
+    pointer-events: none;
+  }
+
+  .button svg {
+    visibility: hidden;
+  }
 }

@@ -2,7 +2,11 @@ import React from "react";
 import { useCalendar, useLocale, DateValue, MappedDateValue } from "react-aria";
 import { useCalendarState } from "react-stately";
 import { createCalendar } from "@internationalized/date";
-import { CalendarBase, CalendarBaseStateProps } from "./CalendarBase";
+import {
+  CalendarBase,
+  CalendarBaseStateProps,
+  getVisibleMonths,
+} from "./CalendarBase";
 
 export type CalendarProps = CalendarBaseStateProps & {
   /**
@@ -67,8 +71,16 @@ export type CalendarProps = CalendarBaseStateProps & {
 export function Calendar(props: CalendarProps) {
   const { locale } = useLocale();
   const calendarRef = React.useRef(null);
+  const visibleMonths = getVisibleMonths(props.visibleMonths);
+  const visibleDuration = React.useMemo(
+    () => ({ months: visibleMonths }),
+    [visibleMonths],
+  );
   const state = useCalendarState({
     ...props,
+    visibleDuration,
+    // Page a month at a time, even when several are visible
+    pageBehavior: "single",
     locale,
     createCalendar,
   });

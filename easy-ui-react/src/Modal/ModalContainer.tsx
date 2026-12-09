@@ -1,7 +1,7 @@
 import React, { ReactElement, ReactNode, cloneElement, useState } from "react";
 import { useOverlayTrigger } from "react-aria";
 import { useOverlayTriggerState } from "react-stately";
-import { ModalUnderlay } from "./ModalUnderlay";
+import { ModalUnderlay, useModalPresence } from "./ModalUnderlay";
 import { ModalNestingBehavior, ModalTriggerProvider } from "./context";
 
 type ModalContainerProps = {
@@ -94,6 +94,7 @@ export function ModalContainer(props: ModalContainerProps) {
     },
   });
   const { overlayProps } = useOverlayTrigger({ type: "dialog" }, state);
+  const { isMounted, underlayRef, isExiting } = useModalPresence(state);
 
   return (
     <ModalTriggerProvider
@@ -102,10 +103,13 @@ export function ModalContainer(props: ModalContainerProps) {
       childNestingBehavior={childNestingBehavior}
       selfNestingBehavior={selfNestingBehavior}
       allowsThirdPartyOverlays={allowsThirdPartyOverlays}
+      isMounted={isMounted}
     >
-      {state.isOpen && (
+      {isMounted && (
         <ModalUnderlay
           state={state}
+          underlayRef={underlayRef}
+          isExiting={isExiting}
           isDismissable={isDismissable}
           allowsThirdPartyOverlays={allowsThirdPartyOverlays}
         >

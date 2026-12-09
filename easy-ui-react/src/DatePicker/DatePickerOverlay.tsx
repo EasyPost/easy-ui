@@ -1,3 +1,4 @@
+import { useEnterAnimation, useExitAnimation } from "@react-aria/utils";
 import React, { ReactNode, MutableRefObject } from "react";
 import {
   AriaDialogProps,
@@ -10,6 +11,8 @@ import {
   DEFAULT_PLACEMENT,
   OVERLAY_OFFSET,
   OVERLAY_PADDING_FROM_CONTAINER,
+  getPopupTransitionAttributes,
+  useOpenCount,
 } from "../Menu/utilities";
 import styles from "./DatePicker.module.scss";
 
@@ -22,19 +25,34 @@ type DatePickerOverlayProps = {
 
 export function DatePickerOverlay(props: DatePickerOverlayProps) {
   const { state } = props;
-  if (!state.isOpen) {
+  const popoverRef = React.useRef<HTMLDivElement>(null);
+  // Keeps the calendar mounted while its closing animation plays.
+  const isExiting = useExitAnimation(popoverRef, state.isOpen);
+  const openCount = useOpenCount(state.isOpen);
+  if (!state.isOpen && !isExiting) {
     return null;
   }
 
-  return <DatePickerContent {...props} />;
+  return (
+    <DatePickerContent
+      key={openCount}
+      {...props}
+      popoverRef={popoverRef}
+      isExiting={isExiting}
+    />
+  );
 }
 
-function DatePickerContent(props: DatePickerOverlayProps) {
-  const { children, triggerRef, dialogProps, state } = props;
+function DatePickerContent(
+  props: DatePickerOverlayProps & {
+    popoverRef: React.RefObject<HTMLDivElement | null>;
+    isExiting: boolean;
+  },
+) {
+  const { children, triggerRef, dialogProps, state, popoverRef, isExiting } =
+    props;
 
-  const popoverRef = React.useRef(null);
-
-  const { popoverProps, underlayProps } = usePopover(
+  const { popoverProps, underlayProps, placement } = usePopover(
     {
       containerPadding: OVERLAY_PADDING_FROM_CONTAINER,
       offset: OVERLAY_OFFSET,
@@ -44,11 +62,19 @@ function DatePickerContent(props: DatePickerOverlayProps) {
     },
     state,
   );
+  // Holds the calendar hidden until it's positioned, then plays its opening.
+  const isEntering = useEnterAnimation(popoverRef, !!placement);
 
   return (
-    <Overlay>
-      <div {...underlayProps} className={styles.underlay} />
-      <div {...popoverProps} ref={popoverRef} className={styles.popover}>
+    <Overlay isExiting={isExiting}>
+      {/* Gone while closing, so the page takes clicks again right away. */}
+      {!isExiting && <div {...underlayProps} className={styles.underlay} />}
+      <div
+        {...popoverProps}
+        ref={popoverRef}
+        className={styles.popover}
+        {...getPopupTransitionAttributes({ placement, isEntering, isExiting })}
+      >
         <DismissButton onDismiss={state.close} />
         <div {...dialogProps} className={styles.dialog}>
           {children}

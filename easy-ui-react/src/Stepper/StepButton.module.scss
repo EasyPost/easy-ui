@@ -1,23 +1,6 @@
 @use "../styles/common" as *;
 @use "./mixins" as Stepper;
 
-.containerHorizontal {
-  @include component-token("step-button", "max-height", 56px);
-  padding: design-token("space.0") design-token("space.1");
-  @include Stepper.breakpoint-fold-up {
-    padding: design-token("space.2");
-  }
-}
-
-.containerVertical {
-  @include component-token("step-button", "max-height", 24px);
-  padding: design-token("space.0");
-}
-
-.container {
-  max-height: component-token("step-button", "max-height");
-}
-
 .colorPrimary {
   @include component-token(
     "step-button",
@@ -27,22 +10,19 @@
   @include component-token(
     "step-button",
     "color-incomplete",
-    design-token("color.neutral.500")
+    // neutral.600 keeps upcoming labels and numbers above 4.5:1 on white;
+    // neutral.500 was 3.66:1.
+    design-token("color.neutral.600")
   );
   @include component-token(
     "step-button",
     "color-complete",
-    design-token("color.primary.800")
+    design-token("color.primary.900")
   );
   @include component-token(
     "step-button",
-    "active-background",
-    design-token("color.primary.500")
-  );
-  @include component-token(
-    "step-button",
-    "incomplete-border",
-    design-token("color.neutral.500")
+    "color-on-active",
+    design-token("color.neutral.000")
   );
 }
 
@@ -64,29 +44,60 @@
   );
   @include component-token(
     "step-button",
-    "active-background",
-    design-token("color.neutral.000")
-  );
-  @include component-token(
-    "step-button",
-    "incomplete-border",
-    design-token("color.neutral.000")
+    "color-on-active",
+    design-token("color.primary.800")
   );
 }
 
 .StepButton {
-  @include font-style("subtitle1");
+  @include font-style("subtitle2");
   display: flex;
   align-items: center;
   gap: design-token("space.1");
+  position: relative;
+  padding: design-token("space.0.5") design-token("space.1");
   outline: none;
   cursor: pointer;
+  white-space: nowrap;
   // Rounds the focus ring, which follows the button's box, not the indicator.
   border-radius: design-token("shape.border_radius.lg");
+}
 
-  &:disabled {
-    cursor: not-allowed;
-  }
+.unreachable {
+  cursor: default;
+}
+
+// Number indicator: a 24px box matching the check icon used for completed
+// steps. Upcoming steps draw the number over the outlined circle icon so the
+// ring matches the icon set's stroke; the current step is a filled circle.
+.indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: design-token("size.icon.md");
+  height: design-token("size.icon.md");
+}
+
+.number {
+  @include font-style("small_button");
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(#{design-token("size.icon.md")} - #{design-token("space.0.5")});
+  height: calc(#{design-token("size.icon.md")} - #{design-token("space.0.5")});
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.numberIncomplete {
+  position: absolute;
+}
+
+.numberActive {
+  background-color: component-token("step-button", "color-active");
+  color: component-token("step-button", "color-on-active");
 }
 
 .focusVisible {
@@ -105,47 +116,15 @@
   color: component-token("step-button", "color-active");
 }
 
-.orientationVertical {
-  margin-left: calc(-1 * #{design-token("space.0.25")});
+.visuallyHidden,
+.labelSimple {
+  @include visually-hidden;
 }
 
-.indicatorHorizontal {
-  @include component-token("step-button", "indicator-size", 20px);
-}
-
-.indicatorVertical {
-  @include component-token("step-button", "indicator-size", 16px);
-}
-
-.indicatorContainer {
-  padding: design-token("space.0.25");
-}
-
-.indicatorActive {
-  background-color: component-token("step-button", "active-background");
-}
-
-.indicatorVertical.indicatorActive {
-  margin: design-token("space.0.5") design-token("space.0");
-}
-
-.indicatorIncomplete {
-  border: 1px solid component-token("step-button", "incomplete-border");
-}
-
-.indicator {
-  height: component-token("step-button", "indicator-size");
-  width: component-token("step-button", "indicator-size");
-  border-radius: 50%;
-}
-
-.textHorizontal {
-  display: none;
-  @include Stepper.breakpoint-fold-up {
-    display: inline;
+// Horizontal steppers run out of room on small screens, so detailed labels
+// are hidden visually (but stay accessible) until the fold breakpoint.
+.labelDetailed.labelHorizontal {
+  @include Stepper.breakpoint-fold-down {
+    @include visually-hidden;
   }
-}
-
-.textVertical {
-  display: inline;
 }

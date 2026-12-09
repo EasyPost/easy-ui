@@ -6,7 +6,12 @@ import React, {
   useState,
 } from "react";
 import { useEdgeInterceptors } from "../DataGrid/useEdgeInterceptors";
-import { getComponentToken } from "../utilities/css";
+import { DesignTokenNamespace } from "../types";
+import {
+  ResponsiveProp,
+  getComponentToken,
+  getResponsiveDesignToken,
+} from "../utilities/css";
 import { Edge } from "./Edge";
 import { TabsItem } from "./TabsItem";
 import { TabsContext } from "./context";
@@ -14,7 +19,44 @@ import { useScrollbar } from "./useScrollbar";
 
 import styles from "./Tabs.module.scss";
 
-export type TabsProps = {
+export type TabsPadding = ResponsiveProp<DesignTokenNamespace<"space">>;
+
+export type TabsPaddingProps = {
+  /**
+   * The spacing around the tab list. Accepts a spacing token or an object of
+   * spacing tokens for different screen sizes. Useful for aligning the tabs
+   * with the content of a surrounding card or container. The bottom border
+   * spans the padding.
+   *
+   * @example
+   * padding='2'
+   * padding={{ xs: '1', md: '2' }}
+   */
+  padding?: TabsPadding;
+
+  /**
+   * The horizontal spacing around the tab list, measured to the first and
+   * last tabs' hover and selected fills, which extend 4px past their labels.
+   * `'0'` makes the fills and underlines flush with the edge. Takes
+   * precedence over `padding`.
+   *
+   * @default '1.5'
+   * @example
+   * paddingX='0'
+   */
+  paddingX?: TabsPadding;
+
+  /**
+   * The vertical spacing around the tab list. Takes precedence over
+   * `padding`.
+   *
+   * @example
+   * paddingY='1'
+   */
+  paddingY?: TabsPadding;
+};
+
+export type TabsProps = TabsPaddingProps & {
   containerComponent: "div" | "nav";
   containerProps: object;
   listComponent: "div" | "ul";
@@ -39,6 +81,9 @@ export function Tabs(props: TabsProps) {
     listComponent: ListComponent,
     listRef,
     listProps,
+    padding,
+    paddingX = padding,
+    paddingY = padding,
   } = props;
 
   const navRef = useRef(null);
@@ -52,9 +97,10 @@ export function Tabs(props: TabsProps) {
     { isLeftEdgeUnderScroll, isRightEdgeUnderScroll },
   ] = useEdgeInterceptors(navRef);
 
-  const context = useMemo(() => {
-    return { setIndicatorWidth, setIndicatorPosition };
-  }, []);
+  const context = useMemo(
+    () => ({ setIndicatorWidth, setIndicatorPosition }),
+    [],
+  );
 
   useScrollbar({ navRef, containerRef });
 
@@ -67,6 +113,13 @@ export function Tabs(props: TabsProps) {
     ),
   };
 
+  const paddingStyle = {
+    ...getResponsiveDesignToken("tab-nav", "padding-top", "space", paddingY),
+    ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", paddingY),
+    ...getResponsiveDesignToken("tab-nav", "padding-left", "space", paddingX),
+    ...getResponsiveDesignToken("tab-nav", "padding-right", "space", paddingX),
+  } as React.CSSProperties;
+
   return (
     <TabsContext.Provider value={context}>
       <div className={styles.Tabs} ref={containerRef}>
@@ -78,15 +131,30 @@ export function Tabs(props: TabsProps) {
           data-ezui-tabs-indicator-parent="true"
         >
           <div className={styles.listContainer}>
-            <ListComponent ref={listRef} {...listProps} className={styles.list}>
+            <ListComponent
+              ref={listRef}
+              {...listProps}
+              className={styles.list}
+              style={paddingStyle}
+            >
               {children}
             </ListComponent>
             {renderInterceptors()}
           </div>
-          {indicatorWidth !== 0 ? <div className={styles.indicator} /> : null}
+          {indicatorWidth !== 0 ? (
+            <div className={styles.indicator} data-ezui-tabs-indicator="" />
+          ) : null}
         </ContainerComponent>
-        <Edge side="left" isUnderScroll={isLeftEdgeUnderScroll} />
-        <Edge side="right" isUnderScroll={isRightEdgeUnderScroll} />
+        <Edge
+          side="left"
+          isUnderScroll={isLeftEdgeUnderScroll}
+          navRef={navRef}
+        />
+        <Edge
+          side="right"
+          isUnderScroll={isRightEdgeUnderScroll}
+          navRef={navRef}
+        />
       </div>
     </TabsContext.Provider>
   );

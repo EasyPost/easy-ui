@@ -1,0 +1,19 @@
+@use "../styles/common" as *;
+
+.Stepper {
+  display: flex;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orientationHorizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.orientationVertical {
+  flex-direction: column;
+  align-items: flex-start;
+}

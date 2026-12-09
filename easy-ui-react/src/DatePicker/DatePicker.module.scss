@@ -73,11 +73,17 @@
   inset: 0;
 }
 
+.popover {
+  @include Menu.transition;
+}
+
 .dialog {
   background: design-token("color.neutral.000");
   border-radius: design-token("shape.border_radius.lg");
   // Anchored to its field like a menu, so it shares the menu's elevation
-  // rather than a modal's.
+  // rather than a modal's. Not `shadow.popup`: the calendar draws its own
+  // solid border, which already gives the crisp edge, and the two would
+  // double up.
   box-shadow: design-token("shadow.overlay");
   pointer-events: auto;
   outline: none;

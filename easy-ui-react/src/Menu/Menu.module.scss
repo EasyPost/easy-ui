@@ -8,6 +8,7 @@
 
 .root {
   @include Menu.root;
+  @include Menu.transition;
 }
 
 .menu {
@@ -32,6 +33,30 @@
   text-decoration: none;
 }
 
+// The label and the icon ahead of it, side by side.
+.itemLabel {
+  @include component-token("menu", "icon.size", design-token("size.icon.sm"));
+  @include component-token("menu", "icon.gap", design-token("space.1"));
+
+  display: flex;
+  align-items: center;
+  gap: component-token("menu", "icon.gap");
+  min-width: 0;
+}
+
+.itemIcon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+// Once any item has an icon, the others indent by an icon and its gap, so
+// every label starts at the same place.
+.menu:has(.itemIcon) .itemLabel:not(:has(.itemIcon)) {
+  padding-left: calc(
+    component-token("menu", "icon.size") + component-token("menu", "icon.gap")
+  );
+}
+
 .menu,
 .item {
   outline: none;
@@ -43,6 +68,27 @@
 
 .item[data-is-focused="true"] .itemContent {
   @include Menu.itemDataFocused;
+}
+
+// A destructive action: red text and icon, on a faint red highlight. Comes
+// before the disabled rule so a disabled one still reads as disabled.
+.item[data-variant="danger"] {
+  @include component-token(
+    "menu",
+    "color.text",
+    design-token("color.negative.600")
+  );
+  @include component-token(
+    "menu",
+    "color.background.hovered",
+    design-token("color.negative.050")
+  );
+}
+
+// In multiple selection, the label sits inside the checkbox's own text, which
+// sets its own color, so the danger color is set on the label itself.
+.item[data-variant="danger"]:not([data-is-disabled="true"]) .itemLabel {
+  color: component-token("menu", "color.text");
 }
 
 .item[data-is-disabled="true"] .itemContent {
