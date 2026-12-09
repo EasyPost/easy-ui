@@ -1,0 +1,71 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { Toolbar } from "./Toolbar";
+import * as ToolbarStories from "./Toolbar.stories";
+
+<Meta of={ToolbarStories} />
+
+# Toolbar
+
+A `<Toolbar />` groups related controls—filters, search, and actions—into a single card. Controls sit edge to edge with a divider between each one, and only the card's outer corners are rounded.
+
+<Canvas of={ToolbarStories.Default} />
+
+## Icon buttons
+
+Pass `icon` for a square, icon-only `Toolbar.Button`. Give it an `aria-label`, and wrap it in a `<Tooltip />` so sighted users can read the label too.
+
+<Canvas of={ToolbarStories.IconButtons} />
+
+## Search with a button
+
+`Toolbar.Item` sizes a control. `isExpanded` lets it take the toolbar's remaining width, and `isBlock` makes the toolbar fill its container.
+
+<Canvas of={ToolbarStories.SearchWithButton} />
+
+## Fields
+
+Easy UI fields—`TextField`, `Select`, `MultiSelect`, `DatePicker`, and `DateRangePicker`—drop their own border, corners, and focus halo inside a toolbar, so they compose without extra props. Fields in a toolbar have no visible label, so give each an `aria-label`.
+
+<Canvas of={ToolbarStories.WithFields} />
+
+## Small
+
+`size="sm"` makes the toolbar's buttons 32px tall. Fields take their own `size`, so set it to match.
+
+<Canvas of={ToolbarStories.Small} />
+
+## Errors
+
+Fields keep their error border in a toolbar. There's no room for a message beneath the field, so surface it elsewhere.
+
+<Canvas of={ToolbarStories.WithError} />
+
+## Keyboard
+
+Each control is its own Tab stop. Left and Right arrows also move between controls, except:
+
+- In a text field, the arrows move the caret until it reaches the start or end.
+- In a date field, the arrows step between the date's segments until the first or last one.
+- In an open popup, such as a select's listbox, the arrows belong to the popup.
+
+## Above a data grid
+
+The filters, search, and actions above a data grid collapse into one toolbar.
+
+<Canvas of={ToolbarStories.ShipmentsPage} />
+
+<Canvas of={ToolbarStories.OrderFulfillmentPage} />
+
+## Properties
+
+### Toolbar
+
+<ArgTypes of={Toolbar} />
+
+### Toolbar.Item
+
+<ArgTypes of={Toolbar.Item} />
+
+### Toolbar.Button
+
+<ArgTypes of={Toolbar.Button} />

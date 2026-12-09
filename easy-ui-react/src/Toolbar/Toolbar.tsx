@@ -1,0 +1,351 @@
+import React, {
+  KeyboardEvent,
+  ReactNode,
+  createContext,
+  forwardRef,
+  useContext,
+  useRef,
+} from "react";
+import { AriaButtonProps } from "react-aria";
+import { Icon } from "../Icon";
+import { IconSymbol } from "../types";
+import { UnstyledButton } from "../UnstyledButton";
+import { RouterLinkProps } from "../utilities/router";
+import { classNames, variationName } from "../utilities/css";
+
+import styles from "./Toolbar.module.scss";
+
+export type ToolbarSize = "sm" | "md";
+
+type ToolbarContextValue = { size: ToolbarSize };
+
+const ToolbarContext = createContext<ToolbarContextValue | null>(null);
+
+function useToolbarContext() {
+  const context = useContext(ToolbarContext);
+  if (!context) {
+    throw new Error("Toolbar subcomponents must be rendered in a <Toolbar />");
+  }
+  return context;
+}
+
+export type ToolbarProps = {
+  /** The controls in the toolbar. */
+  children: ReactNode;
+
+  /**
+   * Height of the toolbar's buttons. Fields in the toolbar take their own
+   * `size`, so set it to match.
+   * @default md
+   */
+  size?: ToolbarSize;
+
+  /** Whether the toolbar fills the width of its container. */
+  isBlock?: boolean;
+
+  /** Names the toolbar for assistive technology. */
+  "aria-label"?: string;
+
+  /** Identifies the element that names the toolbar. */
+  "aria-labelledby"?: string;
+};
+
+/**
+ * A `<Toolbar />` groups related controls, such as the filters, search, and
+ * actions above a data grid, into a single card.
+ *
+ * @remarks
+ * Controls sit edge to edge with a divider between each one, and only the
+ * card's outer corners are rounded. Easy UI fields—`TextField`, `Select`,
+ * `MultiSelect`, `DatePicker`, `DateRangePicker`—drop their own border and
+ * corners when placed inside a toolbar, so they compose without extra props.
+ * Use `Toolbar.Button` for actions; it's a quiet button sized to the toolbar.
+ *
+ * Wrap a control in `Toolbar.Item` to size it, such as `isExpanded` for a
+ * search field that takes the remaining width.
+ *
+ * Fields in a toolbar have no visible label, so give each one an
+ * `aria-label`. Validation messages don't fit in a toolbar; use `validationState`
+ * for the error border and surface the message elsewhere.
+ *
+ * Each control is its own Tab stop. Left and Right arrows also move between
+ * controls, except inside a text field where the caret isn't at the start or
+ * end, so typing and editing work as usual.
+ *
+ * @example
+ * ```tsx
+ * <Toolbar aria-label="Shipment filters">
+ *   <Toolbar.Item isExpanded>
+ *     <TextField
+ *       aria-label="Search shipments"
+ *       iconAtStart={SearchIcon}
+ *       placeholder="ID, reference or tracking code"
+ *     />
+ *   </Toolbar.Item>
+ *   <Toolbar.Button onPress={search}>Search</Toolbar.Button>
+ * </Toolbar>
+ * ```
+ */
+export function Toolbar(props: ToolbarProps) {
+  const {
+    children,
+    size = "md",
+    isBlock = false,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+  } = props;
+
+  const ref = useRef<HTMLDivElement>(null);
+
+  return (
+    <ToolbarContext.Provider value={{ size }}>
+      <div
+        ref={ref}
+        role="toolbar"
+        aria-orientation="horizontal"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
+        className={classNames(
+          styles.Toolbar,
+          styles[variationName("size", size)],
+          isBlock && styles.block,
+        )}
+        // Capture phase, so the toolbar moves focus before a control's own
+        // arrow handling runs—a closed `Select` would otherwise change its
+        // value on Left and Right.
+        onKeyDownCapture={(e) => handleArrowNavigation(e, ref.current)}
+      >
+        {children}
+      </div>
+    </ToolbarContext.Provider>
+  );
+}
+
+export type ToolbarItemProps = {
+  /** The control to size. */
+  children: ReactNode;
+
+  /** Whether the item grows to take the toolbar's remaining width. */
+  isExpanded?: boolean;
+
+  /**
+   * A fixed width for the item, as any CSS length. The item still shrinks
+   * when the toolbar runs out of room.
+   */
+  width?: string;
+};
+
+/**
+ * Sizes a control within a `<Toolbar />`. Controls that don't need sizing
+ * can go in the toolbar directly.
+ */
+function ToolbarItem(props: ToolbarItemProps) {
+  const { children, isExpanded = false, width } = props;
+  useToolbarContext();
+  return (
+    <div
+      className={classNames(styles.item, isExpanded && styles.itemExpanded)}
+      style={width ? { flexBasis: width, width } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+ToolbarItem.displayName = "Toolbar.Item";
+
+export type ToolbarButtonColor = "neutral" | "primary";
+
+export type ToolbarButtonProps = AriaButtonProps &
+  RouterLinkProps & {
+    /** Text inside the button. Leave out for an icon-only button. */
+    children?: ReactNode;
+
+    /**
+     * Renders an icon-only, square button. Give it an `aria-label`, and
+     * consider a `<Tooltip />` so sighted users can read the label too.
+     */
+    icon?: IconSymbol;
+
+    /** Icon before the text. */
+    iconAtStart?: IconSymbol;
+
+    /** Icon after the text. */
+    iconAtEnd?: IconSymbol;
+
+    /**
+     * Text color. Use `primary` for the toolbar's main action, such as the
+     * button that submits a search.
+     * @default neutral
+     */
+    color?: ToolbarButtonColor;
+
+    /** Disables the button. */
+    isDisabled?: boolean;
+
+    /** Turns the button into a link to this destination. */
+    href?: string;
+  };
+
+/**
+ * A quiet button sized to its `<Toolbar />`.
+ */
+const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
+  (props, ref) => {
+    const {
+      children,
+      icon,
+      iconAtStart,
+      iconAtEnd,
+      color = "neutral",
+      ...restProps
+    } = props;
+    const { size } = useToolbarContext();
+    const iconSize = size === "md" ? "md" : "sm";
+    const isIconOnly = !!icon;
+
+    return (
+      <UnstyledButton
+        ref={ref}
+        {...restProps}
+        className={classNames(
+          styles.button,
+          styles[variationName("buttonColor", color)],
+          isIconOnly && styles.buttonIconOnly,
+        )}
+      >
+        {isIconOnly ? (
+          <Icon symbol={icon} size={iconSize} />
+        ) : (
+          <>
+            {iconAtStart && <Icon symbol={iconAtStart} size={iconSize} />}
+            {children}
+            {iconAtEnd && <Icon symbol={iconAtEnd} size={iconSize} />}
+          </>
+        )}
+      </UnstyledButton>
+    );
+  },
+);
+
+ToolbarButton.displayName = "Toolbar.Button";
+
+Toolbar.Item = ToolbarItem;
+Toolbar.Button = ToolbarButton;
+
+const TABBABLE_SELECTOR = [
+  "a[href]",
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "[tabindex]",
+  "[contenteditable='true']",
+].join(",");
+
+const TEXT_INPUT_TYPES = new Set([
+  "",
+  "text",
+  "search",
+  "email",
+  "url",
+  "tel",
+  "password",
+  "number",
+]);
+
+/** The controls a toolbar's arrow keys visit, in document order. */
+function getTabbables(toolbar: HTMLElement) {
+  return Array.from(
+    toolbar.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR),
+  ).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !(el as HTMLButtonElement).disabled &&
+      !el.closest("[aria-hidden='true'], [inert]") &&
+      // Skips controls that are rendered but not shown, such as `display: none`.
+      (el.checkVisibility?.() ?? true),
+  );
+}
+
+/** The toolbar's direct child that holds `el`, i.e. the control it's part of. */
+function getItem(toolbar: HTMLElement, el: Element) {
+  let node: Element | null = el;
+  while (node && node.parentElement !== toolbar) {
+    node = node.parentElement;
+  }
+  return node;
+}
+
+/** Whether the caret can still move within `el` in the given direction. */
+function isCaretInside(el: HTMLElement, direction: 1 | -1) {
+  const isTextField =
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(el.type));
+  if (!isTextField) {
+    return false;
+  }
+  const field = el as HTMLInputElement | HTMLTextAreaElement;
+  const { selectionStart, selectionEnd, value } = field;
+  // Some input types don't expose a selection; let the field keep the keys.
+  if (selectionStart === null || selectionEnd === null) {
+    return true;
+  }
+  if (selectionStart !== selectionEnd) {
+    return true;
+  }
+  return direction === -1 ? selectionStart > 0 : selectionEnd < value.length;
+}
+
+function handleArrowNavigation(
+  e: KeyboardEvent<HTMLDivElement>,
+  toolbar: HTMLDivElement | null,
+) {
+  if (!toolbar || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+    return;
+  }
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") {
+    return;
+  }
+  const target = e.target as HTMLElement;
+  // React bubbles events from portals, such as an open listbox; leave those
+  // to the popup.
+  if (!toolbar.contains(target)) {
+    return;
+  }
+  const isRtl = getComputedStyle(toolbar).direction === "rtl";
+  const direction: 1 | -1 = (e.key === "ArrowRight") !== isRtl ? 1 : -1;
+
+  if (isCaretInside(target, direction)) {
+    return;
+  }
+
+  const tabbables = getTabbables(toolbar);
+  // The deepest match: a `DateRangePicker`'s trigger is itself focusable and
+  // wraps its segments, so a segment has to win over the trigger around it.
+  // Ancestors come first in document order, so the last match is the deepest.
+  let index = -1;
+  tabbables.forEach((el, i) => {
+    if (el.contains(target)) {
+      index = i;
+    }
+  });
+  const next = index === -1 ? undefined : tabbables[index + direction];
+  if (!next) {
+    return;
+  }
+
+  // Date segments step between each other on their own; only take over at
+  // the first and last segment, so the arrow leaves the date field.
+  if (
+    target.getAttribute("role") === "spinbutton" &&
+    next.getAttribute("role") === "spinbutton" &&
+    getItem(toolbar, next) === getItem(toolbar, target)
+  ) {
+    return;
+  }
+
+  e.preventDefault();
+  e.stopPropagation();
+  next.focus();
+}

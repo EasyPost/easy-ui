@@ -1,0 +1,143 @@
+import { screen } from "@testing-library/react";
+import React from "react";
+import { vi } from "vitest";
+import { Select } from "../Select";
+import { TextField } from "../TextField";
+import { render, userClick, userKeyboard } from "../utilities/test";
+import { Toolbar } from "./Toolbar";
+
+describe("<Toolbar />", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("renders a labeled toolbar", () => {
+    render(
+      <Toolbar aria-label="Filters">
+        <Toolbar.Button>Upload</Toolbar.Button>
+      </Toolbar>,
+    );
+    const toolbar = screen.getByRole("toolbar", { name: "Filters" });
+    expect(toolbar).toHaveAttribute("aria-orientation", "horizontal");
+  });
+
+  it("presses a toolbar button", async () => {
+    const onPress = vi.fn();
+    const { user } = render(
+      <Toolbar aria-label="Actions">
+        <Toolbar.Button onPress={onPress}>Upload</Toolbar.Button>
+      </Toolbar>,
+    );
+    await userClick(user, screen.getByRole("button", { name: "Upload" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("labels an icon-only button", () => {
+    render(
+      <Toolbar aria-label="Actions">
+        <Toolbar.Button icon={() => <svg />} aria-label="Settings" />
+      </Toolbar>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Settings" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders a link when given an href", () => {
+    render(
+      <Toolbar aria-label="Actions">
+        <Toolbar.Button href="/docs">Docs</Toolbar.Button>
+      </Toolbar>,
+    );
+    expect(screen.getByText("Docs").closest("a")).toHaveAttribute(
+      "href",
+      "/docs",
+    );
+  });
+
+  it("moves between controls with the arrow keys", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Actions">
+        <Toolbar.Button>One</Toolbar.Button>
+        <Toolbar.Button isDisabled>Disabled</Toolbar.Button>
+        <Toolbar.Button>Two</Toolbar.Button>
+      </Toolbar>,
+    );
+    const one = screen.getByRole("button", { name: "One" });
+    const two = screen.getByRole("button", { name: "Two" });
+    one.focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(two).toHaveFocus();
+    // Doesn't wrap past the last control
+    await userKeyboard(user, "{ArrowRight}");
+    expect(two).toHaveFocus();
+    await userKeyboard(user, "{ArrowLeft}");
+    expect(one).toHaveFocus();
+  });
+
+  it("leaves a text field only when the caret is at its edge", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Search">
+        <Toolbar.Item isExpanded>
+          <TextField aria-label="Search" />
+        </Toolbar.Item>
+        <Toolbar.Button>Search</Toolbar.Button>
+      </Toolbar>,
+    );
+    const input = screen.getByRole("textbox", { name: "Search" });
+    const button = screen.getByRole("button", { name: "Search" });
+    await userClick(user, input);
+    await userKeyboard(user, "abc{ArrowLeft}");
+    expect(input).toHaveFocus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(input).toHaveFocus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(button).toHaveFocus();
+    await userKeyboard(user, "{ArrowLeft}");
+    expect(input).toHaveFocus();
+  });
+
+  it("moves past a closed select instead of changing its value", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Filters">
+        <Select aria-label="Environment" defaultSelectedKey="production">
+          <Select.Option key="production">Production</Select.Option>
+          <Select.Option key="test">Test</Select.Option>
+        </Select>
+        <Toolbar.Button>Search</Toolbar.Button>
+      </Toolbar>,
+    );
+    const trigger = screen.getByRole("button", { name: /Environment/ });
+    trigger.focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
+    expect(trigger).toHaveTextContent("Production");
+  });
+
+  it("prefers the focused control over a focusable wrapper around it", async () => {
+    const { user } = render(
+      <Toolbar aria-label="Actions">
+        <button type="button">
+          Wrapper
+          <span role="spinbutton" aria-valuenow={1} tabIndex={0}>
+            Segment
+          </span>
+        </button>
+        <Toolbar.Button>After</Toolbar.Button>
+      </Toolbar>,
+    );
+    screen.getByRole("spinbutton").focus();
+    await userKeyboard(user, "{ArrowRight}");
+    expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
+  });
+
+  it("throws when a subcomponent is rendered outside a toolbar", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<Toolbar.Button>Orphan</Toolbar.Button>)).toThrow();
+    vi.mocked(console.error).mockRestore();
+  });
+});

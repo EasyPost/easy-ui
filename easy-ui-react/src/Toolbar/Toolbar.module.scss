@@ -1,0 +1,137 @@
+@use "../styles/common" as *;
+
+.Toolbar {
+  @include component-token("toolbar", "height", design-token("space.6"));
+  @include component-token(
+    "toolbar",
+    "divider.color",
+    design-token("color.neutral.200")
+  );
+
+  // Read by the shared field tokens in `InputField/_mixins.scss`, so every
+  // Easy UI field in the toolbar drops its own border, corners, and focus halo
+  // and lets the toolbar draw them. Inherited, so they reach fields at any
+  // depth, but not popups, which portal out of the toolbar.
+  --ezui-c-toolbar-field-border-radius: 0;
+  --ezui-c-toolbar-field-border-color: transparent;
+  --ezui-c-toolbar-field-border-color-hover: #{design-token(
+      "color.neutral.300"
+    )};
+  --ezui-c-toolbar-field-box-shadow: none;
+
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  background-color: design-token("color.neutral.000");
+  border: design-token("shape.border_width.1") solid
+    component-token("toolbar", "divider.color");
+  border-radius: design-token("shape.border_radius.lg");
+  // Clips the square corners of the first and last controls to the card's.
+  overflow: hidden;
+
+  > * {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  > * + * {
+    border-inline-start: design-token("shape.border_width.1") solid
+      component-token("toolbar", "divider.color");
+  }
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.sizeSm {
+  @include component-token("toolbar", "height", design-token("space.4"));
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  > * {
+    width: 100%;
+  }
+}
+
+.itemExpanded {
+  flex: 1 1 0;
+}
+
+.button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: design-token("space.1");
+  min-height: component-token("toolbar", "height");
+  padding: 0 design-token("space.2");
+  white-space: nowrap;
+  background-color: transparent;
+  cursor: pointer;
+  transition:
+    background-color 100ms ease-out,
+    color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  // Inside, since the toolbar clips anything past its edge.
+  &[data-focus-visible] {
+    @include focus-ring(inside);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: design-token("color.neutral.050");
+  }
+
+  &:active:not(:disabled) {
+    background-color: design-token("color.neutral.100");
+  }
+
+  &:disabled {
+    color: design-token("color.neutral.400");
+    cursor: default;
+    pointer-events: none;
+  }
+
+  &:link {
+    text-decoration: none;
+  }
+}
+
+.sizeMd .button {
+  @include font-style("button");
+}
+
+.sizeSm .button {
+  @include font-style("small-button");
+  padding: 0 design-token("space.1.5");
+}
+
+.buttonIconOnly {
+  min-width: component-token("toolbar", "height");
+  padding: 0;
+}
+
+.sizeSm .buttonIconOnly {
+  padding: 0;
+}
+
+.buttonColorNeutral {
+  color: design-token("color.neutral.800");
+}
+
+.buttonColorPrimary {
+  color: design-token("color.primary.500");
+}

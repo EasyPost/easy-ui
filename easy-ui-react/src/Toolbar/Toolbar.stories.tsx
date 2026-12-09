@@ -1,0 +1,488 @@
+import AddIcon from "@easypost/easy-ui-icons/Add";
+import BookmarkAddIcon from "@easypost/easy-ui-icons/BookmarkAdd";
+import DownloadIcon from "@easypost/easy-ui-icons/Download";
+import FilterAltIcon from "@easypost/easy-ui-icons/FilterAlt";
+import SearchIcon from "@easypost/easy-ui-icons/Search";
+import SettingsIcon from "@easypost/easy-ui-icons/Settings";
+import UploadIcon from "@easypost/easy-ui-icons/Upload";
+import { getLocalTimeZone, today } from "@internationalized/date";
+import { Meta, StoryObj } from "@storybook/react-vite";
+import React, { ReactElement, useCallback, useState } from "react";
+import { action } from "storybook/actions";
+import { Badge, BadgeVariant } from "../Badge";
+import { Button } from "../Button";
+import { Card } from "../Card";
+import { DataGrid } from "../DataGrid";
+import { DateRangePicker } from "../DateRangePicker";
+import { HorizontalStack } from "../HorizontalStack";
+import { Item, MultiSelect, useFilter, useListData } from "../MultiSelect";
+import { Select } from "../Select";
+import { Text } from "../Text";
+import { TextField } from "../TextField";
+import { Tooltip } from "../Tooltip";
+import { VerticalStack } from "../VerticalStack";
+import { Toolbar } from "./Toolbar";
+
+type Story = StoryObj<typeof Toolbar>;
+
+const meta: Meta<typeof Toolbar> = {
+  title: "Components/Toolbar",
+  component: Toolbar,
+  args: {
+    "aria-label": "Example toolbar",
+  },
+  argTypes: {
+    size: { control: "inline-radio", options: ["sm", "md"] },
+  },
+  parameters: {
+    controls: { include: ["size", "isBlock"] },
+  },
+};
+
+export default meta;
+
+const now = today(getLocalTimeZone());
+const lastMonth = { start: now.subtract({ months: 1 }), end: now };
+
+/**
+ * Quiet buttons for a group of related actions.
+ */
+export const Default: Story = {
+  render: (args) => (
+    <Toolbar {...args}>
+      <Toolbar.Button iconAtStart={UploadIcon} onPress={action("upload")}>
+        Upload
+      </Toolbar.Button>
+      <Toolbar.Button iconAtStart={DownloadIcon} onPress={action("download")}>
+        Download
+      </Toolbar.Button>
+      <IconButtonWithTooltip label="Settings">
+        <Toolbar.Button
+          icon={SettingsIcon}
+          aria-label="Settings"
+          onPress={action("settings")}
+        />
+      </IconButtonWithTooltip>
+    </Toolbar>
+  ),
+};
+
+/**
+ * Icon-only buttons are square. Give each an `aria-label`, and a `Tooltip` so
+ * sighted users can read it too.
+ */
+export const IconButtons: Story = {
+  render: (args) => (
+    <Toolbar {...args}>
+      <IconButtonWithTooltip label="Add filter">
+        <Toolbar.Button icon={AddIcon} aria-label="Add filter" />
+      </IconButtonWithTooltip>
+      <IconButtonWithTooltip label="Save view">
+        <Toolbar.Button icon={BookmarkAddIcon} aria-label="Save view" />
+      </IconButtonWithTooltip>
+      <IconButtonWithTooltip label="Export">
+        <Toolbar.Button icon={DownloadIcon} aria-label="Export" />
+      </IconButtonWithTooltip>
+    </Toolbar>
+  ),
+};
+
+/**
+ * A search field with its submit button. `Toolbar.Item` with `isExpanded`
+ * lets the field take the toolbar's remaining width.
+ */
+export const SearchWithButton: Story = {
+  args: { isBlock: true },
+  render: (args) => (
+    <Toolbar {...args} aria-label="Search">
+      <Toolbar.Item isExpanded>
+        <TextField
+          aria-label="Search"
+          iconAtStart={SearchIcon}
+          placeholder="ID, reference or tracking code"
+          size={args.size}
+        />
+      </Toolbar.Item>
+      <Toolbar.Button color="primary" onPress={action("search")}>
+        Search
+      </Toolbar.Button>
+    </Toolbar>
+  ),
+};
+
+/**
+ * Easy UI fields drop their own border and corners in a toolbar, so a
+ * `Select`, `DateRangePicker`, and `TextField` compose without extra props.
+ * Use `Toolbar.Item`'s `width` for fields that should hold a fixed width.
+ */
+export const WithFields: Story = {
+  args: { isBlock: true },
+  render: (args) => (
+    <Toolbar {...args} aria-label="Filters">
+      <Toolbar.Item width="200px">
+        <EnvironmentSelect size={args.size} />
+      </Toolbar.Item>
+      <DateRangePicker
+        aria-label="Date range"
+        defaultValue={lastMonth}
+        size={args.size}
+      />
+      <Toolbar.Item isExpanded>
+        <TextField
+          aria-label="Search"
+          iconAtStart={SearchIcon}
+          placeholder="Search"
+          size={args.size}
+        />
+      </Toolbar.Item>
+      <Toolbar.Button color="primary" onPress={action("search")}>
+        Search
+      </Toolbar.Button>
+    </Toolbar>
+  ),
+};
+
+/**
+ * `size="sm"` makes the buttons 32px tall. Give the fields `size="sm"` too.
+ */
+export const Small: Story = {
+  args: { size: "sm" },
+  render: (args) => (
+    <Toolbar {...args} aria-label="Filters">
+      <Toolbar.Item width="180px">
+        <EnvironmentSelect size="sm" />
+      </Toolbar.Item>
+      <DateRangePicker
+        aria-label="Date range"
+        defaultValue={lastMonth}
+        size="sm"
+      />
+      <IconButtonWithTooltip label="Add filter">
+        <Toolbar.Button icon={AddIcon} aria-label="Add filter" />
+      </IconButtonWithTooltip>
+    </Toolbar>
+  ),
+  parameters: { controls: { include: [] } },
+};
+
+/**
+ * Fields keep their error border in a toolbar. There's no room for the
+ * message, so surface it elsewhere, such as an `InlineAlert` beneath.
+ */
+export const WithError: Story = {
+  render: (args) => (
+    <Toolbar {...args} aria-label="Search">
+      <Toolbar.Item width="320px">
+        <TextField
+          aria-label="Tracking code"
+          iconAtStart={SearchIcon}
+          defaultValue="not-a-tracking-code"
+          validationState="invalid"
+        />
+      </Toolbar.Item>
+      <Toolbar.Button color="primary">Search</Toolbar.Button>
+    </Toolbar>
+  ),
+  parameters: { controls: { include: [] } },
+};
+
+/**
+ * Shipments page. The filters, search, and CSV export that sat in two rows
+ * above the data grid collapse into one toolbar.
+ */
+export const ShipmentsPage: Story = {
+  render: () => (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <Toolbar isBlock aria-label="Shipment filters">
+          <Toolbar.Item width="200px">
+            <EnvironmentSelect />
+          </Toolbar.Item>
+          <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
+          <Toolbar.Item isExpanded>
+            <TextField
+              aria-label="Search shipments"
+              iconAtStart={SearchIcon}
+              placeholder="ID, reference or tracking code"
+            />
+          </Toolbar.Item>
+          <Toolbar.Button color="primary" onPress={action("search")}>
+            Search
+          </Toolbar.Button>
+          <Toolbar.Button
+            iconAtStart={DownloadIcon}
+            onPress={action("request csv")}
+          >
+            Request CSV
+          </Toolbar.Button>
+        </Toolbar>
+        <ShipmentsGrid />
+      </VerticalStack>
+    </Card>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * Order Fulfillment page. The date range, status and tag filters, and the
+ * add-filter and save-view actions become one small toolbar, with the result
+ * count beside it.
+ */
+export const OrderFulfillmentPage: Story = {
+  render: () => (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <HorizontalStack align="space-between" blockAlign="center" gap="2">
+          <Toolbar size="sm" aria-label="Order filters">
+            <DateRangePicker
+              aria-label="Date range"
+              defaultValue={lastMonth}
+              size="sm"
+            />
+            <Toolbar.Item width="220px">
+              <MultiSelectFilter
+                placeholder="Order Status"
+                iconAtStart={SearchIcon}
+                items={orderStatuses}
+              />
+            </Toolbar.Item>
+            <Toolbar.Item width="220px">
+              <MultiSelectFilter
+                placeholder="Tags"
+                iconAtStart={FilterAltIcon}
+                items={tags}
+              />
+            </Toolbar.Item>
+            <IconButtonWithTooltip label="Add filter">
+              <Toolbar.Button
+                icon={AddIcon}
+                aria-label="Add filter"
+                onPress={action("add filter")}
+              />
+            </IconButtonWithTooltip>
+            <IconButtonWithTooltip label="Save view">
+              <Toolbar.Button
+                icon={BookmarkAddIcon}
+                aria-label="Save view"
+                onPress={action("save view")}
+              />
+            </IconButtonWithTooltip>
+          </Toolbar>
+          <Text variant="body2">Showing: 25 / 210</Text>
+        </HorizontalStack>
+        <OrdersGrid />
+      </VerticalStack>
+    </Card>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * For comparison: the controls as they sit on the pages today, before the
+ * toolbar.
+ */
+export const BeforeToolbar: Story = {
+  render: () => (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <HorizontalStack align="space-between" gap="2">
+          <HorizontalStack gap="2">
+            <div style={{ width: 200 }}>
+              <EnvironmentSelect />
+            </div>
+            <DateRangePicker aria-label="Date range" defaultValue={lastMonth} />
+          </HorizontalStack>
+          <Button variant="outlined">Request CSV</Button>
+        </HorizontalStack>
+        <HorizontalStack gap="2" wrap={false}>
+          <div style={{ flex: 1 }}>
+            <TextField
+              aria-label="Search shipments"
+              iconAtStart={SearchIcon}
+              placeholder="ID, reference or tracking code"
+            />
+          </div>
+          <Button variant="outlined" color="support">
+            Search
+          </Button>
+        </HorizontalStack>
+        <ShipmentsGrid />
+      </VerticalStack>
+    </Card>
+  ),
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+function IconButtonWithTooltip({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactElement;
+}) {
+  return <Tooltip content={label}>{children}</Tooltip>;
+}
+
+function EnvironmentSelect({ size }: { size?: "sm" | "md" }) {
+  return (
+    <Select
+      aria-label="Environment"
+      iconAtStart={FilterAltIcon}
+      defaultSelectedKey="production"
+      size={size}
+    >
+      <Select.Option key="production">Production</Select.Option>
+      <Select.Option key="test">Test</Select.Option>
+    </Select>
+  );
+}
+
+const orderStatuses: Item[] = [
+  { key: "needs-fulfillment", label: "Needs Fulfillment" },
+  { key: "on-hold", label: "On Hold" },
+  { key: "fulfilled", label: "Fulfilled" },
+  { key: "cancelled", label: "Cancelled" },
+];
+
+const tags: Item[] = [
+  { key: "gift", label: "Gift" },
+  { key: "priority", label: "Priority" },
+  { key: "wholesale", label: "Wholesale" },
+  { key: "international", label: "International" },
+];
+
+function MultiSelectFilter({
+  placeholder,
+  iconAtStart,
+  items,
+}: {
+  placeholder: string;
+  iconAtStart: React.ComponentProps<typeof MultiSelect>["iconAtStart"];
+  items: Item[];
+}) {
+  const [selectedItems, setSelectedItems] = useState<Item[]>([]);
+  const { contains } = useFilter({ sensitivity: "base" });
+  const filter = useCallback(
+    (item: Item, filterText: string) => contains(item.label, filterText),
+    [contains],
+  );
+  const list = useListData<Item>({ initialItems: items, filter });
+  return (
+    <MultiSelect
+      size="sm"
+      iconAtStart={iconAtStart}
+      dropdownItems={list.items}
+      inputValue={list.filterText}
+      onInputChange={list.setFilterText}
+      selectedItems={selectedItems}
+      onSelectionChange={setSelectedItems}
+      placeholder={placeholder}
+      renderPill={(item) => <MultiSelect.Pill label={item.label} />}
+    >
+      {(item) => (
+        <MultiSelect.Option textValue={item.label}>
+          <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
+        </MultiSelect.Option>
+      )}
+    </MultiSelect>
+  );
+}
+
+const shipmentStatuses: Record<string, BadgeVariant> = {
+  Delivered: "success",
+  "Out for Delivery": "primary",
+  Failure: "danger",
+  "In Transit": "primary",
+};
+
+const shipmentColumns = [
+  { key: "date", name: "Date" },
+  { key: "to", name: "To" },
+  { key: "status", name: "Status" },
+  { key: "tracking", name: "Tracking Code" },
+  { key: "cost", name: "Cost" },
+];
+
+const shipmentRows = [
+  [
+    "2026-12-04",
+    "Amara Nguyen",
+    "Delivered",
+    "9400855023582383111887",
+    "$44.26",
+  ],
+  [
+    "2026-12-04",
+    "Mateo Walker",
+    "Out for Delivery",
+    "9400658654795526504755",
+    "$21.29",
+  ],
+  ["2026-12-04", "Omar Murphy", "Failure", "9400833203038754411428", "$4.74"],
+  ["2026-12-04", "Ruby Tanaka", "Failure", "1Z1991313385791568", "$30.51"],
+  ["2026-12-03", "Arjun Schmidt", "In Transit", "0360154233", "$11.83"],
+].map(([date, to, status, tracking, cost], i) => ({
+  key: i,
+  date,
+  to,
+  status,
+  tracking,
+  cost,
+}));
+
+function ShipmentsGrid() {
+  return (
+    <DataGrid
+      aria-label="Shipments"
+      columns={shipmentColumns}
+      rows={shipmentRows}
+      renderColumnCell={(column) => column.name}
+      renderRowCell={(cell, columnKey) =>
+        columnKey === "status" ? (
+          <Badge variant={shipmentStatuses[String(cell)]}>{String(cell)}</Badge>
+        ) : (
+          String(cell)
+        )
+      }
+    />
+  );
+}
+
+const orderColumns = [
+  { key: "status", name: "Order Status" },
+  { key: "customer", name: "Customer" },
+  { key: "items", name: "Items" },
+  { key: "package", name: "Package" },
+];
+
+const orderRows = [
+  ["Needs Fulfillment", "Omar Schmidt", "Ceramic Mug", "Medium box 12 x 9 x 4"],
+  ["On Hold", "Felix Patel", "Linen Apron", "Medium box 12 x 9 x 4"],
+  ["Needs Fulfillment", "Grace Patel", "Canvas Tote", "Medium box 12 x 9 x 4"],
+  ["On Hold", "Maya Nguyen", "Wool Beanie", "Medium box 12 x 9 x 4"],
+].map(([status, customer, items, pkg], i) => ({
+  key: i,
+  status,
+  customer,
+  items,
+  package: pkg,
+}));
+
+function OrdersGrid() {
+  return (
+    <DataGrid
+      aria-label="Orders"
+      columns={orderColumns}
+      rows={orderRows}
+      selectionMode="multiple"
+      renderColumnCell={(column) => column.name}
+      renderRowCell={(cell, columnKey) =>
+        columnKey === "status" ? (
+          <Badge variant="warning">{String(cell)}</Badge>
+        ) : (
+          String(cell)
+        )
+      }
+    />
+  );
+}

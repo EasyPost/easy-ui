@@ -8,20 +8,29 @@
 /// Split out of `root` for a field visual that needs the tokens but not `root`'s
 /// column layout, which is what `SelectButton` is.
 @mixin tokens {
+  // The `--ezui-c-toolbar-field-*` fallbacks let a `Toolbar` ancestor take
+  // over the field's border, corners, and focus halo. They're unset anywhere
+  // else, so fields resolve to their usual values.
   @include component-token(
     "inputfield",
     "border_radius",
-    design-token("shape.border_radius.lg")
+    var(
+      --ezui-c-toolbar-field-border-radius,
+      #{design-token("shape.border_radius.lg")}
+    )
   );
   @include component-token(
     "inputfield",
     "box_shadow",
-    design-token("shadow.input")
+    var(--ezui-c-toolbar-field-box-shadow, #{design-token("shadow.input")})
   );
   @include component-token(
     "inputfield",
     "box_shadow.danger",
-    design-token("shadow.input_danger")
+    var(
+      --ezui-c-toolbar-field-box-shadow,
+      #{design-token("shadow.input_danger")}
+    )
   );
   @include component-token(
     "inputfield",
@@ -61,12 +70,18 @@
   @include component-token(
     "inputfield",
     "color.border.resting",
-    design-token("color.neutral.200")
+    var(
+      --ezui-c-toolbar-field-border-color,
+      #{design-token("color.neutral.200")}
+    )
   );
   @include component-token(
     "inputfield",
     "color.border.engaged",
-    design-token("color.neutral.500")
+    var(
+      --ezui-c-toolbar-field-border-color-hover,
+      #{design-token("color.neutral.500")}
+    )
   );
   @include component-token(
     "inputfield",
