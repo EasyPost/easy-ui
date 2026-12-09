@@ -74,7 +74,7 @@
 }
 
 .sizeLg {
-  @include font-style("large-button");
+  @include font-style("button");
   gap: design-token("space.1.5");
 }
 

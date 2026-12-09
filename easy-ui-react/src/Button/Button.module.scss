@@ -64,9 +64,9 @@
   @include font-style("button");
 }
 
-// lg is 48px tall, the previous md.
+// lg is 48px tall. Its text stays at md's, as a lg field's does.
 .sizeLg {
-  @include font-style("large-button");
+  @include font-style("button");
 }
 
 .sizeLg.variantFilled {

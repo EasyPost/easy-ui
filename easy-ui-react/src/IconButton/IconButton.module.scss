@@ -60,7 +60,7 @@
 
 // lg is 48px square, the previous md.
 .sizeLg {
-  @include font-style("large-button");
+  @include font-style("button");
 }
 
 .sizeLg.variantGhost,
