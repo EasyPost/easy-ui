@@ -235,6 +235,19 @@ describe("<Toolbar />", () => {
     );
   });
 
+  it("marks a group that fills a line it has to itself", () => {
+    render(
+      <Toolbar aria-label="Orders">
+        <Toolbar.Group aria-label="Filters" isExpandedWhenAlone>
+          <Toolbar.Button>One</Toolbar.Button>
+        </Toolbar.Group>
+      </Toolbar>,
+    );
+    expect(screen.getByRole("group", { name: "Filters" }).className).toMatch(
+      /groupExpandedWhenAlone/,
+    );
+  });
+
   it("moves across the cards in a group of groups", async () => {
     const { user } = render(
       <Toolbar aria-label="Orders">

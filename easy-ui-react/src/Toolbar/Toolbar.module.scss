@@ -54,6 +54,9 @@
 
 $ezui-toolbar-r: component-token("toolbar", "inner_radius");
 $ezui-toolbar-divider: design-token("shape.border_width.1");
+// How fast an `isExpanded` control or group takes spare room, against 1 for
+// `isExpandedWhenAlone`, so an expanded one wins any room they share.
+$ezui-toolbar-expanded-grow: 10000;
 
 // The line between a control and the one before it: a hard shadow cast into
 // a 1px gap just outside the control, rather than the control's border. A
@@ -359,6 +362,11 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
       width: var(--ezui-c-toolbar-width-#{$bp});
       max-width: 100%;
     }
+
+    // Expanded with a width: starts at the width, and grows from there.
+    :is(.itemExpanded, .groupExpanded, .rowExpanded).width#{$suffix} {
+      flex: $ezui-toolbar-expanded-grow 1 var(--ezui-c-toolbar-width-#{$bp});
+    }
   }
 }
 
@@ -450,8 +458,15 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
 // past what its controls need.
 .groupExpanded,
 .rowExpanded {
-  flex: 1 1 0;
+  flex: $ezui-toolbar-expanded-grow 1 0;
   min-width: min-content;
+}
+
+// Fills a line it has to itself, such as after wrapping, but on a shared line
+// keeps its natural width: it grows so much more slowly than an expanded group
+// that one on the same line takes all but a hair of the spare room.
+.groupExpandedWhenAlone {
+  flex-grow: 1;
 }
 
 // Any content in the toolbar's layout. Among groups it's a card-less cell
@@ -494,7 +509,7 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
 
 // Grows into spare room and gives it back first, down to a usable width.
 .itemExpanded {
-  flex: 1 1 0;
+  flex: $ezui-toolbar-expanded-grow 1 0;
   min-width: component-token("toolbar", "item.min_width");
 }
 

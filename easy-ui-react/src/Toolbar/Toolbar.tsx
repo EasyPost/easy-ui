@@ -156,6 +156,13 @@ export type ToolbarGroupProps = {
   isExpanded?: boolean;
 
   /**
+   * Whether the group fills a line it has to itself, such as after it wraps,
+   * while keeping its natural width on a line it shares. It only grows into
+   * room that no `isExpanded` group on its line takes.
+   */
+  isExpandedWhenAlone?: boolean;
+
+  /**
    * The group's width, as any CSS length, at each breakpoint, such as
    * `{ xs: "100%", lg: "auto" }` to take a line of its own until `lg`.
    */
@@ -185,6 +192,7 @@ function ToolbarGroup(props: ToolbarGroupProps) {
   const {
     children,
     isExpanded = false,
+    isExpandedWhenAlone = false,
     width,
     orientation,
     "aria-label": ariaLabel,
@@ -199,6 +207,7 @@ function ToolbarGroup(props: ToolbarGroupProps) {
         styles.group,
         getOrientationClasses(orientation),
         isExpanded && styles.groupExpanded,
+        isExpandedWhenAlone && styles.groupExpandedWhenAlone,
         sizing.className,
       )}
       style={sizing.style}

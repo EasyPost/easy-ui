@@ -484,7 +484,9 @@ export const FoldWithWidths: Story = {
  * one group, the add-filter and save-view actions another. The result count
  * is a `Toolbar.Slot`, in a group of groups with the actions, so the two
  * wrap together as one unit: the actions at the start of the line and the
- * count at its end.
+ * count at its end. The filters are `isExpandedWhenAlone`: on a line of
+ * their own, they fill it, and their multi-selects, `isExpanded` from
+ * `220px`, share the extra width.
  */
 export const OrderFulfillmentPage: Story = {
   render: () => (
@@ -574,13 +576,13 @@ export const BeforeToolbar: Story = {
 function OrdersToolbar() {
   return (
     <Toolbar isBlock size="sm" aria-label="Orders">
-      <Toolbar.Group aria-label="Filters">
+      <Toolbar.Group aria-label="Filters" isExpandedWhenAlone>
         <DateRangePicker
           aria-label="Date range"
           defaultValue={lastMonth}
           size="sm"
         />
-        <Toolbar.Item width="220px">
+        <Toolbar.Item width="220px" isExpanded>
           <MultiSelectFilter
             placeholder="Order Status"
             iconAtStart={SearchIcon}
@@ -588,7 +590,7 @@ function OrdersToolbar() {
             defaultSelected={["on-hold", "fulfilled", "cancelled"]}
           />
         </Toolbar.Item>
-        <Toolbar.Item width="220px">
+        <Toolbar.Item width="220px" isExpanded>
           <MultiSelectFilter
             placeholder="Tags"
             iconAtStart={FilterAltIcon}
