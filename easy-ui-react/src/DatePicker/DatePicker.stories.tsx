@@ -41,15 +41,30 @@ export const Label: Story = {
       <TextField label="Text field" placeholder="Placeholder text" />
       <DatePicker label="Date picker" />
       <DatePicker size="sm" label="Small date picker" />
+      <DatePicker size="lg" label="Large date picker" />
     </>
   ),
 };
 
 export const Sizes: Story = {
-  render: Template.bind({}),
-  args: {
-    size: "sm",
-  },
+  render: (args) => (
+    <>
+      {(
+        [
+          ["sm", "Small"],
+          ["md", "Medium"],
+          ["lg", "Large"],
+        ] as const
+      ).map(([size, name]) => (
+        <DatePicker
+          key={size}
+          {...args}
+          size={size}
+          aria-label={`${name} date picker`}
+        />
+      ))}
+    </>
+  ),
 };
 
 export const LimitAvailableDates: Story = {

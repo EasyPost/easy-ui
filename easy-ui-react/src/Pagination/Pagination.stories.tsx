@@ -85,6 +85,10 @@ export const WithPageNumbersSmall: Story = {
   render: () => <PageNumbersExample size="sm" />,
 };
 
+export const WithPageNumbersLarge: Story = {
+  render: () => <PageNumbersExample size="lg" />,
+};
+
 export const WithPageNumbersOnly: Story = {
   render: () => {
     const [page, setPage] = React.useState(1);
@@ -138,6 +142,10 @@ export const WithRowsPerPage: Story = {
 
 export const WithRowsPerPageSmall: Story = {
   render: () => <RowsPerPageExample size="sm" />,
+};
+
+export const WithRowsPerPageLarge: Story = {
+  render: () => <RowsPerPageExample size="lg" />,
 };
 
 export const Disabled: Story = {

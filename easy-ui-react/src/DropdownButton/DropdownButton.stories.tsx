@@ -48,6 +48,24 @@ Outlined.argTypes = {
   color: getOutlinedButtonsColorMapping(),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <DropdownButton key={`filled-${size}`} size={size} />
+      ))}
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <DropdownButton
+          key={`outlined-${size}`}
+          size={size}
+          variant="outlined"
+        />
+      ))}
+    </>
+  ),
+  decorators: [InlineStoryDecorator],
+};
+
 export const Inverse: Story = {
   render: () => <DropdownButton color="inverse" variant="outlined" />,
   decorators: [InlineStoryOnDarkBackgroundDecorator],

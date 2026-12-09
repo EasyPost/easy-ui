@@ -2,8 +2,6 @@
 @use "../Button/mixins" as Button;
 
 .DropdownButton {
-  @include font-style("button");
-  gap: design-token("space.1.5");
   @include Button.base;
 }
 
@@ -36,16 +34,59 @@
 }
 
 .variantOutlined {
-  padding: calc(
-      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
-    )
-    calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
   @include Button.variantOutlined;
 }
 
 .variantFilled {
-  padding: design-token("space.1.5") design-token("space.2");
   @include Button.variantFilled;
+}
+
+// Heights match `<Button />`: sm 32px, md 40px, lg 48px.
+.sizeSm {
+  @include font-style("small-button");
+  gap: design-token("space.1");
+}
+
+.sizeSm.variantFilled {
+  padding: design-token("space.1");
+}
+
+.sizeSm.variantOutlined {
+  padding: calc(
+    #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+  );
+}
+
+.sizeMd {
+  @include font-style("button");
+  gap: design-token("space.1");
+}
+
+.sizeMd.variantFilled {
+  padding: design-token("space.1") design-token("space.1.5");
+}
+
+.sizeMd.variantOutlined {
+  padding: calc(
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
+}
+
+.sizeLg {
+  @include font-style("large-button");
+  gap: design-token("space.1.5");
+}
+
+.sizeLg.variantFilled {
+  padding: design-token("space.1.5") design-token("space.2");
+}
+
+.sizeLg.variantOutlined {
+  padding: calc(
+      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
 }
 
 .pipeSeparator {
@@ -53,4 +94,11 @@
   height: design-token("space.2");
   border-left-width: design-token("shape.border_width.1");
   border-left-style: solid;
+  // A faint tint of the text color, so the divider separates the label from
+  // the caret without competing with either, whatever the color or variant
+  border-left-color: color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+.sizeSm .pipeSeparator {
+  height: design-token("space.1.5");
 }

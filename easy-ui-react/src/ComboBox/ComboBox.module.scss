@@ -47,7 +47,7 @@
 .loadingIndicator {
   display: inline-flex;
   position: absolute;
-  top: design-token("space.1.5");
+  top: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   right: design-token("space.1.5");
   z-index: component-token("inputfield", "z-index");
 }
@@ -76,7 +76,7 @@
 }
 
 .endSlotLg {
-  top: design-token("space.2");
+  top: design-token("space.1.5");
 }
 
 // Sized to the field through the `menu` width token—see `popoverStyle`.

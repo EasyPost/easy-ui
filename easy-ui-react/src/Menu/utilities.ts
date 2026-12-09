@@ -21,6 +21,7 @@ export const ITEM_HEIGHT = 36;
 export const COMPACT_ITEM_HEIGHT = 28;
 export const Y_PADDING_INSIDE_OVERLAY = 4;
 export const OVERLAY_OFFSET = 8;
+export const COMPACT_OVERLAY_OFFSET = 4;
 export const OVERLAY_PADDING_FROM_CONTAINER = 12;
 export const SELECT_ALL_KEY = "all";
 export const MIN_OVERLAY_WIDTH = 160;
@@ -31,6 +32,9 @@ export const MIN_OVERLAY_WIDTH = 160;
  * `"compact"` with small ones.
  */
 export type MenuDensity = "default" | "compact";
+
+/** The size of the control a menu opens from. */
+export type MenuSize = "sm" | "md" | "lg";
 
 /**
  * The density of the menu an option renders in, so options rendered by the
@@ -44,8 +48,16 @@ export function useMenuDensity() {
 }
 
 /** The menu density that matches a field or button of the given size. */
-export function getMenuDensity(size?: "sm" | "md" | "lg"): MenuDensity {
+export function getMenuDensity(size?: MenuSize): MenuDensity {
   return size === "sm" ? "compact" : "default";
+}
+
+/**
+ * How far a popup sits from the control that opens it. A compact popup hangs
+ * closer, so it reads as part of the smaller control it opened from.
+ */
+export function getOverlayOffset(density: MenuDensity = "default") {
+  return density === "compact" ? COMPACT_OVERLAY_OFFSET : OVERLAY_OFFSET;
 }
 
 export function getItemHeight(density: MenuDensity = "default") {

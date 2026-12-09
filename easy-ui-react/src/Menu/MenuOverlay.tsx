@@ -21,11 +21,12 @@ import {
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
   DEFAULT_PLACEMENT,
   DEFAULT_WIDTH,
-  OVERLAY_OFFSET,
+  MenuDensityContext,
   OVERLAY_PADDING_FROM_CONTAINER,
   SELECT_ALL_KEY,
   filterSelectedKeys,
   getMenuPopoverMaxHeight,
+  getOverlayOffset,
   getPopupTransitionAttributes,
   getUnmergedPopoverStyles,
   isSelectAllSelected,
@@ -134,8 +135,13 @@ function MenuOverlayContent<T extends object>(
 
   const { isSelectionPending, markSelectionPending, markSelectionStale } =
     useSelectionCapture();
-  const { menuTriggerState, triggerRef, triggerWidth, menuPropsFromTrigger } =
-    useInternalMenuContext();
+  const {
+    density,
+    menuTriggerState,
+    triggerRef,
+    triggerWidth,
+    menuPropsFromTrigger,
+  } = useInternalMenuContext();
 
   const {
     popoverProps,
@@ -144,8 +150,8 @@ function MenuOverlayContent<T extends object>(
   } = usePopover(
     {
       containerPadding: OVERLAY_PADDING_FROM_CONTAINER,
-      maxHeight: getMenuPopoverMaxHeight({ maxItemsUntilScroll }),
-      offset: OVERLAY_OFFSET,
+      maxHeight: getMenuPopoverMaxHeight({ maxItemsUntilScroll, density }),
+      offset: getOverlayOffset(density),
       placement,
       popoverRef,
       scrollRef: menuRef,
@@ -207,7 +213,7 @@ function MenuOverlayContent<T extends object>(
 
   const style = {
     ...popoverProps.style,
-    ...getUnmergedPopoverStyles(width, triggerWidth, "default", {
+    ...getUnmergedPopoverStyles(width, triggerWidth, density, {
       hasMinWidth: true,
     }),
   } as React.CSSProperties;
@@ -235,23 +241,25 @@ function MenuOverlayContent<T extends object>(
           data-max-items-until-scroll={maxItemsUntilScroll}
           data-overlayscrollbars-initialize
         >
-          <ul className={styles.menuList}>
-            {[...menuTreeState.collection].map((item) => {
-              return item.type === "section" ? (
-                <MenuSectionContent
-                  key={item.key}
-                  section={item}
-                  state={menuTreeState}
-                />
-              ) : (
-                <MenuItemContent
-                  key={item.key}
-                  item={item}
-                  state={menuTreeState}
-                />
-              );
-            })}
-          </ul>
+          <MenuDensityContext.Provider value={density}>
+            <ul className={styles.menuList}>
+              {[...menuTreeState.collection].map((item) => {
+                return item.type === "section" ? (
+                  <MenuSectionContent
+                    key={item.key}
+                    section={item}
+                    state={menuTreeState}
+                  />
+                ) : (
+                  <MenuItemContent
+                    key={item.key}
+                    item={item}
+                    state={menuTreeState}
+                  />
+                );
+              })}
+            </ul>
+          </MenuDensityContext.Provider>
         </div>
         <DismissButton onDismiss={menuTriggerState.close} />
       </div>

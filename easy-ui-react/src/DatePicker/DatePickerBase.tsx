@@ -23,7 +23,7 @@ type TriggerProps = {
   endFieldProps?: AriaDatePickerProps<DateValue>;
   fieldProps?: AriaDatePickerProps<DateValue>;
   isDisabled?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   isInvalid?: boolean;
   errorMessage?: ReactNode;
 };
@@ -84,6 +84,7 @@ export function DatePickerBase(props: DatePickerProps) {
       />
       <DatePickerOverlay
         {...overlayProps}
+        size={size}
         triggerRef={triggerRef}
         state={state}
       >

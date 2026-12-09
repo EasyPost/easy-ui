@@ -128,7 +128,7 @@
   display: inline-block;
   pointer-events: none;
   position: absolute;
-  top: design-token("space.1.5");
+  top: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   z-index: component-token("inputfield", "z-index");
 }
 
@@ -157,7 +157,7 @@
 }
 
 .inputIconPlacementLg {
-  top: design-token("space.2");
+  top: design-token("space.1.5");
 }
 
 .caption {
@@ -180,7 +180,7 @@
   align-items: center;
   justify-content: center;
   position: absolute;
-  top: design-token("space.1.5");
+  top: design-token("space.1");
   z-index: component-token("inputfield", "z-index");
   min-width: design-token("space.3");
   height: design-token("space.3");
@@ -194,7 +194,7 @@
 }
 
 .inputTextPlacementLg {
-  top: design-token("space.2");
+  top: design-token("space.1.5");
 }
 
 .textStart {

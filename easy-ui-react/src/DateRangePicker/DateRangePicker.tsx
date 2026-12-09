@@ -88,10 +88,11 @@ export type DateRangePickerProps = {
    */
   presets?: DateRangePreset[];
   /**
-   * The size of the DateRangePicker.
+   * The size of the DateRangePicker: 32px (`sm`), 40px (`md`), or 48px
+   * (`lg`) tall, matching other fields. A `sm` picker opens a small calendar.
    * @default md
    */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 };
 
 /**
@@ -178,6 +179,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       {...(hasPresets && { commitBehavior: "reset" })}
       visibleMonths={showsTwoMonths ? 2 : 1}
       isInvalid={false}
+      size={size === "sm" ? "sm" : "md"}
     />
   );
 

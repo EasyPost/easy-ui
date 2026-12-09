@@ -56,6 +56,16 @@ The `width` of the `<Menu.Overlay />` can also be set to any arbitrary value bas
 
 <Canvas of={MenuStories.DefinedResponsiveWidth} />
 
+## Sizes
+
+A `<Menu />` sizes its rows to the control that opens it. It reads the `size` of the Easy UI button inside `<Menu.Trigger />`: a small trigger, such as `<DropdownButton size="sm" />` or `<IconButton size="xs" />`, opens compact 28px rows that sit 4px from the trigger; `md` and `lg` triggers open the default 36px rows, 8px away.
+
+<Canvas of={MenuStories.Sizes} />
+
+When the trigger has no `size` of its own, such as a custom button, set `size` on the `<Menu />` instead. It also overrides the trigger's size when both are set.
+
+<Canvas of={MenuStories.ExplicitSize} />
+
 ## With Icons
 
 Use `iconAtStart` on a `Menu.Item` to show an icon before its label. Once any item has an icon, items without one indent so every label lines up.

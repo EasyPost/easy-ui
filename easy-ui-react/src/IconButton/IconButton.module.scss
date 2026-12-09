@@ -33,20 +33,20 @@
   @include Button.colorInverse;
 }
 
+// md is 40px square: 10px padding around a 20px icon. Outlined takes 9px
+// inside its 1px border.
 .variantOutlined {
-  padding: calc(
-    #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
-  );
+  padding: calc(#{design-token("space.1")} + #{design-token("space.0.125")});
   @include Button.variantOutlined;
 }
 
 .variantFilled {
-  padding: design-token("space.1.5");
+  padding: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   @include Button.variantFilled;
 }
 
 .variantGhost {
-  padding: design-token("space.1.5");
+  padding: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   @include Button.variantGhost;
 }
 
@@ -56,6 +56,22 @@
 
 .sizeSm {
   @include font-style("small-button");
+}
+
+// lg is 48px square, the previous md.
+.sizeLg {
+  @include font-style("large-button");
+}
+
+.sizeLg.variantGhost,
+.sizeLg.variantFilled {
+  padding: design-token("space.1.5");
+}
+
+.sizeLg.variantOutlined {
+  padding: calc(
+    #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+  );
 }
 
 .sizeSm.variantGhost {

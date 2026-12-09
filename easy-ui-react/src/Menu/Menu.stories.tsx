@@ -2,6 +2,7 @@ import ContentCopyIcon from "@easypost/easy-ui-icons/ContentCopy";
 import DeleteIcon from "@easypost/easy-ui-icons/Delete";
 import DownloadIcon from "@easypost/easy-ui-icons/Download";
 import EditIcon from "@easypost/easy-ui-icons/Edit";
+import ExpandMoreIcon400 from "@easypost/easy-ui-icons/ExpandMore400";
 import LinkIcon from "@easypost/easy-ui-icons/Link";
 import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
 import { action } from "storybook/actions";
@@ -10,7 +11,10 @@ import type { Selection } from "react-stately";
 import React from "react";
 import { DropdownButton } from "../DropdownButton";
 import { HorizontalStack } from "../HorizontalStack";
+import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
+import { Text } from "../Text";
+import { UnstyledButton } from "../UnstyledButton";
 import {
   FakeClientSideRouter,
   OverlayLayoutDecorator,
@@ -276,6 +280,55 @@ export const ShortTrigger: Story = {
         <Menu.Item key="delete" iconAtStart={DeleteIcon} variant="danger">
           Delete
         </Menu.Item>
+      </Menu.Overlay>
+    </Menu>
+  ),
+};
+
+// Each menu reads its rows from the size of the button inside
+// `<Menu.Trigger />`: compact rows for sm, default rows for md and lg.
+export const Sizes: Story = {
+  render: () => (
+    <HorizontalStack gap="2" blockAlign="center">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Menu key={size}>
+          <Menu.Trigger>
+            <DropdownButton size={size}>Size {size}</DropdownButton>
+          </Menu.Trigger>
+          <Menu.Overlay onAction={action("onAction")}>
+            <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
+              Duplicate
+            </Menu.Item>
+            <Menu.Item key="rename" iconAtStart={EditIcon}>
+              Rename
+            </Menu.Item>
+            <Menu.Item key="download" iconAtStart={DownloadIcon}>
+              Download
+            </Menu.Item>
+          </Menu.Overlay>
+        </Menu>
+      ))}
+    </HorizontalStack>
+  ),
+};
+
+// A trigger without a `size` prop opens default rows, so a small custom
+// trigger sets `size` on the menu instead.
+export const ExplicitSize: Story = {
+  render: () => (
+    <Menu size="sm">
+      <Menu.Trigger>
+        <UnstyledButton>
+          <HorizontalStack gap="0.5" blockAlign="center">
+            <Text variant="body2">Status</Text>
+            <Icon symbol={ExpandMoreIcon400} size="xs" />
+          </HorizontalStack>
+        </UnstyledButton>
+      </Menu.Trigger>
+      <Menu.Overlay onAction={action("onAction")}>
+        <Menu.Item key="all">All</Menu.Item>
+        <Menu.Item key="pending">Pending</Menu.Item>
+        <Menu.Item key="delivered">Delivered</Menu.Item>
       </Menu.Overlay>
     </Menu>
   ),

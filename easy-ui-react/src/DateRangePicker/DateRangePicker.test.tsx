@@ -51,6 +51,34 @@ describe("<DateRangePicker />", () => {
     restoreMatchMedia();
   });
 
+  it("should apply the large size class", () => {
+    const { container } = render(
+      <DateRangePicker aria-label="Date range picker" size="lg" />,
+    );
+    expect(container.querySelector("[class*='datePickerLg']")).not.toBeNull();
+  });
+
+  it.each([
+    ["sm", "sm"],
+    ["md", "md"],
+    ["lg", "md"],
+  ] as const)(
+    "should open a '%s' picker's calendar at '%s'",
+    async (size, calendarSize) => {
+      const { user } = render(
+        <DateRangePicker aria-label="Date range picker" size={size} />,
+      );
+      await clickElement(
+        user,
+        screen.getByRole("button", { name: /calendar/i }),
+      );
+      expect(document.querySelector("[data-calendar-size]")).toHaveAttribute(
+        "data-calendar-size",
+        calendarSize,
+      );
+    },
+  );
+
   it("should select a preset's range and show it in the calendar", async () => {
     const firstWeek = {
       start: new CalendarDate(year, month, 1),

@@ -4,6 +4,8 @@ import { UserEvent } from "@testing-library/user-event";
 import React, { ComponentProps, forwardRef } from "react";
 import { vi } from "vitest";
 import { DropdownButton } from "../DropdownButton";
+import { IconButton } from "../IconButton";
+import { UnstyledButton } from "../UnstyledButton";
 import {
   mockGetComputedStyle,
   render,
@@ -506,6 +508,87 @@ describe("<Menu />", () => {
     ).toBe("");
   });
 
+  describe("sizing", () => {
+    // 36px rows for the default density, 28px for compact
+    const DEFAULT_ITEM_HEIGHT = "2.25rem";
+    const COMPACT_ITEM_HEIGHT = "1.75rem";
+
+    function getItemHeight() {
+      return getMenuSurface().style.getPropertyValue(
+        "--ezui-c-menu-item-height",
+      );
+    }
+
+    it("should have default rows by default", async () => {
+      const { user } = render(getMenu());
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it.each([
+      ["sm", COMPACT_ITEM_HEIGHT],
+      ["md", DEFAULT_ITEM_HEIGHT],
+      ["lg", DEFAULT_ITEM_HEIGHT],
+    ] as const)(
+      "should read the trigger's size '%s'",
+      async (size, itemHeight) => {
+        const { user } = render(getMenu({ triggerProps: { size } }));
+        await clickMenuTrigger(user, getTrigger());
+        expect(getItemHeight()).toBe(itemHeight);
+      },
+    );
+
+    it("should treat an extra small icon button trigger as small", async () => {
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <IconButton
+              size="xs"
+              icon={EditIcon}
+              accessibilityLabel="Click me"
+            />
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(COMPACT_ITEM_HEIGHT);
+    });
+
+    it("should prefer an explicit size over the trigger's", async () => {
+      const { user } = render(
+        getMenu({ menuProps: { size: "sm" }, triggerProps: { size: "lg" } }),
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(COMPACT_ITEM_HEIGHT);
+    });
+
+    it("should prefer an explicit size over a small trigger", async () => {
+      const { user } = render(
+        getMenu({ menuProps: { size: "md" }, triggerProps: { size: "sm" } }),
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it("should fall back to default rows for a trigger without a size", async () => {
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <UnstyledButton>Click me</UnstyledButton>
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+  });
+
   describe("closing animation", () => {
     let exitAnimation: ReturnType<typeof stubExitAnimation>;
 
@@ -587,16 +670,22 @@ function stubExitAnimation() {
 function getMenu({
   menuProps = {},
   menuOverlayProps = {},
+  triggerProps = {},
   items = [
     <Menu.Item key="1">1</Menu.Item>,
     <Menu.Item key="2">2</Menu.Item>,
     <Menu.Item key="3">3</Menu.Item>,
   ],
+}: {
+  menuProps?: Partial<ComponentProps<typeof Menu>>;
+  menuOverlayProps?: Partial<ComponentProps<typeof Menu.Overlay>>;
+  triggerProps?: Partial<ComponentProps<typeof DropdownButton>>;
+  items?: React.JSX.Element[];
 } = {}) {
   return (
     <Menu {...menuProps}>
       <Menu.Trigger>
-        <DropdownButton>Click me</DropdownButton>
+        <DropdownButton {...triggerProps}>Click me</DropdownButton>
       </Menu.Trigger>
       <Menu.Overlay {...menuOverlayProps}>{...items}</Menu.Overlay>
     </Menu>

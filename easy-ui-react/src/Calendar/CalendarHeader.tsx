@@ -5,6 +5,7 @@ import { CalendarDate } from "@internationalized/date";
 import ChevronRight400 from "@easypost/easy-ui-icons/ChevronRight400";
 import { Text } from "../Text";
 import { Icon } from "../Icon";
+import { useCalendarSize } from "./CalendarSizeContext";
 import { UnstyledButton } from "../UnstyledButton";
 import { classNames } from "../utilities/css";
 import type { MonthTransition } from "./CalendarBase";
@@ -36,13 +37,17 @@ export function CalendarHeader({
     year: "numeric",
     timeZone: state.timeZone,
   });
+  const size = useCalendarSize();
   const title = monthDateFormatter.format(startDate.toDate(state.timeZone));
 
   return (
     <div
       className={classNames(styles.caption, transitionClassName(transition))}
     >
-      <Text variant="subtitle1" color="neutral.000">
+      <Text
+        variant={size === "sm" ? "subtitle2" : "subtitle1"}
+        color="neutral.000"
+      >
         {title}
       </Text>
     </div>
@@ -73,19 +78,20 @@ export function CalendarNavigation({
     ...restNextButtonProps
   },
 }: CalendarNavigationProps) {
+  const iconSize = useCalendarSize() === "sm" ? "sm" : "md";
   return (
     <div className={styles.navigation}>
       <UnstyledButton
         {...restPrevButtonProps}
         className={classNames(styles.navigationButton, styles.previous)}
       >
-        <Icon symbol={ChevronRight400} />
+        <Icon symbol={ChevronRight400} size={iconSize} />
       </UnstyledButton>
       <UnstyledButton
         {...restNextButtonProps}
         className={styles.navigationButton}
       >
-        <Icon symbol={ChevronRight400} />
+        <Icon symbol={ChevronRight400} size={iconSize} />
       </UnstyledButton>
     </div>
   );

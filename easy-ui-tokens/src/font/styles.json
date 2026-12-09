@@ -129,9 +129,17 @@
         },
         "line_height": { "value": "{font.line_height.1}" }
       },
-      "button": {
+      "large_button": {
         "weight": { "value": "{font.weight.medium}" },
         "size": { "value": "{font.size.125}" },
+        "letter_spacing": {
+          "value": "{font.letter_spacing.normal}"
+        },
+        "line_height": { "value": "{font.line_height.2}" }
+      },
+      "button": {
+        "weight": { "value": "{font.weight.medium}" },
+        "size": { "value": "{font.size.100}" },
         "letter_spacing": {
           "value": "{font.letter_spacing.normal}"
         },
