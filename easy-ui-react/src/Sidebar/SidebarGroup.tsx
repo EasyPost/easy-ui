@@ -195,16 +195,21 @@ export function SidebarGroup(props: SidebarGroupProps) {
             <ul
               id={listId}
               className={classNames(styles.list, styles.foldList)}
-              // A line down from a top-level group's mark ties its items to it
-              data-guide={depth === 0 && Boolean(icon || image)}
-              // A top-level group without a mark has no label to line up
-              // under, so its items step in as deeper levels do
+              // A line down beside the items ties them to their group: from a
+              // top-level group's mark, or from under a nested group's label
+              data-guide={
+                depth > 0 ? "nested" : icon || image ? "mark" : undefined
+              }
               style={
-                depth === 0 && !icon && !image
-                  ? ({
-                      "--ezui-sidebar-label-start": "var(--ezui-space-2)",
-                    } as CSSProperties)
-                  : undefined
+                depth > 0
+                  ? ({ "--ezui-sidebar-group-depth": depth } as CSSProperties)
+                  : !icon && !image
+                    ? // A top-level group without a mark has no label to line
+                      // up under, so its items step in as deeper levels do
+                      ({
+                        "--ezui-sidebar-label-start": "var(--ezui-space-2)",
+                      } as CSSProperties)
+                    : undefined
               }
             >
               {children}

@@ -49,11 +49,16 @@ $ezui-fade: 150ms;
  */
 .Sidebar {
   --_sidebar-width: var(--ezui-c-sidebar-width, 240px);
+  // A row's icon or image. Labels, the rail, and the guide lines follow it
+  --_sidebar-icon-size: var(
+    --ezui-c-sidebar-icon-size,
+    #{design-token("size.icon.sm")}
+  );
   // A row's icon and the padding round it, so the icons stay where they were
   // and only the labels go: 2 × space.1.5 and 2 × space.1 round the icon
   --_sidebar-rail-width: var(
     --ezui-c-sidebar-rail-width,
-    calc(5 * #{design-token("space.1")} + #{design-token("size.icon.md")})
+    calc(5 * #{design-token("space.1")} + var(--_sidebar-icon-size))
   );
   --_sidebar-background: var(
     --ezui-c-sidebar-background,
@@ -292,7 +297,7 @@ $ezui-fade: 150ms;
   // Under the label of the row above, then a step in for each level below
   --_sidebar-label-start: var(
     --ezui-sidebar-label-start,
-    calc(#{design-token("size.icon.md")} + #{design-token("space.1.5")})
+    calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
   );
   --_sidebar-step: calc(
     (var(--ezui-sidebar-depth, 1) - 1) * #{design-token("space.2")}
@@ -316,12 +321,17 @@ $ezui-fade: 150ms;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: design-token("size.icon.md");
-  height: design-token("size.icon.md");
+  width: var(--_sidebar-icon-size);
+  height: var(--_sidebar-icon-size);
   color: var(--_sidebar-item-icon-color);
 
-  img,
+  // An `<Icon />` fills the mark at whatever size the mark is
   svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
     max-width: 100%;
     max-height: 100%;
   }
@@ -486,7 +496,10 @@ $ezui-fade: 150ms;
 }
 
 // Down the middle of a top-level group's mark, beside its items, as Kumo's
-.foldList[data-guide="true"] {
+// A line down beside a group's items: under a top-level group's mark, as
+// Kumo's, and under a nested group's row, where its own items' rows start.
+// Each sits as far before its items' rows as the top-level one does
+.foldList[data-guide] {
   position: relative;
 
   &::before {
@@ -495,10 +508,28 @@ $ezui-fade: 150ms;
     top: design-token("space.0.5");
     bottom: design-token("space.1");
     left: calc(
-      #{design-token("space.1")} + #{design-token("size.icon.md")} / 2 - 0.5px
+      #{design-token("space.1")} + var(--_sidebar-icon-size) / 2 - 0.5px
     );
     width: design-token("shape.border_width.1");
     background: var(--_sidebar-guide-color);
+  }
+}
+
+// The nested group's own indent: the label start, then a step per level
+// past the first
+.foldList[data-guide="nested"] {
+  --_sidebar-guide-start: var(
+    --ezui-sidebar-label-start,
+    calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
+  );
+  --_sidebar-guide-step: calc(
+    (var(--ezui-sidebar-group-depth, 1) - 1) * #{design-token("space.2")}
+  );
+
+  &::before {
+    left: calc(
+      var(--_sidebar-guide-start) + var(--_sidebar-guide-step) - 0.5px
+    );
   }
 }
 
