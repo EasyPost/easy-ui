@@ -36,11 +36,11 @@ export type TabsPaddingProps = {
 
   /**
    * The horizontal spacing around the tab list, measured to the first and
-   * last tabs' hover and selected fills, which extend 4px past their labels.
+   * last tabs' hover fills, which extend 6px past their labels.
    * `'0'` makes the fills and underlines flush with the edge. Takes
    * precedence over `padding`.
    *
-   * @default '1.5'
+   * @default 10px, which puts the labels 16px from the edge
    * @example
    * paddingX='0'
    */
@@ -129,6 +129,8 @@ export function Tabs(props: TabsProps) {
           className={styles.nav}
           style={style}
           data-ezui-tabs-indicator-parent="true"
+          data-scroll-left={isLeftEdgeUnderScroll || undefined}
+          data-scroll-right={isRightEdgeUnderScroll || undefined}
         >
           <div className={styles.listContainer}>
             <ListComponent
