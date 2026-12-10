@@ -197,6 +197,10 @@ export const useForgeLayout = () => {
  *   <ForgeLayout.Content>Page Content</ForgeLayout.Content>
  * </ForgeLayout>
  * ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved. See "Migrating to AppShell" in the
+ * docs.
  */
 export function ForgeLayout(props: ForgeLayoutProps) {
   const {

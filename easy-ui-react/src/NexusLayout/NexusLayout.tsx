@@ -97,6 +97,10 @@ export type NexusLayoutContentProps = {
  *   </NexusLayout.Content>
  * </NexusLayout>
  * ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved. See "Migrating to AppShell" in the
+ * docs.
  */
 export function NexusLayout(props: NexusLayoutProps) {
   const { backgroundDecoration = "01", children } = props;
