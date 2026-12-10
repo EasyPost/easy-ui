@@ -1,0 +1,517 @@
+@use "sass:map";
+@use "../styles/common" as *;
+@use "../styles/unstyled";
+@use "@easypost/easy-ui-tokens/scss/variables" as *;
+
+// The breakpoints a sidebar can dock from. Each `data-dock-at` gets its own
+// media queries, so the docked and undocked layouts come from CSS alone and
+// the server's render matches the client's
+$ezui-dock-breakpoints: (
+  "xs": 0px,
+  "sm": $ezui-breakpoint-sm,
+  "md": $ezui-breakpoint-md,
+  "lg": $ezui-breakpoint-lg,
+  "xl": $ezui-breakpoint-xl,
+);
+
+$ezui-slide: 150ms ease;
+$ezui-fold: 200ms;
+$ezui-fade: 150ms;
+
+@mixin docked($root) {
+  @each $name, $width in $ezui-dock-breakpoints {
+    @media (min-width: #{$width}) {
+      #{$root}[data-dock-at="#{$name}"] {
+        @content;
+      }
+    }
+  }
+}
+
+@mixin undocked($root) {
+  @each $name, $width in $ezui-dock-breakpoints {
+    @if $width != 0px {
+      @media (max-width: calc(#{$width} - 0.02px)) {
+        #{$root}[data-dock-at="#{$name}"] {
+          @content;
+        }
+      }
+    }
+  }
+  #{$root}[data-dock-at="never"] {
+    @content;
+  }
+}
+
+/*
+ * The sidebar itself. Its tokens are set here, so an app can set its own on
+ * any ancestor: the widths, its background and border, and its rows' colours.
+ */
+.Sidebar {
+  --_sidebar-width: var(--ezui-c-sidebar-width, 240px);
+  // A row's icon and the padding round it, so the icons stay where they were
+  // and only the labels go: 2 × space.1.5 and 2 × space.1 round the icon
+  --_sidebar-rail-width: var(
+    --ezui-c-sidebar-rail-width,
+    calc(5 * #{design-token("space.1")} + #{design-token("size.icon.md")})
+  );
+  --_sidebar-background: var(
+    --ezui-c-sidebar-background,
+    #{design-token("color.neutral.000")}
+  );
+  --_sidebar-border: var(
+    --ezui-c-sidebar-border,
+    #{design-token("shape.border_width.1")} solid
+      #{design-token("color.neutral.100")}
+  );
+  --_sidebar-header-height: var(
+    --ezui-c-sidebar-header-height,
+    calc(#{design-token("space.7")} + #{design-token("space.0.5")})
+  );
+  --_sidebar-item-color: var(
+    --ezui-c-sidebar-item-color,
+    #{design-token("color.neutral.800")}
+  );
+  --_sidebar-item-icon-color: var(
+    --ezui-c-sidebar-item-icon-color,
+    #{design-token("color.neutral.600")}
+  );
+  --_sidebar-item-hover-color: var(
+    --ezui-c-sidebar-item-hover-color,
+    #{design-token("color.neutral.900")}
+  );
+  --_sidebar-item-hover-background: var(
+    --ezui-c-sidebar-item-hover-background,
+    color-mix(
+      in srgb,
+      #{design-token("color.neutral.025")},
+      #{design-token("color.neutral.050")}
+    )
+  );
+  --_sidebar-item-current-color: var(
+    --ezui-c-sidebar-item-current-color,
+    #{design-token("color.primary.700")}
+  );
+  --_sidebar-item-current-icon-color: var(
+    --ezui-c-sidebar-item-current-icon-color,
+    #{design-token("color.primary.600")}
+  );
+  --_sidebar-item-current-background: var(
+    --ezui-c-sidebar-item-current-background,
+    transparent
+  );
+  --_sidebar-item-current-font-weight: var(
+    --ezui-c-sidebar-item-current-font-weight,
+    600
+  );
+
+  display: flex;
+  flex-direction: column;
+  width: var(--_sidebar-width);
+  height: 100%;
+  min-height: 0;
+  // Labels are cut off at its edge as it narrows
+  overflow: hidden;
+  font-family: design-token("font.family.sans");
+  background: var(--_sidebar-background);
+  border-right: var(--_sidebar-border);
+}
+
+.Sidebar[data-animated="true"] {
+  transition: width $ezui-slide;
+}
+
+/* On the rail each row is its icon. Its label stays, unseen, as its name. */
+@include docked('.Sidebar[data-rail="true"]') {
+  width: var(--_sidebar-rail-width);
+
+  .label,
+  .sectionTitle,
+  .badge,
+  .chevron {
+    opacity: 0;
+    transition: opacity 100ms ease;
+  }
+
+  .item {
+    gap: 0;
+  }
+
+  // A group's items fold away; its row widens the sidebar to show them
+  .fold {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  .content {
+    scrollbar-width: none;
+  }
+
+  .hideOnRail {
+    display: none;
+  }
+}
+
+.header,
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: 0 design-token("space.1.5") 0 design-token("space.2");
+}
+
+.header {
+  min-height: var(--_sidebar-header-height);
+}
+
+// The footer's rows line up with the content's
+.footer {
+  padding: design-token("space.1") design-token("space.1.5")
+    design-token("space.1.5");
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: design-token("space.3");
+  min-height: 0;
+  padding: design-token("space.1") design-token("space.1.5")
+    design-token("space.2");
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+}
+
+.sectionTitle {
+  @include font-style("caption");
+
+  display: block;
+  padding: 0 design-token("space.1") design-token("space.0.5");
+  overflow: hidden;
+  color: design-token("color.neutral.600");
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity $ezui-slide ease $ezui-slide;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.125");
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listItem {
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * A row: an item's link or button, or a group's header. Nested rows line up
+ * under the label of the row above them, a step further in at each level.
+ */
+.item {
+  @include unstyled.button;
+  @include unstyled.link;
+  @include font-style("subtitle2");
+
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1.5");
+  box-sizing: border-box;
+  width: 100%;
+  min-height: design-token("space.4");
+  padding: design-token("space.0.5") design-token("space.1");
+  padding-left: calc(
+    #{design-token("space.1")} + var(--ezui-sidebar-indent, 0px)
+  );
+  border-radius: design-token("shape.border_radius.md");
+  color: var(--_sidebar-item-color);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color $ezui-slide,
+    gap $ezui-slide;
+
+  &:hover {
+    color: var(--_sidebar-item-hover-color);
+    text-decoration: none;
+    background-color: var(--_sidebar-item-hover-background);
+  }
+
+  &:focus-visible {
+    @include focus-ring(inside);
+  }
+}
+
+.nested {
+  // Under the label of the row above, then a step in for each level below
+  --_sidebar-label-start: var(
+    --ezui-sidebar-label-start,
+    calc(#{design-token("size.icon.md")} + #{design-token("space.1.5")})
+  );
+  --_sidebar-step: calc(
+    (var(--ezui-sidebar-depth, 1) - 1) * #{design-token("space.2")}
+  );
+  --ezui-sidebar-indent: calc(
+    var(--_sidebar-label-start) + var(--_sidebar-step)
+  );
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: design-token("size.icon.md");
+  height: design-token("size.icon.md");
+  color: var(--_sidebar-item-icon-color);
+
+  img,
+  svg {
+    max-width: 100%;
+    max-height: 100%;
+  }
+}
+
+.current,
+.containsCurrent {
+  font-weight: var(--_sidebar-item-current-font-weight);
+
+  &,
+  &:hover {
+    color: var(--_sidebar-item-current-color);
+  }
+
+  .mark {
+    color: var(--_sidebar-item-current-icon-color);
+  }
+}
+
+.current {
+  background-color: var(--_sidebar-item-current-background);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  // Back once the sidebar has widened, rather than squeezed in as it does
+  transition: opacity $ezui-slide ease $ezui-slide;
+}
+
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  transition: opacity $ezui-slide ease $ezui-slide;
+}
+
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: design-token("color.neutral.500");
+  transition:
+    transform $ezui-slide,
+    opacity $ezui-slide ease $ezui-slide;
+}
+
+.chevron[data-expanded="true"] {
+  transform: rotate(90deg);
+}
+
+/*
+ * A group's items open in two steps: their space unfolds, then they fade in,
+ * and the reverse. The grid's one row goes from `0fr` to `1fr`, so it follows
+ * the items' height without measuring them. Shut, it's hidden too, so its
+ * links can't be tabbed to or read.
+ */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.fold[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.fold[data-animated="true"] {
+  transition:
+    grid-template-rows $ezui-fold ease $ezui-fade,
+    visibility 0s linear ($ezui-fade + $ezui-fold);
+
+  .foldList {
+    transition: opacity $ezui-fade ease;
+  }
+}
+
+.fold[data-animated="true"][data-expanded="true"] {
+  transition: grid-template-rows $ezui-fold ease;
+
+  .foldList {
+    transition: opacity $ezui-fade ease $ezui-fold;
+  }
+}
+
+.foldClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.foldList {
+  padding: design-token("space.0.125") 0 design-token("space.0.5");
+  opacity: 0;
+}
+
+.fold[data-expanded="true"] .foldList {
+  opacity: 1;
+}
+
+/* The sidebar's toggle. */
+.trigger {
+  @include unstyled.button;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: design-token("space.4");
+  height: design-token("space.4");
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.neutral.700");
+  cursor: pointer;
+  transition: background-color $ezui-slide;
+
+  &:hover {
+    color: design-token("color.neutral.900");
+    background-color: design-token("color.neutral.050");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+@include docked(".hideWhenDocked") {
+  display: none;
+}
+
+/*
+ * Views the sidebar moves between. They share one cell, and the inactive ones
+ * wait off to the side: those before the active one to its left, those after
+ * it to its right. Inactive ones are inert and hidden once they've slid out.
+ */
+.views {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  transform: none;
+  visibility: visible;
+}
+
+.view[data-position="before"] {
+  transform: translateX(-100%);
+  visibility: hidden;
+}
+
+.view[data-position="after"] {
+  transform: translateX(100%);
+  visibility: hidden;
+}
+
+.views[data-animated="true"] .view {
+  transition:
+    transform 200ms ease,
+    visibility 0s linear 200ms;
+
+  &[data-position="active"] {
+    transition: transform 200ms ease;
+  }
+}
+
+/*
+ * Where the sidebar places itself, outside an `<AppShell />`. Docked, it's a
+ * column that sticks to the top of the window as the page scrolls. Undocked,
+ * it waits off the window's left edge, hidden, and slides in over the page.
+ */
+.placement {
+  --_sidebar-sticky-top: var(--ezui-c-sidebar-sticky-top, 0px);
+
+  display: flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+@include docked(".placement") {
+  position: sticky;
+  top: var(--_sidebar-sticky-top);
+  height: calc(100dvh - var(--_sidebar-sticky-top));
+}
+
+@include undocked(".placement") {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: calc(#{design-token("z-index.nav")} + 2);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform $ezui-slide,
+    visibility 0s linear 150ms;
+}
+
+@include undocked('.placement[data-open="true"]') {
+  visibility: visible;
+  transform: none;
+  box-shadow: design-token("shadow.overlay");
+  transition: transform $ezui-slide;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(#{design-token("z-index.nav")} + 1);
+  background-color: color-mix(
+    in srgb,
+    design-token("color.neutral.900") 20%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Sidebar,
+  .Sidebar[data-animated="true"],
+  .label,
+  .sectionTitle,
+  .badge,
+  .chevron,
+  .item,
+  .fold[data-animated="true"],
+  .fold[data-animated="true"][data-expanded="true"],
+  .fold .foldList,
+  .views[data-animated="true"] .view,
+  .placement {
+    transition: none !important;
+  }
+}

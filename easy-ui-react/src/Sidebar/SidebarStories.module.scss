@@ -1,0 +1,88 @@
+@use "../styles/common" as *;
+
+.page {
+  display: flex;
+  min-height: 100dvh;
+  font-family: design-token("font.family.sans");
+  background: design-token("color.neutral.025");
+}
+
+.article {
+  flex: 1;
+  min-width: 0;
+  padding: design-token("space.3");
+}
+
+.paragraph {
+  max-width: 60ch;
+  color: design-token("color.neutral.800");
+}
+
+.menuButton {
+  margin-bottom: design-token("space.2");
+}
+
+.logo {
+  display: inline-flex;
+  flex: 1;
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+}
+
+// The logo makes way for the trigger on the rail
+nav[data-rail="true"] .logo {
+  @include breakpoint-lg-up {
+    display: none;
+  }
+}
+
+.controls {
+  display: flex;
+  gap: design-token("space.1");
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  padding: design-token("space.1");
+}
+
+.meterBar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: design-token("color.neutral.100");
+}
+
+.meterFill {
+  height: 100%;
+  background: design-token("color.primary.500");
+}
+
+.customLink {
+  @include font-style("subtitle2");
+
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: design-token("space.0.5") design-token("space.1");
+  padding-left: calc(
+    #{design-token("space.1")} + #{design-token("space.4")} * var(--depth)
+  );
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.neutral.800");
+  text-decoration: none;
+
+  &[aria-current="page"] {
+    color: design-token("color.primary.700");
+    font-weight: 600;
+  }
+
+  &:hover {
+    background: design-token("color.neutral.050");
+  }
+}

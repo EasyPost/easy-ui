@@ -1,0 +1,159 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as AppShellStories from "./AppShell.stories";
+
+<Meta of={AppShellStories} />
+
+# AppShell
+
+An `<AppShell />` is the layout around an app's page: a sidebar slot, a top bar, and the page. Every EasyPost app can use it, each with its own content.
+
+<Canvas of={AppShellStories.Dashboard} />
+
+```tsx
+<Sidebar.Provider>
+  <AppShell>
+    <AppShell.Sidebar>
+      <Sidebar aria-label="Main">...</Sidebar>
+    </AppShell.Sidebar>
+    <AppShell.TopBar>
+      <AppShell.TopBarStart>
+        <Sidebar.Trigger hideWhenDocked />
+      </AppShell.TopBarStart>
+      <AppShell.TopBarEnd>
+        <HelpMenu />
+        <AccountMenu />
+      </AppShell.TopBarEnd>
+    </AppShell.TopBar>
+    <AppShell.Main>
+      <AppShell.PageHeader
+        title="Shipments"
+        actions={<Button>Buy label</Button>}
+      />
+      ...
+    </AppShell.Main>
+  </AppShell>
+</Sidebar.Provider>
+```
+
+## Not opinionated
+
+The shell owns layout and behaviour: its regions and their sizes, where the sidebar goes in each of its states, focus, and landmarks. What goes in the regions is yours.
+
+- **No built-in menus.** Help, settings, and account menus are your content, built from `<Menu />` and the rest. The sidebar's trigger is the only built-in button.
+- **Grow by composing.** A new capability is a part you write, not a prop on the shell. The docs site can add a version selector or a table of contents, and the dashboard a product switcher, without changes to Easy UI.
+- **Extras are opt-in.** The page header, focused flows, and background art are parts you use or leave out. The default is a plain frame.
+- **Your own look.** The top bar's height, background, and border, and the page's background, are tokens each app sets.
+
+## Regions
+
+| Part                    | What it is                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `AppShell`              | The frame, with a skip link to the page first.                                          |
+| `AppShell.Sidebar`      | The sidebar slot, for a `<Sidebar />` or any element.                                   |
+| `AppShell.TopBar`       | The bar across the top, as a `header` landmark. It sticks as the page scrolls under it. |
+| `AppShell.TopBarStart`  | The bar's start, for a menu trigger, a logo, or a selector.                             |
+| `AppShell.TopBarCenter` | The bar's middle, as for search.                                                        |
+| `AppShell.TopBarEnd`    | The bar's end, for your buttons and menus.                                              |
+| `AppShell.Main`         | The page, as the `main` landmark. Any layout goes inside.                               |
+| `AppShell.PageHeader`   | A page header whose title and actions move up into the top bar on scroll.               |
+| `AppShell.Backdrop`     | Art behind the page, fixed to the window.                                               |
+
+## The sidebar slot
+
+The slot takes a `<Sidebar />` or any element, and whatever it holds sets its width. Inside a `<Sidebar.Provider />`, the slot follows the sidebar's state: beside the page, narrowed to the rail, or over the page behind a scrim, with the page and top bar inert. Outside one, it's always beside the page.
+
+<Canvas of={AppShellStories.DashboardRail} />
+
+<Canvas of={AppShellStories.DashboardSmallScreen} />
+
+<Canvas of={AppShellStories.CustomSidebarSlot} />
+
+## The top bar
+
+The bar has a start, a center, and an end. With something in the center, the two ends share the rest equally, so it sits in the middle.
+
+The docs site puts its logo and product selector at the start, search in the center, and its buttons at the end, with a table of contents beside the page.
+
+<Canvas of={AppShellStories.DocsSite} />
+
+On small screens it condenses as `SearchNav` does: a menu button and a search button, with the selector and buttons moved into the sidebar. That's the app's choice of what to render at each size, so it's yours to make.
+
+<Canvas of={AppShellStories.DocsSiteCondensed} />
+
+Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick just under it.
+
+```scss
+.tableOfContents {
+  position: sticky;
+  top: var(--ezui-app-shell-top-bar-height);
+}
+```
+
+## The page header
+
+`<AppShell.PageHeader />` is the page's `h1` and actions. Once its title has scrolled under the top bar, the title and actions move up into the bar: the title after the start's content, and the actions before the end's. While they're in the bar, the header's own actions are inert, so each action is found once.
+
+Pass `topBarTitle` or `topBarActions` to show something else in the bar, such as smaller buttons, or `false` to keep either out. `useAppShell()` reports whether the header is under the bar.
+
+## Focused flows
+
+For a flow such as checkout or setup, in place of `FocusedProductLayout`, leave out the sidebar and put an `<AppShell.BackButton />` at the top bar's start. `<AppShell.FocusedLayout />` lays the flow's content beside an optional `<AppShell.SidePanel />` from `md`, and stacks them below it.
+
+<Canvas of={AppShellStories.Focused} />
+
+```tsx
+<AppShell>
+  <AppShell.TopBar>
+    <AppShell.TopBarStart>
+      <AppShell.BackButton href="/shipments" aria-label="Back to shipments" />
+      <Logo />
+      <Text variant="subtitle1">Create a shipment</Text>
+    </AppShell.TopBarStart>
+  </AppShell.TopBar>
+  <AppShell.Main>
+    <AppShell.FocusedLayout>
+      <AppShell.FocusedContent>...</AppShell.FocusedContent>
+      <AppShell.SidePanel aria-label="Summary">...</AppShell.SidePanel>
+    </AppShell.FocusedLayout>
+  </AppShell.Main>
+</AppShell>
+```
+
+## Accessibility
+
+- The sidebar is a labelled `nav`, the top bar a `header`, and the page `main`. A skip link, the first thing to tab to, goes to the page.
+- The sidebar open over the page holds focus, makes the page and top bar inert, and closes on Escape or a press on the scrim, with focus back on its trigger.
+- Motion respects reduced motion.
+
+## Tokens
+
+Set these custom properties anywhere above the shell, or on its `className`.
+
+| Token                                        | Default                                         |
+| -------------------------------------------- | ----------------------------------------------- |
+| `--ezui-c-app-shell-page-background`         | `color.neutral.000`                             |
+| `--ezui-c-app-shell-top-bar-height`          | `60px`                                          |
+| `--ezui-c-app-shell-top-bar-background`      | `color.neutral.000`                             |
+| `--ezui-c-app-shell-top-bar-backdrop-filter` | `none`                                          |
+| `--ezui-c-app-shell-top-bar-border`          | 1px `color.neutral.200` along its bottom        |
+| `--ezui-c-app-shell-gutter`                  | `space.2`, `space.3` from md, `space.4` from lg |
+| `--ezui-c-app-shell-side-panel-width`        | `360px`                                         |
+
+The dashboard's frosted bar is just token values: the page's grey, mostly opaque, with a blur behind it.
+
+```scss
+.dashboard {
+  --ezui-c-app-shell-page-background: #{$grey};
+  --ezui-c-app-shell-top-bar-background: color-mix(
+    in srgb,
+    #{$grey} 85%,
+    transparent
+  );
+  --ezui-c-app-shell-top-bar-backdrop-filter: blur(12px);
+  --ezui-c-app-shell-top-bar-border: 0;
+}
+```
+
+## Replacing the old layouts
+
+`AppShell` replaces `NexusLayout`, `ForgeLayout`, `ProductLayout`, `CustomerPortalLayout`, `FocusedProductLayout`, and `SearchNav`. See [Migrating to AppShell](?path=/docs/components-appshell-migrating-to-appshell--docs).
