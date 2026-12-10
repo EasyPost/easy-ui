@@ -1,12 +1,58 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
 @use "./mixins" as Tabs;
+@use "sass:list";
+@use "sass:math";
 
 // keep in sync with INDICATOR_DURATION and easeIndicator in util.ts, which
 // scroll the bar in step with the indicator. an ease-out cubic settles
 // firmly rather than easing in and out
 $ezui-tabs-indicator-duration: 200ms;
 $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
+
+// the tabs fade out at an edge with more tabs scrolled past it. registered so
+// the fade can ease in and out as the edge is reached
+@property --ezui-tabs-fade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ezui-tabs-fade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+// the mask's stops: an eased ramp from transparent to opaque across each
+// edge's fade. it stays clear under the chevron, then eases in, so the tabs
+// melt away rather than ending in a visible band
+@function fade-stops($left, $right, $steps: 10) {
+  $stops: ();
+  @for $i from 0 through $steps {
+    $stops: list.append(
+      $stops,
+      fade-color(math.div($i, $steps)) calc(#{$left} * #{math.div($i, $steps)}),
+      comma
+    );
+  }
+  @for $i from $steps through 0 {
+    $stops: list.append(
+      $stops,
+      fade-color(math.div($i, $steps))
+        calc(100% - #{$right} * #{math.div($i, $steps)}),
+      comma
+    );
+  }
+  @return $stops;
+}
+
+// the mask's opacity a share `$t` of the way into a fade: a smoothstep, held
+// at zero for the first fifth
+@function fade-color($t) {
+  $u: math.max(0, math.div($t - 0.2, 0.8));
+  @return rgba(0, 0, 0, $u * $u * (3 - 2 * $u));
+}
 
 .Tabs {
   @include Tabs.border-tokens;
@@ -20,17 +66,6 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
     "fill-color",
     color-mix(in srgb, #{design-token("color.neutral.800")} 5%, transparent)
   );
-  // a faint tint of the selected label's color, light enough that the
-  // underline carries the selected state
-  @include component-token(
-    "tab-nav",
-    "selected-fill-color",
-    color-mix(
-      in srgb,
-      #{component-token("tab-nav", "current-page-color")} 3%,
-      transparent
-    )
-  );
   @include component-token(
     "tab-nav",
     "background-color",
@@ -39,26 +74,27 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   @include component-token(
     "tab-nav",
     "link-color",
-    design-token("color.blue.800")
+    design-token("color.neutral.800")
   );
   @include component-token(
     "tab-nav",
     "current-page-color",
     design-token("color.blue.500")
   );
-  @include component-token(
-    "tab-nav",
-    "edge-shadow-left",
-    4px 0px 4px 0px design-token("color.gray.300")
-  );
-  @include component-token(
-    "tab-nav",
-    "edge-shadow-right",
-    -4px 0px 4px 0px design-token("color.gray.300")
-  );
-  @include component-token("tab-nav", "edge-shadow-opacity", 0.4);
+  // how far the tabs fade out at an edge with more tabs scrolled past it
+  @include component-token("tab-nav", "fade-size", design-token("space.8"));
 
   position: relative;
+
+  // the bar's border, drawn again beneath the tabs so it stays continuous
+  // where they fade out at an edge
+  &::before {
+    @include Tabs.border;
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    pointer-events: none;
+  }
 }
 
 .nav {
@@ -69,6 +105,28 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   // scroll buttons. matches SCROLL_PADDING in useScrollIntoViewIfNeeded.ts,
   // which does the same for the selected tab
   scroll-padding-inline: design-token("space.5");
+
+  // fades the tabs, their underline, and the bar's own border out at an edge
+  // with more tabs past it. the border underneath stays solid
+  mask-image: linear-gradient(
+    to right,
+    fade-stops(var(--ezui-tabs-fade-left), var(--ezui-tabs-fade-right))
+  );
+  transition:
+    --ezui-tabs-fade-left 150ms ease-out,
+    --ezui-tabs-fade-right 150ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &[data-scroll-left] {
+    --ezui-tabs-fade-left: #{component-token("tab-nav", "fade-size")};
+  }
+
+  &[data-scroll-right] {
+    --ezui-tabs-fade-right: #{component-token("tab-nav", "fade-size")};
+  }
 }
 
 .listContainer {
@@ -82,7 +140,8 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
   @include Tabs.border;
   display: flex;
   align-items: center;
-  gap: design-token("space.2");
+  // with the tabs' 6px padding, this keeps the labels 24px apart
+  gap: design-token("space.1.5");
 
   // the padding can be overridden per breakpoint with the `padding`,
   // `paddingX`, and `paddingY` props. by default the bottom is offset by the
@@ -94,25 +153,25 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
     "tab-nav",
     "padding-top",
     "padding-top",
-    calc(#{design-token("space.0.5")} + #{design-token("space.0.125")})
+    design-token("space.1")
   );
   @include responsive-prop(
     "tab-nav",
     "padding-bottom",
     "padding-bottom",
-    calc(#{design-token("space.1")} - #{design-token("space.0.125")} - 1px)
+    calc(#{design-token("space.0.5")} + #{design-token("space.0.25")} - 1px)
   );
   @include responsive-prop(
     "tab-nav",
     "padding-left",
     "padding-left",
-    design-token("space.1.5")
+    calc(#{design-token("space.1")} + #{design-token("space.0.25")})
   );
   @include responsive-prop(
     "tab-nav",
     "padding-right",
     "padding-right",
-    design-token("space.1.5")
+    calc(#{design-token("space.1")} + #{design-token("space.0.25")})
   );
   background: component-token("tab-nav", "background-color");
 }

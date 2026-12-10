@@ -13,11 +13,15 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
 .tab {
   @include font-style("subtitle1");
   @include unstyled.button;
+  // medium at rest, semibold when selected
+  font-weight: design-token("font.weight.medium");
 
   display: inline-flex;
-  // the padding frames the label with the hover and selected fill, and gives
-  // the inset focus ring the same room
-  padding: design-token("space.0.125") design-token("space.0.5");
+  align-items: center;
+  // the height and padding frame the label with the hover fill, and give the
+  // inset focus ring the same room. sized to match Primer's underline tabs
+  min-height: design-token("space.4");
+  padding: 0 calc(#{design-token("space.0.5")} + #{design-token("space.0.25")});
   border-radius: $ezui-tab-radius;
   color: component-token("tab-nav", "link-color");
   cursor: pointer;
@@ -45,20 +49,35 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
   gap: design-token("space.1");
 }
 
+.label {
+  display: inline-flex;
+  flex-direction: column;
+  // centers the label in the width its semibold copy reserves, so the slack
+  // splits evenly between its sides
+  align-items: center;
+
+  // the hidden semibold copy of the label
+  &[data-content]::before {
+    content: attr(data-content);
+    height: 0;
+    font-weight: design-token("font.weight.semibold");
+    visibility: hidden;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+  }
+}
+
 .hovered {
   @include component-token(
     "tab-nav",
     "link-color",
-    design-token("color.blue.700")
+    design-token("color.neutral.900")
   );
 }
 
 .hovered .tab {
   background: component-token("tab-nav", "fill-color");
-}
-
-.selected .tab {
-  background: component-token("tab-nav", "selected-fill-color");
 }
 
 .disabled .tab {
@@ -69,8 +88,12 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
   @include component-token(
     "tab-nav",
     "link-color",
-    component-token("tab-nav", "current-page-color")
+    design-token("color.neutral.900")
   );
+}
+
+.selected .tab {
+  font-weight: design-token("font.weight.semibold");
 }
 
 .disabled {
