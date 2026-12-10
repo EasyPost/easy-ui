@@ -304,6 +304,11 @@ $ezui-fade: 150ms;
 .label {
   flex: 1;
   min-width: 0;
+  // Room above and after the text, inside the clip, for what overhangs it,
+  // such as an `AlertBadge`'s dot, without moving the label
+  margin: calc(#{design-token("space.1")} * -1)
+    calc(#{design-token("space.1")} * -1) 0 0;
+  padding: design-token("space.1") design-token("space.1") 0 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
