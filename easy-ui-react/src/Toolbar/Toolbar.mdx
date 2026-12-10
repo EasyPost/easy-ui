@@ -75,6 +75,8 @@ A toolbar never squeezes its controls; a crushed date range truncates and a crus
 
 Groups make the most of this: without them, the whole toolbar is one card, so on a phone every control—icon buttons too—takes a full row.
 
+A group of one or two icon buttons can still end up alone on a phone. Rather than leave it there, move its actions into the overflow menu on small screens, and put the menu in a card that's already a row, such as the search. The Shipments page above does this below `md`, with `useMediaQuery`: Request CSV becomes the menu's first item, and the menu joins the search field and its button. The field gives up its usual minimum width so all three fit.
+
 ## Controlling the fold
 
 These tools override the automatic layout:
@@ -119,6 +121,16 @@ Widths per breakpoint—the filters take a full line, split 50/50, until `lg`, w
 The filters, search, and actions above a data grid collapse into one row. The result count is a `Toolbar.Slot` in a group of groups with the actions, so the two wrap together.
 
 <Canvas of={ToolbarStories.OrderFulfillmentPage} />
+
+## Clearing filters
+
+Once a filter is applied, offer a way to clear them all at once. Put a "Clear filters" `Toolbar.Button` at the end of the filters it clears, and show it only while a filter is applied, as Shopify Polaris does with "Clear all" and GitHub with "Clear filters". Clearing should:
+
+- Put every filter back to its default, not just empty it. A default date range stays.
+- Move focus to the first filter, since the button that had focus goes away. A ref on the `Toolbar.Group` finds it.
+- Update anything that reports the filters, such as the result count.
+
+<Canvas of={ToolbarStories.WithClearFilters} />
 
 ## Properties
 

@@ -2,12 +2,19 @@ import AddIcon from "@easypost/easy-ui-icons/Add";
 import BookmarkAddIcon from "@easypost/easy-ui-icons/BookmarkAdd";
 import DownloadIcon from "@easypost/easy-ui-icons/Download";
 import FilterAltIcon from "@easypost/easy-ui-icons/FilterAlt";
+import FilterAltOffIcon from "@easypost/easy-ui-icons/FilterAltOff";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import UploadIcon from "@easypost/easy-ui-icons/Upload";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import React, { ReactElement, useCallback, useState } from "react";
+import React, {
+  ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { action } from "storybook/actions";
 import { Badge, BadgeVariant } from "../Badge";
 import { Button } from "../Button";
@@ -21,8 +28,12 @@ import { Select } from "../Select";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
 import { Tooltip } from "../Tooltip";
+import { useMediaQuery } from "../utilities/useMediaQuery";
 import { VerticalStack } from "../VerticalStack";
 import { Toolbar } from "./Toolbar";
+
+// The `md` breakpoint, 40em. Media queries can't read CSS variables.
+const PHONE_MAX = "40em";
 
 type Story = StoryObj<typeof Toolbar>;
 
@@ -227,7 +238,18 @@ export const WithError: Story = {
  * phone, where the filters stack.
  */
 export const ShipmentsPage: Story = {
-  render: () => (
+  render: () => <ShipmentsPageExample />,
+  parameters: { layout: "padded", controls: { include: [] } },
+};
+
+/**
+ * The Shipments page. Below the `md` breakpoint, Request CSV moves into the
+ * overflow menu, and the menu joins the search card, so the actions don't
+ * sit alone on a line of their own.
+ */
+function ShipmentsPageExample() {
+  const isPhone = useMediaQuery(`(width < ${PHONE_MAX})`);
+  return (
     <Card padding="3">
       <VerticalStack gap="2">
         <Toolbar isBlock aria-label="Shipments">
@@ -239,18 +261,98 @@ export const ShipmentsPage: Story = {
             isExpanded
             orientation="horizontal"
           >
-            <ShipmentSearch />
+            <ShipmentSearch isCompact={isPhone} />
+            {isPhone && <ShipmentActions isCompact />}
           </Toolbar.Group>
-          <Toolbar.Group aria-label="Actions">
-            <ShipmentActions />
-          </Toolbar.Group>
+          {!isPhone && (
+            <Toolbar.Group aria-label="Actions">
+              <ShipmentActions />
+            </Toolbar.Group>
+          )}
         </Toolbar>
         <ShipmentsGrid />
       </VerticalStack>
     </Card>
-  ),
+  );
+}
+
+/**
+ * Filters with a way to clear them. "Clear filters" shows only while a
+ * filter is applied, at the end of the filters it clears, the way Shopify
+ * Polaris shows "Clear all" and GitHub "Clear filters". Clearing puts the
+ * filters back to their defaults and moves focus to the first one, since the
+ * button that had focus goes away.
+ */
+export const WithClearFilters: Story = {
+  render: () => <ClearFiltersExample />,
   parameters: { layout: "padded", controls: { include: [] } },
 };
+
+const noStatuses: string[] = [];
+const noTags: string[] = [];
+
+function ClearFiltersExample() {
+  const [statuses, setStatuses] = useState<string[]>(["on-hold", "fulfilled"]);
+  const [tagKeys, setTagKeys] = useState<string[]>(["priority"]);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const pendingFocusRef = useRef(false);
+  const filterCount = statuses.length + tagKeys.length;
+  const clear = () => {
+    setStatuses(noStatuses);
+    setTagKeys(noTags);
+    pendingFocusRef.current = true;
+  };
+  // After the render that removes the button, so focus doesn't go with it.
+  useEffect(() => {
+    if (pendingFocusRef.current) {
+      pendingFocusRef.current = false;
+      filtersRef.current?.querySelector<HTMLElement>("input")?.focus();
+    }
+  });
+  return (
+    <Card padding="3">
+      <VerticalStack gap="2">
+        <Toolbar isBlock size="sm" aria-label="Orders">
+          <Toolbar.Group
+            ref={filtersRef}
+            aria-label="Filters"
+            isExpandedWhenAlone
+          >
+            <Toolbar.Item width="220px" isExpanded>
+              <MultiSelectFilter
+                placeholder="Order Status"
+                iconAtStart={SearchIcon}
+                items={orderStatuses}
+                selectedKeys={statuses}
+                onSelectedKeysChange={setStatuses}
+              />
+            </Toolbar.Item>
+            <Toolbar.Item width="220px" isExpanded>
+              <MultiSelectFilter
+                placeholder="Tags"
+                iconAtStart={FilterAltIcon}
+                items={tags}
+                selectedKeys={tagKeys}
+                onSelectedKeysChange={setTagKeys}
+              />
+            </Toolbar.Item>
+            {filterCount > 0 && (
+              <Toolbar.Button iconAtStart={FilterAltOffIcon} onPress={clear}>
+                Clear filters
+              </Toolbar.Button>
+            )}
+          </Toolbar.Group>
+          <Toolbar.Slot align="end">
+            <Text variant="body2">
+              Showing: {filterCount > 0 ? "25 / 64" : "25 / 210"}
+            </Text>
+          </Toolbar.Slot>
+        </Toolbar>
+        <OrdersGrid />
+      </VerticalStack>
+    </Card>
+  );
+}
 
 /**
  * For comparison: the same controls as one card, without groups.
@@ -635,10 +737,18 @@ function ShipmentFilters() {
   );
 }
 
-function ShipmentSearch() {
+/**
+ * The search field and its button. `isCompact` lets the field shrink past
+ * the usual minimum of an expanded item, so the field, its button, and an
+ * overflow menu fit one row on a phone.
+ */
+function ShipmentSearch({ isCompact = false }: { isCompact?: boolean }) {
   return (
     <>
-      <Toolbar.Item isExpanded>
+      <Toolbar.Item
+        isExpanded={!isCompact}
+        width={isCompact ? "100%" : undefined}
+      >
         <TextField
           aria-label="Search shipments"
           iconAtStart={SearchIcon}
@@ -652,7 +762,21 @@ function ShipmentSearch() {
   );
 }
 
-function ShipmentActions() {
+/**
+ * The page's actions: Request CSV and an overflow menu, or, `isCompact`,
+ * the menu alone, with Request CSV as its first item.
+ */
+function ShipmentActions({ isCompact = false }: { isCompact?: boolean }) {
+  if (isCompact) {
+    return (
+      <Toolbar.Menu onAction={action("more actions")}>
+        <Menu.Item key="csv">Request CSV</Menu.Item>
+        <Menu.Item key="print">Print labels</Menu.Item>
+        <Menu.Item key="scan-form">Create scan form</Menu.Item>
+        <Menu.Item key="columns">Customize columns</Menu.Item>
+      </Toolbar.Menu>
+    );
+  }
   return (
     <>
       <IconButtonWithTooltip label="Request CSV">
@@ -714,15 +838,25 @@ function MultiSelectFilter({
   iconAtStart,
   items,
   defaultSelected = [],
+  selectedKeys,
+  onSelectedKeysChange,
 }: {
   placeholder: string;
   iconAtStart: React.ComponentProps<typeof MultiSelect>["iconAtStart"];
   items: Item[];
   defaultSelected?: string[];
+  /** The selected keys, to control the selection from outside. */
+  selectedKeys?: string[];
+  onSelectedKeysChange?: (keys: string[]) => void;
 }) {
-  const [selectedItems, setSelectedItems] = useState<Item[]>(
-    items.filter((item) => defaultSelected.includes(String(item.key))),
-  );
+  const [ownKeys, setOwnKeys] = useState(defaultSelected);
+  const keys = selectedKeys ?? ownKeys;
+  const selectedItems = items.filter((item) => keys.includes(String(item.key)));
+  const setSelectedItems = (next: Item[]) => {
+    const nextKeys = next.map((item) => String(item.key));
+    setOwnKeys(nextKeys);
+    onSelectedKeysChange?.(nextKeys);
+  };
   const { contains } = useFilter({ sensitivity: "base" });
   const filter = useCallback(
     (item: Item, filterText: string) => contains(item.label, filterText),
