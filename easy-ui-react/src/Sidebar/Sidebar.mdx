@@ -93,6 +93,7 @@ Every part is optional, and an app can put its own components anywhere a part go
 | `Sidebar.Footer`   | The bottom, pinned below the content. For a toggle, an account, or a section.       |
 | `Sidebar.Section`  | A list of items, with an optional title.                                            |
 | `Sidebar.Item`     | A link, or a button without an `href`, with an icon or image, a label, and a badge. |
+| `Sidebar.Badge`    | A count, word, or dot for an item's `badge`. A dot on the icon on the rail.         |
 | `Sidebar.Group`    | A group of items that folds open and shut. Groups nest to any depth.                |
 | `Sidebar.ListItem` | An entry in a section or group for content of your own.                             |
 | `Sidebar.Trigger`  | Toggles the rail where the sidebar is docked, and the overlay where it isn't.       |
@@ -105,7 +106,7 @@ Mark the item for the current page with `isCurrent`. It gets `aria-current="page
 
 ### Items
 
-An item's `badge` sits after its label, for a `<Badge />` or a count. Wrap the label in an `<AlertBadge />` for an alert. An item's `image` takes the place of its icon, as for a product's logo.
+An item's `badge` sits at the end of its row. Pass a `<Sidebar.Badge />`: a count or word in a small pill, or a dot with no children, in `neutral`, `primary`, or `alert`. Give it an `aria-label` when what it shows doesn't say what it means, such as `"2 need attention"`; the item's name then reads "Claims, 2 need attention". On the rail the pill hides with the label and a dot shows on the item's icon instead. An item's `image` takes the place of its icon, as for a product's logo.
 
 ## Views
 

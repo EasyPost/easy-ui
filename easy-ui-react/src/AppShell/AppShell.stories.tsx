@@ -14,9 +14,9 @@ import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useState } from "react";
-import { AlertBadge } from "../AlertBadge";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Menu } from "../Menu";
@@ -79,11 +79,24 @@ function DashboardSidebar() {
           <Sidebar.Item href="#home" icon={HomeIcon}>
             Home
           </Sidebar.Item>
-          <Sidebar.Item href="#shipments" icon={LocalShippingIcon} isCurrent>
-            Shipments
-          </Sidebar.Item>
-          <Sidebar.Item href="#claims" icon={DescriptionIcon}>
-            <AlertBadge show>Claims</AlertBadge>
+          <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
+            <Sidebar.Item href="#shipments" isCurrent>
+              All shipments
+            </Sidebar.Item>
+            <Sidebar.Item href="#batches">Batches</Sidebar.Item>
+            <Sidebar.Item href="#scan-forms">Scan forms</Sidebar.Item>
+            <Sidebar.Item href="#pickups">Pickups</Sidebar.Item>
+          </Sidebar.Group>
+          <Sidebar.Item
+            href="#claims"
+            icon={DescriptionIcon}
+            badge={
+              <Sidebar.Badge variant="alert" aria-label="2 need attention">
+                2
+              </Sidebar.Badge>
+            }
+          >
+            Claims
           </Sidebar.Item>
           <Sidebar.Group label="Analytics" icon={BarChartIcon}>
             <Sidebar.Item href="#usage">Usage</Sidebar.Item>
@@ -167,6 +180,25 @@ function DashboardMenus() {
   );
 }
 
+const shipmentColumns = [
+  { key: "date", name: "Date" },
+  { key: "to", name: "To" },
+  { key: "status", name: "Status" },
+  { key: "tracking", name: "Tracking code" },
+  { key: "cost", name: "Cost" },
+];
+
+const cities = ["Boise, ID", "Austin, TX", "Portland, ME", "Tulsa, OK"];
+const statuses = ["In transit", "Delivered", "Pre-transit", "Out for delivery"];
+const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
+  key: index,
+  date: `Dec ${String(10 - (index % 9)).padStart(2, "0")}, 2026`,
+  to: cities[index % cities.length],
+  status: statuses[index % statuses.length],
+  tracking: `9400 1112 0206 ${String(4417 + index * 37).padStart(4, "0")}`,
+  cost: `$${(6.42 + index * 0.37).toFixed(2)}`,
+}));
+
 function DashboardPage() {
   return (
     <>
@@ -183,17 +215,29 @@ function DashboardPage() {
       >
         <Text color="neutral.600">Every shipment on this account.</Text>
       </AppShell.PageHeader>
-      <div className={styles.cards}>
-        {Array.from({ length: 18 }, (_, index) => (
-          <Card key={index} background="neutral.000">
-            <Text as="h2" variant="subtitle1">
-              Shipment {index + 1}
-            </Text>
-            <Text color="neutral.600">
-              In transit, due Thursday. Label bought with USPS Ground Advantage.
-            </Text>
-          </Card>
-        ))}
+      <div className={styles.page}>
+        <div className={styles.panel}>
+          <div className={styles.filters}>
+            <div className={styles.grow}>
+              <TextField
+                aria-label="Search shipments"
+                placeholder="ID, reference, or tracking code"
+                iconAtStart={SearchIcon}
+                size="sm"
+              />
+            </div>
+            <Button variant="outlined" size="sm">
+              Request CSV
+            </Button>
+          </div>
+          <DataGrid
+            aria-label="Shipments"
+            columns={shipmentColumns}
+            rows={shipmentRows}
+            renderColumnCell={(column) => String(column.name)}
+            renderRowCell={(item) => String(item)}
+          />
+        </div>
       </div>
     </>
   );

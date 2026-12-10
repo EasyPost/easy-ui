@@ -16,6 +16,7 @@ export {
   useRegisterItem,
   type SidebarItemProps,
 } from "./SidebarItem";
+export type { SidebarBadgeProps } from "./SidebarBadge";
 export type { SidebarGroupProps } from "./SidebarGroup";
 export type {
   SidebarTriggerProps,

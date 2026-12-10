@@ -1,3 +1,4 @@
+import { SidebarBadge } from "./SidebarBadge";
 import { SidebarGroup } from "./SidebarGroup";
 import { SidebarItem } from "./SidebarItem";
 import { SidebarProvider } from "./SidebarProvider";
@@ -60,6 +61,8 @@ export const Sidebar = Object.assign(SidebarRoot, {
   Item: SidebarItem,
   /** A group of items that folds open and shut. */
   Group: SidebarGroup,
+  /** A count, word, or dot for an item's `badge`; a dot on the rail. */
+  Badge: SidebarBadge,
   /** An entry for content of the app's own in a section or group. */
   ListItem: SidebarListItem,
   /** Toggles the sidebar. */

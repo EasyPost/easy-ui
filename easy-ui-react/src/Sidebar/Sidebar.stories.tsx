@@ -9,7 +9,6 @@ import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { CSSProperties, ReactNode, useState } from "react";
-import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Icon } from "../Icon";
 import { Text } from "../Text";
@@ -130,7 +129,7 @@ function ShippingNav({ current = "shipments" }: { current?: string }) {
         <Sidebar.Item
           href="#webhooks"
           icon={WebhookIcon}
-          badge={<Badge variant="primary">New</Badge>}
+          badge={<Sidebar.Badge variant="primary">New</Sidebar.Badge>}
         >
           Webhooks
         </Sidebar.Item>

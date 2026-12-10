@@ -86,7 +86,7 @@ export function AppShellPageHeader(props: AppShellPageHeaderProps) {
   return (
     <div className={classNames(styles.pageHeader, className)}>
       <div ref={titleRef} className={styles.pageHeaderText}>
-        <Text as="h1" variant="heading3">
+        <Text as="h1" variant="heading4">
           {title}
         </Text>
         {children}

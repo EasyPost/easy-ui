@@ -195,6 +195,8 @@ export function SidebarGroup(props: SidebarGroupProps) {
             <ul
               id={listId}
               className={classNames(styles.list, styles.foldList)}
+              // A line down from a top-level group's mark ties its items to it
+              data-guide={depth === 0 && Boolean(icon || image)}
               // A top-level group without a mark has no label to line up
               // under, so its items step in as deeper levels do
               style={

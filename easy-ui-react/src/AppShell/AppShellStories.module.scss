@@ -82,32 +82,62 @@ nav[data-rail="true"] .logo {
   }
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: design-token("space.2");
-  padding: design-token("space.3");
+// The page's content, on the grey, in the gutter the shell sets
+.page {
+  padding: design-token("space.3")
+    var(--ezui-c-app-shell-gutter, design-token("space.4"));
 }
 
+// A white panel without a border, as the prototype's page cards are
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.2");
+  padding: design-token("space.3");
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1.5");
+}
+
+// Soft rounded shapes in two corners, faint behind the page, after Ship's
 .artTop,
 .artBottom {
   position: absolute;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  opacity: 0.35;
+  border-radius: 30%;
+  opacity: 0.45;
 }
 
 .artTop {
-  top: -180px;
-  right: -120px;
-  background: design-token("color.primary.200");
+  top: -220px;
+  right: -140px;
+  width: 440px;
+  height: 440px;
+  transform: rotate(-24deg);
+  background: linear-gradient(
+    200deg,
+    #{design-token("color.primary.100")},
+    #{design-token("color.secondary.100")}
+  );
 }
 
 .artBottom {
-  bottom: -200px;
-  left: 120px;
-  background: design-token("color.secondary.200");
+  bottom: -260px;
+  left: -120px;
+  width: 480px;
+  height: 480px;
+  transform: rotate(32deg);
+  background: linear-gradient(
+    20deg,
+    #{design-token("color.primary.100")},
+    #{design-token("color.positive.050")}
+  );
 }
 
 .search {

@@ -101,6 +101,43 @@ describe("<Sidebar />", () => {
       );
     });
 
+    it("should read a badge after its item's label", () => {
+      render(
+        <Nav>
+          <Sidebar.Section title="More">
+            <Sidebar.Item
+              href="/claims"
+              badge={
+                <Sidebar.Badge variant="alert" aria-label="2 need attention">
+                  2
+                </Sidebar.Badge>
+              }
+            >
+              Claims
+            </Sidebar.Item>
+            <Sidebar.Item
+              href="/inbox"
+              badge={<Sidebar.Badge aria-label="Unread" />}
+            >
+              Inbox
+            </Sidebar.Item>
+            <Sidebar.Item href="/new" badge={<Sidebar.Badge>3</Sidebar.Badge>}>
+              Returns
+            </Sidebar.Item>
+          </Sidebar.Section>
+        </Nav>,
+      );
+      expect(
+        screen.getByRole("link", { name: /^Claims ?, 2 need attention$/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /^Inbox ?, Unread$/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /^Returns ?, 3$/ }),
+      ).toBeInTheDocument();
+    });
+
     it("should name a section's group by its title", () => {
       render(<Nav />);
       expect(

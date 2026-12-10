@@ -96,9 +96,19 @@ $ezui-fade: 150ms;
     --ezui-c-sidebar-item-current-icon-color,
     #{design-token("color.primary.600")}
   );
+  // A soft fill, as Kumo's, of the light primary mixed toward grey so it
+  // reads as where you are rather than as a button
   --_sidebar-item-current-background: var(
     --ezui-c-sidebar-item-current-background,
-    transparent
+    color-mix(
+      in srgb,
+      #{design-token("color.primary.050")} 80%,
+      #{design-token("color.neutral.200")}
+    )
+  );
+  --_sidebar-guide-color: var(
+    --ezui-c-sidebar-guide-color,
+    #{design-token("color.neutral.100")}
   );
   --_sidebar-item-current-font-weight: var(
     --ezui-c-sidebar-item-current-font-weight,
@@ -149,6 +159,31 @@ $ezui-fade: 150ms;
 
   .hideOnRail {
     display: none;
+  }
+
+  // A row's badge hides with its label, and shows as a dot on its mark
+  .item:has(.badgeMark) .mark {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: design-token("space.1");
+      height: design-token("space.1");
+      border-radius: 50%;
+      background: design-token("color.neutral.500");
+      box-shadow: 0 0 0 2px var(--_sidebar-background);
+    }
+  }
+
+  .item:has(.badgeMark[data-variant="primary"]) .mark::after {
+    background: design-token("color.primary.600");
+  }
+
+  .item:has(.badgeMark[data-variant="alert"]) .mark::after {
+    background: design-token("color.negative.600");
   }
 }
 
@@ -233,7 +268,7 @@ $ezui-fade: 150ms;
   padding-left: calc(
     #{design-token("space.1")} + var(--ezui-sidebar-indent, 0px)
   );
-  border-radius: design-token("shape.border_radius.md");
+  border-radius: design-token("shape.border_radius.lg");
   color: var(--_sidebar-item-color);
   text-align: left;
   text-decoration: none;
@@ -297,18 +332,18 @@ $ezui-fade: 150ms;
   }
 }
 
-.current {
-  background-color: var(--_sidebar-item-current-background);
+// A shut group, or one on the rail, fills as its current item would
+.current,
+.containsCurrent {
+  &,
+  &:hover {
+    background-color: var(--_sidebar-item-current-background);
+  }
 }
 
 .label {
   flex: 1;
   min-width: 0;
-  // Room above and after the text, inside the clip, for what overhangs it,
-  // such as an `AlertBadge`'s dot, without moving the label
-  margin: calc(#{design-token("space.1")} * -1)
-    calc(#{design-token("space.1")} * -1) 0 0;
-  padding: design-token("space.1") design-token("space.1") 0 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -321,6 +356,51 @@ $ezui-fade: 150ms;
   flex-shrink: 0;
   align-items: center;
   transition: opacity $ezui-slide ease $ezui-slide;
+}
+
+/*
+ * `<Sidebar.Badge />`: a count or word in a small pill at the row's end, as
+ * shadcn's and Kumo's are, or a dot when it has neither.
+ */
+.badgeMark {
+  --_sidebar-badge-color: #{design-token("color.neutral.700")};
+  --_sidebar-badge-background: #{design-token("color.neutral.100")};
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(#{design-token("space.2")} + #{design-token("space.0.25")});
+  height: calc(#{design-token("space.2")} + #{design-token("space.0.25")});
+  padding: 0 calc(#{design-token("space.0.5")} + #{design-token("space.0.25")});
+  border-radius: 999px;
+  color: var(--_sidebar-badge-color);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: var(--_sidebar-badge-background);
+}
+
+.badgeMark[data-variant="primary"] {
+  --_sidebar-badge-color: #{design-token("color.primary.700")};
+  --_sidebar-badge-background: #{design-token("color.primary.100")};
+}
+
+.badgeMark[data-variant="alert"] {
+  --_sidebar-badge-color: #{design-token("color.neutral.000")};
+  --_sidebar-badge-background: #{design-token("color.negative.600")};
+}
+
+// Centred where a chevron's or a pill's middle would be
+.badgeDot {
+  width: design-token("space.1");
+  min-width: 0;
+  height: design-token("space.1");
+  margin-right: calc(
+    #{design-token("space.0.5")} + #{design-token("space.0.25")}
+  );
+  padding: 0;
 }
 
 .chevron {
@@ -379,6 +459,23 @@ $ezui-fade: 150ms;
 .foldList {
   padding: design-token("space.0.125") 0 design-token("space.0.5");
   opacity: 0;
+}
+
+// Down the middle of a top-level group's mark, beside its items, as Kumo's
+.foldList[data-guide="true"] {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: design-token("space.0.5");
+    bottom: design-token("space.1");
+    left: calc(
+      #{design-token("space.1")} + #{design-token("size.icon.md")} / 2 - 0.5px
+    );
+    width: design-token("shape.border_width.1");
+    background: var(--_sidebar-guide-color);
+  }
 }
 
 .fold[data-expanded="true"] .foldList {
