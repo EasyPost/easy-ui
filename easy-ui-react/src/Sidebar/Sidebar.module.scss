@@ -222,6 +222,12 @@ $ezui-fade: 150ms;
     design-token("space.1.5");
 }
 
+// What's in the footer shrinks with the sidebar, as the content's does: on
+// the rail its unseen labels would otherwise hold its rows at their width
+.footer > * {
+  min-width: 0;
+}
+
 .content {
   display: flex;
   flex: 1;
