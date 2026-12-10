@@ -413,6 +413,11 @@ $ezui-fade: 150ms;
   }
 }
 
+// On a group's row the dot sits by the chevron, as one mark with it
+.badge:has(+ .chevron) .badgeDot {
+  margin-right: calc(#{design-token("space.1")} * -1);
+}
+
 .chevron {
   display: inline-flex;
   flex-shrink: 0;
