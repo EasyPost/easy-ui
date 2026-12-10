@@ -4,7 +4,6 @@ import {
   AppShellFocusedLayout,
   AppShellSidePanel,
 } from "./AppShellFocused";
-import { AppShellPageHeader } from "./AppShellPageHeader";
 import {
   AppShellBackdrop,
   AppShellMain,
@@ -23,7 +22,9 @@ import { AppShellSidebar } from "./AppShellSidebar";
  * @remarks
  * The shell isn't opinionated about what goes in it. It provides the frame
  * and its behaviour, and each app fills the parts, extends them with its
- * own, or leaves them out. Its look, such as the top bar's height and
+ * own, or leaves them out. A page's own header can move its title and
+ * actions up into the top bar on scroll, with `useAppShellTopBar()` and
+ * `useIsUnderTopBar()`. Its look, such as the top bar's height and
  * background and the page's background, comes from tokens each app can set.
  *
  * @example
@@ -42,7 +43,6 @@ import { AppShellSidebar } from "./AppShellSidebar";
  *       </AppShell.TopBarEnd>
  *     </AppShell.TopBar>
  *     <AppShell.Main>
- *       <AppShell.PageHeader title="Shipments" actions={<Button>Buy label</Button>} />
  *       ...
  *     </AppShell.Main>
  *   </AppShell>
@@ -62,8 +62,6 @@ export const AppShell = Object.assign(AppShellRoot, {
   TopBarEnd: AppShellTopBarEnd,
   /** The page. */
   Main: AppShellMain,
-  /** A page header whose title and actions move into the top bar on scroll. */
-  PageHeader: AppShellPageHeader,
   /** Art behind the page. */
   Backdrop: AppShellBackdrop,
   /** A focused flow's back or close button. */

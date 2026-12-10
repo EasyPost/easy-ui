@@ -13,7 +13,8 @@ import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
@@ -27,7 +28,7 @@ import { TextField } from "../TextField";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { useMediaQuery } from "../utilities/useMediaQuery";
-import { AppShell } from "./index";
+import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
 import styles from "./AppShellStories.module.scss";
 
@@ -215,11 +216,54 @@ const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
   cost: `$${(6.42 + index * 0.37).toFixed(2)}`,
 }));
 
+/**
+ * The dashboard's page header, its own rather than the shell's. Once its
+ * title scrolls under the top bar, the title and actions move up into the
+ * bar's slots. Its own actions go inert meanwhile, so each action is found,
+ * tabbed to, and read once.
+ */
+function PageHeader(props: {
+  title: string;
+  description: ReactNode;
+  actions: ReactNode;
+}) {
+  const { title, description, actions } = props;
+  const titleRef = useRef<HTMLDivElement>(null);
+  const isUnder = useIsUnderTopBar(titleRef);
+  const { titleSlot, actionsSlot } = useAppShellTopBar();
+  const hasActionsInBar = isUnder && Boolean(actionsSlot);
+
+  return (
+    <div className={styles.pageHeader}>
+      <div ref={titleRef} className={styles.pageHeaderText}>
+        <Text as="h1" variant="heading4">
+          {title}
+        </Text>
+        <Text color="neutral.600">{description}</Text>
+      </div>
+      <div className={styles.pageHeaderActions} inert={hasActionsInBar}>
+        {actions}
+      </div>
+      {isUnder &&
+        titleSlot &&
+        createPortal(
+          // Not a heading: the page's `h1` is still the one in the page
+          <Text variant="heading5" truncate>
+            {title}
+          </Text>,
+          titleSlot,
+        )}
+      {hasActionsInBar && actionsSlot && createPortal(actions, actionsSlot)}
+    </div>
+  );
+}
+
 function DashboardPage() {
   return (
     <>
-      <AppShell.PageHeader
+      <PageHeader
         title="Shipments"
+        description="Every shipment on this account."
         actions={
           <>
             <Button variant="outlined" size="sm">
@@ -228,9 +272,7 @@ function DashboardPage() {
             <Button size="sm">Buy label</Button>
           </>
         }
-      >
-        <Text color="neutral.600">Every shipment on this account.</Text>
-      </AppShell.PageHeader>
+      />
       <div className={styles.page}>
         <div className={styles.panel}>
           <div className={styles.filters}>

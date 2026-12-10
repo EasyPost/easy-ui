@@ -24,13 +24,7 @@ An `<AppShell />` is the layout around an app's page: a sidebar slot, a top bar,
         <AccountMenu />
       </AppShell.TopBarEnd>
     </AppShell.TopBar>
-    <AppShell.Main>
-      <AppShell.PageHeader
-        title="Shipments"
-        actions={<Button>Buy label</Button>}
-      />
-      ...
-    </AppShell.Main>
+    <AppShell.Main>...</AppShell.Main>
   </AppShell>
 </Sidebar.Provider>
 ```
@@ -41,7 +35,8 @@ The shell owns layout and behaviour: its regions and their sizes, where the side
 
 - **No built-in menus.** Help, settings, and account menus are your content, built from `<Menu />` and the rest. The sidebar's trigger is the only built-in button.
 - **Grow by composing.** A new capability is a part you write, not a prop on the shell. The docs site can add a version selector or a table of contents, and the dashboard a product switcher, without changes to Easy UI.
-- **Extras are opt-in.** The page header, focused flows, and background art are parts you use or leave out. The default is a plain frame.
+- **Extras are opt-in.** Focused flows and background art are parts you use or leave out. The default is a plain frame.
+- **Your page, your header.** The shell has no page header. Your own can move its title and actions into the top bar on scroll, with two hooks.
 - **Your own look.** The top bar's height, background, and border, and the page's background, are tokens each app sets.
 
 ## Regions
@@ -55,7 +50,6 @@ The shell owns layout and behaviour: its regions and their sizes, where the side
 | `AppShell.TopBarCenter` | The bar's middle, as for search.                                                        |
 | `AppShell.TopBarEnd`    | The bar's end, for your buttons and menus.                                              |
 | `AppShell.Main`         | The page, as the `main` landmark. Any layout goes inside.                               |
-| `AppShell.PageHeader`   | A page header whose title and actions move up into the top bar on scroll.               |
 | `AppShell.Backdrop`     | Art behind the page, fixed to the window.                                               |
 
 ## The sidebar slot
@@ -80,7 +74,7 @@ On small screens it condenses as `SearchNav` does: a menu button and a search bu
 
 <Canvas of={AppShellStories.DocsSiteCondensed} />
 
-Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick just under it.
+Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick just under it, and the gutter at its ends as `--ezui-app-shell-gutter`, so the page can line up with them.
 
 ```scss
 .tableOfContents {
@@ -89,11 +83,45 @@ Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick 
 }
 ```
 
-## The page header
+## Moving a page header into the top bar
 
-`<AppShell.PageHeader />` is the page's `h1` and actions. Once its title has scrolled under the top bar, the title and actions move up into the bar: the title after the start's content, and the actions before the end's. While they're in the bar, the header's own actions are inert, so each action is found once.
+Page headers are each app's own, so the shell doesn't have one. It has what yours needs to move its title and actions up into the top bar once they scroll under it, as the dashboard's does:
 
-Pass `topBarTitle` or `topBarActions` to show something else in the bar, such as smaller buttons, or `false` to keep either out. `useAppShell()` reports whether the header is under the bar.
+- `useIsUnderTopBar(ref)` is whether an element has scrolled up under the bar.
+- `useAppShellTopBar()` gives the bar's `titleSlot`, after the start's content, and `actionsSlot`, before the end's, to portal into. It also gives the bar's `element` and its `height`.
+
+While the actions are in the bar, make the header's own copy `inert`, so each action is found, tabbed to, and read once. Keep the portaled title out of the headings: the page's `h1` is still the one in the page.
+
+```tsx
+function PageHeader({ title, actions }) {
+  const titleRef = useRef<HTMLDivElement>(null);
+  const isUnder = useIsUnderTopBar(titleRef);
+  const { titleSlot, actionsSlot } = useAppShellTopBar();
+  const hasActionsInBar = isUnder && Boolean(actionsSlot);
+
+  return (
+    <div className={styles.pageHeader}>
+      <div ref={titleRef}>
+        <Text as="h1" variant="heading4">
+          {title}
+        </Text>
+      </div>
+      <div inert={hasActionsInBar}>{actions}</div>
+      {isUnder &&
+        titleSlot &&
+        createPortal(
+          <Text variant="heading5" truncate>
+            {title}
+          </Text>,
+          titleSlot,
+        )}
+      {hasActionsInBar && actionsSlot && createPortal(actions, actionsSlot)}
+    </div>
+  );
+}
+```
+
+What moves up is yours too: a shorter title, smaller buttons, or only the primary action. The slots take no room till something arrives, and what arrives eases in.
 
 ## Focused flows
 

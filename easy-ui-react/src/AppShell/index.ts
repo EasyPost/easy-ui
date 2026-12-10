@@ -6,10 +6,14 @@ export type {
   AppShellMainProps,
   AppShellTopBarProps,
 } from "./AppShellRegions";
-export type { AppShellPageHeaderProps } from "./AppShellPageHeader";
 export type {
   AppShellBackButtonProps,
   AppShellFocusedLayoutProps,
   AppShellSidePanelProps,
 } from "./AppShellFocused";
 export { useAppShell, type AppShellContextValue } from "./context";
+export {
+  useAppShellTopBar,
+  useIsUnderTopBar,
+  type AppShellTopBarValue,
+} from "./useAppShellTopBar";

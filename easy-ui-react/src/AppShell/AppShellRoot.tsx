@@ -39,7 +39,6 @@ export function AppShellRoot(props: AppShellProps) {
   const [topBar, setTopBar] = useState<HTMLElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
-  const [isPageHeaderUnderTopBar, setIsPageHeaderUnderTopBar] = useState(false);
   const isPageInert = Boolean(
     sidebar && sidebar.state === "overlay" && sidebar.isOverlayOpen,
   );
@@ -47,8 +46,6 @@ export function AppShellRoot(props: AppShellProps) {
   const context = useMemo(
     () => ({
       mainId,
-      isPageHeaderUnderTopBar,
-      setPageHeaderUnderTopBar: setIsPageHeaderUnderTopBar,
       topBar,
       setTopBar,
       titleSlot,
@@ -57,14 +54,7 @@ export function AppShellRoot(props: AppShellProps) {
       setActionsSlot,
       isPageInert,
     }),
-    [
-      mainId,
-      isPageHeaderUnderTopBar,
-      topBar,
-      titleSlot,
-      actionsSlot,
-      isPageInert,
-    ],
+    [mainId, topBar, titleSlot, actionsSlot, isPageInert],
   );
 
   return (

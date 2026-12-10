@@ -82,10 +82,33 @@ nav[data-rail="true"] .logo {
   }
 }
 
+// The dashboard's own page header
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: design-token("space.2");
+  padding: var(--ezui-app-shell-gutter) var(--ezui-app-shell-gutter) 0;
+}
+
+.pageHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  min-width: 0;
+}
+
+.pageHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1");
+}
+
 // The page's content, on the grey, in the gutter the shell sets
 .page {
-  padding: design-token("space.3")
-    var(--ezui-c-app-shell-gutter, design-token("space.4"));
+  padding: design-token("space.3") var(--ezui-app-shell-gutter);
 }
 
 // A white panel without a border, as the prototype's page cards are

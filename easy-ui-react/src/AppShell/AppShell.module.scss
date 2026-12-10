@@ -43,12 +43,14 @@ $ezui-slide: 150ms ease;
  * top bar stick while it moves under them.
  *
  * Its tokens are set here, so an app can set its own on any ancestor. The top
- * bar's height is also there for the page to read, as
- * `--ezui-c-app-shell-top-bar-height`, so sticky content can sit under it.
+ * bar's height and the gutter are also there for the page to read, as
+ * `--ezui-app-shell-top-bar-height` and `--ezui-app-shell-gutter`, so sticky
+ * content can sit under the bar and the page can line up with its ends.
  */
 .AppShell {
   // Each token falls back to its default, so an app can set its own anywhere
-  // above the shell. The resolved top bar height is public, for the page
+  // above the shell. The resolved top bar height and gutter are public, so
+  // the page can sit under the bar and line up with its ends
   --ezui-app-shell-top-bar-height: var(
     --ezui-c-app-shell-top-bar-height,
     calc(#{design-token("space.7")} + #{design-token("space.0.5")})
@@ -70,15 +72,24 @@ $ezui-slide: 150ms ease;
     #{design-token("shape.border_width.1")} solid
       #{design-token("color.neutral.200")}
   );
-  --_gutter: var(--ezui-c-app-shell-gutter, #{design-token("space.2")});
+  --ezui-app-shell-gutter: var(
+    --ezui-c-app-shell-gutter,
+    #{design-token("space.2")}
+  );
   --_side-panel-width: var(--ezui-c-app-shell-side-panel-width, 360px);
 
   @include breakpoint-md-up {
-    --_gutter: var(--ezui-c-app-shell-gutter, #{design-token("space.3")});
+    --ezui-app-shell-gutter: var(
+      --ezui-c-app-shell-gutter,
+      #{design-token("space.3")}
+    );
   }
 
   @include breakpoint-lg-up {
-    --_gutter: var(--ezui-c-app-shell-gutter, #{design-token("space.4")});
+    --ezui-app-shell-gutter: var(
+      --ezui-c-app-shell-gutter,
+      #{design-token("space.4")}
+    );
   }
 
   display: grid;
@@ -180,7 +191,7 @@ $ezui-slide: 150ms ease;
   gap: design-token("space.2");
   box-sizing: border-box;
   height: var(--ezui-app-shell-top-bar-height);
-  padding: 0 var(--_gutter);
+  padding: 0 var(--ezui-app-shell-gutter);
   background: var(--_top-bar-background);
   border-bottom: var(--_top-bar-border);
   backdrop-filter: var(--_top-bar-backdrop-filter);
@@ -215,7 +226,10 @@ $ezui-slide: 150ms ease;
   flex: 1 1 0;
 }
 
-/* Where a page header's title and actions arrive, taking no room till then. */
+/*
+ * Where content portaled up from the page arrives, such as a page header's
+ * title and actions, taking no room till then. What arrives eases in.
+ */
 .handoffTitle,
 .handoffActions {
   display: flex;
@@ -233,18 +247,8 @@ $ezui-slide: 150ms ease;
   overflow: hidden;
 }
 
-.handoffItem {
-  display: contents;
-}
-
-.handoffTitleText {
-  @include font-style("heading5");
-
-  min-width: 0;
-  overflow: hidden;
-  color: design-token("color.neutral.900");
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.handoffTitle > *,
+.handoffActions > * {
   animation: handoff-in $ezui-slide;
 }
 
@@ -270,30 +274,6 @@ $ezui-slide: 150ms ease;
 // Without a top bar, the page takes the whole column
 .AppShell:not(:has(> .topBar)) .main {
   grid-row: 1 / -1;
-}
-
-/* An optional page header, whose title and actions move up into the top bar. */
-.pageHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: design-token("space.2");
-  padding: var(--_gutter) var(--_gutter) 0;
-}
-
-.pageHeaderText {
-  display: flex;
-  flex-direction: column;
-  gap: design-token("space.0.5");
-  min-width: 0;
-}
-
-.pageHeaderActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: design-token("space.1");
 }
 
 /* A focused flow's back or close button. */
@@ -341,12 +321,12 @@ $ezui-slide: 150ms ease;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: var(--_gutter);
+  padding: var(--ezui-app-shell-gutter);
 }
 
 .sidePanel {
   box-sizing: border-box;
-  padding: var(--_gutter);
+  padding: var(--ezui-app-shell-gutter);
   background: design-token("color.neutral.000");
   border-bottom: design-token("shape.border_width.1") solid
     design-token("color.neutral.200");
@@ -390,7 +370,8 @@ $ezui-slide: 150ms ease;
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .sidebar[data-open="true"],
-  .handoffTitleText {
+  .handoffTitle > *,
+  .handoffActions > * {
     transition: none !important;
     animation: none;
   }

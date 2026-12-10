@@ -46,8 +46,8 @@ export function AppShellTopBar({ children, className }: AppShellTopBarProps) {
 
 /**
  * The start of the top bar, for a menu trigger, a logo, or a product
- * selector. A page header's title arrives after them once it has scrolled
- * under the bar.
+ * selector. After them is `useAppShellTopBar()`'s `titleSlot`, for content
+ * portaled up from the page.
  */
 export function AppShellTopBarStart({
   className,
@@ -69,8 +69,9 @@ export function AppShellTopBarCenter({ className, ...props }: RegionProps) {
 }
 
 /**
- * The end of the top bar, for the app's buttons and menus. A page header's
- * actions arrive before them once it has scrolled under the bar.
+ * The end of the top bar, for the app's buttons and menus. Before them is
+ * `useAppShellTopBar()`'s `actionsSlot`, for content portaled up from the
+ * page.
  */
 export function AppShellTopBarEnd({
   className,

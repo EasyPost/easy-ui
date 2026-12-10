@@ -1,9 +1,10 @@
-import { act, screen } from "@testing-library/react";
-import React from "react";
+import { act, screen, within } from "@testing-library/react";
+import React, { useRef } from "react";
+import { createPortal } from "react-dom";
 import { vi } from "vitest";
 import { Sidebar } from "../Sidebar";
 import { mockMatchMedia, render } from "../utilities/test";
-import { AppShell, useAppShell } from "./index";
+import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
 function setScreen(isWide: boolean) {
   return mockMatchMedia({
@@ -70,10 +71,7 @@ function Shell() {
           </AppShell.TopBarEnd>
         </AppShell.TopBar>
         <AppShell.Main>
-          <AppShell.PageHeader
-            title="Shipments"
-            actions={<button>Buy label</button>}
-          />
+          <h1>Shipments</h1>
           <a href="/page">Page link</a>
         </AppShell.Main>
       </AppShell>
@@ -173,7 +171,7 @@ describe("<AppShell />", () => {
     });
   });
 
-  describe("page header", () => {
+  describe("top bar hooks", () => {
     let observer: ReturnType<typeof mockObserver>;
 
     beforeEach(() => {
@@ -185,71 +183,86 @@ describe("<AppShell />", () => {
       observer.restore();
     });
 
-    it("should hand its title and actions to the top bar on scroll", () => {
-      function UnderState() {
-        const { isPageHeaderUnderTopBar } = useAppShell();
-        return <output>{isPageHeaderUnderTopBar ? "under" : "clear"}</output>;
-      }
-      render(
+    /** A page header of an app's own, handing off as the docs' recipe does. */
+    function HandOffHeader() {
+      const titleRef = useRef<HTMLHeadingElement>(null);
+      const isUnder = useIsUnderTopBar(titleRef);
+      const { titleSlot, actionsSlot } = useAppShellTopBar();
+      const hasActionsInBar = isUnder && Boolean(actionsSlot);
+      return (
+        <div>
+          <h1 ref={titleRef}>Shipments</h1>
+          <output>{isUnder ? "under" : "clear"}</output>
+          <div inert={hasActionsInBar}>
+            <button>Buy label</button>
+          </div>
+          {isUnder &&
+            titleSlot &&
+            createPortal(<span>Shipments</span>, titleSlot)}
+          {hasActionsInBar &&
+            actionsSlot &&
+            createPortal(<button>Buy label</button>, actionsSlot)}
+        </div>
+      );
+    }
+
+    function Page() {
+      return (
         <AppShell>
           <AppShell.TopBar>
-            <AppShell.TopBarStart />
-            <AppShell.TopBarEnd />
+            <AppShell.TopBarStart>
+              <span>Logo</span>
+            </AppShell.TopBarStart>
+            <AppShell.TopBarEnd>
+              <button>Help</button>
+            </AppShell.TopBarEnd>
           </AppShell.TopBar>
           <AppShell.Main>
-            <AppShell.PageHeader
-              title="Shipments"
-              actions={<button>Buy label</button>}
-            />
-            <UnderState />
+            <HandOffHeader />
           </AppShell.Main>
-        </AppShell>,
+        </AppShell>
       );
+    }
+
+    it("should tell when an element has scrolled under the top bar", () => {
+      render(<Page />);
+      expect(screen.getByRole("status")).toHaveTextContent("clear");
+      observer.scrollUnder(true);
+      expect(screen.getByRole("status")).toHaveTextContent("under");
+      observer.scrollUnder(false);
+      expect(screen.getByRole("status")).toHaveTextContent("clear");
+    });
+
+    it("should offer slots in the top bar for the page's content", () => {
+      render(<Page />);
       const banner = screen.getByRole("banner");
       expect(banner).not.toHaveTextContent("Shipments");
-      expect(screen.getByRole("status")).toHaveTextContent("clear");
 
       observer.scrollUnder(true);
-      expect(banner).toHaveTextContent("Shipments");
-      expect(screen.getByRole("status")).toHaveTextContent("under");
-      // Found once, in the top bar; the header's own copy is inert
-      expect(screen.getAllByRole("button", { name: "Buy label" })).toHaveLength(
-        1,
-      );
-      expect(banner).toContainElement(
-        screen.getByRole("button", { name: "Buy label" }),
-      );
+      // After the bar's start, before its end
+      expect(banner).toHaveTextContent(/^LogoShipmentsBuy labelHelp$/);
+      // Found once, in the top bar, as the page's copy is inert (which jsdom's
+      // role queries don't follow, so it's checked by its attribute)
+      const [inBar, inPage] = [
+        within(banner).getByRole("button", { name: "Buy label" }),
+        within(screen.getByRole("main")).getByText("Buy label"),
+      ];
+      expect(inBar).toBeInTheDocument();
+      expect(inPage.parentElement).toHaveAttribute("inert");
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 
       observer.scrollUnder(false);
       expect(banner).not.toHaveTextContent("Shipments");
-      expect(
-        screen.getByRole("button", { name: "Buy label" }),
-      ).toBeInTheDocument();
+      expect(inPage.parentElement).not.toHaveAttribute("inert");
     });
 
-    it("should keep out of the top bar what's set to false", () => {
-      render(
-        <AppShell>
-          <AppShell.TopBar>
-            <AppShell.TopBarStart />
-            <AppShell.TopBarEnd />
-          </AppShell.TopBar>
-          <AppShell.Main>
-            <AppShell.PageHeader
-              title="Shipments"
-              topBarTitle={false}
-              actions={<button>Buy label</button>}
-              topBarActions={false}
-            />
-          </AppShell.Main>
-        </AppShell>,
-      );
-      observer.scrollUnder(true);
-      expect(screen.getByRole("banner")).not.toHaveTextContent("Shipments");
-      expect(
-        screen.getByRole("button", { name: "Buy label" }),
-      ).toBeInTheDocument();
+    it("should throw outside an AppShell", () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      function Orphan() {
+        useAppShellTopBar();
+        return null;
+      }
+      expect(() => render(<Orphan />)).toThrow(/within an AppShell/);
     });
   });
 
