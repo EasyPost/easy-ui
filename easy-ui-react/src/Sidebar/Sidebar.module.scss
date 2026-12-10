@@ -401,6 +401,16 @@ $ezui-fade: 150ms;
     #{design-token("space.0.5")} + #{design-token("space.0.25")}
   );
   padding: 0;
+  // Solid, as the rail's dot is, since a pill's pale fill is lost at this size
+  background: design-token("color.neutral.500");
+
+  &[data-variant="primary"] {
+    background: design-token("color.primary.600");
+  }
+
+  &[data-variant="alert"] {
+    background: design-token("color.negative.600");
+  }
 }
 
 .chevron {

@@ -79,11 +79,27 @@ function DashboardSidebar() {
           <Sidebar.Item href="#home" icon={HomeIcon}>
             Home
           </Sidebar.Item>
-          <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
+          {/* The parent's dot says something inside wants a look; the child says how much */}
+          <Sidebar.Group
+            label="Shipments"
+            icon={LocalShippingIcon}
+            badge={
+              <Sidebar.Badge variant="primary" aria-label="Batches to review" />
+            }
+          >
             <Sidebar.Item href="#shipments" isCurrent>
               All shipments
             </Sidebar.Item>
-            <Sidebar.Item href="#batches">Batches</Sidebar.Item>
+            <Sidebar.Item
+              href="#batches"
+              badge={
+                <Sidebar.Badge variant="primary" aria-label="3 to review">
+                  3
+                </Sidebar.Badge>
+              }
+            >
+              Batches
+            </Sidebar.Item>
             <Sidebar.Item href="#scan-forms">Scan forms</Sidebar.Item>
             <Sidebar.Item href="#pickups">Pickups</Sidebar.Item>
           </Sidebar.Group>
