@@ -162,6 +162,60 @@ export const Default: Story = {
 };
 
 /**
+ * Groups nested three levels below a top-level group, with three children at
+ * each level. The current page is at the deepest level, so each group above
+ * it opens to show it. The rows start past the guide line under the top
+ * group's icon, and each level's labels step in from the one above.
+ */
+export const Nested: Story = {
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <BrandHeader />
+          <Sidebar.Content>
+            <Sidebar.Section>
+              <Sidebar.Item href="#home" icon={HomeIcon}>
+                Home
+              </Sidebar.Item>
+              <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
+                <Sidebar.Item href="#all-shipments">All shipments</Sidebar.Item>
+                <Sidebar.Group label="Carriers">
+                  <Sidebar.Item href="#carriers-overview">
+                    Overview
+                  </Sidebar.Item>
+                  <Sidebar.Group label="USPS">
+                    <Sidebar.Item href="#usps-rates">Rates</Sidebar.Item>
+                    <Sidebar.Item href="#usps-on-time" isCurrent>
+                      On-time delivery
+                    </Sidebar.Item>
+                    <Sidebar.Item
+                      href="#usps-exceptions"
+                      badge={
+                        <Sidebar.Badge variant="alert" aria-label="4 open">
+                          4
+                        </Sidebar.Badge>
+                      }
+                    >
+                      Exceptions
+                    </Sidebar.Item>
+                  </Sidebar.Group>
+                  <Sidebar.Item href="#ups">UPS</Sidebar.Item>
+                </Sidebar.Group>
+                <Sidebar.Item href="#pickups">Pickups</Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Item href="#billing" icon={ReceiptIcon}>
+                Billing
+              </Sidebar.Item>
+            </Sidebar.Section>
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  ),
+};
+
+/**
  * Narrowed to a rail of icons. Each item's name shows in a tooltip, on hover
  * and on focus. A group's row widens the sidebar and opens the group.
  */

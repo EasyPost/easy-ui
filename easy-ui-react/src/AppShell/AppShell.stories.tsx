@@ -152,6 +152,7 @@ function DashboardMenus() {
             icon={HelpIcon}
             accessibilityLabel="Help"
             variant="ghost"
+            size="sm"
             color="secondary"
           />
         </Menu.Trigger>
@@ -170,6 +171,7 @@ function DashboardMenus() {
             icon={SettingsIcon}
             accessibilityLabel="Settings"
             variant="ghost"
+            size="sm"
             color="secondary"
           />
         </Menu.Trigger>
@@ -506,6 +508,7 @@ function DocsShell(args: SidebarProviderProps) {
                 icon={SearchIcon}
                 accessibilityLabel="Search docs"
                 variant="ghost"
+                size="sm"
                 color="secondary"
               />
             ) : (
@@ -566,6 +569,7 @@ function FocusedFlow() {
             icon={HelpIcon}
             accessibilityLabel="Help"
             variant="ghost"
+            size="sm"
             color="secondary"
           />
         </AppShell.TopBarEnd>
