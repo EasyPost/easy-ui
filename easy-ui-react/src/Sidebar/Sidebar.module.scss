@@ -448,9 +448,14 @@ $ezui-fade: 150ms;
   margin-right: calc(#{design-token("space.1")} * -1);
 }
 
+// The caret takes the toggle's box, at its inset from the row's end, so the
+// carets of every group, and the header's trigger, share one center
 .chevron {
   display: inline-flex;
   flex-shrink: 0;
+  justify-content: center;
+  width: design-token("space.3");
+  margin-right: calc(#{design-token("space.0.5")} * -1);
   color: design-token("color.neutral.500");
   transition:
     transform $ezui-slide,
@@ -598,6 +603,7 @@ $ezui-fade: 150ms;
   }
 
   .chevron {
+    margin-right: 0;
     color: inherit;
   }
 }
@@ -633,9 +639,13 @@ $ezui-fade: 150ms;
   }
 }
 
+// Its icon centers above the carets: 16px in from the content's end
 .header .trigger {
   width: design-token("space.3.5");
   height: design-token("space.3.5");
+  margin-right: calc(
+    (#{design-token("space.4")} - #{design-token("space.3.5")}) / 2
+  );
 }
 
 @include docked(".hideWhenDocked") {
