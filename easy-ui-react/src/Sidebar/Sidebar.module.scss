@@ -228,8 +228,7 @@ $ezui-fade: 150ms;
   flex-direction: column;
   gap: design-token("space.3");
   min-height: 0;
-  padding: design-token("space.1") design-token("space.1.5")
-    design-token("space.2");
+  padding: design-token("space.1.5");
   overflow-y: auto;
 }
 
