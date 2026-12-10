@@ -90,7 +90,17 @@ function buildSvg(): Plugin {
 
 async function getSvgFilenameFromJson(filename: string) {
   const jsonFileContents = await fs.promises.readFile(filename, "utf8");
-  const { name, style, source } = JSON.parse(jsonFileContents);
+  const { name, style, source, path: localSvg } = JSON.parse(jsonFileContents);
+  // An icon of our own, drawn for Easy UI rather than taken from a set: its
+  // SVG sits beside the JSON, at `path`. (An `.svg` entry of its own builds
+  // no module, as Vite takes it for an asset.)
+  if (localSvg) {
+    const ownPath = path.join(path.dirname(filename), localSvg);
+    if (!(await fileExists(ownPath))) {
+      throw new Error(`Could not find SVG file at: ${ownPath}`);
+    }
+    return ownPath;
+  }
   const rootPath = path.join(
     import.meta.dirname,
     "..",
