@@ -1,6 +1,9 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
 
+$ezui-subdued-line: design-token("shape.border_width.1") solid
+  color-mix(in srgb, #{design-token("color.neutral.900")} 8%, transparent);
+
 // The dashboard's look, set through the shell's tokens: a grey page, and a
 // frosted top bar of the page's grey, mostly opaque, with no border
 .dashboard {
@@ -15,7 +18,11 @@
     transparent
   );
   --ezui-c-app-shell-top-bar-backdrop-filter: blur(12px);
-  --ezui-c-app-shell-top-bar-border: 0;
+  // A subdued line under the top bar and the sidebar's header, meeting as one
+  // across the window. It's see-through, so it reads the same on the white
+  // sidebar and the grey bar
+  --ezui-c-app-shell-top-bar-border: #{$ezui-subdued-line};
+  --ezui-c-sidebar-header-border: #{$ezui-subdued-line};
 }
 
 .logo {

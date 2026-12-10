@@ -101,6 +101,64 @@ describe("<Sidebar />", () => {
       );
     });
 
+    describe("a group with a page of its own", () => {
+      function LinkedNav({ isCurrent = false }: { isCurrent?: boolean }) {
+        return (
+          <Nav>
+            <Sidebar.Section title="Linked">
+              <Sidebar.Group
+                label="Carriers"
+                href="/carriers"
+                isCurrent={isCurrent}
+              >
+                <Sidebar.Item href="/usps">USPS</Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Nav>
+        );
+      }
+
+      it("should be a link and a separate toggle, both named by its label", () => {
+        render(<LinkedNav />);
+        expect(screen.getByRole("link", { name: "Carriers" })).toHaveAttribute(
+          "href",
+          "/carriers",
+        );
+        expect(
+          screen.getByRole("button", { name: "Carriers" }),
+        ).toHaveAttribute("aria-expanded", "false");
+      });
+
+      it("should open and shut from its toggle alone", async () => {
+        const { user } = render(<LinkedNav />);
+        const toggle = screen.getByRole("button", { name: "Carriers" });
+        await user.click(toggle);
+        expect(toggle).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByRole("link", { name: "USPS" })).toBeVisible();
+        await user.click(toggle);
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+      });
+
+      it("should open as its link is followed", async () => {
+        const { user } = render(<LinkedNav />);
+        await user.click(screen.getByRole("link", { name: "Carriers" }));
+        expect(
+          screen.getByRole("button", { name: "Carriers" }),
+        ).toHaveAttribute("aria-expanded", "true");
+      });
+
+      it("should mark its own page as current and open to show it", () => {
+        render(<LinkedNav isCurrent />);
+        expect(screen.getByRole("link", { name: "Carriers" })).toHaveAttribute(
+          "aria-current",
+          "page",
+        );
+        expect(
+          screen.getByRole("button", { name: "Carriers" }),
+        ).toHaveAttribute("aria-expanded", "true");
+      });
+    });
+
     it("should read a badge after its item's label", () => {
       render(
         <Nav>

@@ -104,6 +104,25 @@ Every part is optional, and an app can put its own components anywhere a part go
 
 Mark the item for the current page with `isCurrent`. It gets `aria-current="page"`, and the groups holding it open to show it. While a group holding it is shut, the group's row is drawn as current.
 
+### Groups with a page of their own
+
+A group's row opens and shuts it. Give the group an `href`, and it's a page of its own too, such as an overview of the pages in it: its label is a link, which opens the group as it's followed, and its arrow is a separate button that only opens and shuts it. Both are named by the label, so a screen reader hears "Carriers, link" and "Carriers, button, collapsed". `isCurrent`, `onPress`, `routerOptions`, and `render` work as an item's do.
+
+<Canvas of={SidebarStories.GroupLinks} />
+
+```tsx
+<Sidebar.Group
+  label="Carriers"
+  href="/carriers"
+  isCurrent={path === "/carriers"}
+>
+  <Sidebar.Item href="/carriers/usps">USPS</Sidebar.Item>
+  <Sidebar.Item href="/carriers/ups">UPS</Sidebar.Item>
+</Sidebar.Group>
+```
+
+On the rail, a top-level group's link goes to its page, and its items wait till the sidebar is widened.
+
 ### Items
 
 An item's `badge` sits at the end of its row. Pass a `<Sidebar.Badge />`: a count or word in a small pill, or a dot with no children, in `neutral`, `primary`, or `alert`. Give it an `aria-label` when what it shows doesn't say what it means, such as `"2 need attention"`; the item's name then reads "Claims, 2 need attention". On the rail the pill hides with the label and a dot shows on the item's icon instead. An item's `image` takes the place of its icon, as for a product's logo.
@@ -180,6 +199,8 @@ Set these custom properties anywhere above the sidebar to change its look.
 | `--ezui-c-sidebar-background`               | `color.neutral.000`                 |
 | `--ezui-c-sidebar-border`                   | 1px `color.neutral.100` on its edge |
 | `--ezui-c-sidebar-header-height`            | `60px`, the app shell's top bar     |
+| `--ezui-c-sidebar-header-border`            | `0`; a line under the header        |
+| `--ezui-c-sidebar-guide-color`              | Between `neutral.050` and `100`     |
 | `--ezui-c-sidebar-sticky-top`               | `0px`, where it sticks on its own   |
 | `--ezui-c-sidebar-item-color`               | `color.neutral.800`                 |
 | `--ezui-c-sidebar-item-icon-color`          | `color.neutral.600`                 |

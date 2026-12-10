@@ -15,7 +15,7 @@ import { Sidebar } from "@easypost/easy-ui/Sidebar";
 - **It needs a `Sidebar.Provider`.** The provider holds the sidebar's state: docked at full width, docked on a rail of icons, or open over the page on smaller screens. Put it high enough to wrap the sidebar and any `Sidebar.Trigger`.
 - **It places itself.** Docked, it's a sticky column the height of the window. Below the provider's `dockAt` breakpoint, which defaults to "lg", it opens over the page from a `Sidebar.Trigger`. To keep it beside the page at every size, as `VerticalNav` was, set `dockAt="xs"`. In an `AppShell.Sidebar`, it leaves its placement to the shell.
 - **There are no keys or collections.** Items are plain components. There is no `selectedKey`. Mark the current page with `isCurrent` on its item. Groups that hold the current item open to show it, and light up while they're shut.
-- **Nested items go in a `Sidebar.Group`.** A group's row is a button that folds the group open and shut. It isn't a link.
+- **Nested items go in a `Sidebar.Group`.** A group's row is a button that folds the group open and shut. Give it an `href` for a page of its own: its label is then a link, and its arrow a button beside it.
 - **Labels are children.** There is no `label` or `textValue` prop.
 - **Custom links use `render`, not `as`.** Client-side routing through `<Provider navigate>` still works for any item with an `href`.
 - **The current item has `aria-current="page"`.** `VerticalNav` used `aria-current="true"`.
@@ -56,15 +56,15 @@ import { Sidebar } from "@easypost/easy-ui/Sidebar";
 
 `ExpandableVerticalNav` is the tree form. It kept every open item's key in one `expandedKeys` set, and each top-level item had its own expand button beside its link. In `Sidebar`, each `Sidebar.Group` holds its own open state, and the whole row opens and shuts it.
 
-| ExpandableVerticalNav                               | Sidebar                                                                                                                                                     |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ExpandableVerticalNav`                             | `Sidebar`, the same as for `VerticalNav`.                                                                                                                   |
-| `selectedKey`                                       | `isCurrent` on the current `Sidebar.Item`.                                                                                                                  |
-| `expandedKeys`                                      | `isExpanded` on each `Sidebar.Group`.                                                                                                                       |
-| `defaultExpandedKeys`                               | `defaultExpanded` on each `Sidebar.Group`. A group holding the current item opens either way.                                                               |
-| `onExpandedChange` (gets the set of keys)           | `onExpandedChange` on each `Sidebar.Group` (gets a boolean). To keep one set of keys, update it from each group's handler.                                  |
-| The expand button beside a link                     | No equivalent. The group's whole row is a button, so it can't also be a link. If the parent linked to a page, add that page as the first item in the group. |
-| `renderLogo`, `renderBanner`, `supplementaryAction` | The same as for `VerticalNav`.                                                                                                                              |
+| ExpandableVerticalNav                               | Sidebar                                                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ExpandableVerticalNav`                             | `Sidebar`, the same as for `VerticalNav`.                                                                                            |
+| `selectedKey`                                       | `isCurrent` on the current `Sidebar.Item`.                                                                                           |
+| `expandedKeys`                                      | `isExpanded` on each `Sidebar.Group`.                                                                                                |
+| `defaultExpandedKeys`                               | `defaultExpanded` on each `Sidebar.Group`. A group holding the current item opens either way.                                        |
+| `onExpandedChange` (gets the set of keys)           | `onExpandedChange` on each `Sidebar.Group` (gets a boolean). To keep one set of keys, update it from each group's handler.           |
+| The expand button beside a link                     | `href` on `Sidebar.Group`. Its label links to the parent's page, and its arrow is a button beside it that opens and shuts the group. |
+| `renderLogo`, `renderBanner`, `supplementaryAction` | The same as for `VerticalNav`.                                                                                                       |
 
 ## VerticalNav.Item
 
@@ -213,11 +213,11 @@ const [isReportsOpen, setReportsOpen] = useState(true);
         <Sidebar.Group
           label="Reports"
           icon={BarChartIcon}
+          // The parent's own page, linked from its label
+          href="/reports"
           isExpanded={isReportsOpen}
           onExpandedChange={setReportsOpen}
         >
-          {/* The parent's own page, since the group's row isn't a link */}
-          <Sidebar.Item href="/reports">Overview</Sidebar.Item>
           <Sidebar.Item href="/reports/usage" isCurrent>
             Usage
           </Sidebar.Item>

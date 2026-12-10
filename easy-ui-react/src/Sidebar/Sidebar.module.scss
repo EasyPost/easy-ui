@@ -73,6 +73,7 @@ $ezui-fade: 150ms;
     --ezui-c-sidebar-header-height,
     calc(#{design-token("space.7")} + #{design-token("space.0.5")})
   );
+  --_sidebar-header-border: var(--ezui-c-sidebar-header-border, 0);
   --_sidebar-item-color: var(
     --ezui-c-sidebar-item-color,
     #{design-token("color.neutral.800")}
@@ -111,9 +112,15 @@ $ezui-fade: 150ms;
       #{design-token("color.neutral.200")}
     )
   );
+  // Halfway between two of the lightest greys, so it ties items together
+  // without drawing the eye
   --_sidebar-guide-color: var(
     --ezui-c-sidebar-guide-color,
-    #{design-token("color.neutral.100")}
+    color-mix(
+      in srgb,
+      #{design-token("color.neutral.050")},
+      #{design-token("color.neutral.100")}
+    )
   );
   --_sidebar-item-current-font-weight: var(
     --ezui-c-sidebar-item-current-font-weight,
@@ -201,8 +208,12 @@ $ezui-fade: 150ms;
   padding: 0 design-token("space.1.5") 0 design-token("space.2");
 }
 
+// A line under the header can meet the top bar's beside it: the border sits
+// inside the height, as the top bar's does
 .header {
+  box-sizing: border-box;
   min-height: var(--_sidebar-header-height);
+  border-bottom: var(--_sidebar-header-border);
 }
 
 // The footer's rows line up with the content's
@@ -294,13 +305,14 @@ $ezui-fade: 150ms;
 }
 
 .nested {
-  // Under the label of the row above, then a step in for each level below
+  // Under the label of the row above, then a step in for each level below,
+  // wide enough for its guide line to sit just inside the label above
   --_sidebar-label-start: var(
     --ezui-sidebar-label-start,
     calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
   );
   --_sidebar-step: calc(
-    (var(--ezui-sidebar-depth, 1) - 1) * #{design-token("space.2")}
+    (var(--ezui-sidebar-depth, 1) - 1) * #{design-token("space.3.5")}
   );
   --ezui-sidebar-indent: calc(
     var(--_sidebar-label-start) + var(--_sidebar-step)
@@ -495,10 +507,9 @@ $ezui-fade: 150ms;
   opacity: 0;
 }
 
-// Down the middle of a top-level group's mark, beside its items, as Kumo's
-// A line down beside a group's items: under a top-level group's mark, as
-// Kumo's, and under a nested group's row, where its own items' rows start.
-// Each sits as far before its items' rows as the top-level one does
+// A line down beside a group's items, as Kumo's: down the middle of a
+// top-level group's mark, or, for a group without one, just inside the start
+// of its label. Either way it sits the same way before its items' rows
 .foldList[data-guide] {
   position: relative;
 
@@ -515,21 +526,23 @@ $ezui-fade: 150ms;
   }
 }
 
-// The nested group's own indent: the label start, then a step per level
-// past the first
-.foldList[data-guide="nested"] {
+// Where the group's items' rows start, from its depth, less the gap the
+// top-level line leaves before them
+.foldList[data-guide="label"] {
   --_sidebar-guide-start: var(
     --ezui-sidebar-label-start,
     calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
   );
-  --_sidebar-guide-step: calc(
-    (var(--ezui-sidebar-group-depth, 1) - 1) * #{design-token("space.2")}
+  --_sidebar-guide-steps: calc(
+    var(--ezui-sidebar-group-depth, 1) * #{design-token("space.3.5")}
+  );
+  // The rows start a row's padding (`space.1`) before the next label
+  --_sidebar-guide-rows: calc(
+    var(--_sidebar-guide-start) + var(--_sidebar-guide-steps)
   );
 
   &::before {
-    left: calc(
-      var(--_sidebar-guide-start) + var(--_sidebar-guide-step) - 0.5px
-    );
+    left: calc(var(--_sidebar-guide-rows) - #{design-token("space.1")} - 6.5px);
   }
 }
 
@@ -537,7 +550,64 @@ $ezui-fade: 150ms;
   opacity: 1;
 }
 
-/* The sidebar's toggle. */
+/*
+ * A group with a page of its own: its link fills the row, as an item's does,
+ * and its arrow is a button of its own over the row's end. The link leaves
+ * room for it, so a badge sits just before it.
+ */
+.splitRow {
+  position: relative;
+  display: flex;
+}
+
+.linkRow {
+  padding-right: design-token("space.4");
+
+  .badgeDot {
+    margin-right: calc(#{design-token("space.1")} * -1);
+  }
+}
+
+.groupToggle {
+  @include unstyled.button;
+
+  position: absolute;
+  top: 50%;
+  right: design-token("space.0.5");
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: design-token("space.3");
+  height: design-token("space.3");
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.neutral.500");
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color $ezui-slide;
+
+  &:hover {
+    color: design-token("color.neutral.800");
+    background-color: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 6%,
+      transparent
+    );
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  .chevron {
+    color: inherit;
+  }
+}
+
+/*
+ * The sidebar's toggle, quieter than the page's own buttons, as the
+ * prototype's is: grey till it's pointed at, and smaller in the sidebar's
+ * header than in a top bar, where it matches the small icon buttons.
+ */
 .trigger {
   @include unstyled.button;
 
@@ -548,18 +618,25 @@ $ezui-fade: 150ms;
   width: design-token("space.4");
   height: design-token("space.4");
   border-radius: design-token("shape.border_radius.md");
-  color: design-token("color.neutral.700");
+  color: design-token("color.neutral.500");
   cursor: pointer;
-  transition: background-color $ezui-slide;
+  transition:
+    background-color $ezui-slide,
+    color $ezui-slide;
 
   &:hover {
-    color: design-token("color.neutral.900");
+    color: design-token("color.neutral.800");
     background-color: design-token("color.neutral.050");
   }
 
   &:focus-visible {
     @include focus-ring;
   }
+}
+
+.header .trigger {
+  width: design-token("space.3.5");
+  height: design-token("space.3.5");
 }
 
 @include docked(".hideWhenDocked") {

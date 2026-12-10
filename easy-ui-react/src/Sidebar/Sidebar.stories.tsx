@@ -161,6 +161,78 @@ export const Default: Story = {
   ),
 };
 
+function GroupLinksExample(args: SidebarProviderProps) {
+  const [current, setCurrent] = useState("shipments");
+  // Each link makes its page the current one, as following it would
+  const page = (key: string) => ({
+    href: `#${key}`,
+    isCurrent: current === key,
+    onPress: () => setCurrent(key),
+  });
+  return (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <BrandHeader />
+          <Sidebar.Content>
+            <Sidebar.Section>
+              <Sidebar.Item {...page("home")} icon={HomeIcon}>
+                Home
+              </Sidebar.Item>
+              <Sidebar.Group
+                label="Shipments"
+                icon={LocalShippingIcon}
+                {...page("shipments")}
+              >
+                <Sidebar.Item
+                  {...page("batches")}
+                  badge={
+                    <Sidebar.Badge variant="primary" aria-label="3 to review">
+                      3
+                    </Sidebar.Badge>
+                  }
+                >
+                  Batches
+                </Sidebar.Item>
+                <Sidebar.Group label="Carriers" {...page("carriers")}>
+                  <Sidebar.Item {...page("usps")}>USPS</Sidebar.Item>
+                  <Sidebar.Item {...page("ups")}>UPS</Sidebar.Item>
+                  <Sidebar.Item {...page("fedex")}>FedEx</Sidebar.Item>
+                </Sidebar.Group>
+                <Sidebar.Item {...page("pickups")}>Pickups</Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Group label="Analytics" icon={BarChartIcon}>
+                <Sidebar.Item {...page("usage")}>Usage</Sidebar.Item>
+                <Sidebar.Item {...page("on-time")}>
+                  On-time delivery
+                </Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+            <Sidebar.Section title="Learn">
+              <Sidebar.Group label="Guides" {...page("guides")}>
+                <Sidebar.Item {...page("quickstart")}>Quickstart</Sidebar.Item>
+                <Sidebar.Item {...page("rates")}>Rating shipments</Sidebar.Item>
+                <Sidebar.Item {...page("labels")}>Buying labels</Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  );
+}
+
+/**
+ * Groups with pages of their own, as Shipments, Carriers, and Guides are. A
+ * group's label is a link to its page, which opens the group as it's
+ * followed, and its arrow is a button of its own that only opens and shuts
+ * it. Analytics has no page, so its whole row opens and shuts it. Press any
+ * link to make it the current page.
+ */
+export const GroupLinks: Story = {
+  render: (args: SidebarProviderProps) => <GroupLinksExample {...args} />,
+};
+
 /**
  * Groups nested three levels below a top-level group, with three children at
  * each level. The current page is at the deepest level, so each group above

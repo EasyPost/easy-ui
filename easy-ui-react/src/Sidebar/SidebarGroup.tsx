@@ -9,11 +9,14 @@ import React, {
   useState,
 } from "react";
 import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
+import { mergeProps } from "react-aria";
+import { RouterOptions } from "@react-types/shared";
 import { Icon } from "../Icon";
 import { Tooltip } from "../Tooltip";
 import { IconSymbol } from "../types";
 import { classNames } from "../utilities/css";
 import { RenderProp, renderElement } from "../utilities/renderElement";
+import { useRouterLinkProps } from "../utilities/router";
 import { useControllableState } from "../utilities/useControllableState";
 import { useSidebar } from "./SidebarProvider";
 import {
@@ -27,7 +30,7 @@ import {
 import styles from "./Sidebar.module.scss";
 
 export type SidebarGroupProps = {
-  /** The group's label, on the row that opens and closes it. */
+  /** The group's label, on its row. */
   label: ReactNode;
   /**
    * The group's items: `<Sidebar.Item />`s, nested `<Sidebar.Group />`s to
@@ -38,8 +41,25 @@ export type SidebarGroupProps = {
   icon?: IconSymbol;
   /** An image before the label, such as a product's logo, in place of an icon. */
   image?: ReactNode;
-  /** Something after the label, such as a `<Badge />`. */
+  /** Something after the label, such as a `<Sidebar.Badge />`. */
   badge?: ReactNode;
+  /**
+   * A page of the group's own, such as an overview of the pages in it. With
+   * one, the row is a link to it, which opens the group as it's followed, and
+   * its arrow is a button of its own that opens and shuts the group. Without
+   * one, the whole row opens and shuts it.
+   */
+  href?: string;
+  /** Options for the client-side router supplied to `<Provider />`. */
+  routerOptions?: RouterOptions;
+  /**
+   * Whether the group's own page, at `href`, is the current page. It's
+   * marked with `aria-current="page"`, and the group opens to show what's
+   * under it.
+   */
+  isCurrent?: boolean;
+  /** Called when the group's link is followed. */
+  onPress?: () => void;
   /** Whether the group is open (controlled). */
   isExpanded?: boolean;
   /**
@@ -55,8 +75,9 @@ export type SidebarGroupProps = {
   /** An id to scroll the group into view by, with `scrollToItem`. */
   id?: string;
   /**
-   * Renders the group's row through an element of the app's own. The row's
-   * props are merged onto it.
+   * Renders the group's row, or its link when it has an `href`, through an
+   * element of the app's own, such as its router's link. The row's props are
+   * merged onto it.
    */
   render?: RenderProp;
   /** A class name for the group's row. */
@@ -64,7 +85,8 @@ export type SidebarGroupProps = {
 };
 
 /**
- * A group of items that folds open and shut. Groups nest to any depth.
+ * A group of items that folds open and shut. Groups nest to any depth. With
+ * an `href`, the group is a page of its own too.
  *
  * While it's shut over the current item, its row is drawn as current, so the
  * sidebar still shows where the page is. On the rail its items fold away, and
@@ -77,6 +99,10 @@ export function SidebarGroup(props: SidebarGroupProps) {
     icon,
     image,
     badge,
+    href,
+    routerOptions,
+    isCurrent = false,
+    onPress,
     isExpanded: isExpandedProp,
     defaultExpanded = false,
     onExpandedChange,
@@ -85,10 +111,11 @@ export function SidebarGroup(props: SidebarGroupProps) {
     render,
     className,
   } = props;
-  const { state, setRail } = useSidebar();
+  const { state, setRail, setOverlayOpen } = useSidebar();
   const { depth } = useSidebarGroup();
   const listItemRef = useRegisterItem(id);
   const listId = useId();
+  const labelId = useId();
   const [isExpanded, setExpanded] = useControllableState(
     isExpandedProp,
     defaultExpanded,
@@ -114,16 +141,24 @@ export function SidebarGroup(props: SidebarGroupProps) {
     });
   }, []);
   const containsCurrent = currentKeys.size > 0;
-  useReportCurrent(containsCurrent);
+  useReportCurrent(containsCurrent || isCurrent);
 
-  // Opens as it comes to hold the current item, and is free to shut after
+  // Opens as its own page or one in it becomes current, and is free to shut
+  // after
+  const showsCurrent = containsCurrent || isCurrent;
   const heldCurrentRef = useRef(false);
   useEffect(() => {
-    if (containsCurrent && !heldCurrentRef.current) {
+    if (showsCurrent && !heldCurrentRef.current) {
       setExpanded(true);
     }
-    heldCurrentRef.current = containsCurrent;
-  }, [containsCurrent, setExpanded]);
+    heldCurrentRef.current = showsCurrent;
+  }, [showsCurrent, setExpanded]);
+
+  const isLink = Boolean(href);
+  const routerLinkProps = useRouterLinkProps(
+    { href, routerOptions },
+    isLink && !render,
+  );
 
   // Only folds animate once the group is on screen, not as it first opens
   const [isAnimated, setIsAnimated] = useState(false);
@@ -138,14 +173,57 @@ export function SidebarGroup(props: SidebarGroupProps) {
   );
 
   const isRail = state === "rail";
+  const rowClassName = classNames(
+    styles.item,
+    depth > 0 && styles.nested,
+    isCurrent && styles.current,
+    !isCurrent &&
+      containsCurrent &&
+      (!isExpanded || isRail) &&
+      styles.containsCurrent,
+    isLink && styles.linkRow,
+    className,
+  );
+  const chevron = (
+    <span
+      className={styles.chevron}
+      data-expanded={isExpanded}
+      aria-hidden="true"
+    >
+      <Icon symbol={ChevronRightIcon} size="sm" />
+    </span>
+  );
+
+  const linkProps = mergeProps(
+    {
+      className: rowClassName,
+      href,
+      "aria-current": isCurrent ? "page" : undefined,
+      onClick: () => {
+        onPress?.();
+        setExpanded(true);
+        // A link opens a new page, which shouldn't arrive behind the overlay
+        if (state === "overlay") {
+          setOverlayOpen(false);
+        }
+      },
+      children: (
+        <>
+          <SidebarItemMark icon={icon} image={image} />
+          <span id={labelId} className={styles.label}>
+            {label}
+          </span>
+          {badge && <span className={styles.badge}>{badge}</span>}
+        </>
+      ),
+    },
+    // Last, so the router's resolved href wins
+    routerLinkProps,
+  );
+
   const rowProps = {
     type: "button",
-    className: classNames(
-      styles.item,
-      depth > 0 && styles.nested,
-      containsCurrent && (!isExpanded || isRail) && styles.containsCurrent,
-      className,
-    ),
+    className: rowClassName,
     "aria-expanded": isExpanded && !isRail,
     "aria-controls": listId,
     onClick: () => {
@@ -161,15 +239,15 @@ export function SidebarGroup(props: SidebarGroupProps) {
         <SidebarItemMark icon={icon} image={image} />
         <span className={styles.label}>{label}</span>
         {badge && <span className={styles.badge}>{badge}</span>}
-        <span
-          className={styles.chevron}
-          data-expanded={isExpanded}
-          aria-hidden="true"
-        >
-          <Icon symbol={ChevronRightIcon} size="sm" />
-        </span>
+        {chevron}
       </>
     ),
+  };
+
+  const tooltipProps = {
+    content: tooltip ?? label,
+    placement: "right" as const,
+    isDisabled: !isRail || depth > 0,
   };
 
   return (
@@ -178,13 +256,29 @@ export function SidebarGroup(props: SidebarGroupProps) {
       className={styles.listItem}
       style={{ "--ezui-sidebar-depth": depth } as CSSProperties}
     >
-      <Tooltip
-        content={tooltip ?? label}
-        placement="right"
-        isDisabled={!isRail || depth > 0}
-      >
-        {renderElement("button", rowProps, render)}
-      </Tooltip>
+      {isLink ? (
+        // The link and its arrow side by side, as two controls rather than
+        // one inside the other
+        <div className={styles.splitRow}>
+          <Tooltip {...tooltipProps}>
+            {renderElement("a", linkProps, render)}
+          </Tooltip>
+          <button
+            type="button"
+            className={classNames(styles.groupToggle, styles.hideOnRail)}
+            aria-expanded={isExpanded}
+            aria-controls={listId}
+            aria-labelledby={labelId}
+            onClick={() => setExpanded(!isExpanded)}
+          >
+            {chevron}
+          </button>
+        </div>
+      ) : (
+        <Tooltip {...tooltipProps}>
+          {renderElement("button", rowProps, render)}
+        </Tooltip>
+      )}
       <div
         className={styles.fold}
         data-expanded={isExpanded}
@@ -196,20 +290,17 @@ export function SidebarGroup(props: SidebarGroupProps) {
               id={listId}
               className={classNames(styles.list, styles.foldList)}
               // A line down beside the items ties them to their group: from a
-              // top-level group's mark, or from under a nested group's label
-              data-guide={
-                depth > 0 ? "nested" : icon || image ? "mark" : undefined
-              }
+              // top-level group's mark, or from just inside a label otherwise
+              data-guide={depth === 0 && (icon || image) ? "mark" : "label"}
               style={
-                depth > 0
-                  ? ({ "--ezui-sidebar-group-depth": depth } as CSSProperties)
-                  : !icon && !image
-                    ? // A top-level group without a mark has no label to line
-                      // up under, so its items step in as deeper levels do
-                      ({
-                        "--ezui-sidebar-label-start": "var(--ezui-space-2)",
-                      } as CSSProperties)
-                    : undefined
+                depth === 0 && !icon && !image
+                  ? // A top-level group without a mark has no label to line
+                    // up under, so its items step in as deeper levels do
+                    ({
+                      "--ezui-sidebar-group-depth": 0,
+                      "--ezui-sidebar-label-start": "var(--ezui-space-3-5)",
+                    } as CSSProperties)
+                  : ({ "--ezui-sidebar-group-depth": depth } as CSSProperties)
               }
             >
               {children}
