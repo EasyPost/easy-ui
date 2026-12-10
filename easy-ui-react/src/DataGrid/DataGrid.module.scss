@@ -2,17 +2,17 @@
 @use "mixins" as DataGrid;
 
 .DataGrid {
-  // A light tint of primary, set apart from the rows by a line rather than a
-  // dark fill, so the header doesn't outweigh the data under it. primary.050
-  // alone is close enough to white to read as part of the rows, and
-  // primary.100 is too saturated across a whole grid, so it's a fifth of the
-  // way between them.
+  // A light, cool tint, set apart from the rows by a line rather than a dark
+  // fill, so the header doesn't outweigh the data under it. primary.050 alone
+  // is close enough to white to read as part of the rows, and primary.100 is
+  // too saturated across a whole grid, so it's a fifth of the way from
+  // primary.050 to neutral.200.
   @include component-token(
     "data-grid",
     "header-bg",
     color-mix(
       in srgb,
-      design-token("color.primary.100") 20%,
+      design-token("color.neutral.200") 20%,
       design-token("color.primary.050")
     )
   );

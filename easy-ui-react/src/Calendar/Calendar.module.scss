@@ -24,17 +24,23 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   );
   @include component-token("calendar", "row-gap", design-token("space.0.5"));
   @include component-token("calendar", "month-gap", design-token("space.3"));
-  // The header is a light tint of primary behind the month and the weekdays,
-  // the month in navy and the weekday letters a muted step down from the days
+  // The header is a light, cool tint behind the month and the weekdays, the
+  // same as `<DataGrid />`'s header: a fifth of the way from primary.050
+  // to neutral.200. The month is navy and the weekday letters a muted step
+  // down from the days.
   @include component-token(
     "calendar",
     "header.color.background",
-    design-token("color.primary.050")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.200") 20%,
+      design-token("color.primary.050")
+    )
   );
   @include component-token(
     "calendar",
     "weekdays.color.background",
-    design-token("color.primary.050")
+    component-token("calendar", "header.color.background")
   );
   @include component-token(
     "calendar",
