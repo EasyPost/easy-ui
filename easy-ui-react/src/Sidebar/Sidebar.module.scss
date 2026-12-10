@@ -325,12 +325,12 @@ $ezui-fade: 150ms;
   // The row itself starts in from the edge, past the guide line, as Kumo's
   // do, and its padding takes the rest, so its label stays where it was
   --_sidebar-row-start: calc(
-    var(--ezui-sidebar-indent) - #{design-token("space.1")}
+    var(--ezui-sidebar-indent) - #{design-token("space.0.5")}
   );
 
   width: calc(100% - var(--_sidebar-row-start));
   margin-left: var(--_sidebar-row-start);
-  padding-left: design-token("space.2");
+  padding-left: design-token("space.1.5");
 }
 
 .mark {
