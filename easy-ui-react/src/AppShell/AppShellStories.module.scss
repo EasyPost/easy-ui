@@ -2,7 +2,7 @@
 @use "../styles/unstyled";
 
 $ezui-subdued-line: design-token("shape.border_width.1") solid
-  color-mix(in srgb, #{design-token("color.neutral.900")} 8%, transparent);
+  color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
 
 // The dashboard's look, set through the shell's tokens: a grey page, and a
 // frosted top bar of the page's grey, mostly opaque, with no border
