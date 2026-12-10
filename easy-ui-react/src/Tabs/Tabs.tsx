@@ -54,7 +54,35 @@ export type TabsPaddingProps = {
    * paddingY='1'
    */
   paddingY?: TabsPadding;
+
+  /**
+   * The spacing above the tab list. Takes precedence over `paddingY` and
+   * `padding`.
+   *
+   * @example
+   * paddingTop='0'
+   */
+  paddingTop?: TabsPadding;
 };
+
+/**
+ * Splits the padding props from the rest, so `TabNav` and `TabPanels.Tabs`
+ * can pass them through to `Tabs` as a group.
+ */
+export function splitTabsPaddingProps<P extends TabsPaddingProps>(
+  props: P,
+): [TabsPaddingProps, Omit<P, keyof TabsPaddingProps>] {
+  const { padding, paddingX, paddingY, paddingTop, ...rest } = props;
+  return [
+    {
+      padding,
+      paddingX,
+      paddingY,
+      paddingTop,
+    },
+    rest,
+  ];
+}
 
 export type TabsProps = TabsPaddingProps & {
   containerComponent: "div" | "nav";
@@ -82,8 +110,9 @@ export function Tabs(props: TabsProps) {
     listRef,
     listProps,
     padding,
-    paddingX = padding,
-    paddingY = padding,
+    paddingX,
+    paddingY,
+    paddingTop,
   } = props;
 
   const navRef = useRef(null);
@@ -114,10 +143,31 @@ export function Tabs(props: TabsProps) {
   };
 
   const paddingStyle = {
-    ...getResponsiveDesignToken("tab-nav", "padding-top", "space", paddingY),
-    ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", paddingY),
-    ...getResponsiveDesignToken("tab-nav", "padding-left", "space", paddingX),
-    ...getResponsiveDesignToken("tab-nav", "padding-right", "space", paddingX),
+    // `paddingTop` wins over `paddingY`, which wins over `padding`, as in `Box`
+    ...getResponsiveDesignToken(
+      "tab-nav",
+      "padding-top",
+      "space",
+      paddingTop ?? paddingY ?? padding,
+    ),
+    ...getResponsiveDesignToken(
+      "tab-nav",
+      "padding-bottom",
+      "space",
+      paddingY ?? padding,
+    ),
+    ...getResponsiveDesignToken(
+      "tab-nav",
+      "padding-left",
+      "space",
+      paddingX ?? padding,
+    ),
+    ...getResponsiveDesignToken(
+      "tab-nav",
+      "padding-right",
+      "space",
+      paddingX ?? padding,
+    ),
   } as React.CSSProperties;
 
   return (
