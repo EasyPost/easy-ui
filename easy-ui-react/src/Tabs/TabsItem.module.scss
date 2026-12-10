@@ -13,8 +13,8 @@ $ezui-tab-radius: calc(#{$ezui-tab-radius-md} + #{$ezui-tab-radius-sm});
 .tab {
   @include font-style("subtitle1");
   @include unstyled.button;
-  // regular at rest, semibold when selected
-  font-weight: design-token("font.weight.normal");
+  // medium at rest, semibold when selected
+  font-weight: design-token("font.weight.medium");
 
   display: inline-flex;
   align-items: center;
