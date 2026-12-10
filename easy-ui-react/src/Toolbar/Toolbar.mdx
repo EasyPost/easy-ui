@@ -127,7 +127,7 @@ The filters, search, and actions above a data grid collapse into one row. The re
 Once a filter is applied, offer a way to clear them all at once. Put a "Clear filters" `Toolbar.Button` at the end of the filters it clears, and show it only while a filter is applied, as Shopify Polaris does with "Clear all" and GitHub with "Clear filters". Clearing should:
 
 - Put every filter back to its default, not just empty it. A default date range stays.
-- Move focus to the first filter, since the button that had focus goes away. A ref on the `Toolbar.Group` finds it.
+- Leave focus where it is. Keep the button while it has focus, even with nothing left to clear, and remove it once focus moves on. Removing a focused button drops focus to the page.
 - Update anything that reports the filters, such as the result count.
 
 <Canvas of={ToolbarStories.WithClearFilters} />

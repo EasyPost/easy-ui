@@ -8,13 +8,7 @@ import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import UploadIcon from "@easypost/easy-ui-icons/Upload";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import React, {
-  ReactElement,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { ReactElement, useCallback, useState } from "react";
 import { action } from "storybook/actions";
 import { Badge, BadgeVariant } from "../Badge";
 import { Button } from "../Button";
@@ -280,8 +274,8 @@ function ShipmentsPageExample() {
  * Filters with a way to clear them. "Clear filters" shows only while a
  * filter is applied, at the end of the filters it clears, the way Shopify
  * Polaris shows "Clear all" and GitHub "Clear filters". Clearing puts the
- * filters back to their defaults and moves focus to the first one, since the
- * button that had focus goes away.
+ * filters back to their defaults. The button stays while it has focus, so
+ * focus doesn't drop to the page, and goes once focus moves on.
  */
 export const WithClearFilters: Story = {
   render: () => <ClearFiltersExample />,
@@ -294,30 +288,19 @@ const noTags: string[] = [];
 function ClearFiltersExample() {
   const [statuses, setStatuses] = useState<string[]>(["on-hold", "fulfilled"]);
   const [tagKeys, setTagKeys] = useState<string[]>(["priority"]);
-  const filtersRef = useRef<HTMLDivElement>(null);
-  const pendingFocusRef = useRef(false);
+  // The button stays while it has focus, even with nothing left to clear, so
+  // pressing it doesn't drop focus to the page. It goes once focus moves on.
+  const [isClearFocused, setIsClearFocused] = useState(false);
   const filterCount = statuses.length + tagKeys.length;
   const clear = () => {
     setStatuses(noStatuses);
     setTagKeys(noTags);
-    pendingFocusRef.current = true;
   };
-  // After the render that removes the button, so focus doesn't go with it.
-  useEffect(() => {
-    if (pendingFocusRef.current) {
-      pendingFocusRef.current = false;
-      filtersRef.current?.querySelector<HTMLElement>("input")?.focus();
-    }
-  });
   return (
     <Card padding="3">
       <VerticalStack gap="2">
         <Toolbar isBlock size="sm" aria-label="Orders">
-          <Toolbar.Group
-            ref={filtersRef}
-            aria-label="Filters"
-            isExpandedWhenAlone
-          >
+          <Toolbar.Group aria-label="Filters" isExpandedWhenAlone>
             <Toolbar.Item width="220px" isExpanded>
               <MultiSelectFilter
                 placeholder="Order Status"
@@ -336,8 +319,12 @@ function ClearFiltersExample() {
                 onSelectedKeysChange={setTagKeys}
               />
             </Toolbar.Item>
-            {filterCount > 0 && (
-              <Toolbar.Button iconAtStart={FilterAltOffIcon} onPress={clear}>
+            {(filterCount > 0 || isClearFocused) && (
+              <Toolbar.Button
+                iconAtStart={FilterAltOffIcon}
+                onPress={clear}
+                onFocusChange={setIsClearFocused}
+              >
                 Clear filters
               </Toolbar.Button>
             )}
