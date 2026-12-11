@@ -22,7 +22,7 @@ import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../Button";
+import { Button, ButtonSize } from "../Button";
 import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
@@ -242,7 +242,11 @@ const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
 function PageHeader(props: {
   title: string;
   description: ReactNode;
-  actions: ReactNode;
+  /**
+   * The page's buttons, at the size they're given: full size in the page,
+   * small in the top bar
+   */
+  actions: (size: ButtonSize) => ReactNode;
 }) {
   const { title, description, actions } = props;
   const titleRef = useRef<HTMLDivElement>(null);
@@ -266,7 +270,7 @@ function PageHeader(props: {
         </Text>
       </div>
       <div className={styles.pageHeaderActions} inert={hasActionsInBar}>
-        {actions}
+        {actions("md")}
       </div>
       {isUnder &&
         titleSlot &&
@@ -277,7 +281,9 @@ function PageHeader(props: {
           </Text>,
           titleSlot,
         )}
-      {hasActionsInBar && actionsSlot && createPortal(actions, actionsSlot)}
+      {hasActionsInBar &&
+        actionsSlot &&
+        createPortal(actions("sm"), actionsSlot)}
     </div>
   );
 }
@@ -288,14 +294,14 @@ function DashboardPage() {
       <PageHeader
         title="Shipments"
         description="Every shipment on this account."
-        actions={
+        actions={(size) => (
           <>
-            <Button color="inverse" size="sm">
+            <Button color="inverse" size={size}>
               Export
             </Button>
-            <Button size="sm">Buy label</Button>
+            <Button size={size}>Buy label</Button>
           </>
-        }
+        )}
       />
       <div className={styles.page}>
         <div className={styles.panel}>
