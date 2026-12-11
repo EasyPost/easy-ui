@@ -216,6 +216,8 @@ The header lays out whatever it's given in a row, so a search or other button ca
 
 The content, header, and footer take anything, not only sections, so an app can add blocks of its own around its nav. These stories show three.
 
+A block that shows one way on the rail and another at full width should switch on `isRailShown` from `useSidebar()`, not `isRail`. `isRail` changes the moment the sidebar is toggled, while `isRailShown` follows a step behind, so a block is never laid out at the widths in between. Collapsing, the sidebar fades its labels and your blocks out before it narrows. Expanding, it widens with the rail's blocks still in place, then fades the full ones in. Anything in the header other than the trigger, and anything in the content or footer other than sections and rows, fades this way on its own.
+
 ### A search button
 
 A button with a search field's look, at the top of the content, opens the site's search in a modal, as ⌘K or Ctrl+K does. On the rail, render it as a `<Sidebar.Item />` with a search icon, so it's a row with a tooltip like the rest.

@@ -50,7 +50,8 @@ export function SidebarRoot(props: SidebarProps) {
     className,
     wrapLabels = false,
   } = props;
-  const { sidebarId, state, isRail, dockAt, hasToggled } = useSidebar();
+  const { sidebarId, state, isRail, isRailShown, dockAt, hasToggled } =
+    useSidebar();
   const isPlacedByLayout = useIsPlacedByLayout();
 
   const nav = (
@@ -60,7 +61,10 @@ export function SidebarRoot(props: SidebarProps) {
       aria-labelledby={ariaLabelledBy}
       className={classNames(styles.Sidebar, className)}
       data-state={state}
-      data-rail={isRail}
+      // Narrows once its content has faded out, and widens straight away
+      data-rail={isRail && isRailShown}
+      // Collapsing: the content fades out before the sidebar narrows
+      data-fading={isRail && !isRailShown}
       data-dock-at={dockAt}
       data-animated={hasToggled}
       data-wrap-labels={wrapLabels}

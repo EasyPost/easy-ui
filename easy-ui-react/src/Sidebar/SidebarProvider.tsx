@@ -54,6 +54,14 @@ export type SidebarContextValue = {
    * while it's undocked, so it comes back the same.
    */
   isRail: boolean;
+  /**
+   * Whether the sidebar is showing as the rail, for blocks of your own that
+   * show one way on the rail and another at full width. It follows `isRail`
+   * a step behind, so nothing is laid out at the widths in between:
+   * collapsing, the full blocks fade out before the sidebar narrows; expanding,
+   * the rail blocks stay while it widens, and the full ones fade in after.
+   */
+  isRailShown: boolean;
   setRail: (isRail: boolean) => void;
   /** Whether the undocked sidebar is open over the page. */
   isOverlayOpen: boolean;
@@ -159,6 +167,19 @@ export type SidebarProviderProps = {
   onOverlayOpenChange?: (isOpen: boolean) => void;
 };
 
+// How long the content takes to fade out before the sidebar narrows, and the
+// sidebar to widen before the content fades in. Match the stylesheet's.
+const RAIL_FADE_MS = 100;
+const RAIL_SLIDE_MS = 150;
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 /**
  * Holds a sidebar's state, so a trigger anywhere under it, such as in a top
  * bar, can toggle it.
@@ -188,6 +209,28 @@ export function SidebarProvider(props: SidebarProviderProps) {
     onOverlayOpenChange,
   );
   const [hasToggled, setHasToggled] = useState(false);
+
+  // The rail as shown, a step behind the rail as set: collapsing, it waits
+  // for the content to fade out; expanding, for the sidebar to widen. Without
+  // the animation, as before the first toggle, it keeps up.
+  const isSequenced = hasToggled && isDocked && !prefersReducedMotion();
+  const [lastRailShown, setLastRailShown] = useState(isRail);
+  // Without the animation it keeps up as it renders, so a later toggle
+  // starts from where the sidebar really is
+  if (!isSequenced && lastRailShown !== isRail) {
+    setLastRailShown(isRail);
+  }
+  useEffect(() => {
+    if (!isSequenced || lastRailShown === isRail) {
+      return;
+    }
+    const timeout = setTimeout(
+      () => setLastRailShown(isRail),
+      isRail ? RAIL_FADE_MS : RAIL_SLIDE_MS,
+    );
+    return () => clearTimeout(timeout);
+  }, [isRail, lastRailShown, isSequenced]);
+  const isRailShown = isSequenced ? lastRailShown : isRail;
 
   const setRail = useCallback(
     (value: boolean) => {
@@ -233,15 +276,11 @@ export function SidebarProvider(props: SidebarProviderProps) {
         return;
       }
       const { align = "auto", behavior = "auto" } = options;
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       element.scrollIntoView({
         block: align === "auto" ? "nearest" : align,
         inline: "nearest",
         behavior:
-          behavior === "smooth" && !prefersReducedMotion ? "smooth" : "auto",
+          behavior === "smooth" && !prefersReducedMotion() ? "smooth" : "auto",
       });
     },
     [],
@@ -258,6 +297,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       state,
       isDocked,
       isRail,
+      isRailShown,
       setRail,
       isOverlayOpen,
       setOverlayOpen,
@@ -274,6 +314,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       state,
       isDocked,
       isRail,
+      isRailShown,
       setRail,
       isOverlayOpen,
       setOverlayOpen,

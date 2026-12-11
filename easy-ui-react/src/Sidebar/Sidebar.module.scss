@@ -14,7 +14,10 @@ $ezui-dock-breakpoints: (
   "xl": $ezui-breakpoint-xl,
 );
 
-$ezui-slide: 150ms ease;
+// The sidebar's width animates over this, and what comes in after it waits
+// as long
+$ezui-slide-duration: 150ms;
+$ezui-slide: $ezui-slide-duration ease;
 $ezui-fold: 200ms;
 $ezui-fade: 150ms;
 
@@ -148,6 +151,38 @@ $ezui-fade: 150ms;
 
 .Sidebar[data-animated="true"] {
   transition: width $ezui-slide;
+}
+
+// Collapsing, everything but the icons fades out first, and only then does
+// the sidebar narrow, so nothing is squeezed into the widths in between.
+// Blocks of your own fade with the labels: anything in the header but its
+// trigger, and anything in the content or footer but its sections and rows.
+.Sidebar[data-fading="true"] {
+  .label,
+  .sectionTitle,
+  .badge,
+  .chevron,
+  .header > :not(.trigger),
+  :is(.contentList, .footer) > :not(.section, .listItem, .views) {
+    opacity: 0;
+    transition: opacity 100ms ease;
+  }
+}
+
+// Expanding, blocks of your own come in once the sidebar has widened, as the
+// labels do: they mount then, through `isRailShown`, and fade in. So do the
+// rail's, as it narrows.
+.Sidebar[data-animated="true"]:not([data-fading="true"]) {
+  .header > :not(.trigger),
+  :is(.contentList, .footer) > :not(.section, .listItem, .views) {
+    animation: ezui-sidebar-reveal $ezui-slide backwards;
+  }
+}
+
+@keyframes ezui-sidebar-reveal {
+  from {
+    opacity: 0;
+  }
 }
 
 /* On the rail each row is its icon. Its label stays, unseen, as its name. */
@@ -336,7 +371,7 @@ $ezui-fade: 150ms;
   );
   font-weight: 500;
   white-space: nowrap;
-  transition: opacity $ezui-slide ease $ezui-slide;
+  transition: opacity $ezui-slide $ezui-slide-duration;
 }
 
 // A section title's icon: small, and close to its title, as one heading
@@ -473,7 +508,7 @@ $ezui-fade: 150ms;
   text-overflow: ellipsis;
   white-space: nowrap;
   // Back once the sidebar has widened, rather than squeezed in as it does
-  transition: opacity $ezui-slide ease $ezui-slide;
+  transition: opacity $ezui-slide $ezui-slide-duration;
 }
 
 // With `wrapLabels`, long labels and section titles take more lines and the
@@ -521,7 +556,7 @@ $ezui-fade: 150ms;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  transition: opacity $ezui-slide ease $ezui-slide;
+  transition: opacity $ezui-slide $ezui-slide-duration;
 }
 
 /*
@@ -595,7 +630,7 @@ $ezui-fade: 150ms;
   color: design-token("color.neutral.500");
   transition:
     transform $ezui-slide,
-    opacity $ezui-slide ease $ezui-slide;
+    opacity $ezui-slide $ezui-slide-duration;
 }
 
 .chevron[data-expanded="true"] {
@@ -888,5 +923,11 @@ $ezui-fade: 150ms;
   .views[data-animated="true"] .view,
   .placement {
     transition: none !important;
+  }
+
+  .header > *,
+  .contentList > *,
+  .footer > * {
+    animation: none !important;
   }
 }

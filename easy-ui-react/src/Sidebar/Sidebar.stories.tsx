@@ -633,7 +633,7 @@ function AppLink({ to, ...props }: { to: string } & Record<string, unknown>) {
  * the figures in its tooltip.
  */
 function UsageMeter() {
-  const { isRail } = useSidebar();
+  const { isRailShown } = useSidebar();
   const used = 3200;
   const limit = 5000;
   const percent = Math.round((used / limit) * 100);
@@ -650,7 +650,7 @@ function UsageMeter() {
       <div className={styles.meterFill} style={{ width: `${percent}%` }} />
     </div>
   );
-  if (isRail) {
+  if (isRailShown) {
     return (
       <Tooltip
         content={`${percent}% of this month's labels`}
@@ -771,7 +771,7 @@ const searchResults = [
  * the nav's own, with its icon and tooltip.
  */
 function SidebarSearch() {
-  const { isRail } = useSidebar();
+  const { isRailShown } = useSidebar();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   useEffect(() => {
@@ -789,7 +789,7 @@ function SidebarSearch() {
   );
   return (
     <>
-      {isRail ? (
+      {isRailShown ? (
         <Sidebar.Section>
           <Sidebar.Item icon={SearchIcon} onPress={() => setIsOpen(true)}>
             Search
@@ -882,10 +882,10 @@ export const SearchButton: Story = {
  * remember that, as in local storage. It's hidden on the rail.
  */
 function PromoCard() {
-  const { isRail } = useSidebar();
+  const { isRailShown } = useSidebar();
   const [isDismissed, setIsDismissed] = useState(false);
   const titleId = useId();
-  if (isRail || isDismissed) {
+  if (isRailShown || isDismissed) {
     return null;
   }
   return (
@@ -957,12 +957,12 @@ const products = [
  * trigger fits, so it waits till the sidebar's widened.
  */
 function ProductSwitcher() {
-  const { isRail } = useSidebar();
+  const { isRailShown } = useSidebar();
   const [product, setProduct] = useState("shipping");
   const current = products.find(({ key }) => key === product);
   return (
     <Sidebar.Header>
-      {!isRail && (
+      {!isRailShown && (
         <div className={styles.switcherWrap}>
           <Menu>
             <Menu.Trigger>
