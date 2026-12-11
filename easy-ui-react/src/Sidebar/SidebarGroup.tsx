@@ -11,6 +11,7 @@ import React, {
 import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
 import { mergeProps } from "react-aria";
 import { RouterOptions } from "@react-types/shared";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 import { Icon } from "../Icon";
 import { Tooltip } from "../Tooltip";
 import { IconSymbol } from "../types";
@@ -154,10 +155,12 @@ export function SidebarGroup(props: SidebarGroupProps) {
   useReportCurrent(containsCurrent || isCurrent);
 
   // Opens as its own page or one in it becomes current, and is free to shut
-  // after. Its own page opens it only if following its link would.
+  // after. Its own page opens it only if following its link would. It opens
+  // before paint, so one that mounts around the current page shows open,
+  // without its fold playing.
   const showsCurrent = containsCurrent || (isCurrent && expandOnPress);
   const heldCurrentRef = useRef(false);
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (showsCurrent && !heldCurrentRef.current) {
       setExpanded(true);
     }

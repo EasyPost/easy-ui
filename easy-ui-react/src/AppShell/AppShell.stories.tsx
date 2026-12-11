@@ -419,10 +419,12 @@ const docsPages = docsNav.filter((node) => !node.children);
  * section, with its groups straight under it, so nothing nests more than it
  * must. Those groups have no icons, so on the rail the categories are groups
  * of their own again, as icons, and choosing one widens the sidebar to them.
+ * It's the rail's nav only while the sidebar is the rail: not yet as its
+ * labels fade out to narrow to it, and no longer as it starts to widen.
  */
 function DocsNav() {
-  const { isRailShown } = useSidebar();
-  if (isRailShown) {
+  const { isRail, isRailShown } = useSidebar();
+  if (isRail && isRailShown) {
     return (
       <Sidebar.Section>{docsCategories.map(renderDocsNav)}</Sidebar.Section>
     );

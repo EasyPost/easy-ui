@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { mergeProps } from "react-aria";
 import { RouterOptions } from "@react-types/shared";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 import { Icon } from "../Icon";
 import { Tooltip } from "../Tooltip";
 import { IconSymbol } from "../types";
@@ -44,7 +45,9 @@ export function useSidebarGroup() {
 export function useReportCurrent(isCurrent: boolean) {
   const reportId = useId();
   const { reportCurrent } = useSidebarGroup();
-  useEffect(() => {
+  // Before paint, so a group that mounts around the current page, as when a
+  // nav swaps for another, shows open from its first frame
+  useIsomorphicLayoutEffect(() => {
     reportCurrent(reportId, isCurrent);
     return () => reportCurrent(reportId, false);
   }, [reportId, isCurrent, reportCurrent]);

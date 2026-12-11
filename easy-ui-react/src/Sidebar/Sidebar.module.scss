@@ -153,6 +153,13 @@ $ezui-fade: 150ms;
   transition: width $ezui-slide;
 }
 
+// Expanding, the content is laid out at the width it widens to, and its edge
+// uncovers it, rather than its rows reflowing through every width between,
+// as wrapped labels or a nav that swaps for the rail's would
+.Sidebar[data-widening="true"] > * {
+  min-width: var(--_sidebar-width);
+}
+
 // Collapsing, everything but the icons fades out first, and only then does
 // the sidebar narrow, so nothing is squeezed into the widths in between.
 // Blocks of your own fade with the labels: anything in the header but its

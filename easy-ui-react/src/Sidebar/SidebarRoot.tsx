@@ -65,6 +65,8 @@ export function SidebarRoot(props: SidebarProps) {
       data-rail={isRail && isRailShown}
       // Collapsing: the content fades out before the sidebar narrows
       data-fading={isRail && !isRailShown}
+      // Expanding: the content is laid out at full width as the sidebar widens
+      data-widening={!isRail && isRailShown}
       data-dock-at={dockAt}
       data-animated={hasToggled}
       data-wrap-labels={wrapLabels}
