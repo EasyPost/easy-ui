@@ -52,6 +52,14 @@ describe("<Button />", () => {
     );
   });
 
+  it("should apply the ghost variant class", () => {
+    render(<Button variant="ghost" color="neutral" />);
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("variantGhost"),
+    );
+  });
+
   it("should apply the outlined variant class with a color", () => {
     render(<Button color="warning" variant="outlined" />);
     expect(screen.getByRole("button")).toHaveAttribute(

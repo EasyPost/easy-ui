@@ -138,7 +138,7 @@ export function getGhostButtonsColorMapping() {
       table: {
         type: {
           summary:
-            '"primary" | "secondary" | "support" | "warning" | "inverse"',
+            '"primary" | "secondary" | "support" | "warning" | "inverse" | "neutral"',
         },
         defaultValue: { summary: "primary" },
       },

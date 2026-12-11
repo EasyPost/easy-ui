@@ -24,8 +24,9 @@ export const LINK_BUTTON_COLORS = ["primary", "secondary"];
 
 export const TEXT_BUTTON_COLORS = ["primary", "secondary"];
 
-// Ghost is outlined without the border, so it supports the same colors.
-export const GHOST_BUTTON_COLORS = OUTLINED_BUTTON_COLORS;
+// Ghost is outlined without the border, so it supports the same colors, plus
+// neutral for quiet actions in top bars and toolbars.
+export const GHOST_BUTTON_COLORS = [...OUTLINED_BUTTON_COLORS, "neutral"];
 
 export function logWarningIfInvalidColorVariantCombination(
   color: ButtonColor,

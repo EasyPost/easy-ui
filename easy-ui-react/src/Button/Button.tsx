@@ -18,7 +18,7 @@ export type ButtonColor =
   | "support"
   | "inverse";
 
-export type ButtonVariant = "filled" | "outlined" | "link" | "text";
+export type ButtonVariant = "filled" | "outlined" | "link" | "text" | "ghost";
 export type ButtonSize = "sm" | "md";
 
 export type ButtonProps = AriaButtonProps &
@@ -50,8 +50,8 @@ export type ButtonProps = AriaButtonProps &
  *
  * @remarks
  * Use to communicate an action the user can take in order to continue
- * flow in the UI. Supports icons, multiple colors, outlined and link variations,
- * and small size buttons. Underlying element is a button, but becomes an
+ * flow in the UI. Supports icons, multiple colors, outlined, link, text, and
+ * ghost variations, and small size buttons. Underlying element is a button, but becomes an
  * anchor when `href` is provided.
  *
  * @example
@@ -73,6 +73,21 @@ export type ButtonProps = AriaButtonProps &
  *   return (
  *    <Button onPress={() => alert("clicked")} variant="outlined">
  *      Button
+ *    </Button>
+ *   );
+ * }
+ * ```
+ *
+ * @example
+ * _Ghost variant, for quiet actions in toolbars and top bars:_
+ * ```tsx
+ * import { Button } from "@easypost/easy-ui/Button";
+ * import HelpIcon from "@easypost/easy-ui-icons/Help";
+ *
+ * export function Component() {
+ *   return (
+ *    <Button variant="ghost" color="neutral" size="sm" iconAtStart={HelpIcon}>
+ *      Help
  *    </Button>
  *   );
  * }

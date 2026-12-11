@@ -147,18 +147,29 @@ function DashboardSidebar() {
   );
 }
 
-function DashboardMenus() {
+function DashboardMenus({ labelHelp = false }: { labelHelp?: boolean }) {
   return (
     <>
       <Menu>
         <Menu.Trigger>
-          <IconButton
-            icon={HelpIcon}
-            accessibilityLabel="Help"
-            variant="ghost"
-            size="sm"
-            color="neutral"
-          />
+          {labelHelp ? (
+            <Button
+              iconAtStart={HelpIcon}
+              variant="ghost"
+              size="sm"
+              color="neutral"
+            >
+              Help
+            </Button>
+          ) : (
+            <IconButton
+              icon={HelpIcon}
+              accessibilityLabel="Help"
+              variant="ghost"
+              size="sm"
+              color="neutral"
+            />
+          )}
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Item key="docs" href="#docs">
@@ -507,7 +518,7 @@ function DocsShell(args: SidebarProviderProps) {
             <DocsSearch />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>
-            <DashboardMenus />
+            <DashboardMenus labelHelp />
           </AppShell.TopBarEnd>
         </AppShell.TopBar>
         <AppShell.Main>

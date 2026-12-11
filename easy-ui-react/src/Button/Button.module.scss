@@ -50,6 +50,12 @@
   @include Button.variantText;
 }
 
+// No border to make room for, so it pads like filled
+.variantGhost {
+  padding: design-token("space.1.5") design-token("space.2");
+  @include Button.variantGhost;
+}
+
 .variantOutlined,
 .variantLink,
 .variantText {
@@ -67,7 +73,8 @@
   @include font-style("small-button");
 }
 
-.sizeSm.variantFilled {
+.sizeSm.variantFilled,
+.sizeSm.variantGhost {
   padding: design-token("space.1");
 }
 
