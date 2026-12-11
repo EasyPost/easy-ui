@@ -404,6 +404,41 @@ export const CustomPlacement: StoryObj<MenuOverlayProps<unknown>> = {
   decorators: [OverlayLayoutDecorator],
 };
 
+const sortOptions = {
+  newest: "Newest first",
+  oldest: "Oldest first",
+  delivery: "Delivery date",
+} as const;
+
+export const SingleSelection: Story = {
+  render: () => {
+    const [sort, setSort] = React.useState<keyof typeof sortOptions>("newest");
+    return (
+      <Menu>
+        <Menu.Trigger>
+          <DropdownButton>Sort: {sortOptions[sort]}</DropdownButton>
+        </Menu.Trigger>
+        <Menu.Overlay
+          selectionMode="single"
+          selectedKeys={[sort]}
+          onSelectionChange={(keys) => {
+            const [key] = keys === "all" ? [] : [...keys];
+            if (key) {
+              setSort(key as keyof typeof sortOptions);
+            }
+            selectionChangeAction("onSelectionChange")(keys);
+          }}
+          onAction={action("onAction")}
+        >
+          {Object.entries(sortOptions).map(([key, label]) => (
+            <Menu.Item key={key}>{label}</Menu.Item>
+          ))}
+        </Menu.Overlay>
+      </Menu>
+    );
+  },
+};
+
 export const MultipleSelection: Story = {
   render: () => {
     const [selectedKeys, setSelectedKeys] = React.useState<Selection>(

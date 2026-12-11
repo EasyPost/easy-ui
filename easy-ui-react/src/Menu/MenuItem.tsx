@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { mergeProps, useMenuItem } from "react-aria";
 import { Item, Node, TreeState } from "react-stately";
+import CheckIcon from "@easypost/easy-ui-icons/Check";
 import { Checkbox } from "../Checkbox";
 import { Icon } from "../Icon";
 import { Text } from "../Text";
@@ -161,7 +162,10 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
     >
       <div className={styles.itemContent}>
         {selectionMode !== "multiple" ? (
-          <MenuItemLabel iconAtStart={iconAtStart}>
+          <MenuItemLabel
+            iconAtStart={iconAtStart}
+            isChecked={selectionMode === "single" && isSelected}
+          >
             {item.rendered}
           </MenuItemLabel>
         ) : (
@@ -193,6 +197,8 @@ type MenuItemLabelProps = {
   iconAtStart?: IconSymbol;
   /** A checkbox styles its own label text, so it gets no `<Text />`. */
   isCheckboxLabel?: boolean;
+  /** The chosen item in single selection, marked with a check at its end. */
+  isChecked?: boolean;
 };
 
 // An item's label, with its icon ahead of it. The icon is decorative—the
@@ -201,6 +207,7 @@ function MenuItemLabel({
   children,
   iconAtStart,
   isCheckboxLabel = false,
+  isChecked = false,
 }: MenuItemLabelProps) {
   const text = isCheckboxLabel ? (
     children
@@ -217,6 +224,11 @@ function MenuItemLabel({
         </span>
       )}
       {text}
+      {isChecked && (
+        <span className={styles.itemCheck}>
+          <Icon symbol={CheckIcon} size="sm" />
+        </span>
+      )}
     </span>
   );
 }

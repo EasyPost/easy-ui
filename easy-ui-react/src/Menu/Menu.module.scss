@@ -49,6 +49,27 @@
   flex-shrink: 0;
 }
 
+// In single selection, the chosen item carries a check at its end, past
+// the label, so labels keep their place whichever item is chosen.
+.itemCheck {
+  @include component-token(
+    "menu",
+    "color.check",
+    design-token("color.primary.500")
+  );
+
+  display: flex;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: component-token("menu", "color.check");
+}
+
+// The check takes the item's own color when it's a danger one or disabled.
+.item[data-variant="danger"] .itemCheck,
+.item[data-is-disabled="true"] .itemCheck {
+  color: inherit;
+}
+
 // Once any item has an icon, the others indent by an icon and its gap, so
 // every label starts at the same place.
 .menu:has(.itemIcon) .itemLabel:not(:has(.itemIcon)) {
