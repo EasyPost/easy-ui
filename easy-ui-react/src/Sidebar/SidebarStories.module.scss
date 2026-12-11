@@ -262,8 +262,11 @@ nav[data-rail="true"] .logo {
   }
 }
 
+// The arrows are narrow in their square, with room either side of them, so
+// the square tucks into the button's end padding to even out its two ends
 .switcherIcon {
   display: inline-flex;
+  margin-right: calc(#{design-token("space.0.5")} * -1);
   color: design-token("color.neutral.500");
 
   svg {
