@@ -293,14 +293,20 @@ export const GroupLinks: Story = {
   render: (args: SidebarProviderProps) => <GroupLinksExample {...args} />,
 };
 
-function OneGroupOpenExample(args: SidebarProviderProps) {
-  const [current, setCurrent] = useState("usage");
-  // The open group, if any: opening one shuts the others
+/** A set of sibling groups, one open at a time: opening one shuts the rest */
+function useOneGroupOpen() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const exclusive = (key: string) => ({
+  return (key: string) => ({
     isExpanded: openGroup === key,
     onExpandedChange: (isOpen: boolean) => setOpenGroup(isOpen ? key : null),
   });
+}
+
+function OneGroupOpenExample(args: SidebarProviderProps) {
+  const [current, setCurrent] = useState("usps");
+  // Each set of siblings keeps its own open group
+  const exclusive = useOneGroupOpen();
+  const exclusiveInAnalytics = useOneGroupOpen();
   const page = (key: string) => ({
     href: `#${key}`,
     isCurrent: current === key,
@@ -333,9 +339,23 @@ function OneGroupOpenExample(args: SidebarProviderProps) {
                 {...exclusive("analytics")}
               >
                 <Sidebar.Item {...page("usage")}>Usage</Sidebar.Item>
-                <Sidebar.Item {...page("on-time")}>
-                  On-time delivery
-                </Sidebar.Item>
+                <Sidebar.Group
+                  label="Carriers"
+                  {...exclusiveInAnalytics("carriers")}
+                >
+                  <Sidebar.Item {...page("usps")}>USPS</Sidebar.Item>
+                  <Sidebar.Item {...page("ups")}>UPS</Sidebar.Item>
+                  <Sidebar.Item {...page("fedex")}>FedEx</Sidebar.Item>
+                </Sidebar.Group>
+                <Sidebar.Group
+                  label="Regions"
+                  {...exclusiveInAnalytics("regions")}
+                >
+                  <Sidebar.Item {...page("domestic")}>Domestic</Sidebar.Item>
+                  <Sidebar.Item {...page("international")}>
+                    International
+                  </Sidebar.Item>
+                </Sidebar.Group>
               </Sidebar.Group>
               <Sidebar.Group
                 label="Billing"
@@ -359,7 +379,9 @@ function OneGroupOpenExample(args: SidebarProviderProps) {
  * One group open at a time, as an accordion, built from controlled groups:
  * the app keeps which group is open, so opening one shuts the others. The
  * group holding the current page opens itself as it loads, through the same
- * `onExpandedChange`, so it takes its place as the open one.
+ * `onExpandedChange`, so it takes its place as the open one. Inside Analytics,
+ * Carriers and Regions are a set of their own, with their own open group, so
+ * opening Regions shuts Carriers and leaves Analytics open.
  */
 export const OneGroupOpen: Story = {
   render: (args: SidebarProviderProps) => <OneGroupOpenExample {...args} />,
