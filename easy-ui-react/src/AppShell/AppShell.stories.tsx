@@ -5,7 +5,6 @@ import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
-import HistoryIcon from "@easypost/easy-ui-icons/History";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LeftPanelOpenIcon from "@easypost/easy-ui-icons/LeftPanelOpen";
@@ -497,7 +496,6 @@ function TopBarBrand({ href, label }: { href: string; label: string }) {
 
 const docsLinks = [
   { label: "Help", icon: SupportIcon, href: "#help" },
-  { label: "Releases", icon: HistoryIcon, href: "#releases" },
   { label: "Status", icon: RadarIcon, href: "#status" },
 ];
 
