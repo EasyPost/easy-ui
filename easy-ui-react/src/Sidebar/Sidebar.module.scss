@@ -74,6 +74,7 @@ $ezui-fade: 150ms;
     calc(#{design-token("space.7")} + #{design-token("space.0.5")})
   );
   --_sidebar-header-border: var(--ezui-c-sidebar-header-border, 0);
+  --_sidebar-footer-border: var(--ezui-c-sidebar-footer-border, 0);
   --_sidebar-item-color: var(
     --ezui-c-sidebar-item-color,
     #{design-token("color.neutral.800")}
@@ -220,12 +221,18 @@ $ezui-fade: 150ms;
 .footer {
   padding: design-token("space.1") design-token("space.1.5")
     design-token("space.1.5");
+  border-top: var(--_sidebar-footer-border);
 }
 
 // What's in the footer shrinks with the sidebar, as the content's does: on
 // the rail its unseen labels would otherwise hold its rows at their width
 .footer > * {
   min-width: 0;
+}
+
+// A section there takes the footer's width, as one in the content does
+.footer > .section {
+  flex: 1;
 }
 
 .content {
@@ -615,9 +622,10 @@ $ezui-fade: 150ms;
 }
 
 /*
- * The sidebar's toggle, quieter than the page's own buttons, as the
- * prototype's is: grey till it's pointed at, and smaller in the sidebar's
- * header than in a top bar, where it matches the small icon buttons.
+ * The sidebar's toggle, sized as a small ghost `IconButton` is (a 32px square
+ * with 8px corners round a 16px icon, in its neutral colors), so it sits
+ * evenly beside one, in the sidebar's header or a top bar. In the header, its
+ * icon centers above the groups' carets.
  */
 .trigger {
   @include unstyled.button;
@@ -628,30 +636,26 @@ $ezui-fade: 150ms;
   justify-content: center;
   width: design-token("space.4");
   height: design-token("space.4");
-  border-radius: design-token("shape.border_radius.md");
-  color: design-token("color.neutral.500");
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.800");
   cursor: pointer;
   transition:
     background-color $ezui-slide,
     color $ezui-slide;
 
+  // A translucent square of its color, as a ghost `IconButton`'s
   &:hover {
-    color: design-token("color.neutral.800");
-    background-color: design-token("color.neutral.050");
+    color: design-token("color.neutral.900");
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+  }
+
+  &:active {
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
 
   &:focus-visible {
     @include focus-ring;
   }
-}
-
-// Its icon centers above the carets: 16px in from the content's end
-.header .trigger {
-  width: design-token("space.3.5");
-  height: design-token("space.3.5");
-  margin-right: calc(
-    (#{design-token("space.4")} - #{design-token("space.3.5")}) / 2
-  );
 }
 
 @include docked(".hideWhenDocked") {

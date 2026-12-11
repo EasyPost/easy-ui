@@ -90,8 +90,8 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
   const content = (typeof children === "function"
     ? children({ state, isExpanded, isHovered })
     : children) ?? (
-    // The panel icon is drawn on a 20px grid, to sit with the rows' icons
-    <Icon symbol={defaultIcon} size={isOverlay ? undefined : "sm"} />
+    // 16px, as a small `IconButton`'s icon is
+    <Icon symbol={defaultIcon} size="xs" />
   );
 
   return renderElement(
