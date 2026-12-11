@@ -261,7 +261,9 @@ function PageHeader(props: {
         <Text as="h1" variant="heading4">
           {title}
         </Text>
-        <Text color="neutral.600">{description}</Text>
+        <Text variant="body2" color="neutral.600">
+          {description}
+        </Text>
       </div>
       <div className={styles.pageHeaderActions} inert={hasActionsInBar}>
         {actions}
@@ -288,7 +290,7 @@ function DashboardPage() {
         description="Every shipment on this account."
         actions={
           <>
-            <Button variant="outlined" size="sm">
+            <Button color="inverse" size="sm">
               Export
             </Button>
             <Button size="sm">Buy label</Button>
@@ -419,8 +421,8 @@ const docsPages = docsNav.filter((node) => !node.children);
  * of their own again, as icons, and choosing one widens the sidebar to them.
  */
 function DocsNav() {
-  const { isRail } = useSidebar();
-  if (isRail) {
+  const { isRailShown } = useSidebar();
+  if (isRailShown) {
     return (
       <Sidebar.Section>{docsCategories.map(renderDocsNav)}</Sidebar.Section>
     );

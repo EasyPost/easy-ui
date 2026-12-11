@@ -143,11 +143,12 @@ nav[data-rail="true"] .docsBrand {
   }
 }
 
-// The dashboard's own page header
+// The dashboard's own page header, its buttons centered beside the title and
+// description
 .pageHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: design-token("space.2");
   padding: var(--ezui-app-shell-gutter) var(--ezui-app-shell-gutter) 0;
