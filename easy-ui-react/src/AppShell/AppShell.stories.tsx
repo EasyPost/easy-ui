@@ -29,6 +29,7 @@ import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Menu } from "../Menu";
 import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
+import { DOCK_BREAKPOINTS } from "../Sidebar/SidebarProvider";
 import { PageGroup, PageItem } from "../Sidebar/SidebarStoryPages";
 import { Stepper } from "../Stepper";
 import { Text } from "../Text";
@@ -38,6 +39,7 @@ import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
 import { StoryPagesDecorator } from "../utilities/storybook";
+import { useMediaQuery } from "../utilities/useMediaQuery";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
@@ -246,7 +248,12 @@ function PageHeader(props: {
   const titleRef = useRef<HTMLDivElement>(null);
   const isUnder = useIsUnderTopBar(titleRef);
   const { titleSlot, actionsSlot } = useAppShellTopBar();
-  const hasActionsInBar = isUnder && Boolean(actionsSlot);
+  // On small screens the bar has room for the title alone, so the buttons
+  // stay in the page and scroll away with it
+  const hasRoomForActions = useMediaQuery(
+    `(min-width: ${DOCK_BREAKPOINTS.md})`,
+  );
+  const hasActionsInBar = isUnder && hasRoomForActions && Boolean(actionsSlot);
 
   return (
     <div className={styles.pageHeader}>
