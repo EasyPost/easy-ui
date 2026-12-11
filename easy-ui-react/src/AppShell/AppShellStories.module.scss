@@ -25,6 +25,12 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   --ezui-c-sidebar-header-border: #{$ezui-subdued-line};
 }
 
+// The docs site's: the dashboard's look on a white page, so the frosted top
+// bar, made from the page's color, is white too
+.docsSite {
+  --ezui-c-app-shell-page-background: #{design-token("color.neutral.000")};
+}
+
 .logo {
   display: inline-flex;
   flex: 1;
@@ -130,6 +136,20 @@ nav[data-rail="true"] .docsBrand {
 // The page's content, on the grey, in the gutter the shell sets
 .page {
   padding: design-token("space.3") var(--ezui-app-shell-gutter);
+}
+
+// The docs page's room round its article, wider than the dashboard's, growing
+// with the screen
+.docsMain {
+  padding: design-token("space.4") design-token("space.3");
+
+  @include breakpoint-md-up {
+    padding: design-token("space.5");
+  }
+
+  @include breakpoint-lg-up {
+    padding: design-token("space.6") design-token("space.7");
+  }
 }
 
 // A white panel without a border, as the prototype's page cards are

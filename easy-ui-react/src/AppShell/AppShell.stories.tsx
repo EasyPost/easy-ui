@@ -449,7 +449,7 @@ function DocsSearch() {
 
 function DocsPage() {
   return (
-    <div className={styles.page}>
+    <div className={styles.docsMain}>
       <div className={styles.docsLayout}>
         <article className={styles.docsArticle}>
           <AddressVerificationGuide />
@@ -473,7 +473,7 @@ function DocsPage() {
 function DocsShell(args: SidebarProviderProps) {
   return (
     <Sidebar.Provider {...args}>
-      <AppShell className={styles.dashboard}>
+      <AppShell className={`${styles.dashboard} ${styles.docsSite}`}>
         <AppShell.Backdrop>
           <span className={styles.artTop} />
           <span className={styles.artBottom} />
