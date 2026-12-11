@@ -217,13 +217,13 @@ nav[data-rail="true"] .docsBrand {
 }
 
 // The menu button and mark, on small screens. The button sits on the top
-// bar's padding, and the mark sits 8px past its hover fill, with 16px on to
+// bar's padding, and the mark sits 8px past its hover fill, with 24px on to
 // the search
 .topBarBrand {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  margin-right: design-token("space.1");
+  margin-right: design-token("space.2");
 }
 
 .topBarMark {
