@@ -2,7 +2,6 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
 import BoltIcon from "@easypost/easy-ui-icons/Bolt";
-import CheckIcon from "@easypost/easy-ui-icons/Check";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
@@ -979,16 +978,19 @@ function ProductSwitcher() {
             <Menu.Overlay
               placement="bottom start"
               width={220}
-              onAction={(key) => setProduct(String(key))}
+              selectionMode="single"
+              selectedKeys={[product]}
+              onSelectionChange={(keys) => {
+                // Choosing the current product again leaves it chosen
+                const [key] = keys === "all" ? [] : [...keys];
+                if (key) {
+                  setProduct(String(key));
+                }
+              }}
             >
               <Menu.Section title="Switch product">
                 {products.map(({ key, label }) => (
-                  <Menu.Item
-                    key={key}
-                    iconAtStart={key === product ? CheckIcon : undefined}
-                  >
-                    {label}
-                  </Menu.Item>
+                  <Menu.Item key={key}>{label}</Menu.Item>
                 ))}
               </Menu.Section>
             </Menu.Overlay>
