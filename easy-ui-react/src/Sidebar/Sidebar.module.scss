@@ -380,9 +380,9 @@ $ezui-fade: 150ms;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color $ezui-slide,
-    gap $ezui-slide;
+  // Hover's fill comes and goes at once: eased, every row the pointer crossed
+  // while scrolling would animate at the same time, and the scroll stutters
+  transition: gap $ezui-slide;
 
   &:hover {
     color: var(--_sidebar-item-hover-color);
@@ -720,7 +720,6 @@ $ezui-fade: 150ms;
   color: design-token("color.neutral.500");
   cursor: pointer;
   transform: translateY(-50%);
-  transition: background-color $ezui-slide;
 
   &:hover {
     color: design-token("color.neutral.800");

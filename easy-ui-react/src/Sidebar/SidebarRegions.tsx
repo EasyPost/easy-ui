@@ -32,10 +32,16 @@ export function SidebarHeader({ className, ...props }: RegionProps) {
 function markScrolledEdges(instance: OverlayScrollbars) {
   const { host, viewport } = instance.elements();
   const { scrollTop, scrollHeight, clientHeight } = viewport;
-  host.dataset.underTop = String(scrollTop > 0);
-  host.dataset.underBottom = String(
-    scrollTop + clientHeight < scrollHeight - 1,
-  );
+  const underTop = String(scrollTop > 0);
+  const underBottom = String(scrollTop + clientHeight < scrollHeight - 1);
+  // Only when they change: each write restyles the whole list, and this runs
+  // on every scroll event
+  if (host.dataset.underTop !== underTop) {
+    host.dataset.underTop = underTop;
+  }
+  if (host.dataset.underBottom !== underBottom) {
+    host.dataset.underBottom = underBottom;
+  }
 }
 
 const SCROLL_EVENTS: EventListeners = {
