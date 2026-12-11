@@ -464,9 +464,9 @@ const docsLinks = [
 ];
 
 /**
- * The docs site's links and login, at the top bar's end. Labelled and set
- * apart by rules while the sidebar is docked; on smaller screens they fold
- * into one menu, leaving room for the search.
+ * The docs site's links and login, at the top bar's end. Labelled while the
+ * sidebar is docked; on smaller screens they fold into one menu, leaving room
+ * for the search.
  */
 function DocsTopBarLinks() {
   const { isDocked } = useSidebar();
@@ -474,18 +474,16 @@ function DocsTopBarLinks() {
     <>
       {isDocked ? (
         docsLinks.map(({ label, icon, href }) => (
-          <React.Fragment key={label}>
-            <Button
-              href={href}
-              iconAtStart={icon}
-              variant="ghost"
-              size="sm"
-              color="neutral"
-            >
-              {label}
-            </Button>
-            <span className={styles.topBarDivider} />
-          </React.Fragment>
+          <Button
+            key={label}
+            href={href}
+            iconAtStart={icon}
+            variant="ghost"
+            size="sm"
+            color="neutral"
+          >
+            {label}
+          </Button>
         ))
       ) : (
         <Menu>
@@ -507,9 +505,9 @@ function DocsTopBarLinks() {
           </Menu.Overlay>
         </Menu>
       )}
-      <Button href="#login" variant="outlined" size="sm" color="support">
+      <UnstyledButton href="#login" className={styles.softButton}>
         Login
-      </Button>
+      </UnstyledButton>
     </>
   );
 }
