@@ -212,6 +212,10 @@ The header lays out whatever it's given in a row, so a search or other button ca
 
 <Canvas of={SidebarStories.HeaderActions} />
 
+## Section icons
+
+Give a section an `icon` for a small one before its title, such as for a docs site's categories. It sits close beside the title, as one heading, and hides with it on the rail. The AppShell DocsSite story shows it.
+
 ## Long labels
 
 Labels end in an ellipsis when they don't fit. For a nav whose labels are long or deeply nested, such as a docs site's, give `<Sidebar />` `wrapLabels` and they wrap onto more lines instead, with each row growing to fit. Icons, badges, and carets stay centered on the first line. On the rail, where labels are hidden, they don't wrap. Each level past the first steps in by `--ezui-c-sidebar-indent`, 20px, to leave deep levels room.

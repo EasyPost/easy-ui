@@ -420,8 +420,12 @@ function DocsNav() {
   }
   return (
     <>
-      {docsCategories.map(({ label, children }) => (
-        <Sidebar.Section key={label} title={label}>
+      {docsCategories.map(({ label, icon, children }) => (
+        <Sidebar.Section
+          key={label}
+          title={label}
+          icon={icon ? docsNavIcons[icon] : undefined}
+        >
           {children?.map(renderDocsNav)}
         </Sidebar.Section>
       ))}

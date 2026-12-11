@@ -6,7 +6,9 @@ import React, {
   useId,
   useRef,
 } from "react";
+import { Icon } from "../Icon";
 import { classNames } from "../utilities/css";
+import type { IconSymbol } from "../types";
 import { useScrollbar } from "../utilities/useScrollbar";
 
 import styles from "./Sidebar.module.scss";
@@ -92,6 +94,11 @@ export type SidebarSectionProps = {
    */
   title?: ReactNode;
   /**
+   * A small icon before the title, close beside it as one heading. Hidden
+   * with the title on the rail.
+   */
+  icon?: IconSymbol;
+  /**
    * The section's items: `<Sidebar.Item />`s, `<Sidebar.Group />`s, and
    * `<Sidebar.ListItem />`s for anything else.
    */
@@ -104,7 +111,7 @@ export type SidebarSectionProps = {
  * A list of items, with an optional title.
  */
 export function SidebarSection(props: SidebarSectionProps) {
-  const { title, children, className } = props;
+  const { title, icon, children, className } = props;
   const titleId = useId();
   return (
     <div
@@ -114,6 +121,11 @@ export function SidebarSection(props: SidebarSectionProps) {
     >
       {title && (
         <div id={titleId} className={styles.sectionTitle}>
+          {icon && (
+            <span className={styles.sectionIcon} aria-hidden="true">
+              <Icon symbol={icon} size="2xs" />
+            </span>
+          )}
           {title}
         </div>
       )}

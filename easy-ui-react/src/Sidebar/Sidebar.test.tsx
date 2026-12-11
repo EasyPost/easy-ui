@@ -127,6 +127,20 @@ describe("<Sidebar />", () => {
       );
     });
 
+    it("should name a section by its title, with its icon left out", () => {
+      render(
+        <Nav>
+          <Sidebar.Section title="Guides" icon={HomeIcon}>
+            <Sidebar.Item href="/quickstart">Quickstart</Sidebar.Item>
+          </Sidebar.Section>
+        </Nav>,
+      );
+      const section = screen.getByRole("group", { name: "Guides" });
+      expect(section.querySelector("svg")?.closest("[aria-hidden]")).not.toBe(
+        null,
+      );
+    });
+
     describe("one group open at a time, from controlled groups", () => {
       function OneOpenNav() {
         const [openGroup, setOpenGroup] = useState<string | null>(null);
