@@ -1,5 +1,13 @@
-import React, { ComponentPropsWithoutRef, ReactNode, useId } from "react";
+import { EventListeners, OverlayScrollbars } from "overlayscrollbars";
+import React, {
+  ComponentPropsWithoutRef,
+  ReactNode,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { classNames } from "../utilities/css";
+import { useScrollbar } from "../utilities/useScrollbar";
 
 import styles from "./Sidebar.module.scss";
 
@@ -16,11 +24,57 @@ export function SidebarHeader({ className, ...props }: RegionProps) {
 }
 
 /**
- * The sidebar's middle, which scrolls when it's taller than the room it has.
- * For its sections, and anything else between them.
+ * Marks which ends of the content have more scrolled out past them, so each
+ * end fades only while there's something under it
  */
-export function SidebarContent({ className, ...props }: RegionProps) {
-  return <div {...props} className={classNames(styles.content, className)} />;
+function markScrolledEdges(instance: OverlayScrollbars) {
+  const { host, viewport } = instance.elements();
+  const { scrollTop, scrollHeight, clientHeight } = viewport;
+  host.dataset.underTop = String(scrollTop > 0);
+  host.dataset.underBottom = String(
+    scrollTop + clientHeight < scrollHeight - 1,
+  );
+}
+
+const SCROLL_EVENTS: EventListeners = {
+  initialized: markScrolledEdges,
+  updated: markScrolledEdges,
+  scroll: markScrolledEdges,
+};
+
+/**
+ * The sidebar's middle, which scrolls when it's taller than the room it has.
+ * For its sections, and anything else between them. It scrolls with Easy
+ * UI's scrollbar, shown while the pointer is over it, and its ends fade
+ * while there's more to scroll to past them.
+ */
+export function SidebarContent({ className, children, ...props }: RegionProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useScrollbar(ref, "ezui-os-theme-sidebar", SCROLL_EVENTS, "leave");
+  // Groups opening and shutting change the list's height as they animate,
+  // which the scrollbar doesn't hear about, so check the ends as it changes
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      const instance = ref.current && OverlayScrollbars(ref.current);
+      if (instance) {
+        markScrolledEdges(instance);
+      }
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div {...props} ref={ref} className={classNames(styles.content, className)}>
+      <div ref={listRef} className={styles.contentList}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 /**

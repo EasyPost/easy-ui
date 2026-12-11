@@ -179,8 +179,8 @@ $ezui-fade: 150ms;
     visibility: hidden;
   }
 
-  .content {
-    scrollbar-width: none;
+  .content :global(.os-scrollbar) {
+    visibility: hidden;
   }
 
   .hideOnRail {
@@ -250,14 +250,55 @@ $ezui-fade: 150ms;
   flex: 1;
 }
 
+// How far each end of the content fades while there's more past it. Typed,
+// so the fades ease in and out.
+@property --_sidebar-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_sidebar-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .content {
-  display: flex;
+  position: relative;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  // The fades mask what scrolls, not the scrollbar beside it
+  [data-overlayscrollbars-viewport] {
+    transition:
+      --_sidebar-fade-top 150ms ease,
+      --_sidebar-fade-bottom 150ms ease;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--_sidebar-fade-top),
+      #000 calc(100% - var(--_sidebar-fade-bottom)),
+      transparent
+    );
+  }
+
+  &[data-under-top="true"] [data-overlayscrollbars-viewport] {
+    --_sidebar-fade-top: #{design-token("space.3")};
+  }
+
+  &[data-under-bottom="true"] [data-overlayscrollbars-viewport] {
+    --_sidebar-fade-bottom: #{design-token("space.3")};
+  }
+}
+
+.contentList {
+  display: flex;
   flex-direction: column;
   gap: design-token("space.3");
-  min-height: 0;
   padding: design-token("space.1.5");
-  overflow-y: auto;
 }
 
 .section {

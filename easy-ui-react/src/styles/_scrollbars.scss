@@ -42,6 +42,19 @@
   right: #{token-helpers.design-token("space.0.5")};
 }
 
+.os-scrollbar.ezui-os-theme-sidebar {
+  @include default-os-style;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+  --os-handle-bg: #{token-helpers.design-token("color.neutral.200")};
+  --os-handle-bg-hover: #{token-helpers.design-token("color.neutral.300")};
+  --os-handle-bg-active: #{token-helpers.design-token("color.neutral.400")};
+  --os-size: #{token-helpers.design-token("space.1")};
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: #{token-helpers.design-token("space.1")};
+}
+
 .os-scrollbar.ezui-os-theme-drawer {
   @include default-os-style;
   --os-handle-bg: #{token-helpers.design-token("color.neutral.200")};
