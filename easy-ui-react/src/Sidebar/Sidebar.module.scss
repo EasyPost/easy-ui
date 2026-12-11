@@ -160,6 +160,13 @@ $ezui-fade: 150ms;
     gap: 0;
   }
 
+  // What's left in the header, as the trigger, centers above the icons
+  .header {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
   // A group's items fold away; its row widens the sidebar to show them
   .fold {
     grid-template-rows: 0fr;
