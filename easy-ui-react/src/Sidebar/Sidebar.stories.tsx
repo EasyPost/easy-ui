@@ -16,6 +16,7 @@ import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Text } from "../Text";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
+import { StoryPagesDecorator } from "../utilities/storybook";
 import {
   Sidebar,
   SidebarProviderProps,
@@ -24,6 +25,8 @@ import {
   useSidebarViews,
   useReportCurrent,
 } from "./index";
+
+import { PageGroup, PageItem } from "./SidebarStoryPages";
 
 import styles from "./SidebarStories.module.scss";
 
@@ -40,7 +43,10 @@ const meta: Meta<typeof Sidebar.Provider> = {
     },
     children: { control: false },
   },
+  // Following a link makes its page current, as in an app
+  decorators: [StoryPagesDecorator],
   parameters: {
+    initialPage: "#shipments",
     layout: "fullscreen",
     // Each story fills its own frame, so the sticky sidebars and overlays on
     // the docs page don't pile onto each other
@@ -95,56 +101,46 @@ function BrandHeader() {
   );
 }
 
-function ShippingNav({ current = "shipments" }: { current?: string }) {
+function ShippingNav() {
   return (
     <>
       <Sidebar.Section>
-        <Sidebar.Item
-          href="#home"
-          icon={HomeIcon}
-          isCurrent={current === "home"}
-        >
+        <PageItem href="#home" icon={HomeIcon}>
           Home
-        </Sidebar.Item>
-        <Sidebar.Item
-          href="#shipments"
-          icon={LocalShippingIcon}
-          isCurrent={current === "shipments"}
-        >
+        </PageItem>
+        <PageItem href="#shipments" icon={LocalShippingIcon}>
           Shipments
-        </Sidebar.Item>
-        <Sidebar.Item href="#billing" icon={ReceiptIcon}>
+        </PageItem>
+        <PageItem href="#billing" icon={ReceiptIcon}>
           Billing
-        </Sidebar.Item>
+        </PageItem>
       </Sidebar.Section>
       <Sidebar.Section title="Reports">
         <Sidebar.Group label="Analytics" icon={BarChartIcon}>
-          <Sidebar.Item href="#usage">Usage</Sidebar.Item>
+          <PageItem href="#usage">Usage</PageItem>
           <Sidebar.Group label="Carriers">
-            <Sidebar.Item href="#carriers-overview">Overview</Sidebar.Item>
+            <PageItem href="#carriers-overview">Overview</PageItem>
             <Sidebar.Group label="Performance">
-              <Sidebar.Item href="#on-time" isCurrent={current === "on-time"}>
-                On-time delivery
-              </Sidebar.Item>
-              <Sidebar.Item href="#exceptions">Exceptions</Sidebar.Item>
+              <PageItem href="#on-time">On-time delivery</PageItem>
+              <PageItem href="#exceptions">Exceptions</PageItem>
             </Sidebar.Group>
           </Sidebar.Group>
         </Sidebar.Group>
       </Sidebar.Section>
       <Sidebar.Section title="Developers">
-        <Sidebar.Item href="#api-keys" icon={KeyIcon}>
+        <PageItem href="#api-keys" icon={KeyIcon}>
           API keys
-        </Sidebar.Item>
-        <Sidebar.Item
+        </PageItem>
+        <PageItem
           href="#webhooks"
           icon={WebhookIcon}
           badge={<Sidebar.Badge variant="primary">New</Sidebar.Badge>}
         >
           Webhooks
-        </Sidebar.Item>
-        <Sidebar.Item href="#logs" icon={CodeIcon}>
+        </PageItem>
+        <PageItem href="#logs" icon={CodeIcon}>
           Logs
-        </Sidebar.Item>
+        </PageItem>
       </Sidebar.Section>
     </>
   );
@@ -156,13 +152,14 @@ function ShippingNav({ current = "shipments" }: { current?: string }) {
  * to show it. Below `lg` it opens over the page from the menu button.
  */
 export const Default: Story = {
+  parameters: { initialPage: "#on-time" },
   render: (args: SidebarProviderProps) => (
     <Sidebar.Provider {...args}>
       <DocsPage>
         <Sidebar aria-label="Docs">
           <BrandHeader />
           <Sidebar.Content>
-            <ShippingNav current="on-time" />
+            <ShippingNav />
           </Sidebar.Content>
         </Sidebar>
       </DocsPage>
@@ -210,9 +207,9 @@ export const HeaderActions: Story = {
           </Sidebar.Content>
           <Sidebar.Footer>
             <Sidebar.Section>
-              <Sidebar.Item href="#settings" icon={SettingsIcon}>
+              <PageItem href="#settings" icon={SettingsIcon}>
                 Settings
-              </Sidebar.Item>
+              </PageItem>
             </Sidebar.Section>
           </Sidebar.Footer>
         </Sidebar>
@@ -226,6 +223,7 @@ export const HeaderActions: Story = {
  * rather than ending in an ellipsis
  */
 export const WrapLabels: Story = {
+  parameters: { initialPage: "#self-managed" },
   render: (args: SidebarProviderProps) => (
     <Sidebar.Provider {...args}>
       <DocsPage>
@@ -234,35 +232,29 @@ export const WrapLabels: Story = {
           <Sidebar.Content>
             <Sidebar.Section>
               <Sidebar.Group label="Guides" icon={HomeIcon} defaultExpanded>
-                <Sidebar.Item href="#getting-started">
-                  Getting Started
-                </Sidebar.Item>
+                <PageItem href="#getting-started">Getting Started</PageItem>
                 <Sidebar.Group label="White Label" defaultExpanded>
-                  <Sidebar.Item href="#forge-overview">
-                    Forge Overview
-                  </Sidebar.Item>
-                  <Sidebar.Group
+                  <PageItem href="#forge-overview">Forge Overview</PageItem>
+                  <PageGroup
                     label="Get Started with Forge"
                     href="#get-started-with-forge"
                     defaultExpanded
                   >
-                    <Sidebar.Item href="#self-managed" isCurrent>
+                    <PageItem href="#self-managed">
                       Centralized (Self-Managed Billing) Guide
-                    </Sidebar.Item>
-                    <Sidebar.Item href="#easypost-managed">
+                    </PageItem>
+                    <PageItem href="#easypost-managed">
                       Decentralized (EasyPost-Managed Billing) Guide
-                    </Sidebar.Item>
-                    <Sidebar.Item href="#stripe-connect">
+                    </PageItem>
+                    <PageItem href="#stripe-connect">
                       Decentralized (with Stripe Connect)
-                    </Sidebar.Item>
-                  </Sidebar.Group>
-                  <Sidebar.Item href="#embeddables">
-                    Embeddable Components
-                  </Sidebar.Item>
+                    </PageItem>
+                  </PageGroup>
+                  <PageItem href="#embeddables">Embeddable Components</PageItem>
                 </Sidebar.Group>
-                <Sidebar.Item href="#pinning">
+                <PageItem href="#pinning">
                   Pin a Client Library Version
-                </Sidebar.Item>
+                </PageItem>
               </Sidebar.Group>
             </Sidebar.Section>
           </Sidebar.Content>
@@ -445,6 +437,7 @@ export const OneGroupOpen: Story = {
  * group's icon, and each level's labels step in from the one above.
  */
 export const Nested: Story = {
+  parameters: { initialPage: "#usps-on-time" },
   render: (args: SidebarProviderProps) => (
     <Sidebar.Provider {...args}>
       <DocsPage>
@@ -452,21 +445,17 @@ export const Nested: Story = {
           <BrandHeader />
           <Sidebar.Content>
             <Sidebar.Section>
-              <Sidebar.Item href="#home" icon={HomeIcon}>
+              <PageItem href="#home" icon={HomeIcon}>
                 Home
-              </Sidebar.Item>
+              </PageItem>
               <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
-                <Sidebar.Item href="#all-shipments">All shipments</Sidebar.Item>
+                <PageItem href="#all-shipments">All shipments</PageItem>
                 <Sidebar.Group label="Carriers">
-                  <Sidebar.Item href="#carriers-overview">
-                    Overview
-                  </Sidebar.Item>
+                  <PageItem href="#carriers-overview">Overview</PageItem>
                   <Sidebar.Group label="USPS">
-                    <Sidebar.Item href="#usps-rates">Rates</Sidebar.Item>
-                    <Sidebar.Item href="#usps-on-time" isCurrent>
-                      On-time delivery
-                    </Sidebar.Item>
-                    <Sidebar.Item
+                    <PageItem href="#usps-rates">Rates</PageItem>
+                    <PageItem href="#usps-on-time">On-time delivery</PageItem>
+                    <PageItem
                       href="#usps-exceptions"
                       badge={
                         <Sidebar.Badge variant="alert" aria-label="4 open">
@@ -475,15 +464,15 @@ export const Nested: Story = {
                       }
                     >
                       Exceptions
-                    </Sidebar.Item>
+                    </PageItem>
                   </Sidebar.Group>
-                  <Sidebar.Item href="#ups">UPS</Sidebar.Item>
+                  <PageItem href="#ups">UPS</PageItem>
                 </Sidebar.Group>
-                <Sidebar.Item href="#pickups">Pickups</Sidebar.Item>
+                <PageItem href="#pickups">Pickups</PageItem>
               </Sidebar.Group>
-              <Sidebar.Item href="#billing" icon={ReceiptIcon}>
+              <PageItem href="#billing" icon={ReceiptIcon}>
                 Billing
-              </Sidebar.Item>
+              </PageItem>
             </Sidebar.Section>
           </Sidebar.Content>
         </Sidebar>
@@ -514,18 +503,18 @@ export const Overlay: Story = {
 function ProductRow() {
   const { showView } = useSidebarViews();
   return (
-    <Sidebar.Item icon={StorefrontIcon} onPress={() => showView("ship")}>
+    <PageItem icon={StorefrontIcon} onPress={() => showView("ship")}>
       EasyPost Ship
-    </Sidebar.Item>
+    </PageItem>
   );
 }
 
 function BackRow({ children }: { children: ReactNode }) {
   const { goBack } = useSidebarViews();
   return (
-    <Sidebar.Item icon={ArrowBackIcon} onPress={goBack}>
+    <PageItem icon={ArrowBackIcon} onPress={goBack}>
       {children}
-    </Sidebar.Item>
+    </PageItem>
   );
 }
 
@@ -535,6 +524,7 @@ function BackRow({ children }: { children: ReactNode }) {
  * back, with focus on "EasyPost Ship" again. The view not showing is inert.
  */
 export const Views: Story = {
+  parameters: { initialPage: "#home" },
   render: (args: SidebarProviderProps) => (
     <Sidebar.Provider {...args}>
       <DocsPage>
@@ -544,12 +534,12 @@ export const Views: Story = {
               <BrandHeader />
               <Sidebar.Content>
                 <Sidebar.Section title="Account">
-                  <Sidebar.Item href="#home" icon={HomeIcon} isCurrent>
+                  <PageItem href="#home" icon={HomeIcon}>
                     Home
-                  </Sidebar.Item>
-                  <Sidebar.Item href="#billing" icon={ReceiptIcon}>
+                  </PageItem>
+                  <PageItem href="#billing" icon={ReceiptIcon}>
                     Billing
-                  </Sidebar.Item>
+                  </PageItem>
                 </Sidebar.Section>
                 <Sidebar.Section title="Products">
                   <ProductRow />
@@ -563,12 +553,12 @@ export const Views: Story = {
                   <BackRow>Account</BackRow>
                 </Sidebar.Section>
                 <Sidebar.Section title="EasyPost Ship">
-                  <Sidebar.Item href="#orders" icon={StorefrontIcon}>
+                  <PageItem href="#orders" icon={StorefrontIcon}>
                     Orders
-                  </Sidebar.Item>
-                  <Sidebar.Item href="#shipments" icon={LocalShippingIcon}>
+                  </PageItem>
+                  <PageItem href="#shipments" icon={LocalShippingIcon}>
                     Shipments
-                  </Sidebar.Item>
+                  </PageItem>
                 </Sidebar.Section>
               </Sidebar.Content>
             </Sidebar.View>
@@ -596,12 +586,12 @@ export const CustomItem: Story = {
               <Sidebar.ListItem>
                 <UsageMeter />
               </Sidebar.ListItem>
-              <Sidebar.Item
+              <PageItem
                 icon={LocalShippingIcon}
                 render={<AppLink to="#shipments" />}
               >
                 Shipments (app link)
-              </Sidebar.Item>
+              </PageItem>
               <Sidebar.Group label="Reports" icon={BarChartIcon}>
                 <Sidebar.ListItem>
                   <CustomReportLink isCurrent />
@@ -682,6 +672,7 @@ function ScrollControls() {
 
 /** `scrollToItem()` brings an item into the sidebar's view by its `id`. */
 export const ScrollToItem: Story = {
+  parameters: { initialPage: "#item-40" },
   render: (args: SidebarProviderProps) => (
     <Sidebar.Provider {...args}>
       <div className={styles.page}>
@@ -690,15 +681,14 @@ export const ScrollToItem: Story = {
           <Sidebar.Content>
             <Sidebar.Section>
               {Array.from({ length: 50 }, (_, index) => (
-                <Sidebar.Item
+                <PageItem
                   key={index}
                   id={`item-${index + 1}`}
                   href={`#item-${index + 1}`}
                   icon={LocalShippingIcon}
-                  isCurrent={index === 39}
                 >
                   Item {index + 1}
-                </Sidebar.Item>
+                </PageItem>
               ))}
             </Sidebar.Section>
           </Sidebar.Content>

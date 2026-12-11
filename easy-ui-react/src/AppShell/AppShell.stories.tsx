@@ -29,6 +29,7 @@ import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Menu } from "../Menu";
 import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
+import { PageGroup, PageItem } from "../Sidebar/SidebarStoryPages";
 import { Stepper } from "../Stepper";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
@@ -36,6 +37,7 @@ import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
+import { StoryPagesDecorator } from "../utilities/storybook";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
@@ -55,7 +57,10 @@ const meta: Meta<typeof Sidebar.Provider> = {
     },
     children: { control: false },
   },
+  // Following a sidebar link makes its page current, as in an app
+  decorators: [StoryPagesDecorator],
   parameters: {
+    initialPage: "#shipments",
     layout: "fullscreen",
     // Each story is a whole page, in its own frame on the docs page
     docs: { story: { inline: false, iframeHeight: 640 } },
@@ -87,9 +92,9 @@ function DashboardSidebar() {
       </Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Section>
-          <Sidebar.Item href="#home" icon={HomeIcon}>
+          <PageItem href="#home" icon={HomeIcon}>
             Home
-          </Sidebar.Item>
+          </PageItem>
           {/* The parent's dot says something inside wants a look; the child says how much */}
           <Sidebar.Group
             label="Shipments"
@@ -98,10 +103,8 @@ function DashboardSidebar() {
               <Sidebar.Badge variant="primary" aria-label="Batches to review" />
             }
           >
-            <Sidebar.Item href="#shipments" isCurrent>
-              All shipments
-            </Sidebar.Item>
-            <Sidebar.Item
+            <PageItem href="#shipments">All shipments</PageItem>
+            <PageItem
               href="#batches"
               badge={
                 <Sidebar.Badge variant="primary" aria-label="3 to review">
@@ -110,11 +113,11 @@ function DashboardSidebar() {
               }
             >
               Batches
-            </Sidebar.Item>
-            <Sidebar.Item href="#scan-forms">Scan forms</Sidebar.Item>
-            <Sidebar.Item href="#pickups">Pickups</Sidebar.Item>
+            </PageItem>
+            <PageItem href="#scan-forms">Scan forms</PageItem>
+            <PageItem href="#pickups">Pickups</PageItem>
           </Sidebar.Group>
-          <Sidebar.Item
+          <PageItem
             href="#claims"
             icon={DescriptionIcon}
             badge={
@@ -124,29 +127,29 @@ function DashboardSidebar() {
             }
           >
             Claims
-          </Sidebar.Item>
+          </PageItem>
           <Sidebar.Group label="Analytics" icon={BarChartIcon}>
-            <Sidebar.Item href="#usage">Usage</Sidebar.Item>
-            <Sidebar.Item href="#carriers">Carrier performance</Sidebar.Item>
+            <PageItem href="#usage">Usage</PageItem>
+            <PageItem href="#carriers">Carrier performance</PageItem>
           </Sidebar.Group>
         </Sidebar.Section>
         <Sidebar.Section title="Products">
-          <Sidebar.Item href="#ship" icon={StorefrontIcon}>
+          <PageItem href="#ship" icon={StorefrontIcon}>
             EasyPost Ship
-          </Sidebar.Item>
-          <Sidebar.Item href="#billing" icon={ReceiptIcon}>
+          </PageItem>
+          <PageItem href="#billing" icon={ReceiptIcon}>
             Billing
-          </Sidebar.Item>
+          </PageItem>
         </Sidebar.Section>
       </Sidebar.Content>
       <Sidebar.Footer>
         <Sidebar.Section title="Developers" className={styles.grow}>
-          <Sidebar.Item href="#api-keys" icon={KeyIcon}>
+          <PageItem href="#api-keys" icon={KeyIcon}>
             API keys
-          </Sidebar.Item>
-          <Sidebar.Item href="#webhooks" icon={WebhookIcon}>
+          </PageItem>
+          <PageItem href="#webhooks" icon={WebhookIcon}>
             Webhooks
-          </Sidebar.Item>
+          </PageItem>
         </Sidebar.Section>
       </Sidebar.Footer>
     </Sidebar>
@@ -386,26 +389,15 @@ function renderDocsNav(node: DocsNavNode) {
   const symbol = icon ? docsNavIcons[icon] : undefined;
   if (!children) {
     return (
-      <Sidebar.Item
-        key={href}
-        href={href}
-        icon={symbol}
-        isCurrent={href === docsCurrentHref}
-      >
+      <PageItem key={href} href={href} icon={symbol}>
         {label}
-      </Sidebar.Item>
+      </PageItem>
     );
   }
   return (
-    <Sidebar.Group
-      key={href ?? label}
-      label={label}
-      href={href}
-      icon={symbol}
-      isCurrent={href !== undefined && href === docsCurrentHref}
-    >
+    <PageGroup key={href ?? label} label={label} href={href} icon={symbol}>
       {children.map(renderDocsNav)}
-    </Sidebar.Group>
+    </PageGroup>
   );
 }
 
@@ -461,9 +453,9 @@ function DocsSidebar() {
       <Sidebar.Footer>
         <Sidebar.Section>
           {docsPages.map(renderDocsNav)}
-          <Sidebar.Item href="#releases" icon={CampaignIcon}>
+          <PageItem href="#releases" icon={CampaignIcon}>
             Release Notes
-          </Sidebar.Item>
+          </PageItem>
         </Sidebar.Section>
       </Sidebar.Footer>
     </Sidebar>
@@ -645,6 +637,7 @@ function DocsShell(args: SidebarProviderProps) {
  * table of contents beside it on wide screens.
  */
 export const DocsSite: Story = {
+  parameters: { initialPage: docsCurrentHref },
   render: DocsShell,
 };
 
@@ -653,6 +646,7 @@ export const DocsSite: Story = {
  * bar's start, and the sidebar opens over the page.
  */
 export const DocsSiteSmallScreen: Story = {
+  parameters: { initialPage: docsCurrentHref },
   globals: { viewport: { value: "xs", isRotated: false } },
   render: DocsShell,
 };

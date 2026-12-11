@@ -26,11 +26,11 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   --ezui-c-sidebar-header-border: #{$ezui-subdued-line};
 }
 
-// The docs site's: the dashboard's look on a white page, so the frosted top
-// bar, made from the page's color, is white too. Its gutter is wider, and
+// The docs site's: the dashboard's look on a page just off white, so the
+// frosted top bar, made from the page's color, is too. Its gutter is wider, and
 // grows with the screen, so the top bar's ends line up with the article's
 .docsSite {
-  --ezui-c-app-shell-page-background: #{design-token("color.neutral.000")};
+  --ezui-c-app-shell-page-background: #{design-token("color.neutral.025")};
   --ezui-c-app-shell-gutter: #{design-token("space.3")};
 
   @include breakpoint-md-up {
