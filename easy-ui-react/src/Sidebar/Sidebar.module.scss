@@ -286,11 +286,11 @@ $ezui-fade: 150ms;
   }
 
   &[data-under-top="true"] [data-overlayscrollbars-viewport] {
-    --_sidebar-fade-top: #{design-token("space.3")};
+    --_sidebar-fade-top: #{design-token("space.5")};
   }
 
   &[data-under-bottom="true"] [data-overlayscrollbars-viewport] {
-    --_sidebar-fade-bottom: #{design-token("space.3")};
+    --_sidebar-fade-bottom: #{design-token("space.5")};
   }
 }
 
