@@ -110,6 +110,14 @@ A `<Menu />` can be placed on different edges of its trigger element. See the co
 
 <Controls of={MenuStories.CustomPlacement} include={["placement"]} />
 
+## Single Selection
+
+By default a `<Menu />` has no selection: its items are actions, reported through `onAction`. Setting `selectionMode="single"` on `<Menu.Overlay />` makes them a choice of one instead. The chosen item carries a check at its end, it's announced as the checked option of a group (`menuitemradio`), and the menu closes on a choice. `onSelectionChange` reports the new choice, `selectedKeys` controls it, and `defaultSelectedKeys` sets it uncontrolled. `onAction` still fires alongside.
+
+Choosing the item that's already chosen clears the selection, so a controlled menu that needs a choice at all times should keep its value when the new selection is empty, as the example does.
+
+<Canvas of={MenuStories.SingleSelection} />
+
 ## Multiple Selection
 
 A `<Menu />` supports multiple selection mode by using `selectionMode` prop on `<Menu.Overlay />`. `onSelectionChange` and `selectedKeys` (controlled) are used to make selection.

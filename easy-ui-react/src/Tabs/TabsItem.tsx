@@ -65,7 +65,7 @@ export function TabsItem<T extends ElementType = "span">(
 
   return (
     // the whole tab is measured, so the underline spans the label and its
-    // padding, matching the hover and selected fill
+    // padding, matching the hover fill
     <ContainerComponent ref={ref} className={className}>
       <TabComponent
         ref={tabRef}
@@ -74,7 +74,19 @@ export function TabsItem<T extends ElementType = "span">(
       >
         <span className={styles.text}>
           {icon ? <Icon symbol={icon} size="sm" /> : null}
-          {children}
+          {/* a text label carries a hidden semibold copy of itself, which
+              reserves the selected label's width so selecting a tab doesn't
+              shift its neighbors */}
+          <span
+            className={styles.label}
+            data-content={
+              typeof children === "string" || typeof children === "number"
+                ? children
+                : undefined
+            }
+          >
+            {children}
+          </span>
         </span>
       </TabComponent>
     </ContainerComponent>
