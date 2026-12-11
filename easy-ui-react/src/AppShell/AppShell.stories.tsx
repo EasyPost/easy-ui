@@ -23,13 +23,14 @@ import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { Menu } from "../Menu";
-import { Sidebar, SidebarProviderProps } from "../Sidebar";
+import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
 import { Stepper } from "../Stepper";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
+import { EasyPostMark } from "../utilities/EasyPostMark";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
@@ -433,6 +434,25 @@ function DocsSidebar() {
   );
 }
 
+/**
+ * The menu button and the mark beside it, while the sidebar and its logo are
+ * away. They're a group, spaced by what's drawn rather than by their boxes.
+ */
+function DocsTopBarBrand() {
+  const { isDocked } = useSidebar();
+  if (isDocked) {
+    return null;
+  }
+  return (
+    <div className={styles.topBarBrand}>
+      <Sidebar.Trigger />
+      <a href="#docs" className={styles.topBarMark} aria-label="EasyPost docs">
+        <EasyPostMark />
+      </a>
+    </div>
+  );
+}
+
 /** Search, always in the top bar, at its start */
 function DocsSearch() {
   return (
@@ -483,7 +503,7 @@ function DocsShell(args: SidebarProviderProps) {
         </AppShell.Sidebar>
         <AppShell.TopBar>
           <AppShell.TopBarStart>
-            <Sidebar.Trigger hideWhenDocked />
+            <DocsTopBarBrand />
             <DocsSearch />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>

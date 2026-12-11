@@ -216,6 +216,33 @@ nav[data-rail="true"] .docsBrand {
   );
 }
 
+// The menu button and mark, on small screens. The button's icon lines up
+// with the page's text below, past the button's own padding, and the mark
+// sits 12px from the icon's lines, with 16px on to the search
+.topBarBrand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-right: design-token("space.1");
+  margin-left: calc(#{design-token("space.1")} * -1);
+}
+
+.topBarMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: calc(#{design-token("space.0.5")} * 0.5);
+  border-radius: design-token("shape.border_radius.md");
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
 // The docs site's search, at the top bar's start: as wide as it has room for,
 // up to a comfortable width
 .docsSearch {
