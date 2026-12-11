@@ -1,6 +1,7 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
 import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
+import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
@@ -526,11 +527,40 @@ function DocsSearch() {
   );
 }
 
+const docsBreadcrumbs = [
+  { label: "Home", href: "#home" },
+  { label: "Guides", href: "#guides" },
+  { label: "Address Verification" },
+];
+
+/** Where the page sits in the docs, above its title */
+function DocsBreadcrumbs() {
+  return (
+    <nav aria-label="Breadcrumbs" className={styles.breadcrumbs}>
+      <ol>
+        {docsBreadcrumbs.map(({ label, href }) => (
+          <li key={label}>
+            {href ? (
+              <>
+                <a href={href}>{label}</a>
+                <Icon symbol={ChevronRightIcon} size="xs" />
+              </>
+            ) : (
+              <span aria-current="page">{label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 function DocsPage() {
   return (
     <div className={styles.docsMain}>
       <div className={styles.docsLayout}>
         <article className={styles.docsArticle}>
+          <DocsBreadcrumbs />
           <AddressVerificationGuide />
         </article>
         {/* Free layout inside the page: the docs site's table of contents */}

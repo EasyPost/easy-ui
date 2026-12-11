@@ -277,7 +277,50 @@ nav[data-rail="true"] .docsBrand {
 .docsLayout {
   display: flex;
   align-items: flex-start;
-  gap: design-token("space.4");
+  gap: design-token("space.3");
+}
+
+// The page's place in the docs, above its title
+.breadcrumbs {
+  margin-bottom: design-token("space.2");
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: design-token("space.0.5");
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    @include font-style("body2");
+
+    display: inline-flex;
+    align-items: center;
+    gap: design-token("space.0.5");
+    color: design-token("color.neutral.700");
+  }
+
+  a {
+    border-radius: design-token("shape.border_radius.md");
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: design-token("color.neutral.900");
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  svg {
+    color: design-token("color.neutral.500");
+  }
 }
 
 .docsArticle {
