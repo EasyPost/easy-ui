@@ -68,8 +68,7 @@ export type TreeVerticalNavProps = BaseVerticalNavProps & {
  * ```
  *
  * @deprecated Use `Sidebar` instead; this will be removed in a
- * major release once apps have moved. See "Migrating from VerticalNav" in
- * the docs.
+ * major release once apps have moved.
  */
 export function TreeVerticalNav(props: TreeVerticalNavProps) {
   const { selectedKey, ...treeStateProps } = props;
