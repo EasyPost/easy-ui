@@ -422,6 +422,32 @@ $ezui-fade: 150ms;
   .label {
     padding-block: design-token("space.0.5");
   }
+
+  // A row's icon, badge, and caret center on its label's first line, so they
+  // stay put beside where it starts however many lines it takes. That line is
+  // as tall as a one-line row's content, so one-line rows don't change.
+  .item {
+    align-items: flex-start;
+  }
+
+  .mark {
+    margin-block: calc(
+      (#{design-token("space.3")} - var(--_sidebar-icon-size)) / 2
+    );
+  }
+
+  .badge,
+  .item > .chevron {
+    height: design-token("space.3");
+  }
+
+  .item > .chevron {
+    align-items: center;
+  }
+
+  .groupToggle {
+    top: calc(#{design-token("space.0.5")} + #{design-token("space.3")} / 2);
+  }
 }
 
 .badge {
