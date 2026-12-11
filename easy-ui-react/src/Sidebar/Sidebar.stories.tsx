@@ -28,6 +28,7 @@ import { Menu } from "../Menu";
 import { Modal, ModalContainer } from "../Modal";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
+import { Tooltip } from "../Tooltip";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { StoryPagesDecorator } from "../utilities/storybook";
@@ -596,10 +597,12 @@ export const CustomItem: Story = {
         <Sidebar aria-label="Main">
           <BrandHeader />
           <Sidebar.Content>
-            <Sidebar.Section title="Usage">
+            <Sidebar.Section>
               <Sidebar.ListItem>
                 <UsageMeter />
               </Sidebar.ListItem>
+            </Sidebar.Section>
+            <Sidebar.Section>
               <PageItem
                 icon={LocalShippingIcon}
                 render={<AppLink to="#shipments" />}
@@ -624,22 +627,56 @@ function AppLink({ to, ...props }: { to: string } & Record<string, unknown>) {
   return <a {...props} href={to} data-app-link="" />;
 }
 
+/**
+ * A card of the app's own in the nav: this month's label usage, as a meter.
+ * On the rail it narrows to its bar alone, the width of a row's icon, with
+ * the figures in its tooltip.
+ */
 function UsageMeter() {
-  const { state } = useSidebar();
-  const used = 64;
-  return (
+  const { isRail } = useSidebar();
+  const used = 3200;
+  const limit = 5000;
+  const percent = Math.round((used / limit) * 100);
+  const bar = (
     <div
-      className={styles.meter}
-      title={state === "rail" ? `${used}% of labels used` : undefined}
+      className={styles.meterBar}
+      role="meter"
+      aria-label="Labels this month"
+      aria-valuemin={0}
+      aria-valuemax={limit}
+      aria-valuenow={used}
+      aria-valuetext={`${used.toLocaleString()} of ${limit.toLocaleString()}`}
     >
-      <div className={styles.meterBar}>
-        <div className={styles.meterFill} style={{ width: `${used}%` }} />
-      </div>
-      {state !== "rail" && (
-        <Text variant="caption" color="neutral.600">
-          {used}% of this month's labels
+      <div className={styles.meterFill} style={{ width: `${percent}%` }} />
+    </div>
+  );
+  if (isRail) {
+    return (
+      <Tooltip
+        content={`${percent}% of this month's labels`}
+        placement="right"
+        isImmediate
+      >
+        <div className={styles.meterRail} tabIndex={0}>
+          {bar}
+        </div>
+      </Tooltip>
+    );
+  }
+  return (
+    <div className={styles.meter}>
+      <div className={styles.meterHeader}>
+        <Text variant="caption" color="neutral.700">
+          Labels this month
         </Text>
-      )}
+        <Text variant="caption" color="neutral.900" weight="semibold">
+          {percent}%
+        </Text>
+      </div>
+      {bar}
+      <Text variant="caption" color="neutral.600">
+        {used.toLocaleString()} of {limit.toLocaleString()} used
+      </Text>
     </div>
   );
 }

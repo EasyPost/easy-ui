@@ -45,23 +45,52 @@ nav[data-rail="true"] .logo {
   gap: design-token("space.1");
 }
 
+// The usage card: a light card, as the promo card is, round a meter
 .meter {
   display: flex;
   flex-direction: column;
-  gap: design-token("space.0.5");
-  padding: design-token("space.1");
+  gap: design-token("space.1");
+  padding: design-token("space.1.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.025");
+}
+
+.meterHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: design-token("space.1");
 }
 
 .meterBar {
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
-  background: design-token("color.neutral.100");
+  border-radius: 999px;
+  background: design-token("color.neutral.200");
 }
 
 .meterFill {
   height: 100%;
+  border-radius: inherit;
   background: design-token("color.primary.500");
+}
+
+// On the rail: the bar alone, as wide as a row's icon, centered under them
+.meterRail {
+  display: flex;
+  justify-content: center;
+  padding: design-token("space.1") 0;
+  border-radius: design-token("shape.border_radius.md");
+
+  .meterBar {
+    width: design-token("size.icon.xs");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
 
 .customLink {
