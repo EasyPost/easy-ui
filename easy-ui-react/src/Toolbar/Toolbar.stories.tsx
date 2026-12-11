@@ -34,6 +34,16 @@ type Story = StoryObj<typeof Toolbar>;
 const meta: Meta<typeof Toolbar> = {
   title: "Components/Toolbar",
   component: Toolbar,
+  // Storybook's docgen only documents the components a story file names, so
+  // each subcomponent's props table on the docs page needs it listed here.
+  subcomponents: {
+    "Toolbar.Group": Toolbar.Group,
+    "Toolbar.Row": Toolbar.Row,
+    "Toolbar.Slot": Toolbar.Slot,
+    "Toolbar.Item": Toolbar.Item,
+    "Toolbar.Button": Toolbar.Button,
+    "Toolbar.Menu": Toolbar.Menu,
+  },
   args: {
     "aria-label": "Example toolbar",
   },
