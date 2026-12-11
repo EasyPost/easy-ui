@@ -409,6 +409,34 @@ function renderDocsNav(node: DocsNavNode) {
   );
 }
 
+// The site's categories with pages under them, and those that are a page alone
+const docsCategories = docsNav.filter((node) => node.children);
+const docsPages = docsNav.filter((node) => !node.children);
+
+/**
+ * The docs site's real nav, built from its pages. Each category is a titled
+ * section, with its groups straight under it, so nothing nests more than it
+ * must. Those groups have no icons, so on the rail the categories are groups
+ * of their own again, as icons, and choosing one widens the sidebar to them.
+ */
+function DocsNav() {
+  const { isRail } = useSidebar();
+  if (isRail) {
+    return (
+      <Sidebar.Section>{docsCategories.map(renderDocsNav)}</Sidebar.Section>
+    );
+  }
+  return (
+    <>
+      {docsCategories.map(({ label, children }) => (
+        <Sidebar.Section key={label} title={label}>
+          {children?.map(renderDocsNav)}
+        </Sidebar.Section>
+      ))}
+    </>
+  );
+}
+
 function DocsSidebar() {
   return (
     <Sidebar aria-label="Docs" wrapLabels>
@@ -428,11 +456,11 @@ function DocsSidebar() {
         </Sidebar.Trigger>
       </Sidebar.Header>
       <Sidebar.Content>
-        {/* The docs site's real nav, built from its pages, to any depth */}
-        <Sidebar.Section>{docsNav.map(renderDocsNav)}</Sidebar.Section>
+        <DocsNav />
       </Sidebar.Content>
       <Sidebar.Footer>
         <Sidebar.Section>
+          {docsPages.map(renderDocsNav)}
           <Sidebar.Item href="#releases" icon={CampaignIcon}>
             Release Notes
           </Sidebar.Item>
