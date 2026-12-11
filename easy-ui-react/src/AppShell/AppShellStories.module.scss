@@ -218,7 +218,7 @@ nav[data-rail="true"] .docsBrand {
 
 // The menu button and mark, on small screens. The button's icon lines up
 // with the page's text below, past the button's own padding, and the mark
-// sits 12px from the icon's lines, with 16px on to the search
+// sits 8px past the button's hover fill, with 16px on to the search
 .topBarBrand {
   display: flex;
   flex-shrink: 0;
@@ -230,7 +230,7 @@ nav[data-rail="true"] .docsBrand {
 .topBarMark {
   display: inline-flex;
   flex-shrink: 0;
-  margin-left: calc(#{design-token("space.0.5")} * 0.5);
+  margin-left: design-token("space.1");
   border-radius: design-token("shape.border_radius.md");
 
   svg {
