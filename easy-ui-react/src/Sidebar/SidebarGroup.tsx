@@ -45,9 +45,10 @@ export type SidebarGroupProps = {
   badge?: ReactNode;
   /**
    * A page of the group's own, such as an overview of the pages in it. With
-   * one, the row is a link to it, which opens the group as it's followed, and
-   * its arrow is a button of its own that opens and shuts the group. Without
-   * one, the whole row opens and shuts it.
+   * one, the row is a link to it, which opens the group as it's followed
+   * (unless `expandOnPress` is `false`), and its arrow is a button of its own
+   * that opens and shuts the group. Without one, the whole row opens and
+   * shuts it.
    */
   href?: string;
   /** Options for the client-side router supplied to `<Provider />`. */
@@ -60,6 +61,14 @@ export type SidebarGroupProps = {
   isCurrent?: boolean;
   /** Called when the group's link is followed. */
   onPress?: () => void;
+  /**
+   * Whether following the group's link opens the group. Set it to `false`
+   * for a link that only goes to its page, leaving the arrow to open and shut
+   * the group. Then the group doesn't open as its own page becomes current
+   * either, though it still does for a page inside it.
+   * @default true
+   */
+  expandOnPress?: boolean;
   /** Whether the group is open (controlled). */
   isExpanded?: boolean;
   /**
@@ -103,6 +112,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
     routerOptions,
     isCurrent = false,
     onPress,
+    expandOnPress = true,
     isExpanded: isExpandedProp,
     defaultExpanded = false,
     onExpandedChange,
@@ -144,8 +154,8 @@ export function SidebarGroup(props: SidebarGroupProps) {
   useReportCurrent(containsCurrent || isCurrent);
 
   // Opens as its own page or one in it becomes current, and is free to shut
-  // after
-  const showsCurrent = containsCurrent || isCurrent;
+  // after. Its own page opens it only if following its link would.
+  const showsCurrent = containsCurrent || (isCurrent && expandOnPress);
   const heldCurrentRef = useRef(false);
   useEffect(() => {
     if (showsCurrent && !heldCurrentRef.current) {
@@ -201,7 +211,9 @@ export function SidebarGroup(props: SidebarGroupProps) {
       "aria-current": isCurrent ? "page" : undefined,
       onClick: () => {
         onPress?.();
-        setExpanded(true);
+        if (expandOnPress) {
+          setExpanded(true);
+        }
         // A link opens a new page, which shouldn't arrive behind the overlay
         if (state === "overlay") {
           setOverlayOpen(false);

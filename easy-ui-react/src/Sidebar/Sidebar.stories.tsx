@@ -278,7 +278,10 @@ export const WrapLabels: Story = {
   ),
 };
 
-function GroupLinksExample(args: SidebarProviderProps) {
+function GroupLinksExample(
+  args: SidebarProviderProps & { expandOnPress?: boolean },
+) {
+  const { expandOnPress, ...providerArgs } = args;
   const [current, setCurrent] = useState("shipments");
   // Each link makes its page the current one, as following it would
   const page = (key: string) => ({
@@ -286,8 +289,11 @@ function GroupLinksExample(args: SidebarProviderProps) {
     isCurrent: current === key,
     onPress: () => setCurrent(key),
   });
+  // What a group with a page of its own takes: its page, and whether
+  // following its link opens it
+  const groupPage = (key: string) => ({ ...page(key), expandOnPress });
   return (
-    <Sidebar.Provider {...args}>
+    <Sidebar.Provider {...providerArgs}>
       <DocsPage>
         <Sidebar aria-label="Docs">
           <BrandHeader />
@@ -299,7 +305,7 @@ function GroupLinksExample(args: SidebarProviderProps) {
               <Sidebar.Group
                 label="Shipments"
                 icon={LocalShippingIcon}
-                {...page("shipments")}
+                {...groupPage("shipments")}
               >
                 <Sidebar.Item
                   {...page("batches")}
@@ -311,7 +317,7 @@ function GroupLinksExample(args: SidebarProviderProps) {
                 >
                   Batches
                 </Sidebar.Item>
-                <Sidebar.Group label="Carriers" {...page("carriers")}>
+                <Sidebar.Group label="Carriers" {...groupPage("carriers")}>
                   <Sidebar.Item {...page("usps")}>USPS</Sidebar.Item>
                   <Sidebar.Item {...page("ups")}>UPS</Sidebar.Item>
                   <Sidebar.Item {...page("fedex")}>FedEx</Sidebar.Item>
@@ -326,7 +332,7 @@ function GroupLinksExample(args: SidebarProviderProps) {
               </Sidebar.Group>
             </Sidebar.Section>
             <Sidebar.Section title="Learn">
-              <Sidebar.Group label="Guides" {...page("guides")}>
+              <Sidebar.Group label="Guides" {...groupPage("guides")}>
                 <Sidebar.Item {...page("quickstart")}>Quickstart</Sidebar.Item>
                 <Sidebar.Item {...page("rates")}>Rating shipments</Sidebar.Item>
                 <Sidebar.Item {...page("labels")}>Buying labels</Sidebar.Item>
@@ -348,6 +354,17 @@ function GroupLinksExample(args: SidebarProviderProps) {
  */
 export const GroupLinks: Story = {
   render: (args: SidebarProviderProps) => <GroupLinksExample {...args} />,
+};
+
+/**
+ * Group links that only go to their page. With `expandOnPress={false}`,
+ * following a group's link leaves it as it was; its arrow alone opens and
+ * shuts it.
+ */
+export const GroupLinksWithoutExpanding: Story = {
+  render: (args: SidebarProviderProps) => (
+    <GroupLinksExample {...args} expandOnPress={false} />
+  ),
 };
 
 /** A set of sibling groups, one open at a time: opening one shuts the rest */

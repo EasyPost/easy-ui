@@ -110,7 +110,7 @@ Mark the item for the current page with `isCurrent`. It gets `aria-current="page
 
 ### Groups with a page of their own
 
-A group's row opens and shuts it. Give the group an `href`, and it's a page of its own too, such as an overview of the pages in it: its label is a link, which opens the group as it's followed, and its arrow is a separate button that only opens and shuts it. Both are named by the label, so a screen reader hears "Carriers, link" and "Carriers, button, collapsed". `isCurrent`, `onPress`, `routerOptions`, and `render` work as an item's do.
+A group's row opens and shuts it. Give the group an `href`, and it's a page of its own too, such as an overview of the pages in it: its label is a link, which by default opens the group as it's followed, and its arrow is a separate button that only opens and shuts it. Both are named by the label, so a screen reader hears "Carriers, link" and "Carriers, button, collapsed". `isCurrent`, `onPress`, `routerOptions`, and `render` work as an item's do.
 
 <Canvas of={SidebarStories.GroupLinks} />
 
@@ -126,6 +126,10 @@ A group's row opens and shuts it. Give the group an `href`, and it's a page of i
 ```
 
 On the rail, a top-level group's link goes to its page, and its items wait till the sidebar is widened.
+
+To have the link only go to its page, set `expandOnPress={false}`. Following it then leaves the group open or shut as it was, and only the arrow opens and shuts it. The group doesn't open when its own page becomes current either, though it still opens to show a current page inside it.
+
+<Canvas of={SidebarStories.GroupLinksWithoutExpanding} />
 
 ### One group open at a time
 

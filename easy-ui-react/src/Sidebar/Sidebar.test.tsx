@@ -178,7 +178,13 @@ describe("<Sidebar />", () => {
     });
 
     describe("a group with a page of its own", () => {
-      function LinkedNav({ isCurrent = false }: { isCurrent?: boolean }) {
+      function LinkedNav({
+        isCurrent = false,
+        expandOnPress,
+      }: {
+        isCurrent?: boolean;
+        expandOnPress?: boolean;
+      }) {
         return (
           <Nav>
             <Sidebar.Section title="Linked">
@@ -186,6 +192,7 @@ describe("<Sidebar />", () => {
                 label="Carriers"
                 href="/carriers"
                 isCurrent={isCurrent}
+                expandOnPress={expandOnPress}
               >
                 <Sidebar.Item href="/usps">USPS</Sidebar.Item>
               </Sidebar.Group>
@@ -221,6 +228,41 @@ describe("<Sidebar />", () => {
         expect(
           screen.getByRole("button", { name: "Carriers" }),
         ).toHaveAttribute("aria-expanded", "true");
+      });
+
+      it("should only go to its page with expandOnPress={false}", async () => {
+        const handlePress = vi.fn();
+        const { user } = render(
+          <Nav>
+            <Sidebar.Section title="Linked">
+              <Sidebar.Group
+                label="Carriers"
+                href="/carriers"
+                onPress={handlePress}
+                expandOnPress={false}
+              >
+                <Sidebar.Item href="/usps">USPS</Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Nav>,
+        );
+        await user.click(screen.getByRole("link", { name: "Carriers" }));
+        expect(handlePress).toHaveBeenCalledTimes(1);
+        const toggle = screen.getByRole("button", { name: "Carriers" });
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await user.click(toggle);
+        expect(toggle).toHaveAttribute("aria-expanded", "true");
+      });
+
+      it("should stay shut as its own page becomes current with expandOnPress={false}", () => {
+        render(<LinkedNav isCurrent expandOnPress={false} />);
+        expect(screen.getByRole("link", { name: "Carriers" })).toHaveAttribute(
+          "aria-current",
+          "page",
+        );
+        expect(
+          screen.getByRole("button", { name: "Carriers" }),
+        ).toHaveAttribute("aria-expanded", "false");
       });
 
       it("should mark its own page as current and open to show it", () => {
