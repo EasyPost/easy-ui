@@ -26,6 +26,7 @@ import { Stepper } from "../Stepper";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
 import { UnstyledButton } from "../UnstyledButton";
+import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { useMediaQuery } from "../utilities/useMediaQuery";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
@@ -492,8 +493,12 @@ function DocsShell(args: SidebarProviderProps) {
         <AppShell.TopBar>
           <AppShell.TopBarStart>
             <Sidebar.Trigger hideWhenDocked />
-            <a href="#docs" className={styles.brand} aria-label="EasyPost docs">
-              <EasyPostLogo />
+            <a
+              href="#docs"
+              className={styles.docsBrand}
+              aria-label="EasyPost docs"
+            >
+              <EasyPostDocsLogo />
             </a>
             {!isCondensed && <ProductSelector />}
           </AppShell.TopBarStart>

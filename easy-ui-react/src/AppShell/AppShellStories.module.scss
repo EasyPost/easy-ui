@@ -46,6 +46,17 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   }
 }
 
+// The docs lockup's DOCS needs the height to be read
+.docsBrand {
+  display: inline-flex;
+  flex-shrink: 0;
+
+  svg {
+    width: auto;
+    height: design-token("space.5");
+  }
+}
+
 .mark {
   @include font-style("subtitle2");
 
