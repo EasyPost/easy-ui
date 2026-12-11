@@ -64,7 +64,8 @@ export function AppShellBackButton(props: AppShellBackButtonProps) {
         href,
         "aria-label": ariaLabel,
         onClick: onPress,
-        children: <Icon symbol={icon} />,
+        // As a small IconButton's, as the top bar's others are
+        children: <Icon symbol={icon} size="xs" />,
       },
       href ? routerLinkProps : {},
     ),
