@@ -202,7 +202,135 @@ nav[data-rail="true"] .docsBrand {
 .docsArticle {
   flex: 1;
   min-width: 0;
-  max-width: 80ch;
+  max-width: 880px;
+}
+
+// The docs site's article format, as easypost-web-docs styles its pages:
+// primary headings, rules between sections, and room above each block
+.guide {
+  @include font-style("body1");
+
+  color: design-token("color.neutral.800");
+
+  > * {
+    margin: 0;
+  }
+
+  > *:not(hr):not(:first-child) {
+    margin-top: design-token("space.3");
+  }
+
+  > *:not(div) + div {
+    margin-top: design-token("space.4");
+  }
+
+  hr {
+    height: 0;
+    margin: design-token("space.4") 0;
+    border: 0;
+    border-top: design-token("shape.border_width.1") solid
+      design-token("color.neutral.100");
+  }
+
+  a:not(.guideRelated) {
+    color: design-token("color.primary.500");
+    text-decoration: underline;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    margin: design-token("space.1") 0;
+    padding-left: design-token("space.4");
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: design-token("color.neutral.300");
+    }
+  }
+}
+
+.guideCode {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  font-family: design-token("font.family.mono");
+  font-size: 0.875em;
+  font-weight: 500;
+  line-height: 1;
+  color: design-token("color.primary.700");
+  overflow-wrap: break-word;
+  background-color: design-token("color.neutral.050");
+}
+
+.guideNote {
+  margin: 0;
+}
+
+.guideEndpoint {
+  font-family: design-token("font.family.mono");
+  white-space: pre-wrap;
+}
+
+.guideTable {
+  max-width: fit-content;
+  overflow: auto;
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.300");
+  border-radius: design-token("shape.border_radius.md");
+  background: design-token("color.neutral.000");
+
+  table {
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: design-token("space.2");
+    vertical-align: top;
+  }
+
+  tr + tr td {
+    border-top: design-token("shape.border_width.1") solid
+      design-token("color.neutral.100");
+  }
+}
+
+.guideCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: design-token("space.2");
+}
+
+.guideRelated {
+  display: block;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.guideRelatedBody {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1");
+  min-width: 0;
+}
+
+.guideRelatedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .paragraph {

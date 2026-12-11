@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
-import ArticleIcon from "@easypost/easy-ui-icons/Article";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
+import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
@@ -8,12 +8,12 @@ import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LeftPanelOpenIcon from "@easypost/easy-ui-icons/LeftPanelOpen";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
-import LocationOnIcon from "@easypost/easy-ui-icons/LocationOn";
+import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
-import TrackChangesIcon from "@easypost/easy-ui-icons/TrackChanges";
+import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -30,6 +30,7 @@ import { TextField } from "../TextField";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
+import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
 import styles from "./AppShellStories.module.scss";
@@ -381,37 +382,50 @@ function DocsSidebar() {
         </Sidebar.Trigger>
       </Sidebar.Header>
       <Sidebar.Content>
-        <Sidebar.Section title="Getting started">
-          <Sidebar.Item href="#quickstart" icon={ArticleIcon}>
-            Quickstart
-          </Sidebar.Item>
-          <Sidebar.Item href="#authentication" icon={KeyIcon}>
-            Authentication
-          </Sidebar.Item>
-        </Sidebar.Section>
-        <Sidebar.Section title="Shipping">
-          <Sidebar.Item href="#addresses" icon={LocationOnIcon}>
-            Addresses
-          </Sidebar.Item>
-          <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
-            <Sidebar.Item href="#create" isCurrent>
-              Create a shipment
-            </Sidebar.Item>
-            <Sidebar.Item href="#buy">Buy a label</Sidebar.Item>
-            <Sidebar.Item href="#returns">Returns</Sidebar.Item>
+        {/* The docs site's own sections, with its guides nav */}
+        <Sidebar.Section>
+          <Sidebar.Group label="API Docs" icon={CodeIcon}>
+            <Sidebar.Item href="#authentication">Authentication</Sidebar.Item>
+            <Sidebar.Item href="#errors">Errors</Sidebar.Item>
+            <Sidebar.Item href="#addresses">Address</Sidebar.Item>
+            <Sidebar.Item href="#shipments">Shipment</Sidebar.Item>
+            <Sidebar.Item href="#trackers">Tracker</Sidebar.Item>
           </Sidebar.Group>
-          <Sidebar.Item href="#tracking" icon={TrackChangesIcon}>
-            Tracking
+          <Sidebar.Group label="Guides" icon={MenuBookIcon}>
+            <Sidebar.Item href="#getting-started">Getting Started</Sidebar.Item>
+            <Sidebar.Item href="#address-verification" isCurrent>
+              Address Verification
+            </Sidebar.Item>
+            <Sidebar.Item href="#errors-guide">Errors</Sidebar.Item>
+            <Sidebar.Item href="#tracking-guide">Tracking</Sidebar.Item>
+            <Sidebar.Item href="#webhooks-guide">Webhooks</Sidebar.Item>
+            <Sidebar.Group label="White Label">
+              <Sidebar.Item href="#forge-overview">Forge Overview</Sidebar.Item>
+              <Sidebar.Item href="#how-forge-works">
+                How Forge Works
+              </Sidebar.Item>
+              <Sidebar.Item href="#embeddables">
+                Embeddable Components
+              </Sidebar.Item>
+            </Sidebar.Group>
+            <Sidebar.Group label="Advanced Guides">
+              <Sidebar.Item href="#batches">Batches</Sidebar.Item>
+              <Sidebar.Item href="#customs">Customs</Sidebar.Item>
+              <Sidebar.Item href="#smartrate">SmartRate</Sidebar.Item>
+            </Sidebar.Group>
+          </Sidebar.Group>
+          <Sidebar.Item href="#carriers" icon={LocalShippingIcon}>
+            Carrier Guides
+          </Sidebar.Item>
+          <Sidebar.Item href="#libraries" icon={TerminalIcon}>
+            Client Libraries
           </Sidebar.Item>
         </Sidebar.Section>
       </Sidebar.Content>
       <Sidebar.Footer>
-        <Sidebar.Section title="Reference">
-          <Sidebar.Item href="#api-reference" icon={CodeIcon}>
-            API reference
-          </Sidebar.Item>
-          <Sidebar.Item href="#webhooks" icon={WebhookIcon}>
-            Webhooks
+        <Sidebar.Section>
+          <Sidebar.Item href="#releases" icon={CampaignIcon}>
+            Release Notes
           </Sidebar.Item>
         </Sidebar.Section>
       </Sidebar.Footer>
@@ -433,55 +447,26 @@ function DocsSearch() {
   );
 }
 
-const docsHeadings = ["Request", "Response", "Errors", "Next steps"];
-
 function DocsPage() {
   return (
-    <>
-      {/* A page header that stays in the page, without moving to the top bar */}
-      <div className={styles.pageHeader}>
-        <div className={styles.pageHeaderText}>
-          <Text as="h1" variant="heading4">
-            Create a shipment
+    <div className={styles.page}>
+      <div className={styles.docsLayout}>
+        <article className={`${styles.panel} ${styles.docsArticle}`}>
+          <AddressVerificationGuide />
+        </article>
+        {/* Free layout inside the page: the docs site's table of contents */}
+        <nav aria-label="On this page" className={styles.toc}>
+          <Text variant="overline" color="neutral.600">
+            On this page
           </Text>
-          <Text color="neutral.600">
-            Rate a parcel between two addresses, and buy its label.
-          </Text>
-        </div>
+          {guideSections.map(({ id, title }) => (
+            <a key={id} href={`#${id}`}>
+              {title}
+            </a>
+          ))}
+        </nav>
       </div>
-      <div className={styles.page}>
-        <div className={styles.docsLayout}>
-          <article className={`${styles.panel} ${styles.docsArticle}`}>
-            {docsHeadings.map((heading) => (
-              <section key={heading} id={heading.toLowerCase()}>
-                <Text as="h2" variant="heading5">
-                  {heading}
-                </Text>
-                <p className={styles.paragraph}>
-                  A shipment is a parcel going from one address to another.
-                  Create one, then rate it and buy the label that suits it.
-                </p>
-                <p className={styles.paragraph}>
-                  Pass the addresses and parcel inline, or by the ids of ones
-                  you&apos;ve created already.
-                </p>
-              </section>
-            ))}
-          </article>
-          {/* Free layout inside the page: the docs site's table of contents */}
-          <nav aria-label="On this page" className={styles.toc}>
-            <Text variant="overline" color="neutral.600">
-              On this page
-            </Text>
-            {docsHeadings.map((heading) => (
-              <a key={heading} href={`#${heading.toLowerCase()}`}>
-                {heading}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -515,9 +500,9 @@ function DocsShell(args: SidebarProviderProps) {
 
 /**
  * The docs site, in the dashboard's shell and look: its own logo and nav in
- * the sidebar, and search always at the top bar's start. Its page header
- * stays in the page, and a table of contents sits beside the article on
- * wide screens.
+ * the sidebar, and search always at the top bar's start. The page is the
+ * docs site's Address Verification Guide, in the site's own format, with a
+ * table of contents beside it on wide screens.
  */
 export const DocsSite: Story = {
   render: DocsShell,
