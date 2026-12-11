@@ -37,6 +37,7 @@ import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
+import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
 import styles from "./AppShellStories.module.scss";
@@ -369,6 +370,45 @@ export const DashboardSmallScreen: Story = {
 // The docs site: the dashboard's shell, with its own logo, nav, and search
 // ---------------------------------------------------------------------------
 
+const docsNavIcons = {
+  api: CodeIcon,
+  carriers: LocalShippingIcon,
+  guides: MenuBookIcon,
+  libraries: TerminalIcon,
+};
+
+/**
+ * One node of the docs nav: a page, or a group of pages that may have a page
+ * of its own, as the site's folders do
+ */
+function renderDocsNav(node: DocsNavNode) {
+  const { label, href, icon, children } = node;
+  const symbol = icon ? docsNavIcons[icon] : undefined;
+  if (!children) {
+    return (
+      <Sidebar.Item
+        key={href}
+        href={href}
+        icon={symbol}
+        isCurrent={href === docsCurrentHref}
+      >
+        {label}
+      </Sidebar.Item>
+    );
+  }
+  return (
+    <Sidebar.Group
+      key={href ?? label}
+      label={label}
+      href={href}
+      icon={symbol}
+      isCurrent={href !== undefined && href === docsCurrentHref}
+    >
+      {children.map(renderDocsNav)}
+    </Sidebar.Group>
+  );
+}
+
 function DocsSidebar() {
   return (
     <Sidebar aria-label="Docs">
@@ -388,45 +428,8 @@ function DocsSidebar() {
         </Sidebar.Trigger>
       </Sidebar.Header>
       <Sidebar.Content>
-        {/* The docs site's own sections, with its guides nav */}
-        <Sidebar.Section>
-          <Sidebar.Group label="API Docs" icon={CodeIcon}>
-            <Sidebar.Item href="#authentication">Authentication</Sidebar.Item>
-            <Sidebar.Item href="#errors">Errors</Sidebar.Item>
-            <Sidebar.Item href="#addresses">Address</Sidebar.Item>
-            <Sidebar.Item href="#shipments">Shipment</Sidebar.Item>
-            <Sidebar.Item href="#trackers">Tracker</Sidebar.Item>
-          </Sidebar.Group>
-          <Sidebar.Group label="Guides" icon={MenuBookIcon}>
-            <Sidebar.Item href="#getting-started">Getting Started</Sidebar.Item>
-            <Sidebar.Item href="#address-verification" isCurrent>
-              Address Verification
-            </Sidebar.Item>
-            <Sidebar.Item href="#errors-guide">Errors</Sidebar.Item>
-            <Sidebar.Item href="#tracking-guide">Tracking</Sidebar.Item>
-            <Sidebar.Item href="#webhooks-guide">Webhooks</Sidebar.Item>
-            <Sidebar.Group label="White Label">
-              <Sidebar.Item href="#forge-overview">Forge Overview</Sidebar.Item>
-              <Sidebar.Item href="#how-forge-works">
-                How Forge Works
-              </Sidebar.Item>
-              <Sidebar.Item href="#embeddables">
-                Embeddable Components
-              </Sidebar.Item>
-            </Sidebar.Group>
-            <Sidebar.Group label="Advanced Guides">
-              <Sidebar.Item href="#batches">Batches</Sidebar.Item>
-              <Sidebar.Item href="#customs">Customs</Sidebar.Item>
-              <Sidebar.Item href="#smartrate">SmartRate</Sidebar.Item>
-            </Sidebar.Group>
-          </Sidebar.Group>
-          <Sidebar.Item href="#carriers" icon={LocalShippingIcon}>
-            Carrier Guides
-          </Sidebar.Item>
-          <Sidebar.Item href="#libraries" icon={TerminalIcon}>
-            Client Libraries
-          </Sidebar.Item>
-        </Sidebar.Section>
+        {/* The docs site's real nav, built from its pages, to any depth */}
+        <Sidebar.Section>{docsNav.map(renderDocsNav)}</Sidebar.Section>
       </Sidebar.Content>
       <Sidebar.Footer>
         <Sidebar.Section>
