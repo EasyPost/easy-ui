@@ -166,6 +166,12 @@ $ezui-fade: 150ms;
     gap: 0;
   }
 
+  // A group's link row leaves no room for its arrow, which hides, so it's
+  // the same square as every other row
+  .linkRow {
+    padding-right: design-token("space.1");
+  }
+
   // What's left in the header, as the trigger, centers above the icons
   .header {
     justify-content: center;
