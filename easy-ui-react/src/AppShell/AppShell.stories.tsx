@@ -451,7 +451,7 @@ function DocsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.docsLayout}>
-        <article className={`${styles.panel} ${styles.docsArticle}`}>
+        <article className={styles.docsArticle}>
           <AddressVerificationGuide />
         </article>
         {/* Free layout inside the page: the docs site's table of contents */}
