@@ -196,6 +196,8 @@ export function SidebarItem(props: SidebarItemProps) {
       <Tooltip
         content={tooltip ?? children}
         placement="right"
+        // On the rail it's the row's only name, so it shows at once
+        isImmediate
         isDisabled={state !== "rail" || depth > 0}
       >
         {renderElement(href ? "a" : "button", elementProps, render)}

@@ -247,6 +247,8 @@ export function SidebarGroup(props: SidebarGroupProps) {
   const tooltipProps = {
     content: tooltip ?? label,
     placement: "right" as const,
+    // On the rail it's the row's only name, so it shows at once
+    isImmediate: true,
     isDisabled: !isRail || depth > 0,
   };
 
