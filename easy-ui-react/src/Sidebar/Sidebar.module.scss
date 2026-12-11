@@ -52,7 +52,7 @@ $ezui-fade: 150ms;
   // A row's icon or image. Labels, the rail, and the guide lines follow it
   --_sidebar-icon-size: var(
     --ezui-c-sidebar-icon-size,
-    #{design-token("size.icon.sm")}
+    #{design-token("size.icon.xs")}
   );
   // A row's icon and the padding round it, so the icons stay where they were
   // and only the labels go: 2 × space.1.5 and 2 × space.1 round the icon
