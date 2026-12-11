@@ -52,6 +52,17 @@ export default defineConfig({
 function buildSvg(): Plugin {
   return {
     name: "ezui-vite-plugin-build-svg",
+    enforce: "pre",
+    // Load `.svg` entries ourselves. Left to Vite's asset plugin, an `.svg`
+    // entry is tagged as an asset, and Vite deletes asset-only entry chunks
+    // from the bundle, so a custom SVG icon would ship no JS module. The
+    // transform below reads the file from disk, so the loaded code is unused.
+    load: {
+      filter: { id: { include: /\.svg$/, exclude: /^\0/ } },
+      handler() {
+        return { code: "", moduleType: "js" };
+      },
+    },
     transform: {
       // Only handle our own SVG/JSON icon entries. Rolldown (Vite 8+) also
       // routes virtual modules such as `\0rolldown/runtime.js` and oxc
@@ -82,7 +93,9 @@ function buildSvg(): Plugin {
           fileName: `${SVG_PREFIX}${svgName}.svg`,
           source: Buffer.from(svgFileContent),
         });
-        return res;
+        // Mark the result as JS. With `enforce: "pre"` this runs before Vite's
+        // JSON plugin, which would otherwise try to parse the component as JSON.
+        return { code: res.code, map: res.map, moduleType: "js" };
       },
     },
   };
