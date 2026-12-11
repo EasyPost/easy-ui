@@ -18,7 +18,7 @@ const meta: Meta<typeof KebabButton> = {
     },
     size: {
       control: "select",
-      options: ["xs", "sm", "md", "lg"],
+      options: ["xs", "sm", "md"],
     },
   },
   args: { accessibilityLabel: "Actions", size: "xs" },
@@ -52,7 +52,6 @@ export const Sizes: Story = {
       <KebabButton size="xs" accessibilityLabel="Actions, xs" />
       <KebabButton size="sm" accessibilityLabel="Actions, sm" />
       <KebabButton size="md" accessibilityLabel="Actions, md" />
-      <KebabButton size="lg" accessibilityLabel="Actions, lg" />
     </HorizontalStack>
   ),
 };

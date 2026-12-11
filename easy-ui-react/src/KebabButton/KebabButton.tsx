@@ -13,9 +13,7 @@ export type KebabButtonProps = AriaButtonProps &
     accessibilityLabel?: string;
     /**
      * Button size, the same square as `<IconButton />` of that size: 24px
-     * (`xs`), 32px (`sm`), 40px (`md`), or 48px (`lg`). A `<Menu />` reads
-     * an explicit `size`, so `size="xs"` or `"sm"` opens compact rows; left
-     * unset, the menu keeps its default rows.
+     * (`xs`), 32px (`sm`), or 48px (`md`).
      * @default "xs"
      */
     size?: KebabButtonSize;
