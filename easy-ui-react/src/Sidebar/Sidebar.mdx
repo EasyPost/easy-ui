@@ -123,6 +123,29 @@ A group's row opens and shuts it. Give the group an `href`, and it's a page of i
 
 On the rail, a top-level group's link goes to its page, and its items wait till the sidebar is widened.
 
+### One group open at a time
+
+Groups open and shut on their own. For one open at a time, as an accordion, control them: keep the open group in state, so opening one shuts the rest. A group opening to show the current page calls `onExpandedChange` too, so it takes its place as the open one. Each set of siblings can have its own state, at any depth.
+
+<Canvas of={SidebarStories.OneGroupOpen} />
+
+```tsx
+const [openGroup, setOpenGroup] = useState<string | null>(null);
+const exclusive = (key: string) => ({
+  isExpanded: openGroup === key,
+  onExpandedChange: (isOpen: boolean) => setOpenGroup(isOpen ? key : null),
+});
+
+<Sidebar.Group label="Shipments" {...exclusive("shipments")}>
+  …
+</Sidebar.Group>
+<Sidebar.Group label="Analytics" {...exclusive("analytics")}>
+  …
+</Sidebar.Group>
+```
+
+Shutting the others can hide where the user is, so it suits short sidebars best.
+
 ### Items
 
 An item's `badge` sits at the end of its row. Pass a `<Sidebar.Badge />`: a count or word in a small pill, or a dot with no children, in `neutral`, `primary`, or `alert`. Give it an `aria-label` when what it shows doesn't say what it means, such as `"2 need attention"`; the item's name then reads "Claims, 2 need attention". On the rail the pill hides with the label and a dot shows on the item's icon instead. An item's `image` takes the place of its icon, as for a product's logo.

@@ -2,7 +2,7 @@ import tokens from "@easypost/easy-ui-tokens/js/tokens";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import { act, screen, within } from "@testing-library/react";
-import React, { ReactNode } from "react";
+import React, { ReactNode, useState } from "react";
 import { vi } from "vitest";
 import { mockMatchMedia, render } from "../utilities/test";
 import { DOCK_BREAKPOINTS } from "./SidebarProvider";
@@ -99,6 +99,42 @@ describe("<Sidebar />", () => {
       expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
         "aria-current",
       );
+    });
+
+    describe("one group open at a time, from controlled groups", () => {
+      function OneOpenNav() {
+        const [openGroup, setOpenGroup] = useState<string | null>(null);
+        const exclusive = (key: string) => ({
+          isExpanded: openGroup === key,
+          onExpandedChange: (isOpen: boolean) =>
+            setOpenGroup(isOpen ? key : null),
+        });
+        return (
+          <Nav>
+            <Sidebar.Section title="Groups">
+              <Sidebar.Group label="Carriers" {...exclusive("carriers")}>
+                <Sidebar.Item href="/usps">USPS</Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Group label="Insights" {...exclusive("insights")}>
+                <Sidebar.Item href="/usage" isCurrent>
+                  Usage
+                </Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Nav>
+        );
+      }
+
+      it("should open the current page's group through onExpandedChange, then shut it as another opens", async () => {
+        const { user } = render(<OneOpenNav />);
+        const carriers = screen.getByRole("button", { name: "Carriers" });
+        const insights = screen.getByRole("button", { name: "Insights" });
+        expect(insights).toHaveAttribute("aria-expanded", "true");
+        expect(carriers).toHaveAttribute("aria-expanded", "false");
+        await user.click(carriers);
+        expect(carriers).toHaveAttribute("aria-expanded", "true");
+        expect(insights).toHaveAttribute("aria-expanded", "false");
+      });
     });
 
     describe("a group with a page of its own", () => {

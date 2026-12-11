@@ -293,6 +293,78 @@ export const GroupLinks: Story = {
   render: (args: SidebarProviderProps) => <GroupLinksExample {...args} />,
 };
 
+function OneGroupOpenExample(args: SidebarProviderProps) {
+  const [current, setCurrent] = useState("usage");
+  // The open group, if any: opening one shuts the others
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const exclusive = (key: string) => ({
+    isExpanded: openGroup === key,
+    onExpandedChange: (isOpen: boolean) => setOpenGroup(isOpen ? key : null),
+  });
+  const page = (key: string) => ({
+    href: `#${key}`,
+    isCurrent: current === key,
+    onPress: () => setCurrent(key),
+  });
+  return (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <BrandHeader />
+          <Sidebar.Content>
+            <Sidebar.Section>
+              <Sidebar.Item icon={HomeIcon} {...page("home")}>
+                Home
+              </Sidebar.Item>
+              <Sidebar.Group
+                label="Shipments"
+                icon={LocalShippingIcon}
+                {...exclusive("shipments")}
+              >
+                <Sidebar.Item {...page("all-shipments")}>
+                  All shipments
+                </Sidebar.Item>
+                <Sidebar.Item {...page("batches")}>Batches</Sidebar.Item>
+                <Sidebar.Item {...page("pickups")}>Pickups</Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Group
+                label="Analytics"
+                icon={BarChartIcon}
+                {...exclusive("analytics")}
+              >
+                <Sidebar.Item {...page("usage")}>Usage</Sidebar.Item>
+                <Sidebar.Item {...page("on-time")}>
+                  On-time delivery
+                </Sidebar.Item>
+              </Sidebar.Group>
+              <Sidebar.Group
+                label="Billing"
+                icon={ReceiptIcon}
+                {...exclusive("billing")}
+              >
+                <Sidebar.Item {...page("invoices")}>Invoices</Sidebar.Item>
+                <Sidebar.Item {...page("payment-methods")}>
+                  Payment methods
+                </Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  );
+}
+
+/**
+ * One group open at a time, as an accordion, built from controlled groups:
+ * the app keeps which group is open, so opening one shuts the others. The
+ * group holding the current page opens itself as it loads, through the same
+ * `onExpandedChange`, so it takes its place as the open one.
+ */
+export const OneGroupOpen: Story = {
+  render: (args: SidebarProviderProps) => <OneGroupOpenExample {...args} />,
+};
+
 /**
  * Groups nested three levels below a top-level group, with three children at
  * each level. The current page is at the deepest level, so each group above
