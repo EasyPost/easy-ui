@@ -300,7 +300,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
                     // up under, so its items step in as deeper levels do
                     ({
                       "--ezui-sidebar-group-depth": 0,
-                      "--ezui-sidebar-label-start": "var(--ezui-space-3-5)",
+                      "--ezui-sidebar-label-start": "var(--_sidebar-indent)",
                     } as CSSProperties)
                   : ({ "--ezui-sidebar-group-depth": depth } as CSSProperties)
               }
