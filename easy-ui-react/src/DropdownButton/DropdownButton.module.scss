@@ -1,9 +1,11 @@
 @use "../styles/common" as *;
 @use "../Button/mixins" as Button;
 
+// The label and its arrow, a Button `iconAtEnd`'s distance apart. No divider
+// sits between them: that's a split button's mark, two actions in one.
 .DropdownButton {
   @include font-style("button");
-  gap: design-token("space.1.5");
+  gap: design-token("space.1");
   @include Button.base;
 }
 
@@ -46,11 +48,4 @@
 .variantFilled {
   padding: design-token("space.1.5") design-token("space.2");
   @include Button.variantFilled;
-}
-
-.pipeSeparator {
-  width: design-token("space.0");
-  height: design-token("space.2");
-  border-left-width: design-token("shape.border_width.1");
-  border-left-style: solid;
 }
