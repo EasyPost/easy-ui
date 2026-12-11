@@ -59,7 +59,12 @@ export function AppShellRoot(props: AppShellProps) {
 
   return (
     <AppShellContext.Provider value={context}>
-      <div className={classNames(styles.AppShell, className)}>
+      <div
+        className={classNames(styles.AppShell, className)}
+        // From here up the frame holds still and the page scrolls inside it:
+        // where the sidebar docks, or from md without one
+        data-dock-at={sidebar?.dockAt ?? "md"}
+      >
         <a className={styles.skipLink} href={`#${mainId}`}>
           {skipLinkLabel}
         </a>

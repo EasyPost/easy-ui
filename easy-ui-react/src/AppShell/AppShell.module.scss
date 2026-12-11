@@ -39,8 +39,9 @@ $ezui-slide: 150ms ease;
 
 /*
  * The frame: a sidebar slot down the left, and a column beside it with the
- * top bar over the page. The window scrolls the page, so the sidebar and the
- * top bar stick while it moves under them.
+ * top bar over the page. Docked, the page scrolls inside the frame, which
+ * holds still; undocked, the window scrolls it, and the top bar sticks. Either
+ * way the page moves under the top bar.
  *
  * Its tokens are set here, so an app can set its own on any ancestor. The top
  * bar's height and the gutter are also there for the page to read, as
@@ -274,6 +275,45 @@ $ezui-slide: 150ms ease;
 // Without a top bar, the page takes the whole column
 .AppShell:not(:has(> .topBar)) .main {
   grid-row: 1 / -1;
+}
+
+/*
+ * Docked, the frame holds still. The shell is the window's height and the
+ * page scrolls inside it, not the window, so a trackpad's overscroll bounces
+ * the page alone while the sidebar and top bar stay put. The page runs up
+ * under the top bar, padded clear of it, so a see-through bar still shows it
+ * scrolling behind. Undocked, on small screens, the window scrolls the page,
+ * so a phone's browser bars can tuck away as it does.
+ */
+@include docked(".AppShell") {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+
+  > .main {
+    grid-row: 1 / -1;
+    overflow-y: auto;
+    // Bounces at its ends rather than handing the scroll to the window
+    overscroll-behavior-y: contain;
+  }
+}
+
+@include docked(".AppShell:has(> .topBar)") {
+  > .main {
+    padding-top: var(--ezui-app-shell-top-bar-height);
+    // Anchors and focused fields stop clear of the bar
+    scroll-padding-top: var(--ezui-app-shell-top-bar-height);
+  }
+}
+
+// With nothing of its own to scroll, the window doesn't bounce either, as
+// Safari would on a pull over the sidebar or top bar
+@each $name, $width in $ezui-dock-breakpoints {
+  @media (min-width: #{$width}) {
+    :global(html):has(.AppShell[data-dock-at="#{$name}"]) {
+      overscroll-behavior: none;
+    }
+  }
 }
 
 /* A focused flow's back or close button. */

@@ -3,6 +3,8 @@ import { FocusScope } from "react-aria";
 import { useOptionalSidebar } from "../Sidebar/SidebarProvider";
 import { PlacementContext } from "../utilities/PlacementContext";
 import { useOverlayPanel } from "../utilities/useOverlayPanel";
+import { useAppShellInternal } from "./context";
+import { useWheelToPage } from "./useWheelToPage";
 
 import styles from "./AppShell.module.scss";
 
@@ -35,6 +37,9 @@ export function AppShellSidebar({ children }: AppShellSidebarProps) {
     panelRef,
     openerRef: sidebar?.openerRef,
   });
+  // Docked, a sidebar with nothing to scroll hands the wheel to the page
+  const { mainId } = useAppShellInternal();
+  useWheelToPage(panelRef, mainId);
 
   return (
     <>
