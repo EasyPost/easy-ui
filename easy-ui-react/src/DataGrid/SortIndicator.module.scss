@@ -15,21 +15,22 @@
   @include component-token(
     "data-grid",
     "sort-icon-color",
-    design-token("color.neutral.000")
+    design-token("color.primary.800")
   );
 }
 
-.onHeaderSecondary {
+// White on the dark header, with the unsorted arrows a muted step down
+.onHeaderEmphasized {
   @include component-token(
     "data-grid",
     "sort-icon-color",
-    design-token("color.neutral.400")
+    design-token("color.neutral.500")
   );
   &.sorted {
     @include component-token(
       "data-grid",
       "sort-icon-color",
-      design-token("color.primary.800")
+      design-token("color.neutral.000")
     );
   }
 }

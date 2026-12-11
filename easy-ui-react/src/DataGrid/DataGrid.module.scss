@@ -2,15 +2,29 @@
 @use "mixins" as DataGrid;
 
 .DataGrid {
+  // A light, cool tint, set apart from the rows by a line rather than a dark
+  // fill, so the header doesn't outweigh the data under it. primary.050 alone
+  // is close enough to white to read as part of the rows, and primary.100 is
+  // too saturated across a whole grid, so it's a fifth of the way from
+  // primary.050 to neutral.200.
   @include component-token(
     "data-grid",
     "header-bg",
-    design-token("color.primary.700")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.200") 20%,
+      design-token("color.primary.050")
+    )
   );
   @include component-token(
     "data-grid",
     "header-text",
-    design-token("color.neutral.000")
+    design-token("color.primary.800")
+  );
+  @include component-token(
+    "data-grid",
+    "header-border-color",
+    component-token("data-grid", "border-color")
   );
   @include component-token("data-grid", "header-row-height", 48px);
   @include component-token("data-grid", "body-row-height", 48px);
@@ -23,7 +37,7 @@
   @include component-token(
     "data-grid",
     "sort-icon-color",
-    design-token("color.neutral.500")
+    design-token("color.neutral.400")
   );
   @include component-token(
     "data-grid",
@@ -33,24 +47,53 @@
   @include component-token(
     "data-grid",
     "border-color",
-    design-token("color.neutral.200")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.200") 35%,
+      design-token("color.neutral.100")
+    )
   );
+  // The frame and the header's line sit between neutral.100 and neutral.200,
+  // and the lines between rows a step under them. The scale has no step
+  // between neutral.050, a flat gray, and neutral.100, so the row lines are
+  // neutral.100 thinned toward white.
   @include component-token(
     "data-grid",
     "cell-border-color",
-    design-token("color.neutral.100")
+    color-mix(
+      in srgb,
+      design-token("color.neutral.100") 80%,
+      design-token("color.neutral.000")
+    )
   );
   @include component-token("data-grid", "sticky-shadow-size", 8px);
-  // The header and frozen columns can't carry the `shadow.stuck-from-*` tokens:
-  // they're cast by table cells, and box shadows don't paint on those once the
-  // table's borders are collapsed. Their gradient band mimics the token instead,
-  // which is `color.neutral.300` at a quarter, so every sticky edge of the grid
-  // reads at the weight the footer's real shadow does.
-  @include component-token("data-grid", "sticky-shadow-opacity", 0.25);
-  // A dark header is a hard edge against the rows, which swamps a shadow this
-  // light, so the header carries its own weight. `.headerSecondary` is light
-  // enough not to need it and drops back to the weight of the other edges.
-  @include component-token("data-grid", "header-shadow-opacity", 0.65);
+  // The header and frozen columns can't carry box shadows: they're cast by
+  // table cells, and box shadows don't paint on those once the table's borders
+  // are collapsed. Their gradient band stands in, `color.neutral.300` at 15%,
+  // so every sticky edge of the grid reads at the weight of the footer's
+  // shadow. Both sit a little under the `shadow.stuck-from-*` tokens, so the
+  // grid's edges stay quiet next to the data.
+  @include component-token("data-grid", "sticky-shadow-opacity", 0.15);
+  // `shadow.stuck-from-bottom`'s two layers at about 60% of their alpha, in
+  // the same navy the token is built from
+  @include component-token(
+    "data-grid",
+    "footer-shadow",
+    (
+      0 -1px 2px 0
+        color-mix(in srgb, design-token("color.primary.900") 2.5%, transparent),
+      0 -4px 8px -2px
+        color-mix(in srgb, design-token("color.primary.900") 5%, transparent)
+    )
+  );
+  // The header's shadow matches the other sticky edges. `.headerEmphasized`
+  // is a hard dark edge against the rows, which swamps a shadow this light, so
+  // it carries its own weight.
+  @include component-token(
+    "data-grid",
+    "header-shadow-opacity",
+    component-token("data-grid", "sticky-shadow-opacity")
+  );
   @include component-token(
     "data-grid",
     "sticky-shadow-color",
@@ -325,7 +368,7 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
 }
 
 .scrollModePage[data-ezui-data-grid-footer-stuck] [data-ezui-data-grid-footer] {
-  box-shadow: design-token("shadow.stuck-from-bottom");
+  box-shadow: component-token("data-grid", "footer-shadow");
 }
 
 // Draws the frame's border as real borders that are never clipped, so their
@@ -475,11 +518,6 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
 .headerSecondary {
   @include component-token(
     "data-grid",
-    "header-shadow-opacity",
-    component-token("data-grid", "sticky-shadow-opacity")
-  );
-  @include component-token(
-    "data-grid",
     "header-bg",
     design-token("color.neutral.050")
   );
@@ -496,6 +534,13 @@ $ezui-data-grid-page-offset: component-token("data-grid", "page-offset");
     "header-bg",
     design-token("color.primary.900")
   );
+  @include component-token(
+    "data-grid",
+    "header-text",
+    design-token("color.neutral.000")
+  );
+  @include component-token("data-grid", "header-border-color", transparent);
+  @include component-token("data-grid", "header-shadow-opacity", 0.4);
 }
 
 // Table layout renders extra height on visuallyHidden text elements
