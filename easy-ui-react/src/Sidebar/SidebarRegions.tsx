@@ -61,7 +61,8 @@ export function SidebarContent({ className, children, ...props }: RegionProps) {
   const listRef = useRef<HTMLDivElement>(null);
   useScrollbar(ref, "ezui-os-theme-sidebar", SCROLL_EVENTS, "leave");
   // Groups opening and shutting change the list's height as they animate,
-  // which the scrollbar doesn't hear about, so check the ends as it changes
+  // which the scrollbar doesn't hear about: without telling it, a list that
+  // grows past the content's height wouldn't scroll. Its ends are checked too.
   useEffect(() => {
     const list = listRef.current;
     if (!list || typeof ResizeObserver === "undefined") {
@@ -70,6 +71,7 @@ export function SidebarContent({ className, children, ...props }: RegionProps) {
     const observer = new ResizeObserver(() => {
       const instance = ref.current && OverlayScrollbars(ref.current);
       if (instance) {
+        instance.update(true);
         markScrolledEdges(instance);
       }
     });
