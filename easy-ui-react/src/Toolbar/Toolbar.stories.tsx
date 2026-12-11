@@ -271,11 +271,12 @@ function ShipmentsPageExample() {
 }
 
 /**
- * Filters with a way to clear them. "Clear filters" shows only while a
- * filter is applied, at the end of the filters it clears, the way Shopify
- * Polaris shows "Clear all" and GitHub "Clear filters". Clearing puts the
- * filters back to their defaults. The button stays while it has focus, so
- * focus doesn't drop to the page, and goes once focus moves on.
+ * Filters with a way to clear them. "Clear filters" sits at the end of the
+ * filters it clears, and is disabled while there's nothing to clear, the way
+ * Ant Design and Atlassian keep a reset button in place. It never appears or
+ * goes away, so the layout doesn't shift, and pressing it leaves focus on it.
+ * It's disabled with `aria-disabled` rather than `isDisabled`, which would
+ * drop focus to the page.
  */
 export const WithClearFilters: Story = {
   render: () => <ClearFiltersExample />,
@@ -288,11 +289,12 @@ const noTags: string[] = [];
 function ClearFiltersExample() {
   const [statuses, setStatuses] = useState<string[]>(["on-hold", "fulfilled"]);
   const [tagKeys, setTagKeys] = useState<string[]>(["priority"]);
-  // The button stays while it has focus, even with nothing left to clear, so
-  // pressing it doesn't drop focus to the page. It goes once focus moves on.
-  const [isClearFocused, setIsClearFocused] = useState(false);
   const filterCount = statuses.length + tagKeys.length;
+  const canClear = filterCount > 0;
   const clear = () => {
+    if (!canClear) {
+      return;
+    }
     setStatuses(noStatuses);
     setTagKeys(noTags);
   };
@@ -319,15 +321,13 @@ function ClearFiltersExample() {
                 onSelectedKeysChange={setTagKeys}
               />
             </Toolbar.Item>
-            {(filterCount > 0 || isClearFocused) && (
-              <Toolbar.Button
-                iconAtStart={FilterAltOffIcon}
-                onPress={clear}
-                onFocusChange={setIsClearFocused}
-              >
-                Clear filters
-              </Toolbar.Button>
-            )}
+            <Toolbar.Button
+              iconAtStart={FilterAltOffIcon}
+              onPress={clear}
+              aria-disabled={!canClear || undefined}
+            >
+              Clear filters
+            </Toolbar.Button>
           </Toolbar.Group>
           <Toolbar.Slot align="end">
             <Text variant="body2">

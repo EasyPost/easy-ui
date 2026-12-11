@@ -602,17 +602,21 @@ $ezui-toolbar-breakpoint-keys: map.keys($ezui-toolbar-breakpoints);
     @include focus-ring(inside);
   }
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled="true"]) {
     background-color: design-token("color.neutral.050");
   }
 
-  &:active:not(:disabled) {
+  &:active:not(:disabled, [aria-disabled="true"]) {
     background-color: design-token("color.neutral.100");
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     color: design-token("color.neutral.400");
     cursor: default;
+  }
+
+  &:disabled {
     pointer-events: none;
   }
 
