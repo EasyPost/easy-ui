@@ -314,12 +314,9 @@ $ezui-fade: 150ms;
   min-height: 0;
   overflow-y: auto;
 
-  // The fades mask what scrolls, not the scrollbar beside it. Its scroll
-  // stays its own at its ends, but only while it has something to scroll:
-  // the viewport is a scroller only then, so over a short sidebar the wheel
-  // still scrolls the page
+  // The fades mask what scrolls, not the scrollbar beside it. Docked, its
+  // scroll carries on into the page's at its ends, as any scroller's does
   [data-overlayscrollbars-viewport] {
-    overscroll-behavior: contain;
     transition:
       --_sidebar-fade-top 150ms ease,
       --_sidebar-fade-bottom 150ms ease;
@@ -339,6 +336,12 @@ $ezui-fade: 150ms;
   &[data-under-bottom="true"] [data-overlayscrollbars-viewport] {
     --_sidebar-fade-bottom: #{design-token("space.5")};
   }
+}
+
+// Over the page, as a drawer, its scroll stays its own at its ends, so the
+// page behind it holds still
+.Sidebar[data-state="overlay"] .content [data-overlayscrollbars-viewport] {
+  overscroll-behavior: contain;
 }
 
 .contentList {
