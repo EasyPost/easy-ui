@@ -329,7 +329,7 @@ function DashboardShell(args: SidebarProviderProps) {
         </AppShell.Sidebar>
         <AppShell.TopBar>
           <AppShell.TopBarStart>
-            <Sidebar.Trigger hideWhenDocked />
+            <TopBarBrand href="#home" label="EasyPost home" />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>
             <DashboardMenus />
@@ -470,7 +470,7 @@ function DocsSidebar() {
  * The menu button and the mark beside it, while the sidebar and its logo are
  * away. They're a group, spaced by what's drawn rather than by their boxes.
  */
-function DocsTopBarBrand() {
+function TopBarBrand({ href, label }: { href: string; label: string }) {
   const { isDocked } = useSidebar();
   if (isDocked) {
     return null;
@@ -478,7 +478,7 @@ function DocsTopBarBrand() {
   return (
     <div className={styles.topBarBrand}>
       <Sidebar.Trigger />
-      <a href="#docs" className={styles.topBarMark} aria-label="EasyPost docs">
+      <a href={href} className={styles.topBarMark} aria-label={label}>
         <EasyPostMark />
       </a>
     </div>
@@ -619,7 +619,7 @@ function DocsShell(args: SidebarProviderProps) {
         </AppShell.Sidebar>
         <AppShell.TopBar>
           <AppShell.TopBarStart>
-            <DocsTopBarBrand />
+            <TopBarBrand href="#docs" label="EasyPost docs" />
             <DocsSearch />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>
