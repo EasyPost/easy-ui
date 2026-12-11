@@ -226,6 +226,20 @@ nav[data-rail="true"] .docsBrand {
   margin-right: design-token("space.2");
 }
 
+// A short rule between the docs site's top bar links, in the top bar's own
+// line color
+.topBarDivider {
+  flex-shrink: 0;
+  align-self: center;
+  width: design-token("shape.border_width.1");
+  height: calc(#{design-token("space.2")} + #{design-token("space.0.5")});
+  background-color: color-mix(
+    in srgb,
+    #{design-token("color.neutral.900")} 12%,
+    transparent
+  );
+}
+
 .topBarMark {
   display: inline-flex;
   flex-shrink: 0;

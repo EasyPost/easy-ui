@@ -4,15 +4,19 @@ import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
+import HistoryIcon from "@easypost/easy-ui-icons/History";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LeftPanelOpenIcon from "@easypost/easy-ui-icons/LeftPanelOpen";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
+import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
+import RadarIcon from "@easypost/easy-ui-icons/Radar";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
+import SupportIcon from "@easypost/easy-ui-icons/Support";
 import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useRef, useState } from "react";
@@ -147,29 +151,18 @@ function DashboardSidebar() {
   );
 }
 
-function DashboardMenus({ labelHelp = false }: { labelHelp?: boolean }) {
+function DashboardMenus() {
   return (
     <>
       <Menu>
         <Menu.Trigger>
-          {labelHelp ? (
-            <Button
-              iconAtStart={HelpIcon}
-              variant="ghost"
-              size="sm"
-              color="neutral"
-            >
-              Help
-            </Button>
-          ) : (
-            <IconButton
-              icon={HelpIcon}
-              accessibilityLabel="Help"
-              variant="ghost"
-              size="sm"
-              color="neutral"
-            />
-          )}
+          <IconButton
+            icon={HelpIcon}
+            accessibilityLabel="Help"
+            variant="ghost"
+            size="sm"
+            color="neutral"
+          />
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Item key="docs" href="#docs">
@@ -464,6 +457,63 @@ function DocsTopBarBrand() {
   );
 }
 
+const docsLinks = [
+  { label: "Help", icon: SupportIcon, href: "#help" },
+  { label: "Releases", icon: HistoryIcon, href: "#releases" },
+  { label: "Status", icon: RadarIcon, href: "#status" },
+];
+
+/**
+ * The docs site's links and login, at the top bar's end. Labelled and set
+ * apart by rules while the sidebar is docked; on smaller screens they fold
+ * into one menu, leaving room for the search.
+ */
+function DocsTopBarLinks() {
+  const { isDocked } = useSidebar();
+  return (
+    <>
+      {isDocked ? (
+        docsLinks.map(({ label, icon, href }) => (
+          <React.Fragment key={label}>
+            <Button
+              href={href}
+              iconAtStart={icon}
+              variant="ghost"
+              size="sm"
+              color="neutral"
+            >
+              {label}
+            </Button>
+            <span className={styles.topBarDivider} />
+          </React.Fragment>
+        ))
+      ) : (
+        <Menu>
+          <Menu.Trigger>
+            <IconButton
+              icon={MoreVertIcon}
+              accessibilityLabel="More"
+              variant="ghost"
+              size="sm"
+              color="neutral"
+            />
+          </Menu.Trigger>
+          <Menu.Overlay placement="bottom right" onAction={() => {}}>
+            {docsLinks.map(({ label, href }) => (
+              <Menu.Item key={label} href={href}>
+                {label}
+              </Menu.Item>
+            ))}
+          </Menu.Overlay>
+        </Menu>
+      )}
+      <Button href="#login" variant="outlined" size="sm" color="support">
+        Login
+      </Button>
+    </>
+  );
+}
+
 /** Search, always in the top bar, at its start */
 function DocsSearch() {
   return (
@@ -518,7 +568,7 @@ function DocsShell(args: SidebarProviderProps) {
             <DocsSearch />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>
-            <DashboardMenus labelHelp />
+            <DocsTopBarLinks />
           </AppShell.TopBarEnd>
         </AppShell.TopBar>
         <AppShell.Main>
