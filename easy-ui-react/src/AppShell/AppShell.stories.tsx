@@ -408,18 +408,20 @@ function DocsSidebar({ isCondensed }: { isCondensed: boolean }) {
   return (
     <Sidebar aria-label="Docs">
       <Sidebar.Header>
-        {/* Condensed, the top bar's selector and buttons move in here */}
-        {isCondensed ? (
-          <ProductSelector />
-        ) : (
-          <Text variant="subtitle2">Guides</Text>
-        )}
-        <span className={styles.grow} />
+        <a href="#docs" className={styles.docsBrand} aria-label="EasyPost docs">
+          <EasyPostDocsLogo />
+        </a>
         <Sidebar.Trigger hideWhenDocked>
           <Icon symbol={CloseIcon} />
         </Sidebar.Trigger>
       </Sidebar.Header>
       <Sidebar.Content>
+        {/* Condensed, the top bar's selector and buttons move in here */}
+        {isCondensed && (
+          <div className={styles.docsProduct}>
+            <ProductSelector />
+          </div>
+        )}
         <Sidebar.Section title="Getting started">
           <Sidebar.Item href="#quickstart">Quickstart</Sidebar.Item>
           <Sidebar.Item href="#authentication">Authentication</Sidebar.Item>
@@ -493,13 +495,6 @@ function DocsShell(args: SidebarProviderProps) {
         <AppShell.TopBar>
           <AppShell.TopBarStart>
             <Sidebar.Trigger hideWhenDocked />
-            <a
-              href="#docs"
-              className={styles.docsBrand}
-              aria-label="EasyPost docs"
-            >
-              <EasyPostDocsLogo />
-            </a>
             {!isCondensed && <ProductSelector />}
           </AppShell.TopBarStart>
           {!isCondensed && (

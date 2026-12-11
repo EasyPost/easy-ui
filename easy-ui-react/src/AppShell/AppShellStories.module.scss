@@ -46,10 +46,12 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   }
 }
 
-// The docs lockup's DOCS needs the height to be read
+// The docs lockup's DOCS needs the height to be read. It fills the
+// sidebar's header, as the dashboard's logo does, pushing the trigger to the
+// end.
 .docsBrand {
   display: inline-flex;
-  flex-shrink: 0;
+  flex: 1;
 
   svg {
     width: auto;
@@ -183,6 +185,10 @@ nav[data-rail="true"] .logo {
 
 .search {
   width: min(420px, 40vw);
+}
+
+.docsProduct {
+  display: flex;
 }
 
 .docsFooter {
