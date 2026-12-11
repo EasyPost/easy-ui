@@ -141,12 +141,12 @@ nav[data-rail="true"] .logo {
 .artBottom {
   position: absolute;
   border-radius: 30%;
-  opacity: 0.45;
+  opacity: 0.3;
 }
 
 .artTop {
-  top: -220px;
-  right: -140px;
+  top: -300px;
+  right: -220px;
   width: 440px;
   height: 440px;
   transform: rotate(-24deg);
@@ -158,8 +158,8 @@ nav[data-rail="true"] .logo {
 }
 
 .artBottom {
-  bottom: -260px;
-  left: -120px;
+  bottom: -340px;
+  left: -200px;
   width: 480px;
   height: 480px;
   transform: rotate(32deg);
