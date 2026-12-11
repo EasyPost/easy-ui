@@ -366,6 +366,37 @@ describe("<Menu />", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
+  it("leaves items as plain actions without a selection mode", () => {
+    render(getMenu({ menuProps: { defaultOpen: true } }));
+    const items = screen.getAllByRole("menuitem");
+    items.forEach((item) => {
+      expect(item).not.toHaveAttribute("aria-checked");
+      expect(item.querySelector("svg")).toBeNull();
+    });
+  });
+
+  it("marks the chosen item with a check in single selection", async () => {
+    const handleSelectionChange = vi.fn();
+    const { user } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: {
+          selectionMode: "single",
+          defaultSelectedKeys: ["2"],
+          onSelectionChange: handleSelectionChange,
+        },
+      }),
+    );
+    const radios = screen.getAllByRole("menuitemradio");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[0].querySelector("svg")).toBeNull();
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1].querySelector("svg")).toBeInTheDocument();
+    await clickMenuItem(user, radios[0]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(new Set(["1"]));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
   it("supports multiple selection", async () => {
     const { user } = render(
       getMenu({
