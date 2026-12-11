@@ -6,11 +6,14 @@ import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
+import SearchIcon from "@easypost/easy-ui-icons/Search";
+import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { CSSProperties, ReactNode, useState } from "react";
 import { Button } from "../Button";
 import { Icon } from "../Icon";
+import { IconButton } from "../IconButton";
 import { Text } from "../Text";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import {
@@ -47,9 +50,15 @@ const meta: Meta<typeof Sidebar.Provider> = {
 export default meta;
 
 /** A docs page's layout around a sidebar: the sidebar beside its article. */
-function DocsPage({ children }: { children: ReactNode }) {
+function DocsPage({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={styles.page}>
+    <div className={[styles.page, className].filter(Boolean).join(" ")}>
       {children}
       <article className={styles.article}>
         <MenuButtonForSmallScreens />
@@ -155,6 +164,57 @@ export const Default: Story = {
           <Sidebar.Content>
             <ShippingNav current="on-time" />
           </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  ),
+};
+
+/** Search, beside the trigger, while there's room for it */
+function HeaderSearch() {
+  const { state } = useSidebar();
+  if (state === "rail") {
+    return null;
+  }
+  return (
+    <IconButton
+      icon={SearchIcon}
+      accessibilityLabel="Search"
+      variant="ghost"
+      color="neutral"
+      size="sm"
+    />
+  );
+}
+
+/**
+ * Buttons beside the trigger in the header, as a search button. The trigger
+ * is sized as a small ghost `IconButton` is, so the two sit evenly. On the
+ * rail only the trigger fits, so the search button waits till the sidebar is
+ * widened. The lines under the header and above the footer are tokens.
+ */
+export const HeaderActions: Story = {
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage className={styles.lined}>
+        <Sidebar aria-label="Docs">
+          <Sidebar.Header>
+            <span className={styles.logo}>
+              <EasyPostLogo />
+            </span>
+            <HeaderSearch />
+            <Sidebar.Trigger />
+          </Sidebar.Header>
+          <Sidebar.Content>
+            <ShippingNav />
+          </Sidebar.Content>
+          <Sidebar.Footer>
+            <Sidebar.Section>
+              <Sidebar.Item href="#settings" icon={SettingsIcon}>
+                Settings
+              </Sidebar.Item>
+            </Sidebar.Section>
+          </Sidebar.Footer>
         </Sidebar>
       </DocsPage>
     </Sidebar.Provider>

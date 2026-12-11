@@ -90,7 +90,7 @@ function MyHelpMenu() {
           icon={HelpIcon}
           accessibilityLabel="Help"
           variant="ghost"
-          color="secondary"
+          color="neutral"
         />
       </Menu.Trigger>
       <Menu.Overlay placement="bottom right" onAction={handleHelpAction}>
@@ -335,7 +335,7 @@ const [isRail, setRail] = useStoredSidebarRail("forge-sidebar");
           icon={SettingsIcon}
           accessibilityLabel="Settings"
           variant="ghost"
-          color="secondary"
+          color="neutral"
         />
       </AppShell.TopBarEnd>
     </AppShell.TopBar>
@@ -487,7 +487,7 @@ After:
           icon={NotificationsIcon}
           accessibilityLabel="Notifications"
           variant="ghost"
-          color="secondary"
+          color="neutral"
           onPress={openNotifications}
         />
       </AlertBadge>
@@ -665,7 +665,7 @@ const isCondensed = !useMediaQuery("(min-width: 640px)");
             icon={SearchIcon}
             accessibilityLabel="Search docs"
             variant="ghost"
-            color="secondary"
+            color="neutral"
             onPress={openSearch}
           />
         ) : (

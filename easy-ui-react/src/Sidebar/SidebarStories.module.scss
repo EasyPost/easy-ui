@@ -86,3 +86,12 @@ nav[data-rail="true"] .logo {
     background: design-token("color.neutral.050");
   }
 }
+
+// Lines under the header and above the footer, set through the sidebar's
+// tokens
+.lined {
+  --ezui-c-sidebar-header-border: #{design-token("shape.border_width.1")} solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+  --ezui-c-sidebar-footer-border: #{design-token("shape.border_width.1")} solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+}

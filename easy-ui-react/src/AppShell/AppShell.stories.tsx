@@ -153,7 +153,7 @@ function DashboardMenus() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="secondary"
+            color="neutral"
           />
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
@@ -172,7 +172,7 @@ function DashboardMenus() {
             accessibilityLabel="Settings"
             variant="ghost"
             size="sm"
-            color="secondary"
+            color="neutral"
           />
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
@@ -509,7 +509,7 @@ function DocsShell(args: SidebarProviderProps) {
                 accessibilityLabel="Search docs"
                 variant="ghost"
                 size="sm"
-                color="secondary"
+                color="neutral"
               />
             ) : (
               <DocsButtons />
@@ -570,7 +570,7 @@ function FocusedFlow() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="secondary"
+            color="neutral"
           />
         </AppShell.TopBarEnd>
       </AppShell.TopBar>
@@ -672,7 +672,7 @@ export const CustomSidebarSlot: Story = {
             icon={LeftPanelOpenIcon}
             accessibilityLabel="More workspaces"
             variant="ghost"
-            color="secondary"
+            color="neutral"
           />
         </CustomRail>
       </AppShell.Sidebar>

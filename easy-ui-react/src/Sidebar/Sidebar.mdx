@@ -183,6 +183,12 @@ Items, groups, and triggers render through an element of your own with `render`,
 
 A trigger's `children` can be a function of the sidebar's state, as for a product's mark on the rail that turns into the toggle's icon when it's pointed at.
 
+## Buttons in the header
+
+The header lays out whatever it's given in a row, so a search or other button can sit beside the trigger. Give the logo `flex: 1` to push the buttons to the end. The trigger is sized as a small ghost `IconButton` is, a 32px square round a 16px icon, so use `size="sm"` beside it. On the rail the header has room for the trigger alone, so hide the rest while `useSidebar().state` is `"rail"`.
+
+<Canvas of={SidebarStories.HeaderActions} />
+
 ## Links
 
 Items link through React Aria's router, as Easy UI's other links do, so a `navigate` function on `<Provider />` keeps Next apps from fully reloading.
@@ -200,6 +206,7 @@ Set these custom properties anywhere above the sidebar to change its look.
 | `--ezui-c-sidebar-border`                   | 1px `color.neutral.100` on its edge |
 | `--ezui-c-sidebar-header-height`            | `60px`, the app shell's top bar     |
 | `--ezui-c-sidebar-header-border`            | `0`; a line under the header        |
+| `--ezui-c-sidebar-footer-border`            | `0`; a line above the footer        |
 | `--ezui-c-sidebar-guide-color`              | Between `neutral.050` and `100`     |
 | `--ezui-c-sidebar-sticky-top`               | `0px`, where it sticks on its own   |
 | `--ezui-c-sidebar-item-color`               | `color.neutral.800`                 |
@@ -208,8 +215,22 @@ Set these custom properties anywhere above the sidebar to change its look.
 | `--ezui-c-sidebar-item-hover-background`    | Between `neutral.025` and `050`     |
 | `--ezui-c-sidebar-item-current-color`       | `color.primary.700`                 |
 | `--ezui-c-sidebar-item-current-icon-color`  | `color.primary.600`                 |
-| `--ezui-c-sidebar-item-current-background`  | `transparent`                       |
+| `--ezui-c-sidebar-item-current-background`  | `primary.050` toward `neutral.200`  |
 | `--ezui-c-sidebar-item-current-font-weight` | `600`                               |
+
+Each one is a CSS custom property, so it's set in a stylesheet, on the sidebar's provider, the app's root, or any element above the sidebar, and everything inside takes it. The border tokens take a whole `border` value, so a line's width, style, and color are all the app's. These lines under the header and above the footer are a 1px line of `neutral.900` at 5%:
+
+```scss
+.app {
+  $line: design-token("shape.border_width.1") solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+
+  --ezui-c-sidebar-header-border: #{$line};
+  --ezui-c-sidebar-footer-border: #{$line};
+}
+```
+
+In an `AppShell`, `--ezui-c-app-shell-top-bar-border` draws the top bar's line the same way, and the header's line meets it.
 
 ## Replacing VerticalNav
 
