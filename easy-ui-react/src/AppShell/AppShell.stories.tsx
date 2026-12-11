@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
+import ArticleIcon from "@easypost/easy-ui-icons/Article";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
-import CloseIcon from "@easypost/easy-ui-icons/Close";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
@@ -8,10 +8,12 @@ import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LeftPanelOpenIcon from "@easypost/easy-ui-icons/LeftPanelOpen";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
+import LocationOnIcon from "@easypost/easy-ui-icons/LocationOn";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
+import TrackChangesIcon from "@easypost/easy-ui-icons/TrackChanges";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -28,7 +30,6 @@ import { TextField } from "../TextField";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
-import { useMediaQuery } from "../utilities/useMediaQuery";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
 
 import styles from "./AppShellStories.module.scss";
@@ -358,42 +359,70 @@ export const DashboardSmallScreen: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// The docs site: same parts, different content and default tokens
+// The docs site: the dashboard's shell, with its own logo, nav, and search
 // ---------------------------------------------------------------------------
 
-function ProductSelector() {
+function DocsSidebar() {
   return (
-    <Menu>
-      <Menu.Trigger>
-        <Button variant="text" color="secondary" size="sm">
-          Shipping API
-        </Button>
-      </Menu.Trigger>
-      <Menu.Overlay onAction={() => {}}>
-        <Menu.Item key="shipping">Shipping API</Menu.Item>
-        <Menu.Item key="tracking">Tracking API</Menu.Item>
-        <Menu.Item key="forge">Forge</Menu.Item>
-      </Menu.Overlay>
-    </Menu>
+    <Sidebar aria-label="Docs">
+      <Sidebar.Header>
+        <a href="#docs" className={styles.docsBrand} aria-label="EasyPost docs">
+          <EasyPostDocsLogo />
+        </a>
+        {/* On the rail the toggle is the product's mark till it's pointed at */}
+        <Sidebar.Trigger>
+          {({ state, isHovered }) =>
+            state === "rail" && !isHovered ? (
+              <span className={styles.mark} aria-hidden="true">
+                E
+              </span>
+            ) : undefined
+          }
+        </Sidebar.Trigger>
+      </Sidebar.Header>
+      <Sidebar.Content>
+        <Sidebar.Section title="Getting started">
+          <Sidebar.Item href="#quickstart" icon={ArticleIcon}>
+            Quickstart
+          </Sidebar.Item>
+          <Sidebar.Item href="#authentication" icon={KeyIcon}>
+            Authentication
+          </Sidebar.Item>
+        </Sidebar.Section>
+        <Sidebar.Section title="Shipping">
+          <Sidebar.Item href="#addresses" icon={LocationOnIcon}>
+            Addresses
+          </Sidebar.Item>
+          <Sidebar.Group label="Shipments" icon={LocalShippingIcon}>
+            <Sidebar.Item href="#create" isCurrent>
+              Create a shipment
+            </Sidebar.Item>
+            <Sidebar.Item href="#buy">Buy a label</Sidebar.Item>
+            <Sidebar.Item href="#returns">Returns</Sidebar.Item>
+          </Sidebar.Group>
+          <Sidebar.Item href="#tracking" icon={TrackChangesIcon}>
+            Tracking
+          </Sidebar.Item>
+        </Sidebar.Section>
+      </Sidebar.Content>
+      <Sidebar.Footer>
+        <Sidebar.Section title="Reference">
+          <Sidebar.Item href="#api-reference" icon={CodeIcon}>
+            API reference
+          </Sidebar.Item>
+          <Sidebar.Item href="#webhooks" icon={WebhookIcon}>
+            Webhooks
+          </Sidebar.Item>
+        </Sidebar.Section>
+      </Sidebar.Footer>
+    </Sidebar>
   );
 }
 
-function DocsButtons() {
-  return (
-    <>
-      <Button variant="outlined" size="sm" href="#log-in">
-        Log in
-      </Button>
-      <Button size="sm" href="#sign-up">
-        Sign up
-      </Button>
-    </>
-  );
-}
-
+/** Search, always in the top bar, at its start */
 function DocsSearch() {
   return (
-    <div className={styles.search}>
+    <div className={styles.docsSearch}>
       <TextField
         aria-label="Search docs"
         placeholder="Search docs"
@@ -404,116 +433,76 @@ function DocsSearch() {
   );
 }
 
-function DocsSidebar({ isCondensed }: { isCondensed: boolean }) {
-  return (
-    <Sidebar aria-label="Docs">
-      <Sidebar.Header>
-        <a href="#docs" className={styles.docsBrand} aria-label="EasyPost docs">
-          <EasyPostDocsLogo />
-        </a>
-        <Sidebar.Trigger hideWhenDocked>
-          <Icon symbol={CloseIcon} />
-        </Sidebar.Trigger>
-      </Sidebar.Header>
-      <Sidebar.Content>
-        {/* Condensed, the top bar's selector and buttons move in here */}
-        {isCondensed && (
-          <div className={styles.docsProduct}>
-            <ProductSelector />
-          </div>
-        )}
-        <Sidebar.Section title="Getting started">
-          <Sidebar.Item href="#quickstart">Quickstart</Sidebar.Item>
-          <Sidebar.Item href="#authentication">Authentication</Sidebar.Item>
-        </Sidebar.Section>
-        <Sidebar.Section title="Shipping">
-          <Sidebar.Item href="#addresses">Addresses</Sidebar.Item>
-          <Sidebar.Group label="Shipments">
-            <Sidebar.Item href="#create" isCurrent>
-              Create a shipment
-            </Sidebar.Item>
-            <Sidebar.Item href="#buy">Buy a label</Sidebar.Item>
-          </Sidebar.Group>
-          <Sidebar.Item href="#tracking">Tracking</Sidebar.Item>
-        </Sidebar.Section>
-      </Sidebar.Content>
-      {isCondensed && (
-        <Sidebar.Footer className={styles.docsFooter}>
-          <DocsButtons />
-        </Sidebar.Footer>
-      )}
-    </Sidebar>
-  );
-}
+const docsHeadings = ["Request", "Response", "Errors", "Next steps"];
 
 function DocsPage() {
   return (
-    <div className={styles.docsPage}>
-      <article className={styles.docsArticle}>
-        <Text as="h1" variant="heading3">
-          Create a shipment
-        </Text>
-        {["Request", "Response", "Errors", "Next steps"].map((heading) => (
-          <section key={heading} id={heading.toLowerCase()}>
-            <Text as="h2" variant="heading5">
-              {heading}
+    <>
+      {/* A page header that stays in the page, without moving to the top bar */}
+      <div className={styles.pageHeader}>
+        <div className={styles.pageHeaderText}>
+          <Text as="h1" variant="heading4">
+            Create a shipment
+          </Text>
+          <Text color="neutral.600">
+            Rate a parcel between two addresses, and buy its label.
+          </Text>
+        </div>
+      </div>
+      <div className={styles.page}>
+        <div className={styles.docsLayout}>
+          <article className={`${styles.panel} ${styles.docsArticle}`}>
+            {docsHeadings.map((heading) => (
+              <section key={heading} id={heading.toLowerCase()}>
+                <Text as="h2" variant="heading5">
+                  {heading}
+                </Text>
+                <p className={styles.paragraph}>
+                  A shipment is a parcel going from one address to another.
+                  Create one, then rate it and buy the label that suits it.
+                </p>
+                <p className={styles.paragraph}>
+                  Pass the addresses and parcel inline, or by the ids of ones
+                  you&apos;ve created already.
+                </p>
+              </section>
+            ))}
+          </article>
+          {/* Free layout inside the page: the docs site's table of contents */}
+          <nav aria-label="On this page" className={styles.toc}>
+            <Text variant="overline" color="neutral.600">
+              On this page
             </Text>
-            <p className={styles.paragraph}>
-              A shipment is a parcel going from one address to another. Create
-              one, then rate it and buy the label that suits it.
-            </p>
-            <p className={styles.paragraph}>
-              Pass the addresses and parcel inline, or by the ids of ones
-              you&apos;ve created already.
-            </p>
-          </section>
-        ))}
-      </article>
-      {/* Free layout inside the page: the docs site's table of contents */}
-      <nav aria-label="On this page" className={styles.toc}>
-        <Text variant="overline" color="neutral.600">
-          On this page
-        </Text>
-        {["Request", "Response", "Errors", "Next steps"].map((heading) => (
-          <a key={heading} href={`#${heading.toLowerCase()}`}>
-            {heading}
-          </a>
-        ))}
-      </nav>
-    </div>
+            {docsHeadings.map((heading) => (
+              <a key={heading} href={`#${heading.toLowerCase()}`}>
+                {heading}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </>
   );
 }
 
 function DocsShell(args: SidebarProviderProps) {
-  const isCondensed = !useMediaQuery("(min-width: 640px)");
   return (
     <Sidebar.Provider {...args}>
-      <AppShell>
+      <AppShell className={styles.dashboard}>
+        <AppShell.Backdrop>
+          <span className={styles.artTop} />
+          <span className={styles.artBottom} />
+        </AppShell.Backdrop>
         <AppShell.Sidebar>
-          <DocsSidebar isCondensed={isCondensed} />
+          <DocsSidebar />
         </AppShell.Sidebar>
         <AppShell.TopBar>
           <AppShell.TopBarStart>
             <Sidebar.Trigger hideWhenDocked />
-            {!isCondensed && <ProductSelector />}
+            <DocsSearch />
           </AppShell.TopBarStart>
-          {!isCondensed && (
-            <AppShell.TopBarCenter>
-              <DocsSearch />
-            </AppShell.TopBarCenter>
-          )}
           <AppShell.TopBarEnd>
-            {isCondensed ? (
-              <IconButton
-                icon={SearchIcon}
-                accessibilityLabel="Search docs"
-                variant="ghost"
-                size="sm"
-                color="neutral"
-              />
-            ) : (
-              <DocsButtons />
-            )}
+            <DashboardMenus />
           </AppShell.TopBarEnd>
         </AppShell.TopBar>
         <AppShell.Main>
@@ -525,20 +514,20 @@ function DocsShell(args: SidebarProviderProps) {
 }
 
 /**
- * The docs site's shell: a logo and product selector at the top bar's start,
- * search in its center, and its buttons at the end, with a table of contents
- * beside the page. It uses the shell's default tokens: a plain white frame.
+ * The docs site, in the dashboard's shell and look: its own logo and nav in
+ * the sidebar, and search always at the top bar's start. Its page header
+ * stays in the page, and a table of contents sits beside the article on
+ * wide screens.
  */
 export const DocsSite: Story = {
   render: DocsShell,
 };
 
 /**
- * The docs site condensed on a small screen, as `SearchNav` does: a menu
- * button and a search button. The product selector and buttons move into
- * the sidebar, which opens over the page.
+ * The docs site on a small screen: the menu button and search share the top
+ * bar's start, and the sidebar opens over the page.
  */
-export const DocsSiteCondensed: Story = {
+export const DocsSiteSmallScreen: Story = {
   globals: { viewport: { value: "xs", isRotated: false } },
   render: DocsShell,
 };

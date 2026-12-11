@@ -66,13 +66,13 @@ The slot takes a `<Sidebar />` or any element, and whatever it holds sets its wi
 
 The bar has a start, a center, and an end. With something in the center, the two ends share the rest equally, so it sits in the middle.
 
-The docs site puts its logo and product selector at the start, search in the center, and its buttons at the end, with a table of contents beside the page.
+The docs site is the dashboard's shell with its own logo and nav, and search always at the top bar's start. Its page header stays in the page, rather than moving up into the bar, and a table of contents sits beside the article on wide screens.
 
 <Canvas of={AppShellStories.DocsSite} />
 
-On small screens it condenses as `SearchNav` does: a menu button and a search button, with the selector and buttons moved into the sidebar. That's the app's choice of what to render at each size, so it's yours to make.
+On small screens the menu button and search share the start. What shows at each size is the app's choice, so it's yours to make.
 
-<Canvas of={AppShellStories.DocsSiteCondensed} />
+<Canvas of={AppShellStories.DocsSiteSmallScreen} />
 
 Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick just under it, and the gutter at its ends as `--ezui-app-shell-gutter`, so the page can line up with them.
 

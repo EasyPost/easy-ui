@@ -72,7 +72,8 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   background: design-token("color.primary.700");
 }
 
-nav[data-rail="true"] .logo {
+nav[data-rail="true"] .logo,
+nav[data-rail="true"] .docsBrand {
   @include breakpoint-lg-up {
     display: none;
   }
@@ -183,28 +184,25 @@ nav[data-rail="true"] .logo {
   );
 }
 
-.search {
-  width: min(420px, 40vw);
+// The docs site's search, at the top bar's start: as wide as it has room for,
+// up to a comfortable width
+.docsSearch {
+  flex: 1;
+  min-width: 0;
+  max-width: 360px;
 }
 
-.docsProduct {
+// The article's panel and, on wide screens, its table of contents beside it
+.docsLayout {
   display: flex;
-}
-
-.docsFooter {
-  justify-content: flex-start;
-}
-
-.docsPage {
-  display: flex;
+  align-items: flex-start;
   gap: design-token("space.4");
-  padding: design-token("space.3");
 }
 
 .docsArticle {
   flex: 1;
   min-width: 0;
-  max-width: 72ch;
+  max-width: 80ch;
 }
 
 .paragraph {
