@@ -26,9 +26,19 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
 }
 
 // The docs site's: the dashboard's look on a white page, so the frosted top
-// bar, made from the page's color, is white too
+// bar, made from the page's color, is white too. Its gutter is wider, and
+// grows with the screen, so the top bar's ends line up with the article's
 .docsSite {
   --ezui-c-app-shell-page-background: #{design-token("color.neutral.000")};
+  --ezui-c-app-shell-gutter: #{design-token("space.3")};
+
+  @include breakpoint-md-up {
+    --ezui-c-app-shell-gutter: #{design-token("space.5")};
+  }
+
+  @include breakpoint-lg-up {
+    --ezui-c-app-shell-gutter: #{design-token("space.7")};
+  }
 }
 
 .logo {
@@ -138,17 +148,19 @@ nav[data-rail="true"] .docsBrand {
   padding: design-token("space.3") var(--ezui-app-shell-gutter);
 }
 
-// The docs page's room round its article, wider than the dashboard's, growing
-// with the screen
+// The docs page's room round its article: the docs site's gutter at its
+// sides, and more above it as the screen grows
 .docsMain {
-  padding: design-token("space.4") design-token("space.3");
+  padding: design-token("space.4") var(--ezui-app-shell-gutter);
 
   @include breakpoint-md-up {
-    padding: design-token("space.5");
+    padding-top: design-token("space.5");
+    padding-bottom: design-token("space.5");
   }
 
   @include breakpoint-lg-up {
-    padding: design-token("space.6") design-token("space.7");
+    padding-top: design-token("space.6");
+    padding-bottom: design-token("space.6");
   }
 }
 
@@ -179,8 +191,8 @@ nav[data-rail="true"] .docsBrand {
 }
 
 .artTop {
-  top: -300px;
-  right: -220px;
+  top: -260px;
+  right: -180px;
   width: 440px;
   height: 440px;
   transform: rotate(-24deg);
@@ -192,8 +204,8 @@ nav[data-rail="true"] .docsBrand {
 }
 
 .artBottom {
-  bottom: -340px;
-  left: -200px;
+  bottom: -300px;
+  left: -160px;
   width: 480px;
   height: 480px;
   transform: rotate(32deg);
