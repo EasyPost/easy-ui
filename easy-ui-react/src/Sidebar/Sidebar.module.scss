@@ -211,7 +211,9 @@ $ezui-fade: 150ms;
 
 // A line under the header can meet the top bar's beside it: the border sits
 // inside the height, as the top bar's does
+// Its buttons sit 4px apart, as a toolbar's do, to read as one group
 .header {
+  gap: design-token("space.0.5");
   box-sizing: border-box;
   min-height: var(--_sidebar-header-height);
   border-bottom: var(--_sidebar-header-border);
