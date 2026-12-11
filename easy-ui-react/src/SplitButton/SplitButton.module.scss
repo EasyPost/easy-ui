@@ -1,0 +1,137 @@
+@use "../styles/common" as *;
+@use "../Button/mixins" as Button;
+
+// Two buttons joined into one control: the main action, then the arrow that
+// opens its menu. Inner corners are square and the halves meet at a single
+// seam, so the pair reads as one button with two parts.
+.SplitButton {
+  display: inline-flex;
+  // Each half lifts above the seam when it's focused, inside the group alone.
+  isolation: isolate;
+  vertical-align: middle;
+}
+
+.action,
+.menuTrigger {
+  @include Button.base;
+
+  position: relative;
+
+  &[data-focus-visible] {
+    z-index: 1;
+  }
+}
+
+.action {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.menuTrigger {
+  flex-shrink: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.colorPrimary {
+  @include Button.colorPrimary;
+}
+
+.colorSecondary {
+  @include Button.colorSecondary;
+}
+
+.colorSuccess {
+  @include Button.colorSuccess;
+}
+
+.colorWarning {
+  @include Button.colorWarning;
+}
+
+.colorNeutral {
+  @include Button.colorNeutral;
+}
+
+.colorSupport {
+  @include Button.colorSupport;
+}
+
+.colorInverse {
+  @include Button.colorInverse;
+}
+
+.sizeMd {
+  @include font-style("button");
+}
+
+.sizeSm {
+  @include font-style("small-button");
+}
+
+// Filled: each half takes its own hover and press. The seam is a hairline of
+// the label color, faint, at the arrow's start, so it holds on every color.
+.variantFilled {
+  .action,
+  .menuTrigger {
+    @include Button.variantFilled;
+  }
+
+  .action {
+    padding: design-token("space.1.5") design-token("space.2");
+  }
+
+  .menuTrigger {
+    padding: design-token("space.1.5");
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: design-token("shape.border_width.1");
+      background: color-mix(in srgb, currentColor 20%, transparent);
+    }
+  }
+
+  &.sizeSm .action,
+  &.sizeSm .menuTrigger {
+    padding: design-token("space.1");
+  }
+}
+
+// Outlined: the arrow overlaps the action's border, so they share one line.
+// The half under the pointer or focus comes to the front, so its border
+// shows whole.
+.variantOutlined {
+  .action,
+  .menuTrigger {
+    @include Button.variantOutlined;
+
+    &:hover,
+    &:active {
+      z-index: 1;
+    }
+  }
+
+  .action {
+    padding: calc(
+        #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+      )
+      calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
+  }
+
+  .menuTrigger {
+    margin-inline-start: calc(#{design-token("shape.border_width.1")} * -1);
+    padding: calc(
+      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+    );
+  }
+
+  &.sizeSm .action,
+  &.sizeSm .menuTrigger {
+    padding: calc(
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    );
+  }
+}

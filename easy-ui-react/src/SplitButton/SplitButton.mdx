@@ -1,0 +1,77 @@
+import { ArgTypes, Canvas, Controls, Meta } from "@storybook/addon-docs/blocks";
+import * as SplitButtonStories from "./SplitButton.stories";
+
+<Meta of={SplitButtonStories} />
+
+# SplitButton
+
+A `<SplitButton />` joins a main action to a menu of related ones. Pressing the main part runs the action, and the arrow beside it opens the others. Use it when one action is the usual choice but has close variations, such as deploying now, to staging, or later.
+
+- When the button only opens a menu, use a [`<DropdownButton />`](/docs/components-button-dropdownbutton--docs).
+- For a row of independent actions, use a `<Toolbar />`.
+
+```tsx
+import { Menu } from "@easypost/easy-ui/Menu";
+import { SplitButton } from "@easypost/easy-ui/SplitButton";
+
+export function DeployButton() {
+  return (
+    <SplitButton aria-label="Deploy">
+      <SplitButton.Action onPress={deploy}>Deploy</SplitButton.Action>
+      <Menu>
+        <Menu.Trigger>
+          <SplitButton.MenuTrigger aria-label="More deploy options" />
+        </Menu.Trigger>
+        <Menu.Overlay placement="bottom right" onAction={handleAction}>
+          <Menu.Item key="staging">Deploy to staging</Menu.Item>
+          <Menu.Item key="schedule">Schedule deploy…</Menu.Item>
+        </Menu.Overlay>
+      </Menu>
+    </SplitButton>
+  );
+}
+```
+
+The arrow, `<SplitButton.MenuTrigger />`, is a trigger for Easy UI's [`<Menu />`](/docs/components-menu--docs), so the menu can use any `<Menu.Overlay />` option: sections, icons, links, or a selection. `placement="bottom right"` lines the menu up with the end of the button.
+
+## Filled
+
+By default the halves are filled. They share one color, set on the root, and a faint line of the label color marks the seam between them.
+
+<Canvas of={SplitButtonStories.Filled} />
+
+<Controls of={SplitButtonStories.Filled} include={["color"]} />
+
+## Outlined
+
+With `variant="outlined"`, the halves share a single border at the seam.
+
+<Canvas of={SplitButtonStories.Outlined} />
+
+<Controls of={SplitButtonStories.Outlined} include={["color"]} />
+
+## Sizes
+
+`size` sets both halves at once, so they always line up.
+
+<Canvas of={SplitButtonStories.Sizes} />
+
+## Inverse
+
+<Canvas of={SplitButtonStories.Inverse} />
+
+## Disabled
+
+`isDisabled` on the root disables both halves. To disable just one half, set `isDisabled` on `<SplitButton.Action />` or `<SplitButton.MenuTrigger />` instead, such as when the main action isn't available but the others are.
+
+<Canvas of={SplitButtonStories.Disabled} />
+
+## Accessibility
+
+- The pair renders as a `group`. Name it after the main action with `aria-label`, such as `"Deploy"`.
+- The arrow shows no text, so `<SplitButton.MenuTrigger />` requires an `aria-label` naming what it opens, such as `"More deploy options"`.
+- Each half is its own tab stop, the same as two buttons side by side.
+
+## Properties
+
+<ArgTypes of={SplitButtonStories} />
