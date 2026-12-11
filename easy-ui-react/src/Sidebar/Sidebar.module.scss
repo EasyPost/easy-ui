@@ -313,10 +313,13 @@ $ezui-fade: 150ms;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
 
-  // The fades mask what scrolls, not the scrollbar beside it
+  // The fades mask what scrolls, not the scrollbar beside it. Its scroll
+  // stays its own at its ends, but only while it has something to scroll:
+  // the viewport is a scroller only then, so over a short sidebar the wheel
+  // still scrolls the page
   [data-overlayscrollbars-viewport] {
+    overscroll-behavior: contain;
     transition:
       --_sidebar-fade-top 150ms ease,
       --_sidebar-fade-bottom 150ms ease;
