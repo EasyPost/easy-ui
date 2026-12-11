@@ -212,6 +212,28 @@ The header lays out whatever it's given in a row, so a search or other button ca
 
 <Canvas of={SidebarStories.HeaderActions} />
 
+## Blocks of your own
+
+The content, header, and footer take anything, not only sections, so an app can add blocks of its own around its nav. These stories show three.
+
+### A search button
+
+A button with a search field's look, at the top of the content, opens the site's search in a modal, as ⌘K or Ctrl+K does. On the rail, render it as a `<Sidebar.Item />` with a search icon, so it's a row with a tooltip like the rest.
+
+<Canvas of={SidebarStories.SearchButton} />
+
+### A promo card
+
+A small, dismissable card advertising a feature fits best in the footer, above its nav. The footer's pinned, so the card's seen however long the nav is, where at the end of the content it would scroll out of sight. Give it the footer's full width (`flex: 1 0 100%`) and it takes a line of its own. Hide it on the rail, and remember when it's dismissed.
+
+<Canvas of={SidebarStories.PromoCardInFooter} />
+
+### A product switcher
+
+The header's logo can be a menu button, with a subtle arrow beside it, that opens a menu of the products to switch between, the current one checked. On the rail only the trigger fits, so it waits till the sidebar's widened.
+
+<Canvas of={SidebarStories.ProductSwitcherInHeader} />
+
 ## Section icons
 
 Give a section an `icon` for a small one before its title, such as for a docs site's categories. It sits close beside the title, as one heading, and hides with it on the rail. The AppShell DocsSite story shows it.

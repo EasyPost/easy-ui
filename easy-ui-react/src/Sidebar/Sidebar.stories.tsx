@@ -1,6 +1,9 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
+import BoltIcon from "@easypost/easy-ui-icons/Bolt";
+import CheckIcon from "@easypost/easy-ui-icons/Check";
+import CloseIcon from "@easypost/easy-ui-icons/Close";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
@@ -9,12 +12,23 @@ import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
+import UnfoldMoreIcon from "@easypost/easy-ui-icons/UnfoldMore";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { CSSProperties, ReactNode, useState } from "react";
+import React, {
+  CSSProperties,
+  ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { Button } from "../Button";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
+import { Menu } from "../Menu";
+import { Modal, ModalContainer } from "../Modal";
 import { Text } from "../Text";
+import { TextField } from "../TextField";
+import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { StoryPagesDecorator } from "../utilities/storybook";
 import {
@@ -698,6 +712,273 @@ export const ScrollToItem: Story = {
           <ScrollControls />
         </article>
       </div>
+    </Sidebar.Provider>
+  ),
+};
+
+// ---------------------------------------------------------------------------
+// Blocks of the app's own: a search button, a promo card, a product switcher
+// ---------------------------------------------------------------------------
+
+/** Pages the search modal finds, standing in for the site's search results */
+const searchResults = [
+  { label: "Shipments", href: "#shipments" },
+  { label: "On-time delivery", href: "#on-time" },
+  { label: "API keys", href: "#api-keys" },
+  { label: "Webhooks", href: "#webhooks" },
+];
+
+/**
+ * A search field's look, as a button that opens the site's search in a
+ * modal, above the nav. ⌘K or Ctrl+K opens it too. On the rail it's a row of
+ * the nav's own, with its icon and tooltip.
+ */
+function SidebarSearch() {
+  const { isRail } = useSidebar();
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  const results = searchResults.filter(({ label }) =>
+    label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      {isRail ? (
+        <Sidebar.Section>
+          <Sidebar.Item icon={SearchIcon} onPress={() => setIsOpen(true)}>
+            Search
+          </Sidebar.Item>
+        </Sidebar.Section>
+      ) : (
+        <UnstyledButton
+          className={styles.searchButton}
+          onPress={() => setIsOpen(true)}
+        >
+          <Icon symbol={SearchIcon} size="xs" />
+          <span className={styles.searchLabel}>Search</span>
+          <kbd className={styles.searchKey} aria-hidden="true">
+            ⌘K
+          </kbd>
+        </UnstyledButton>
+      )}
+      <ModalContainer
+        onDismiss={() => {
+          setIsOpen(false);
+          setQuery("");
+        }}
+      >
+        {isOpen && (
+          <Modal size="md">
+            <Modal.Header layout="custom">
+              <div className={styles.searchHeader}>
+                <TextField
+                  aria-label="Search"
+                  placeholder="Search EasyPost"
+                  iconAtStart={SearchIcon}
+                  value={query}
+                  onChange={setQuery}
+                  autoFocus
+                />
+                <Modal.CloseButton />
+              </div>
+            </Modal.Header>
+            <Modal.Body>
+              {results.length > 0 ? (
+                <ul className={styles.searchResults}>
+                  {results.map(({ label, href }) => (
+                    <li key={href}>
+                      <Button
+                        href={href}
+                        variant="ghost"
+                        color="neutral"
+                        size="sm"
+                        onPress={() => setIsOpen(false)}
+                      >
+                        {label}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Text color="neutral.600">No pages match “{query}”.</Text>
+              )}
+            </Modal.Body>
+          </Modal>
+        )}
+      </ModalContainer>
+    </>
+  );
+}
+
+/**
+ * A search button above the nav, in the content, which opens the site's
+ * search in a modal. Press ⌘K or Ctrl+K anywhere to open it as well.
+ */
+export const SearchButton: Story = {
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <BrandHeader />
+          <Sidebar.Content>
+            <SidebarSearch />
+            <ShippingNav />
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  ),
+};
+
+/**
+ * A small card advertising a feature, pinned in the footer above its nav so
+ * it's seen however long the nav is. Dismissing it hides it; an app would
+ * remember that, as in local storage. It's hidden on the rail.
+ */
+function PromoCard() {
+  const { isRail } = useSidebar();
+  const [isDismissed, setIsDismissed] = useState(false);
+  const titleId = useId();
+  if (isRail || isDismissed) {
+    return null;
+  }
+  return (
+    <div className={styles.promo}>
+      <div className={styles.promoHeader}>
+        <span className={styles.promoIcon}>
+          <Icon symbol={BoltIcon} size="xs" />
+        </span>
+        <Text id={titleId} variant="subtitle2" color="neutral.900">
+          New: Luma
+        </Text>
+        <IconButton
+          icon={CloseIcon}
+          accessibilityLabel="Dismiss"
+          variant="ghost"
+          color="neutral"
+          size="xs"
+          onPress={() => setIsDismissed(true)}
+        />
+      </div>
+      <Text variant="caption" color="neutral.700">
+        Let Luma choose the best rate for each shipment, by rules you set.
+      </Text>
+      <Button href="#luma" variant="outlined" color="support" size="sm" isBlock>
+        Try Luma
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * A dismissable card advertising a feature, in the footer above its nav.
+ * The footer's pinned, so it's in view however far the nav scrolls.
+ */
+export const PromoCardInFooter: Story = {
+  name: "Promo Card",
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <BrandHeader />
+          <Sidebar.Content>
+            <ShippingNav />
+          </Sidebar.Content>
+          <Sidebar.Footer>
+            <PromoCard />
+            <Sidebar.Section>
+              <PageItem href="#settings" icon={SettingsIcon}>
+                Settings
+              </PageItem>
+            </Sidebar.Section>
+          </Sidebar.Footer>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  ),
+};
+
+const products = [
+  { key: "shipping", label: "Shipping" },
+  { key: "forge", label: "Forge" },
+  { key: "luma", label: "Luma" },
+  { key: "docs", label: "Developer Docs" },
+];
+
+/**
+ * The logo, with a subtle arrow beside it, as a button that opens a menu of
+ * EasyPost's products, the current one checked. On the rail only the
+ * trigger fits, so it waits till the sidebar's widened.
+ */
+function ProductSwitcher() {
+  const { isRail } = useSidebar();
+  const [product, setProduct] = useState("shipping");
+  const current = products.find(({ key }) => key === product);
+  return (
+    <Sidebar.Header>
+      {!isRail && (
+        <div className={styles.switcherWrap}>
+          <Menu>
+            <Menu.Trigger>
+              <UnstyledButton
+                className={styles.switcher}
+                aria-label={`EasyPost ${current?.label}, switch product`}
+              >
+                <EasyPostLogo />
+                <span className={styles.switcherIcon}>
+                  <Icon symbol={UnfoldMoreIcon} size="xs" />
+                </span>
+              </UnstyledButton>
+            </Menu.Trigger>
+            <Menu.Overlay
+              placement="bottom start"
+              width={220}
+              onAction={(key) => setProduct(String(key))}
+            >
+              <Menu.Section title="Switch product">
+                {products.map(({ key, label }) => (
+                  <Menu.Item
+                    key={key}
+                    iconAtStart={key === product ? CheckIcon : undefined}
+                  >
+                    {label}
+                  </Menu.Item>
+                ))}
+              </Menu.Section>
+            </Menu.Overlay>
+          </Menu>
+        </div>
+      )}
+      <Sidebar.Trigger />
+    </Sidebar.Header>
+  );
+}
+
+/**
+ * A switcher across products, in the header where the logo is: the logo and
+ * a subtle arrow open a menu of the products.
+ */
+export const ProductSwitcherInHeader: Story = {
+  name: "Product Switcher",
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs">
+          <ProductSwitcher />
+          <Sidebar.Content>
+            <ShippingNav />
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
     </Sidebar.Provider>
   ),
 };

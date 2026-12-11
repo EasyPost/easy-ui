@@ -239,7 +239,10 @@ $ezui-fade: 150ms;
 }
 
 // The footer's rows line up with the content's
+// Anything given its full width, such as a promo card, takes a line of its
+// own above the rest
 .footer {
+  flex-wrap: wrap;
   padding: design-token("space.1") design-token("space.1.5")
     design-token("space.1.5");
   border-top: var(--_sidebar-footer-border);
