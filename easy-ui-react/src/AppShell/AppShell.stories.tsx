@@ -241,14 +241,13 @@ const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
  */
 function PageHeader(props: {
   title: string;
-  description: ReactNode;
   /**
    * The page's buttons, at the size they're given: full size in the page,
    * small in the top bar
    */
   actions: (size: ButtonSize) => ReactNode;
 }) {
-  const { title, description, actions } = props;
+  const { title, actions } = props;
   const titleRef = useRef<HTMLDivElement>(null);
   const isUnder = useIsUnderTopBar(titleRef);
   const { titleSlot, actionsSlot } = useAppShellTopBar();
@@ -262,11 +261,8 @@ function PageHeader(props: {
   return (
     <div className={styles.pageHeader}>
       <div ref={titleRef} className={styles.pageHeaderText}>
-        <Text as="h1" variant="heading4">
+        <Text as="h1" variant="heading3" weight="semibold">
           {title}
-        </Text>
-        <Text variant="body2" color="neutral.600">
-          {description}
         </Text>
       </div>
       <div className={styles.pageHeaderActions} inert={hasActionsInBar}>
@@ -293,7 +289,6 @@ function DashboardPage() {
     <>
       <PageHeader
         title="Shipments"
-        description="Every shipment on this account."
         actions={(size) => (
           <>
             <Button color="inverse" size={size}>
