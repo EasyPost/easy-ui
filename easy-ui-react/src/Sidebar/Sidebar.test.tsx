@@ -90,6 +90,32 @@ describe("<Sidebar />", () => {
       ).toBeInTheDocument();
     });
 
+    it("should wrap long labels only when asked", () => {
+      const { unmount } = render(
+        <Sidebar.Provider>
+          <Sidebar>
+            <Sidebar.Content />
+          </Sidebar>
+        </Sidebar.Provider>,
+      );
+      expect(screen.getByRole("navigation")).toHaveAttribute(
+        "data-wrap-labels",
+        "false",
+      );
+      unmount();
+      render(
+        <Sidebar.Provider>
+          <Sidebar wrapLabels>
+            <Sidebar.Content />
+          </Sidebar>
+        </Sidebar.Provider>,
+      );
+      expect(screen.getByRole("navigation")).toHaveAttribute(
+        "data-wrap-labels",
+        "true",
+      );
+    });
+
     it("should mark the current item as the current page", () => {
       render(<Nav />);
       expect(screen.getByRole("link", { name: "Shipments" })).toHaveAttribute(

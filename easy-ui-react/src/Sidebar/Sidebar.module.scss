@@ -113,6 +113,12 @@ $ezui-fade: 150ms;
       #{design-token("color.neutral.200")}
     )
   );
+  // How far in each level below the first steps, past the label above it.
+  // Small enough to leave deep levels room for their labels.
+  --_sidebar-indent: var(
+    --ezui-c-sidebar-indent,
+    calc(#{design-token("space.2")} + #{design-token("space.0.5")})
+  );
   // Halfway between two of the lightest greys, so it ties items together
   // without drawing the eye
   --_sidebar-guide-color: var(
@@ -333,7 +339,7 @@ $ezui-fade: 150ms;
     calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
   );
   --_sidebar-step: calc(
-    (var(--ezui-sidebar-depth, 1) - 1) * #{design-token("space.3.5")}
+    (var(--ezui-sidebar-depth, 1) - 1) * var(--_sidebar-indent)
   );
   --ezui-sidebar-indent: calc(
     var(--_sidebar-label-start) + var(--_sidebar-step)
@@ -401,6 +407,21 @@ $ezui-fade: 150ms;
   white-space: nowrap;
   // Back once the sidebar has widened, rather than squeezed in as it does
   transition: opacity $ezui-slide ease $ezui-slide;
+}
+
+// With `wrapLabels`, long labels and section titles take more lines and the
+// row grows to fit, rather than ending in an ellipsis. Not on the rail, where
+// they're hidden and each row is its icon.
+.Sidebar[data-wrap-labels="true"]:not([data-rail="true"]) {
+  .label,
+  .sectionTitle {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .label {
+    padding-block: design-token("space.0.5");
+  }
 }
 
 .badge {
@@ -560,7 +581,7 @@ $ezui-fade: 150ms;
     calc(var(--_sidebar-icon-size) + #{design-token("space.1.5")})
   );
   --_sidebar-guide-steps: calc(
-    var(--ezui-sidebar-group-depth, 1) * #{design-token("space.3.5")}
+    var(--ezui-sidebar-group-depth, 1) * var(--_sidebar-indent)
   );
   // The rows start a row's padding (`space.1`) before the next label
   --_sidebar-guide-rows: calc(
@@ -568,7 +589,7 @@ $ezui-fade: 150ms;
   );
 
   &::before {
-    left: calc(var(--_sidebar-guide-rows) - #{design-token("space.1")} - 6.5px);
+    left: calc(var(--_sidebar-guide-rows) - #{design-token("space.1")} - 2.5px);
   }
 }
 

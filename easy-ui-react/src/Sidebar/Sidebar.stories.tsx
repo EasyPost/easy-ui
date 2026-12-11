@@ -221,6 +221,57 @@ export const HeaderActions: Story = {
   ),
 };
 
+/**
+ * Long labels, deeply nested, wrapping onto more lines with `wrapLabels`
+ * rather than ending in an ellipsis
+ */
+export const WrapLabels: Story = {
+  render: (args: SidebarProviderProps) => (
+    <Sidebar.Provider {...args}>
+      <DocsPage>
+        <Sidebar aria-label="Docs" wrapLabels>
+          <BrandHeader />
+          <Sidebar.Content>
+            <Sidebar.Section>
+              <Sidebar.Group label="Guides" icon={HomeIcon} defaultExpanded>
+                <Sidebar.Item href="#getting-started">
+                  Getting Started
+                </Sidebar.Item>
+                <Sidebar.Group label="White Label" defaultExpanded>
+                  <Sidebar.Item href="#forge-overview">
+                    Forge Overview
+                  </Sidebar.Item>
+                  <Sidebar.Group
+                    label="Get Started with Forge"
+                    href="#get-started-with-forge"
+                    defaultExpanded
+                  >
+                    <Sidebar.Item href="#self-managed" isCurrent>
+                      Centralized (Self-Managed Billing) Guide
+                    </Sidebar.Item>
+                    <Sidebar.Item href="#easypost-managed">
+                      Decentralized (EasyPost-Managed Billing) Guide
+                    </Sidebar.Item>
+                    <Sidebar.Item href="#stripe-connect">
+                      Decentralized (with Stripe Connect)
+                    </Sidebar.Item>
+                  </Sidebar.Group>
+                  <Sidebar.Item href="#embeddables">
+                    Embeddable Components
+                  </Sidebar.Item>
+                </Sidebar.Group>
+                <Sidebar.Item href="#pinning">
+                  Pin a Client Library Version
+                </Sidebar.Item>
+              </Sidebar.Group>
+            </Sidebar.Section>
+          </Sidebar.Content>
+        </Sidebar>
+      </DocsPage>
+    </Sidebar.Provider>
+  ),
+};
+
 function GroupLinksExample(args: SidebarProviderProps) {
   const [current, setCurrent] = useState("shipments");
   // Each link makes its page the current one, as following it would

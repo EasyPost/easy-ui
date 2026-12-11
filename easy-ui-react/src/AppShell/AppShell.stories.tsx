@@ -411,7 +411,7 @@ function renderDocsNav(node: DocsNavNode) {
 
 function DocsSidebar() {
   return (
-    <Sidebar aria-label="Docs">
+    <Sidebar aria-label="Docs" wrapLabels>
       <Sidebar.Header>
         <a href="#docs" className={styles.docsBrand} aria-label="EasyPost docs">
           <EasyPostDocsLogo />

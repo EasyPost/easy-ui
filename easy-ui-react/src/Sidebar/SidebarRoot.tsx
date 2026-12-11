@@ -23,6 +23,13 @@ export type SidebarProps = {
   "aria-labelledby"?: string;
   /** A class name for the sidebar's element. */
   className?: string;
+  /**
+   * Whether long labels wrap onto more lines rather than end in an ellipsis,
+   * for navs whose labels are long or deeply nested, such as a docs site's.
+   * Rows grow to fit. On the rail, where labels are hidden, they don't wrap.
+   * @default false
+   */
+  wrapLabels?: boolean;
 };
 
 /**
@@ -41,6 +48,7 @@ export function SidebarRoot(props: SidebarProps) {
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     className,
+    wrapLabels = false,
   } = props;
   const { sidebarId, state, isRail, dockAt, hasToggled } = useSidebar();
   const isPlacedByLayout = useIsPlacedByLayout();
@@ -55,6 +63,7 @@ export function SidebarRoot(props: SidebarProps) {
       data-rail={isRail}
       data-dock-at={dockAt}
       data-animated={hasToggled}
+      data-wrap-labels={wrapLabels}
     >
       {children}
     </nav>
