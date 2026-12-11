@@ -22,5 +22,14 @@
     > :not(.sbdocs-preview, .sbdocs-preview-actions) {
     max-width: 1000px;
   }
+  /*
+   * A story in its own frame sits on a line of text, by default, and the space
+   * under the line's baseline overflows its frame's box, which Storybook
+   * scrolls. Once the story scrolls to an edge, that box scrolls by those few
+   * pixels too, a second scrollbar beside the story's own.
+   */
+  .docs-story iframe {
+    display: block;
+  }
 </style>
 <link rel="stylesheet" href="poppins.css" />
