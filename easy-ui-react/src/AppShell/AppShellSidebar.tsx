@@ -1,10 +1,8 @@
-import React, { ReactNode, useCallback, useRef } from "react";
+import React, { ReactNode, useCallback, useLayoutEffect, useRef } from "react";
 import { FocusScope } from "react-aria";
 import { useOptionalSidebar } from "../Sidebar/SidebarProvider";
 import { PlacementContext } from "../utilities/PlacementContext";
 import { useOverlayPanel } from "../utilities/useOverlayPanel";
-import { useAppShellInternal } from "./context";
-import { useWheelToPage } from "./useWheelToPage";
 
 import styles from "./AppShell.module.scss";
 
@@ -37,9 +35,29 @@ export function AppShellSidebar({ children }: AppShellSidebarProps) {
     panelRef,
     openerRef: sidebar?.openerRef,
   });
-  // Docked, a sidebar with nothing to scroll hands the wheel to the page
-  const { mainId } = useAppShellInternal();
-  useWheelToPage(panelRef, mainId);
+
+  // The slot is fixed to the window, out of the shell's grid, so its width
+  // goes onto the shell, for its column and the top bar's start, as it
+  // changes, as when the sidebar narrows to the rail
+  useLayoutEffect(() => {
+    const slot = panelRef.current;
+    const shell = slot?.parentElement;
+    if (!slot || !shell || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const measure = () =>
+      shell.style.setProperty(
+        "--_sidebar-measured-width",
+        `${slot.getBoundingClientRect().width}px`,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(slot);
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty("--_sidebar-measured-width");
+    };
+  }, []);
 
   return (
     <>

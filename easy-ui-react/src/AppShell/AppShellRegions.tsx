@@ -7,7 +7,6 @@ import React, {
 import { classNames } from "../utilities/css";
 import { useInert } from "../utilities/useInert";
 import { useAppShellInternal } from "./context";
-import { useWheelToPage } from "./useWheelToPage";
 
 import styles from "./AppShell.module.scss";
 
@@ -24,12 +23,11 @@ export type AppShellTopBarProps = {
 };
 
 /**
- * The bar across the top of the page, as a `header` landmark. It stays at the
- * top of the window while the page scrolls under it, and a wheel turned over
- * it scrolls the page.
+ * The bar across the top of the page, as a `header` landmark. It sticks to
+ * the top of the window while the page scrolls under it.
  */
 export function AppShellTopBar({ children, className }: AppShellTopBarProps) {
-  const { setTopBar, isPageInert, mainId } = useAppShellInternal();
+  const { setTopBar, isPageInert } = useAppShellInternal();
   const ref = useRef<HTMLElement | null>(null);
   const refCallback = useCallback(
     (element: HTMLElement | null) => {
@@ -39,7 +37,6 @@ export function AppShellTopBar({ children, className }: AppShellTopBarProps) {
     [setTopBar],
   );
   useInert(ref, isPageInert);
-  useWheelToPage(ref, mainId);
   return (
     <header ref={refCallback} className={classNames(styles.topBar, className)}>
       {children}

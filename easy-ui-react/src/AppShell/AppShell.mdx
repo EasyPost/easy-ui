@@ -87,14 +87,6 @@ Its height is public as `--ezui-app-shell-top-bar-height`, so content can stick 
 }
 ```
 
-## Scrolling
-
-Where the sidebar docks, the frame holds still and the page scrolls inside it. The shell is the window's height, and `<AppShell.Main />` scrolls rather than the window. So a trackpad's overscroll bounces the page alone, and the sidebar and top bar stay put. The page runs up under the top bar, padded clear of it, so a see-through bar still shows it scrolling behind. A wheel turned over the top bar scrolls the page, and so does one over a sidebar with nothing of its own to scroll. A sidebar whose nav is longer than the window keeps the wheel for itself.
-
-Below that breakpoint, as on phones, the window scrolls the page and the top bar sticks to the top of it, so the browser's bars can tuck away. A shell without a sidebar holds its frame from `md`.
-
-So an app that scrolls the page itself, such as back to the top on each route change or to restore a position, should scroll the `main` element where the frame holds still, not the window. Anything sticky in the page, such as a table of contents, uses `top: var(--ezui-app-shell-top-bar-height)` either way.
-
 ## Moving a page header into the top bar
 
 Page headers are each app's own, so the shell doesn't have one. It has what yours needs to move its title and actions up into the top bar once they scroll under it, as the dashboard's does:
