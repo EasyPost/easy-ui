@@ -7,13 +7,23 @@ import * as KebabButtonStories from "./KebabButton.stories";
 
 # KebabButton
 
-A `<KebabButton />` is a kebab menu icon button. The icon represents an overflow menu that reveals a list of options or actions related to the current context when clicked.
+A `<KebabButton />` is an overflow menu button. Its three horizontal dots stand for a list of options or actions related to the current context, revealed when clicked.
+
+It's a ghost `<IconButton />` underneath, so it shares `IconButton`'s sizes, focus ring, and disabled state. The dots are drawn heavier than the Material Symbols glyph so they stay legible in its default 24px box.
+
+<Canvas of={KebabButtonStories.Default} />
 
 ## Use with Menu
 
-A `<KebabButton />` is designed to used as trigger for `<Menu />`.
+A `<KebabButton />` is designed to be used as the trigger for `<Menu />`. A menu reads the kebab's `size` when one is set, so `size="xs"` or `size="sm"` opens compact rows.
 
 <Canvas of={KebabButtonStories.WithMenu} />
+
+## Sizes
+
+Defaults to `xs`, a 24px square. `sm`, `md`, and `lg` match `<IconButton />` at 32, 40, and 48px.
+
+<Canvas of={KebabButtonStories.Sizes} />
 
 ## Properties
 

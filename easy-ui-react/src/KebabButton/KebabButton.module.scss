@@ -1,30 +1,38 @@
 @use "../styles/common" as *;
 
-.KebabButton {
-  display: inline-flex;
-  border-radius: design-token("shape.border_radius.md");
-  cursor: pointer;
+// Layered over a neutral ghost `IconButton`, which supplies the size, radius,
+// focus ring, and disabled color. The kebab keeps its own states: quieter dots
+// at rest, solid gray boxes on hover and press, and a filled box while its
+// menu is open. Each selector below outranks the ghost rule it replaces, so
+// the result doesn't depend on stylesheet order.
 
-  // Left unset here so an ancestor can paint a resting box in (DataGrid
-  // does on row hover); an undefined token resolves to `transparent`.
+// At rest: mid-gray dots in a box left unset here, so an ancestor can paint
+// one in (DataGrid does on row hover); an undefined token resolves to
+// `transparent`. Keyboard focus keeps the ghost's darker dots.
+.KebabButton:not([aria-expanded="true"]) {
   background-color: component-token("kebab-button", "resting-color");
-
-  &:disabled {
-    pointer-events: none;
-  }
 }
 
-// Hover and press each step one shade above the resting box. The open-menu
-// state below wins over both.
-.KebabButton:hover:not(:disabled):not([aria-expanded="true"]) {
+.KebabButton:not([aria-expanded="true"]):not([data-focus-visible]) {
+  color: design-token("color.neutral.600");
+}
+
+// Hover and press each step one shade above the resting box.
+.KebabButton:hover:not(:disabled):not(:active):not([aria-expanded="true"]) {
+  color: design-token("color.neutral.900");
   background-color: design-token("color.neutral.200");
 }
 
 .KebabButton:active:not(:disabled):not([aria-expanded="true"]) {
+  color: design-token("color.neutral.900");
   background-color: design-token("color.neutral.300");
 }
 
-.KebabButton[aria-expanded="true"] {
-  background-color: design-token("color.primary.700");
+// Open menu wins over every other state.
+.KebabButton[aria-expanded="true"],
+.KebabButton[aria-expanded="true"][data-focus-visible],
+.KebabButton[aria-expanded="true"]:hover:not(:disabled):not(:active),
+.KebabButton[aria-expanded="true"]:active:not(:disabled) {
   color: design-token("color.neutral.000");
+  background-color: design-token("color.primary.700");
 }
