@@ -392,6 +392,9 @@ $ezui-fade: 150ms;
 .listItem {
   margin: 0;
   padding: 0;
+  // Scrolled to, a row stops clear of the fade at either end of the content,
+  // and the first and last reach the ends, where there's no fade at all
+  scroll-margin-block: design-token("space.5");
 }
 
 /*
