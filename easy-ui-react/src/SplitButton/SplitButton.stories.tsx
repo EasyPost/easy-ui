@@ -34,6 +34,10 @@ function DeployMenu(props: Omit<SplitButtonProps, "children">) {
 const meta: Meta<typeof SplitButton> = {
   title: "Components/Button/SplitButton",
   component: SplitButton,
+  subcomponents: {
+    "SplitButton.Action": SplitButton.Action,
+    "SplitButton.MenuTrigger": SplitButton.MenuTrigger,
+  },
   decorators: [InlineStoryDecorator],
   parameters: {
     controls: { exclude: ["children", "aria-label", "aria-labelledby"] },

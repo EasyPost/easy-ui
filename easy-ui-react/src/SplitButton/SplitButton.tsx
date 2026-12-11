@@ -171,7 +171,7 @@ export const SplitButtonAction = forwardRef<null, SplitButtonActionProps>(
   },
 );
 
-SplitButtonAction.displayName = "SplitButton.Action";
+SplitButtonAction.displayName = "SplitButtonAction";
 
 /**
  * The arrow half of a `<SplitButton />`, which opens its menu. Place it in a
@@ -195,7 +195,7 @@ export const SplitButtonMenuTrigger = forwardRef<
   );
 });
 
-SplitButtonMenuTrigger.displayName = "SplitButton.MenuTrigger";
+SplitButtonMenuTrigger.displayName = "SplitButtonMenuTrigger";
 
 SplitButton.Action = SplitButtonAction;
 SplitButton.MenuTrigger = SplitButtonMenuTrigger;
