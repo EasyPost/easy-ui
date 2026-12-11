@@ -46,7 +46,7 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   }
 }
 
-// The docs lockup's DOCS needs the height to be read. It fills the
+// The docs lockup, 32px tall as the Ship lockup is in its sidebar. It fills the
 // sidebar's header, as the dashboard's logo does, pushing the trigger to the
 // end.
 .docsBrand {
@@ -55,7 +55,7 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
 
   svg {
     width: auto;
-    height: design-token("space.5");
+    height: design-token("space.4");
   }
 }
 
