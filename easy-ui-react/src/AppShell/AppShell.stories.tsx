@@ -86,7 +86,7 @@ function DashboardSidebar() {
           {({ state, isHovered }) =>
             state === "rail" && !isHovered ? (
               <span className={styles.mark} aria-hidden="true">
-                E
+                <EasyPostMark />
               </span>
             ) : undefined
           }
@@ -452,7 +452,7 @@ function DocsSidebar() {
           {({ state, isHovered }) =>
             state === "rail" && !isHovered ? (
               <span className={styles.mark} aria-hidden="true">
-                E
+                <EasyPostMark />
               </span>
             ) : undefined
           }
