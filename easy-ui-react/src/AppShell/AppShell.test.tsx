@@ -266,60 +266,6 @@ describe("<AppShell />", () => {
     });
   });
 
-  describe("focused", () => {
-    beforeEach(() => {
-      restoreMatchMedia = setScreen(true);
-    });
-
-    it("should have a named back button and a side panel", async () => {
-      const onPress = vi.fn();
-      const { user } = render(
-        <AppShell>
-          <AppShell.TopBar>
-            <AppShell.TopBarStart>
-              <AppShell.BackButton
-                onPress={onPress}
-                aria-label="Back to shipments"
-              />
-            </AppShell.TopBarStart>
-          </AppShell.TopBar>
-          <AppShell.Main>
-            <AppShell.FocusedLayout>
-              <AppShell.FocusedContent>Steps</AppShell.FocusedContent>
-              <AppShell.SidePanel aria-label="Summary">
-                Summary
-              </AppShell.SidePanel>
-            </AppShell.FocusedLayout>
-          </AppShell.Main>
-        </AppShell>,
-      );
-      await user.click(
-        screen.getByRole("button", { name: "Back to shipments" }),
-      );
-      expect(onPress).toHaveBeenCalled();
-      expect(
-        screen.getByRole("complementary", { name: "Summary" }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole("navigation")).toBeNull();
-    });
-
-    it("should link the back button where it has an href", () => {
-      render(
-        <AppShell>
-          <AppShell.TopBar>
-            <AppShell.TopBarStart>
-              <AppShell.BackButton href="/shipments" />
-            </AppShell.TopBarStart>
-          </AppShell.TopBar>
-        </AppShell>,
-      );
-      expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
-        "href",
-        "/shipments",
-      );
-    });
-  });
-
   describe("custom sidebar slot", () => {
     beforeEach(() => {
       restoreMatchMedia = setScreen(true);

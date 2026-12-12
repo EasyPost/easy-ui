@@ -39,7 +39,7 @@ The shell owns layout and behaviour: its regions and their sizes, where the side
 
 - **No built-in menus.** Help, settings, and account menus are your content, built from `<Menu />` and the rest. The sidebar's trigger is the only built-in button.
 - **Grow by composing.** A new capability is a part you write, not a prop on the shell. The docs site can add a version selector or a table of contents, and the dashboard a product switcher, without changes to Easy UI.
-- **Extras are opt-in.** Focused flows and background art are parts you use or leave out. The default is a plain frame.
+- **Extras are opt-in.** Background art is a part you use or leave out, and a focused flow is the shell without a sidebar. The default is a plain frame.
 - **Your page, your header.** The shell has no page header. Your own can move its title and actions into the top bar on scroll, with two hooks.
 - **Your own look.** The top bar's height, background, and border, and the page's background, are tokens each app sets.
 
@@ -63,8 +63,6 @@ The slot takes a `<Sidebar />` or any element, and whatever it holds sets its wi
 <Canvas of={AppShellStories.DashboardRail} />
 
 <Canvas of={AppShellStories.DashboardSmallScreen} />
-
-<Canvas of={AppShellStories.CustomSidebarSlot} />
 
 ## The top bar
 
@@ -127,26 +125,30 @@ function PageHeader({ title, actions }) {
 
 What moves up is yours too: a shorter title, smaller buttons, or only the primary action. The slots take no room till something arrives, and what arrives eases in.
 
-## Focused flows
+## Custom parts
 
-For a flow such as checkout or setup, in place of `FocusedProductLayout`, leave out the sidebar and put an `<AppShell.BackButton />` at the top bar's start. `<AppShell.FocusedLayout />` lays the flow's content beside an optional `<AppShell.SidePanel />` from `md`, and stacks them below it.
+Every region takes the app's own pieces, and none of the built-in ones are needed. In the sidebar slot, a rail of the app's own, with no `Sidebar.Provider`. In the top bar, the app's own logo, section tabs, and test mode switch, which tints the bar through its tokens. And for a flow such as checkout or setup, in place of `FocusedProductLayout`, no sidebar at all: a ghost `IconButton` out of it at the top bar's start, and the page's own layout of steps beside a summary. The tabs at the top of each page move between them.
 
-<Canvas of={AppShellStories.Focused} />
+<Canvas of={AppShellStories.CustomParts} />
 
 ```tsx
 <AppShell>
   <AppShell.TopBar>
     <AppShell.TopBarStart>
-      <AppShell.BackButton href="/shipments" aria-label="Back to shipments" />
+      <IconButton
+        icon={ArrowBackIcon}
+        accessibilityLabel="Back to shipments"
+        href="/shipments"
+        variant="ghost"
+        size="sm"
+        color="neutral"
+      />
       <Logo />
       <Text variant="subtitle1">Create a shipment</Text>
     </AppShell.TopBarStart>
   </AppShell.TopBar>
   <AppShell.Main>
-    <AppShell.FocusedLayout>
-      <AppShell.FocusedContent>...</AppShell.FocusedContent>
-      <AppShell.SidePanel aria-label="Summary">...</AppShell.SidePanel>
-    </AppShell.FocusedLayout>
+    <YourFlowLayout>...</YourFlowLayout>
   </AppShell.Main>
 </AppShell>
 ```
@@ -169,7 +171,6 @@ Set these custom properties anywhere above the shell, or on its `className`.
 | `--ezui-c-app-shell-top-bar-backdrop-filter` | `none`                                          |
 | `--ezui-c-app-shell-top-bar-border`          | 1px `color.neutral.200` along its bottom        |
 | `--ezui-c-app-shell-gutter`                  | `space.2`, `space.3` from md, `space.4` from lg |
-| `--ezui-c-app-shell-side-panel-width`        | `360px`                                         |
 
 The dashboard's frosted bar is just token values: the page's grey, mostly opaque, with a blur behind it.
 

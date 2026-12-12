@@ -1,10 +1,4 @@
 import {
-  AppShellBackButton,
-  AppShellFocusedContent,
-  AppShellFocusedLayout,
-  AppShellSidePanel,
-} from "./AppShellFocused";
-import {
   AppShellBackdrop,
   AppShellMain,
   AppShellTopBar,
@@ -64,12 +58,4 @@ export const AppShell = Object.assign(AppShellRoot, {
   Main: AppShellMain,
   /** Art behind the page. */
   Backdrop: AppShellBackdrop,
-  /** A focused flow's back or close button. */
-  BackButton: AppShellBackButton,
-  /** A focused flow's page: content and an optional side panel. */
-  FocusedLayout: AppShellFocusedLayout,
-  /** The content of a focused flow's page. */
-  FocusedContent: AppShellFocusedContent,
-  /** A panel beside a focused flow's content. */
-  SidePanel: AppShellSidePanel,
 });

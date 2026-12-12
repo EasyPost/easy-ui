@@ -78,7 +78,6 @@ $ezui-slide: 150ms ease;
     --ezui-c-app-shell-gutter,
     #{design-token("space.2")}
   );
-  --_side-panel-width: var(--ezui-c-app-shell-side-panel-width, 360px);
 
   @include breakpoint-md-up {
     --ezui-app-shell-gutter: var(
@@ -298,88 +297,6 @@ $ezui-slide: 150ms ease;
 // Anchors stop clear of the fixed top bar
 :global(html):has(.AppShell > .topBar) {
   scroll-padding-top: var(--ezui-c-app-shell-top-bar-height, 60px);
-}
-
-/* A focused flow's back or close button. */
-.backButton {
-  @include unstyled.button;
-  @include unstyled.link;
-
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: design-token("space.4");
-  height: design-token("space.4");
-  border-radius: design-token("shape.border_radius.md");
-  color: design-token("color.neutral.800");
-  cursor: pointer;
-  transition: background-color $ezui-slide;
-
-  &:hover {
-    background-color: design-token("color.neutral.050");
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-/*
- * A focused flow's page: its content and an optional side panel, side by side
- * from md and stacked below it, the panel first.
- */
-.focusedLayout {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-
-  @include breakpoint-md-up {
-    flex-direction: row;
-  }
-}
-
-.focusedContent {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--ezui-app-shell-gutter);
-}
-
-.sidePanel {
-  box-sizing: border-box;
-  padding: var(--ezui-app-shell-gutter);
-  background: design-token("color.neutral.000");
-  border-bottom: design-token("shape.border_width.1") solid
-    design-token("color.neutral.200");
-
-  @include breakpoint-md-up {
-    position: sticky;
-    top: var(--ezui-app-shell-top-bar-height);
-    flex: 0 0 var(--_side-panel-width);
-    align-self: flex-start;
-    min-height: calc(100dvh - var(--ezui-app-shell-top-bar-height));
-    max-height: calc(100dvh - var(--ezui-app-shell-top-bar-height));
-    overflow-y: auto;
-    border-bottom: 0;
-  }
-}
-
-.sidePanel[data-position="start"] {
-  @include breakpoint-md-up {
-    order: -1;
-    border-right: design-token("shape.border_width.1") solid
-      design-token("color.neutral.200");
-  }
-}
-
-.sidePanel[data-position="end"] {
-  @include breakpoint-md-up {
-    border-left: design-token("shape.border_width.1") solid
-      design-token("color.neutral.200");
-  }
 }
 
 /* Art behind the page, fixed to the window, under everything else. */

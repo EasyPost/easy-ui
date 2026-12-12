@@ -493,6 +493,76 @@ nav[data-rail="true"] .docsBrand {
   justify-content: space-between;
 }
 
+// Custom parts: each example's picker and note, over its page
+.partsPage {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.3");
+  padding: var(--ezui-app-shell-gutter);
+}
+
+.partsPicker {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1.5");
+  max-width: 720px;
+}
+
+// Test mode tints the top bar, through the shell's tokens alone
+.testMode {
+  --ezui-c-app-shell-top-bar-background: #{design-token("color.warning.050")};
+  --ezui-c-app-shell-top-bar-border: #{design-token("shape.border_width.1")}
+    solid #{design-token("color.warning.300")};
+}
+
+// Section tabs in the top bar, on the bar's own background. Tabs sets its
+// tokens on its root, so they're set there.
+.barTabs > div {
+  --ezui-c-tab-nav-background-color: transparent;
+  --ezui-c-tab-nav-border-color: transparent;
+}
+
+// A focused flow's page: its steps beside a summary from md, stacked below it,
+// the summary first
+.focusLayout {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+
+  @include breakpoint-md-up {
+    flex-direction: row;
+  }
+}
+
+.focusContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: design-token("space.3");
+  min-width: 0;
+  padding: var(--ezui-app-shell-gutter);
+}
+
+.focusSummary {
+  box-sizing: border-box;
+  padding: var(--ezui-app-shell-gutter);
+  background: design-token("color.neutral.000");
+  border-bottom: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+
+  @include breakpoint-md-up {
+    position: sticky;
+    top: var(--ezui-app-shell-top-bar-height);
+    flex: 0 0 360px;
+    align-self: flex-start;
+    min-height: calc(100dvh - var(--ezui-app-shell-top-bar-height));
+    border-bottom: 0;
+    border-left: design-token("shape.border_width.1") solid
+      design-token("color.neutral.200");
+  }
+}
+
 .customRail {
   display: flex;
   flex-direction: column;

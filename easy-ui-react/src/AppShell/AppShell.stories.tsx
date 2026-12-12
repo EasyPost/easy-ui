@@ -1,13 +1,13 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
 import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
+import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
 import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
-import LeftPanelOpenIcon from "@easypost/easy-ui-icons/LeftPanelOpen";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
 import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
@@ -31,14 +31,17 @@ import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
 import { DOCK_BREAKPOINTS } from "../Sidebar/SidebarProvider";
 import { PageGroup, PageItem } from "../Sidebar/SidebarStoryPages";
 import { Stepper } from "../Stepper";
+import { TabNav } from "../TabNav";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
+import { Toggle } from "../Toggle";
 import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
-import { StoryPagesDecorator } from "../utilities/storybook";
+import { StoryPagesDecorator, useStoryPage } from "../utilities/storybook";
 import { useMediaQuery } from "../utilities/useMediaQuery";
+import { useRouterLinkProps } from "../utilities/router";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
 import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
@@ -666,20 +669,208 @@ export const DocsSiteSmallScreen: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// A focused flow, with no sidebar
+// Custom parts: the shell's regions hold the app's own pieces
 // ---------------------------------------------------------------------------
+
+const partsExamples = [
+  { key: "sidebar", label: "Sidebar" },
+  { key: "top-bar", label: "Top bar" },
+  { key: "focus", label: "Focus mode" },
+] as const;
+
+type PartsExample = (typeof partsExamples)[number]["key"];
+
+/** A page under an example, as `#parts/sidebar/workspace-b` */
+function partsHref(example: PartsExample, page?: string) {
+  return page ? `#parts/${example}/${page}` : `#parts/${example}`;
+}
+
+/** Which example the story's page is in, and the page within it */
+function usePartsPage(): [PartsExample, string | undefined] {
+  const [, example, page] = (useStoryPage() ?? "").split("/");
+  const match = partsExamples.find(({ key }) => key === example);
+  return [match ? match.key : "sidebar", page];
+}
+
+/** Moves between the examples, at the top of each one's page */
+function PartsPicker({ description }: { description: ReactNode }) {
+  const [example] = usePartsPage();
+  return (
+    <div className={styles.partsPicker}>
+      <TabNav aria-label="Examples">
+        {partsExamples.map(({ key, label }) => (
+          <TabNav.Item
+            key={key}
+            href={partsHref(key)}
+            isCurrentPage={key === example}
+          >
+            {label}
+          </TabNav.Item>
+        ))}
+      </TabNav>
+      <Text color="neutral.600">{description}</Text>
+    </div>
+  );
+}
+
+const workspaces = ["A", "B", "C"];
+
+/** A workspace's link on the rail, through the app's router */
+function WorkspaceLink({
+  workspace,
+  isCurrent,
+}: {
+  workspace: string;
+  isCurrent: boolean;
+}) {
+  const href = partsHref("sidebar", `workspace-${workspace}`);
+  const routerLinkProps = useRouterLinkProps({ href });
+  return (
+    <a
+      {...routerLinkProps}
+      aria-current={isCurrent ? "page" : undefined}
+      aria-label={`Workspace ${workspace}`}
+      className={styles.workspace}
+    >
+      {workspace}
+    </a>
+  );
+}
+
+/** The app's own rail of workspaces, in the slot with no `Sidebar.Provider` */
+function PartsSidebarExample() {
+  const [, page = "workspace-a"] = usePartsPage();
+  const current = workspaces.find((w) => page === `workspace-${w}`) ?? "A";
+  return (
+    <AppShell>
+      <AppShell.Sidebar>
+        <nav aria-label="Workspaces" className={styles.customRail}>
+          {workspaces.map((workspace) => (
+            <WorkspaceLink
+              key={workspace}
+              workspace={workspace}
+              isCurrent={workspace === current}
+            />
+          ))}
+        </nav>
+      </AppShell.Sidebar>
+      <AppShell.TopBar>
+        <AppShell.TopBarStart>
+          <Text variant="subtitle1">Workspace {current}</Text>
+        </AppShell.TopBarStart>
+        <AppShell.TopBarEnd>
+          <IconButton
+            icon={HelpIcon}
+            accessibilityLabel="Help"
+            variant="ghost"
+            size="sm"
+            color="neutral"
+          />
+        </AppShell.TopBarEnd>
+      </AppShell.TopBar>
+      <AppShell.Main>
+        <div className={styles.partsPage}>
+          <PartsPicker
+            description={
+              <>
+                The sidebar slot holds a rail of the app&apos;s own, with no{" "}
+                <code>Sidebar.Provider</code>. It docks beside the page, and its
+                width, whatever it is, sets the page&apos;s start and the top
+                bar&apos;s.
+              </>
+            }
+          />
+          <Card>
+            <Text>Workspace {current}&apos;s page.</Text>
+          </Card>
+        </div>
+      </AppShell.Main>
+    </AppShell>
+  );
+}
+
+const partsTabs = [
+  ["overview", "Overview"],
+  ["shipments", "Shipments"],
+  ["reports", "Reports"],
+];
+
+/**
+ * A top bar of the app's own pieces: its logo and section tabs at the start,
+ * and a test mode switch at the end that tints the bar through its tokens
+ */
+function PartsTopBarExample() {
+  const [, page = "overview"] = usePartsPage();
+  const [isTestMode, setIsTestMode] = useState(true);
+  return (
+    <AppShell className={isTestMode ? styles.testMode : undefined}>
+      <AppShell.TopBar>
+        <AppShell.TopBarStart>
+          <span className={styles.brand}>
+            <EasyPostLogo />
+          </span>
+          <div className={styles.barTabs}>
+            <TabNav aria-label="Sections">
+              {partsTabs.map(([key, label]) => (
+                <TabNav.Item
+                  key={key}
+                  href={partsHref("top-bar", key)}
+                  isCurrentPage={key === page}
+                >
+                  {label}
+                </TabNav.Item>
+              ))}
+            </TabNav>
+          </div>
+        </AppShell.TopBarStart>
+        <AppShell.TopBarEnd>
+          <Toggle isSelected={isTestMode} onChange={setIsTestMode}>
+            Test mode
+          </Toggle>
+        </AppShell.TopBarEnd>
+      </AppShell.TopBar>
+      <AppShell.Main>
+        <div className={styles.partsPage}>
+          <PartsPicker
+            description={
+              <>
+                The top bar&apos;s regions hold the app&apos;s own logo, tabs,
+                and switch. In test mode, the bar&apos;s background and border
+                are token values, set on the shell.
+              </>
+            }
+          />
+          <Card>
+            <Text>
+              {partsTabs.find(([key]) => key === page)?.[1]}
+              {isTestMode ? ", with test data." : "."}
+            </Text>
+          </Card>
+        </div>
+      </AppShell.Main>
+    </AppShell>
+  );
+}
 
 const STEPS = ["Addresses", "Parcel", "Rates", "Review"];
 
-function FocusedFlow() {
+/**
+ * A focused flow from plain parts: no sidebar, a ghost `IconButton` back out
+ * of it, and the page's own layout of steps beside a summary
+ */
+function PartsFocusExample() {
   const [step, setStep] = useState(1);
   return (
     <AppShell>
       <AppShell.TopBar>
         <AppShell.TopBarStart>
-          <AppShell.BackButton
-            href="#shipments"
-            aria-label="Back to shipments"
+          <IconButton
+            icon={ArrowBackIcon}
+            accessibilityLabel="Back to shipments"
+            href={partsHref("top-bar", "shipments")}
+            variant="ghost"
+            size="sm"
+            color="neutral"
           />
           <span className={styles.brand}>
             <EasyPostLogo />
@@ -697,8 +888,17 @@ function FocusedFlow() {
         </AppShell.TopBarEnd>
       </AppShell.TopBar>
       <AppShell.Main>
-        <AppShell.FocusedLayout>
-          <AppShell.FocusedContent>
+        <div className={styles.focusLayout}>
+          <div className={styles.focusContent}>
+            <PartsPicker
+              description={
+                <>
+                  A flow with no sidebar. Its way out is a ghost{" "}
+                  <code>IconButton</code>, and the steps beside a summary are
+                  the page&apos;s own layout.
+                </>
+              }
+            />
             <div className={styles.wizard}>
               <Stepper activeStepIndex={step}>
                 {STEPS.map((label, index) => (
@@ -734,85 +934,40 @@ function FocusedFlow() {
                 </Button>
               </div>
             </div>
-          </AppShell.FocusedContent>
-          <AppShell.SidePanel aria-label="Summary">
+          </div>
+          <aside aria-label="Summary" className={styles.focusSummary}>
             <Text as="h2" variant="subtitle1">
               Summary
             </Text>
             <Text color="neutral.600">
               From San Francisco, CA to Austin, TX. One parcel, 2 lb.
             </Text>
-          </AppShell.SidePanel>
-        </AppShell.FocusedLayout>
-      </AppShell.Main>
-    </AppShell>
-  );
-}
-
-/**
- * A focused flow, in place of `FocusedProductLayout`: no sidebar, a back
- * button in the top bar, a side panel, and room for a wizard's steps.
- */
-export const Focused: Story = {
-  render: () => <FocusedFlow />,
-};
-
-// ---------------------------------------------------------------------------
-// The slot takes any element
-// ---------------------------------------------------------------------------
-
-function CustomRail({ children }: { children: ReactNode }) {
-  return (
-    <nav aria-label="Workspaces" className={styles.customRail}>
-      {children}
-    </nav>
-  );
-}
-
-/**
- * The sidebar slot holding an element of the app's own, with no
- * `Sidebar.Provider`: here, a narrow rail of workspaces. The slot docks it
- * beside the page, and it sets its own width.
- */
-export const CustomSidebarSlot: Story = {
-  render: () => (
-    <AppShell>
-      <AppShell.Sidebar>
-        <CustomRail>
-          {["A", "B", "C"].map((workspace, index) => (
-            <a
-              key={workspace}
-              href={`#workspace-${workspace}`}
-              aria-current={index === 0 ? "page" : undefined}
-              aria-label={`Workspace ${workspace}`}
-              className={styles.workspace}
-            >
-              {workspace}
-            </a>
-          ))}
-          <IconButton
-            icon={LeftPanelOpenIcon}
-            accessibilityLabel="More workspaces"
-            variant="ghost"
-            color="neutral"
-          />
-        </CustomRail>
-      </AppShell.Sidebar>
-      <AppShell.TopBar>
-        <AppShell.TopBarStart>
-          <Text variant="subtitle1">Workspace A</Text>
-        </AppShell.TopBarStart>
-        <AppShell.TopBarEnd>
-          <Icon symbol={CodeIcon} />
-        </AppShell.TopBarEnd>
-      </AppShell.TopBar>
-      <AppShell.Main>
-        <div className={styles.cards}>
-          <Card>
-            <Text>Anything can go in the sidebar slot.</Text>
-          </Card>
+          </aside>
         </div>
       </AppShell.Main>
     </AppShell>
-  ),
+  );
+}
+
+function CustomPartsExamples() {
+  const [example] = usePartsPage();
+  if (example === "top-bar") {
+    return <PartsTopBarExample />;
+  }
+  if (example === "focus") {
+    return <PartsFocusExample />;
+  }
+  return <PartsSidebarExample />;
+}
+
+/**
+ * The shell's regions hold the app's own pieces, with none of the built-in
+ * ones: a rail of its own in the sidebar slot, a top bar of its own logo,
+ * tabs, and switch, tinted by tokens, and a focused flow with no sidebar, a
+ * ghost `IconButton` back, and the page's own layout. The tabs at the top of
+ * each page move between them.
+ */
+export const CustomParts: Story = {
+  parameters: { initialPage: partsHref("sidebar") },
+  render: () => <CustomPartsExamples />,
 };
