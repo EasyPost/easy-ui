@@ -149,6 +149,10 @@
   outline: none;
   position: relative;
   width: 100%;
+  // A placeholder, or a value while the field isn't focused, too long for
+  // the field ends in an ellipsis rather than a letter cut in half. Textareas
+  // wrap, so it has no effect on them.
+  text-overflow: ellipsis;
   @include transition;
 
   &:focus,
