@@ -64,6 +64,12 @@ The `isPillBorderless` prop controls whether or not individual pills render with
 
 <Canvas of={MultiSelectStories.PillBorder} />
 
+## Collapsed pills
+
+`pillOverflow="collapse"` keeps the field to one line. Pills that don't fit are counted in a "+N" pill. While the field has focus, it opens out over the content below to show every pill, so the layout around it never moves. Use it where the field's height has to hold, such as a filter in a `Toolbar`. A container that clips its overflow will clip the opened-out field too; a `Toolbar` card lets it through unless the card is scrolled sideways.
+
+<Canvas of={MultiSelectStories.CollapsedPills} />
+
 ## Properties
 
 ### MultiSelect

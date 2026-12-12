@@ -1,0 +1,140 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { Toolbar } from "./Toolbar";
+import * as ToolbarStories from "./Toolbar.stories";
+
+<Meta of={ToolbarStories} />
+
+# Toolbar
+
+A `<Toolbar />` groups related controls—filters, search, and actions—into a single card. Controls sit edge to edge with a divider between each one, and only the card's outer corners are rounded.
+
+<Canvas of={ToolbarStories.Default} />
+
+## Icon buttons
+
+Pass `icon` for a square, icon-only `Toolbar.Button`. Give it an `aria-label`, and wrap it in a `<Tooltip />` so sighted users can read the label too.
+
+<Canvas of={ToolbarStories.IconButtons} />
+
+## Overflow menu
+
+`Toolbar.Menu` puts the actions that don't earn a button of their own behind a "More actions" menu, usually at the toolbar's end. Fill it with `Menu.Item`s and `Menu.Section`s, and use `label` and `icon` to change its button. The menu opens aligned to the button's end and sizes to its items.
+
+<Canvas of={ToolbarStories.WithOverflowMenu} />
+
+## Search with a button
+
+`Toolbar.Item` sizes a control. `isExpanded` lets it take the toolbar's remaining width, and `isBlock` makes the toolbar fill its container.
+
+<Canvas of={ToolbarStories.SearchWithButton} />
+
+## Fields
+
+Easy UI fields—`TextField`, `Select`, `MultiSelect`, `DatePicker`, and `DateRangePicker`—drop their own border, corners, and focus halo inside a toolbar, so they compose without extra props. Fields in a toolbar have no visible label, so give each an `aria-label`.
+
+<Canvas of={ToolbarStories.WithFields} />
+
+## Small
+
+`size="sm"` makes the toolbar's buttons 32px tall. Fields take their own `size`, so set it to match.
+
+<Canvas of={ToolbarStories.Small} />
+
+## Errors
+
+Fields keep their error border in a toolbar. There's no room for a message beneath the field, so surface it elsewhere.
+
+<Canvas of={ToolbarStories.WithError} />
+
+## Keyboard
+
+Each control is its own Tab stop. Left and Right arrows also move between controls, except:
+
+- In a text field, the arrows move the caret until it reaches the start or end.
+- In a date field, the arrows step between the date's segments until the first or last one.
+- In an open popup, such as a select's listbox, the arrows belong to the popup.
+
+## Groups
+
+A toolbar with many controls reads better split by purpose. Wrap each set—scope filters, search, actions—in `Toolbar.Group` to give it its own card on the same row. Name each group with an `aria-label`. `isExpanded` lets a group take the remaining width. The arrow keys still move across every group, since they're all one toolbar.
+
+<Canvas of={ToolbarStories.ShipmentsPage} />
+
+Without groups, the same controls form one card:
+
+<Canvas of={ToolbarStories.ShipmentsPageOneCard} />
+
+## Narrow screens
+
+A toolbar never squeezes its controls; a crushed date range truncates and a crushed multi-select stacks its icon over its text. Instead, as room runs out:
+
+1. `isExpanded` items give up their spare width first, down to 12rem.
+2. Groups wrap, whole, onto the next row. An `isExpanded` group wraps to a row of its own before shrinking past what its controls need.
+3. Below the `md` breakpoint (40em), each card with a field in it stacks its controls, each the full width, with dividers between rows. Cards of buttons alone, such as an actions group, stay a row.
+4. A card that's still wider than its container scrolls sideways. Its scrollbar is hidden; instead, each edge with more controls past it fades out, and the fade clears once that edge is reached.
+
+Groups make the most of this: without them, the whole toolbar is one card, so on a phone every control—icon buttons too—takes a full row.
+
+A group of one or two icon buttons can still end up alone on a phone. Rather than leave it there, move its actions into the overflow menu on small screens, and put the menu in a card that's already a row, such as the search. The Shipments page above does this below `md`, with `useMediaQuery`: Request CSV becomes the menu's first item, and the menu joins the search field and its button. The field gives up its usual minimum width so all three fit.
+
+## Controlling the fold
+
+These tools override the automatic layout:
+
+- **`orientation`**, on `Toolbar` or a `Toolbar.Group`, sets whether a card is a row or a stack, per breakpoint. Each value holds until the next breakpoint you name, so `{ xs: "vertical", lg: "horizontal" }` stacks below `lg` and is a row from there up. A plain `"horizontal"` keeps a card a row everywhere, such as a search field with its button.
+- **`Toolbar.Row`** keeps a set of controls on one row inside its card, even when the card stacks—a search field with its button, or a run of icon buttons. It has no card of its own; it takes its corners from its place in the card. Use it in a `Toolbar.Group`, or straight in a toolbar that's one card. Its own `orientation` stacks it where it's too wide, such as `{ xs: "vertical", md: "horizontal" }` for a select beside a date range. In a stacked card, an expanded field in a row gives up its usual minimum width, so the row fits a phone.
+- **`Toolbar.Slot`** puts any other content—a result count, a status, a link—into the toolbar's layout. Among groups, it's a card-less cell that sits and wraps with them; `align="end"` pushes it to the row's far end. Inside a card, it's a padded cell. It isn't a control, so the arrow keys pass over it.
+- **`width`**, on `Toolbar.Item`, `Toolbar.Group`, `Toolbar.Row`, and `Toolbar.Slot`, takes any CSS length—`200px`, `50%`, `20rem`, `auto`—or one per breakpoint, carried forward like `orientation`. A width can shrink, so two `50%` items fit beside the divider between them, but never below what its content needs. When a card stacks, its items take the full width.
+- **`isExpandedWhenAlone`**, on `Toolbar.Group`, fills a line the group has to itself, such as after it wraps, but keeps its natural width on a line it shares. It only grows into room no `isExpanded` group on its line takes. `isExpanded` with a `width` on an item starts at that width and grows from there, so the controls in a filling card share its extra width.
+- **A group of groups** has no card of its own. Its cards and slots stay on one line and wrap onto the next together, such as a set of buttons and the result count beside them.
+
+One card that stacks below `lg`, with a row keeping the search, its button, and the actions together:
+
+<Canvas of={ToolbarStories.ControllingTheFold} />
+
+The same idea on a toolbar with no groups, `{ xs: "vertical", md: "horizontal" }`:
+
+<Canvas of={ToolbarStories.FoldWithoutGroups} />
+
+`orientation="horizontal"` never stacks; on a phone the card scrolls instead:
+
+<Canvas of={ToolbarStories.FoldNeverStack} />
+
+`orientation="vertical"` always stacks, such as a filter panel in a sidebar:
+
+<Canvas of={ToolbarStories.FoldAlwaysStack} />
+
+Each group on its own schedule—filters stack only below `sm`, search never, actions never:
+
+<Canvas of={ToolbarStories.FoldPerGroup} />
+
+A wide card that stays one row down to `xl`, then folds into two rows rather than six:
+
+<Canvas of={ToolbarStories.FoldIntoRows} />
+
+Widths per breakpoint—the filters take a full line, split 50/50, until `lg`, where they go back to their natural width:
+
+<Canvas of={ToolbarStories.FoldWithWidths} />
+
+## Above a data grid
+
+The filters, search, and actions above a data grid collapse into one row. The result count is a `Toolbar.Slot` in a group of groups with the actions, so the two wrap together.
+
+<Canvas of={ToolbarStories.OrderFulfillmentPage} />
+
+## Clearing filters
+
+Offer a way to clear every filter at once. Put a "Clear filters" `Toolbar.Button` at the end of the filters it clears, and keep it there, disabled while there's nothing to clear, as Ant Design and Atlassian do with their reset buttons. Clearing should:
+
+- Put every filter back to its default, not just empty it. A default date range stays.
+- Leave the button where it is. Showing and hiding it shifts the controls beside it, and a focused button that goes away drops focus to the page.
+- Disable it with `aria-disabled`, not `isDisabled`. A natively disabled button loses focus, so pressing it would still drop focus to the page; with `aria-disabled` it keeps focus, and assistive technology reads it as dimmed. Its press handler has to ignore presses while it's disabled.
+- Update anything that reports the filters, such as the result count.
+
+<Canvas of={ToolbarStories.WithClearFilters} />
+
+## Properties
+
+`Toolbar` and each of its parts—`Group`, `Row`, `Slot`, `Item`, `Button`, and `Menu`—have a tab of their own.
+
+<ArgTypes of={Toolbar} />

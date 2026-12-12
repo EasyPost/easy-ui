@@ -26,6 +26,12 @@
   width: 100%;
   @include InputField.transition;
 
+  // Matches `Select`: the border darkens under the pointer, unless the field
+  // has focus and keeps its focus border.
+  &:hover {
+    @include InputField.hovered;
+  }
+
   &:has(.input[data-focused="true"]) {
     @include InputField.focus-halo;
     border-color: component-token("inputfield", "color.border.focus");
@@ -86,6 +92,98 @@
   justify-content: center;
   width: design-token("space.3");
   height: design-token("space.3");
+}
+
+// `pillOverflow="collapse"`. The frame holds the field's place in the layout.
+.collapseFrame {
+  position: relative;
+  width: 100%;
+}
+
+// At rest: one line. Pills past the end are hidden, and counted by the "+N"
+// pill. With pills showing, the input shrinks out of their way and drops its
+// placeholder; pressing the field focuses it.
+.collapse:not(.openedOut) {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  cursor: text;
+
+  [role="row"] {
+    flex-shrink: 0;
+  }
+
+  [data-collapsed] {
+    display: none;
+  }
+
+  &:has([role="row"]) .input {
+    min-width: 0;
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+}
+
+// Matches a `Pill`: its border, corners, and background, with a little more
+// room either side, since it has no remove button to balance its text.
+.overflowCount {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: calc(
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    )
+    calc(#{design-token("space.1")} + #{design-token("space.0.25")});
+  border: design-token("shape.border_width.1") solid
+    design-token("color.gray.400");
+  border-radius: design-token("shape.border_radius.md");
+  // A pill without `pillBackground` is white.
+  background: var(
+    --ezui-c-pill-background,
+    #{design-token("color.neutral.000")}
+  );
+  white-space: nowrap;
+  cursor: pointer;
+
+  // Nothing collapsed: kept for measuring, but out of sight and the flow.
+  &[data-empty] {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.overflowCountBorderless {
+  border: none;
+}
+
+.sizeSm .overflowCount {
+  padding: calc(
+      #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
+    )
+    design-token("space.1");
+}
+
+// Focused: lifted out of the flow over the frame, every pill showing. It
+// wraps downward over the content below rather than pushing it.
+.openedOut {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+
+  .overflowCount {
+    display: none;
+  }
+}
+
+// Grown past its one line: a popup's lower corners and shadow, since it now
+// floats over the page.
+.overlaying {
+  border-end-start-radius: design-token("shape.border_radius.lg");
+  border-end-end-radius: design-token("shape.border_radius.lg");
+  box-shadow: design-token("shadow.popup");
 }
 
 .sizeSm {

@@ -1,6 +1,6 @@
 import KeyboardArrowDownIcon from "@easypost/easy-ui-icons/KeyboardArrowDown";
-import React, { KeyboardEvent, useRef, useState } from "react";
-import { Key, useFilter, VisuallyHidden } from "react-aria";
+import React, { KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { Key, useFilter, useFocusWithin, VisuallyHidden } from "react-aria";
 import { Button, ComboBox, ComboBoxProps, Input } from "react-aria-components";
 import { AsyncListData, useAsyncList, useListData } from "react-stately";
 import { Icon } from "../Icon";
@@ -12,7 +12,11 @@ import {
 } from "../Menu/utilities";
 import { PillGroup, PillProps, PillBackground } from "../PillGroup";
 import { IconSymbol } from "../types";
-import { classNames, variationName } from "../utilities/css";
+import {
+  classNames,
+  getComponentThemeToken,
+  variationName,
+} from "../utilities/css";
 import {
   MultiSelectDropdown,
   MultiSelectDropdownOption,
@@ -117,6 +121,16 @@ export type MultiSelectProps<T extends object> = {
    * @default false
    */
   isPillBorderless?: boolean;
+
+  /**
+   * What happens to selected pills that don't fit. `wrap` grows the field
+   * onto more lines. `collapse` keeps it to one line, with a "+N" pill for
+   * the rest, and opens it out over the content below while it has focus, so
+   * the layout around it never moves—such as a filter in a `Toolbar`.
+   *
+   * @default wrap
+   */
+  pillOverflow?: "wrap" | "collapse";
 };
 
 /**
@@ -183,7 +197,20 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
     size = "md",
     pillBackground,
     isPillBorderless,
+    pillOverflow = "wrap",
   } = props;
+
+  const isCollapsing = pillOverflow === "collapse";
+  const [isFocused, setIsFocused] = useState(false);
+  const { focusWithinProps } = useFocusWithin({
+    onFocusWithinChange: setIsFocused,
+  });
+  const isOpenedOut = isCollapsing && isFocused;
+  const [hiddenCount, setHiddenCount] = useState(0);
+  const [isTallerThanRest, setIsTallerThanRest] = useState(false);
+  const isOverlaying = isOpenedOut && isTallerThanRest;
+  // The field's one-line height, held by its frame while it's opened out.
+  const [restHeight, setRestHeight] = useState<number | undefined>(undefined);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const clearComboBoxButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -193,6 +220,56 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
   const [tempSelectedKey, setTempSelectedKey] = useState<Key | null>(null);
 
   const rootWidth = useElementWidth(rootRef);
+
+  // `pillOverflow="collapse"` at rest: show the pills that fit on one line
+  // beside the input, and count the rest in a "+N" pill. Measured whenever
+  // the field resizes or its pills change. Opened out, every pill shows.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (
+      !isCollapsing ||
+      isFocused ||
+      !root ||
+      typeof ResizeObserver === "undefined"
+    ) {
+      return;
+    }
+    const measure = () => {
+      const pills = Array.from(
+        root.querySelectorAll<HTMLElement>(PILL_SELECTOR),
+      );
+      pills.forEach((pill) => pill.removeAttribute(COLLAPSED_ATTRIBUTE));
+      const count = countPillsThatFit(root, pills);
+      pills
+        .slice(count)
+        .forEach((pill) => pill.setAttribute(COLLAPSED_ATTRIBUTE, ""));
+      setHiddenCount(pills.length - count);
+      setRestHeight(root.offsetHeight);
+    };
+    // Called once on observing, before the first paint.
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(root);
+    const mutationObserver = new MutationObserver(measure);
+    mutationObserver.observe(root, { childList: true, subtree: true });
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [isCollapsing, isFocused]);
+
+  // Opened out, the field overlays what's below it once it grows past its one
+  // line, and takes a popup's corners and shadow while it does.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!isOpenedOut || !root || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      setIsTallerThanRest(root.offsetHeight > (restHeight ?? 0) + 1),
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [isOpenedOut, restHeight]);
 
   const onRemoveSelectedItem = (keys: Set<Key>) => {
     const key = keys.values().next().value;
@@ -251,13 +328,32 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
     setTempSelectedKey(null);
   };
 
-  return (
+  const field = (
     <div
       ref={rootRef}
+      {...(isCollapsing ? focusWithinProps : {})}
+      // Collapsed, the input may be only a sliver beside the pills, so a
+      // press anywhere on the field but a pill's remove button focuses it.
+      onMouseDown={
+        isCollapsing && !isFocused
+          ? (e) => {
+              const target = e.target as HTMLElement;
+              if (target.closest("button, input")) {
+                return;
+              }
+              e.preventDefault();
+              rootRef.current?.querySelector("input")?.focus();
+            }
+          : undefined
+      }
       className={classNames(
         styles.MultiSelect,
         styles[variationName("size", size)],
+        isCollapsing && styles.collapse,
+        isOpenedOut && styles.openedOut,
+        isOverlaying && styles.overlaying,
       )}
+      data-pill-overlay={isOverlaying || undefined}
     >
       {iconAtStart && (
         <span className={styles.iconAtStart}>
@@ -281,6 +377,36 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
         <VisuallyHidden>
           <Text>No selected items</Text>
         </VisuallyHidden>
+      )}
+      {isCollapsing && selectedItems.length > 0 && (
+        // Always rendered while collapsing, so it can be measured; hidden
+        // and out of the flow when nothing's collapsed. Pressing it, like the
+        // rest of the field, opens the field out to show every pill.
+        // Styled as one of the pills: their background, border, and text.
+        <span
+          className={classNames(
+            styles.overflowCount,
+            isPillBorderless && styles.overflowCountBorderless,
+          )}
+          style={
+            getComponentThemeToken(
+              "pill",
+              "background",
+              "color",
+              pillBackground,
+            ) as React.CSSProperties
+          }
+          data-empty={hiddenCount === 0 || undefined}
+          aria-hidden={hiddenCount === 0 || undefined}
+        >
+          <Text
+            color="primary.800"
+            variant={size === "sm" ? "caption" : "subtitle2"}
+          >
+            +{hiddenCount}
+          </Text>
+          <Text visuallyHidden> more selected</Text>
+        </span>
       )}
       <div className={styles.comboBoxContainer}>
         <ComboBox
@@ -334,6 +460,69 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
       </div>
     </div>
   );
+
+  if (!isCollapsing) {
+    return field;
+  }
+
+  // Opened out, the field lifts out of the flow to grow over what's below,
+  // and its frame holds the one-line height so the layout doesn't move.
+  return (
+    <div
+      className={styles.collapseFrame}
+      style={isOpenedOut ? { minHeight: restHeight } : undefined}
+    >
+      {field}
+    </div>
+  );
+}
+
+const PILL_SELECTOR = "[role='row']";
+const COLLAPSED_ATTRIBUTE = "data-collapsed";
+
+/**
+ * How many of a collapsing field's pills fit on its one line, beside its
+ * icon and its input at the input's narrowest. Leaves room for the "+N" pill
+ * when they don't all fit.
+ */
+function countPillsThatFit(root: HTMLElement, pills: HTMLElement[]) {
+  const style = getComputedStyle(root);
+  const gap = parseFloat(style.columnGap) || 0;
+  let available =
+    root.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight);
+
+  const icon = root.querySelector<HTMLElement>(`.${styles.iconAtStart}`);
+  if (icon) {
+    available -= icon.offsetWidth + gap;
+  }
+  const input = root.querySelector<HTMLElement>("input");
+  const arrow = root.querySelector<HTMLElement>(
+    `.${styles.dropdownArrowButton}`,
+  );
+  available -=
+    (input ? parseFloat(getComputedStyle(input).minWidth) || 0 : 0) +
+    (arrow?.offsetWidth ?? 0);
+
+  const widths = pills.map((pill) => pill.getBoundingClientRect().width + gap);
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  if (total <= available) {
+    return pills.length;
+  }
+
+  const counter = root.querySelector<HTMLElement>(`.${styles.overflowCount}`);
+  available -= (counter?.offsetWidth ?? 0) + gap;
+  let used = 0;
+  let count = 0;
+  for (const width of widths) {
+    if (used + width > available) {
+      break;
+    }
+    used += width;
+    count += 1;
+  }
+  return count;
 }
 
 /**
