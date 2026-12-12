@@ -116,6 +116,9 @@ export type FocusedProductLayoutProps = HeaderProps & {
  *   }
  * />
  * ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved.
  */
 export function FocusedProductLayout(props: FocusedProductLayoutProps) {
   const { content, sidePanel, sidePanelPosition, title, ...headerProps } =

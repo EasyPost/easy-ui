@@ -1,0 +1,319 @@
+@use "../styles/common" as *;
+@use "../styles/unstyled";
+@use "@easypost/easy-ui-tokens/scss/variables" as *;
+
+$ezui-dock-breakpoints: (
+  "xs": 0px,
+  "sm": $ezui-breakpoint-sm,
+  "md": $ezui-breakpoint-md,
+  "lg": $ezui-breakpoint-lg,
+  "xl": $ezui-breakpoint-xl,
+);
+
+$ezui-slide: 150ms ease;
+
+@mixin docked($root) {
+  @each $name, $width in $ezui-dock-breakpoints {
+    @media (min-width: #{$width}) {
+      #{$root}[data-dock-at="#{$name}"] {
+        @content;
+      }
+    }
+  }
+}
+
+@mixin undocked($root) {
+  @each $name, $width in $ezui-dock-breakpoints {
+    @if $width != 0px {
+      @media (max-width: calc(#{$width} - 0.02px)) {
+        #{$root}[data-dock-at="#{$name}"] {
+          @content;
+        }
+      }
+    }
+  }
+  #{$root}[data-dock-at="never"] {
+    @content;
+  }
+}
+
+/*
+ * The frame: a sidebar slot down the left, and a column beside it with the
+ * top bar over the page. The window scrolls the page, which moves under the
+ * top bar. The sidebar and the top bar are fixed to the window rather than
+ * stuck to the page, so as a trackpad overscrolls, the page bounces and they
+ * stay put.
+ *
+ * Its tokens are set here, so an app can set its own on any ancestor. The top
+ * bar's height and the gutter are also there for the page to read, as
+ * `--ezui-app-shell-top-bar-height` and `--ezui-app-shell-gutter`, so sticky
+ * content can sit under the bar and the page can line up with its ends.
+ */
+.AppShell {
+  // Each token falls back to its default, so an app can set its own anywhere
+  // above the shell. The resolved top bar height and gutter are public, so
+  // the page can sit under the bar and line up with its ends
+  --ezui-app-shell-top-bar-height: var(
+    --ezui-c-app-shell-top-bar-height,
+    calc(#{design-token("space.7")} + #{design-token("space.0.5")})
+  );
+  --_page-background: var(
+    --ezui-c-app-shell-page-background,
+    #{design-token("color.neutral.000")}
+  );
+  --_top-bar-background: var(
+    --ezui-c-app-shell-top-bar-background,
+    #{design-token("color.neutral.000")}
+  );
+  --_top-bar-backdrop-filter: var(
+    --ezui-c-app-shell-top-bar-backdrop-filter,
+    none
+  );
+  --_top-bar-border: var(
+    --ezui-c-app-shell-top-bar-border,
+    #{design-token("shape.border_width.1")} solid
+      #{design-token("color.neutral.200")}
+  );
+  --ezui-app-shell-gutter: var(
+    --ezui-c-app-shell-gutter,
+    #{design-token("space.2")}
+  );
+
+  @include breakpoint-md-up {
+    --ezui-app-shell-gutter: var(
+      --ezui-c-app-shell-gutter,
+      #{design-token("space.3")}
+    );
+  }
+
+  @include breakpoint-lg-up {
+    --ezui-app-shell-gutter: var(
+      --ezui-c-app-shell-gutter,
+      #{design-token("space.4")}
+    );
+  }
+
+  display: grid;
+  // The sidebar is fixed, out of the grid's flow, so its column is sized to
+  // match it. Its width is measured onto the shell as it changes; till then,
+  // as when the page is rendered on the server, it's the sidebar's default
+  grid-template-columns: var(--_sidebar-slot-width, auto) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  font-family: design-token("font.family.sans");
+  background: var(--_page-background);
+  // The backdrop's art goes behind the page and over this background
+  isolation: isolate;
+}
+
+.skipLink {
+  @include unstyled.link;
+  @include font-style("body1");
+
+  position: fixed;
+  top: design-token("space.1");
+  left: design-token("space.1");
+  z-index: calc(#{design-token("z-index.nav")} + 10);
+  padding: design-token("space.1") design-token("space.2");
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.primary.800");
+  background: design-token("color.neutral.000");
+  // Out of sight above the window, shadow and all, until it's focused
+  transform: translateY(-200%);
+
+  &:focus {
+    box-shadow: design-token("shadow.overlay");
+    transform: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+/*
+ * The sidebar slot. Docked, it's a column the height of the window that
+ * sticks as the page scrolls; whatever it holds sets its width. Undocked, it
+ * waits off the window's left edge, hidden, and slides in over the page.
+ */
+.sidebar {
+  display: flex;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  min-width: 0;
+  z-index: calc(#{design-token("z-index.nav")} + 2);
+}
+
+@include docked(".sidebar") {
+  position: fixed;
+  inset: 0 auto 0 0;
+  height: 100dvh;
+}
+
+// Docked, the sidebar's column, and the top bar's start, keep to its width
+@each $name, $width in $ezui-dock-breakpoints {
+  @media (min-width: #{$width}) {
+    .AppShell:has(> .sidebar[data-dock-at="#{$name}"]) {
+      --_sidebar-slot-width: var(
+        --_sidebar-measured-width,
+        var(--ezui-c-sidebar-width, 240px)
+      );
+    }
+  }
+}
+
+@include undocked(".sidebar") {
+  position: fixed;
+  inset: 0 auto 0 0;
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform $ezui-slide,
+    visibility 0s linear 150ms;
+}
+
+@include undocked('.sidebar[data-open="true"]') {
+  visibility: visible;
+  transform: none;
+  box-shadow: design-token("shadow.overlay");
+  transition: transform $ezui-slide;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(#{design-token("z-index.nav")} + 1);
+  background-color: color-mix(
+    in srgb,
+    design-token("color.neutral.900") 20%,
+    transparent
+  );
+}
+
+/*
+ * The top bar sticks to the top of the window, over the page as it scrolls.
+ * Its look comes from tokens: solid by default, or frosted with a
+ * see-through background and a `backdrop-filter`.
+ */
+.topBar {
+  position: fixed;
+  inset: 0 0 auto var(--_sidebar-slot-width, 0px);
+  z-index: design-token("z-index.nav");
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  gap: design-token("space.2");
+  box-sizing: border-box;
+  height: var(--ezui-app-shell-top-bar-height);
+  padding: 0 var(--ezui-app-shell-gutter);
+  background: var(--_top-bar-background);
+  border-bottom: var(--_top-bar-border);
+  backdrop-filter: var(--_top-bar-backdrop-filter);
+}
+
+.start,
+.center,
+.end {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  min-width: 0;
+}
+
+.start {
+  flex: 1 1 0;
+}
+
+.center {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+.end {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+// With something in the center, the two ends share what's left equally, so
+// it sits in the middle
+.topBar:has(> .center) .end {
+  flex: 1 1 0;
+}
+
+/*
+ * Where content portaled up from the page arrives, such as a page header's
+ * title and actions, taking no room till then. What arrives eases in.
+ */
+.handoffTitle,
+.handoffActions {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.handoffTitle {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.handoffTitle > *,
+.handoffActions > * {
+  animation: handoff-in $ezui-slide;
+}
+
+@keyframes handoff-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.main {
+  display: flex;
+  grid-row: 2;
+  grid-column: 2;
+  flex-direction: column;
+  min-width: 0;
+  // Starts below the fixed top bar
+  padding-top: var(--ezui-app-shell-top-bar-height);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Without a top bar, the page takes the whole column
+.AppShell:not(:has(> .topBar)) .main {
+  grid-row: 1 / -1;
+  padding-top: 0;
+}
+
+// Anchors stop clear of the fixed top bar
+:global(html):has(.AppShell > .topBar) {
+  scroll-padding-top: var(--ezui-c-app-shell-top-bar-height, 60px);
+}
+
+/* Art behind the page, fixed to the window, under everything else. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar[data-open="true"],
+  .handoffTitle > *,
+  .handoffActions > * {
+    transition: none !important;
+    animation: none;
+  }
+}

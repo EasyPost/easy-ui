@@ -72,7 +72,11 @@ export type MenuOverlayProps<T> = {
   width?: MenuOverlayWidth;
 
   /**
-   * The type of selection that is allowed in the collection.
+   * The type of selection that is allowed in the collection. `"none"` makes
+   * items plain actions. `"single"` makes them a choice of one, marking the
+   * chosen item with a check and closing the menu on a choice. `"multiple"`
+   * gives each item a checkbox and keeps the menu open.
+   * @default "none"
    */
   selectionMode?: SelectionMode;
 

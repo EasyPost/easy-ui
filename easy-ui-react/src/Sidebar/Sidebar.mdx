@@ -1,0 +1,308 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as SidebarStories from "./Sidebar.stories";
+
+<Meta of={SidebarStories} />
+
+{/* As wide as the window allows, so the stories can show their desktop layout */}
+
+<div className="ezui-wide-docs" />
+
+# Sidebar
+
+A `<Sidebar />` is a sidebar of navigation, built from parts. It works on its own, as in a docs page's layout, or in an `<AppShell />`'s sidebar slot.
+
+<Canvas of={SidebarStories.Default} />
+
+```tsx
+<Sidebar.Provider>
+  <Sidebar aria-label="Main">
+    <Sidebar.Header>
+      <Logo />
+      <Sidebar.Trigger />
+    </Sidebar.Header>
+    <Sidebar.Content>
+      <Sidebar.Section>
+        <Sidebar.Item href="/home" icon={HomeIcon}>
+          Home
+        </Sidebar.Item>
+        <Sidebar.Item href="/shipments" icon={LocalShippingIcon} isCurrent>
+          Shipments
+        </Sidebar.Item>
+      </Sidebar.Section>
+      <Sidebar.Section title="Reports">
+        <Sidebar.Group label="Analytics" icon={BarChartIcon}>
+          <Sidebar.Item href="/usage">Usage</Sidebar.Item>
+          <Sidebar.Group label="Carriers">
+            <Sidebar.Item href="/on-time">On-time delivery</Sidebar.Item>
+          </Sidebar.Group>
+        </Sidebar.Group>
+      </Sidebar.Section>
+    </Sidebar.Content>
+  </Sidebar>
+</Sidebar.Provider>
+```
+
+## States
+
+`<Sidebar.Provider />` holds the sidebar's state, so a trigger anywhere under it, such as in a top bar, can toggle it. The sidebar is in one of three states:
+
+- **Expanded**: docked beside the page at its full width.
+- **Rail**: docked beside the page, narrowed to its icons.
+- **Overlay**: below the breakpoint it docks from, it opens over the page behind a scrim.
+
+`dockAt` sets the breakpoint, `lg` by default. `xs` always docks it, and `never` never does.
+
+Both the rail and the overlay can be controlled, with `isRail` and `onRailChange`, and `isOverlayOpen` and `onOverlayOpenChange`, or left to the provider with `defaultRail` and `defaultOverlayOpen`.
+
+### Rail
+
+On the rail, each item shows only its icon. Its label stays, unseen, as its accessible name, and shows in a tooltip on hover and on focus. A group's row widens the sidebar and opens the group.
+
+<Canvas of={SidebarStories.Rail} />
+
+### Overlay
+
+Opened over the page, the sidebar takes focus and holds it, and the page behind it is hidden from assistive technology. Escape, a press on the scrim, or a trigger closes it, and focus goes back to the trigger that opened it. Following an item's link closes it too.
+
+<Canvas of={SidebarStories.Overlay} />
+
+Put a `<Sidebar.Trigger hideWhenDocked />` in your top bar or page to open it. The trigger only shows below the breakpoint the sidebar docks from.
+
+### Remembering the rail
+
+`useStoredSidebarRail()` keeps the user's choice in `localStorage`, or a storage you pass it.
+
+```tsx
+const [isRail, setRail] = useStoredSidebarRail("dashboard-sidebar");
+
+<Sidebar.Provider isRail={isRail} onRailChange={setRail}>
+  ...
+</Sidebar.Provider>;
+```
+
+A server-rendered page can't read the browser's storage, so it renders the full sidebar and narrows it, without animating, once it hydrates. To render the rail on the server, keep the choice where the server can read it, such as a cookie, and pass it to `isRail`.
+
+The sidebar's docked and undocked layouts come from CSS media queries, so the server's render matches the client's at any screen size.
+
+## Parts
+
+Every part is optional, and an app can put its own components anywhere a part goes.
+
+| Part               | What it is                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `Sidebar.Provider` | Holds the sidebar's state.                                                                 |
+| `Sidebar`          | The sidebar, as a labelled `nav` landmark.                                                 |
+| `Sidebar.Header`   | The top, pinned above the content. For a logo, a workspace switcher, or a trigger.         |
+| `Sidebar.Content`  | The middle, which scrolls with Easy UI's scrollbar, its ends fading over what's past them. |
+| `Sidebar.Footer`   | The bottom, pinned below the content. For a toggle, an account, or a section.              |
+| `Sidebar.Section`  | A list of items, with an optional title.                                                   |
+| `Sidebar.Item`     | A link, or a button without an `href`, with an icon or image, a label, and a badge.        |
+| `Sidebar.Badge`    | A count, word, or dot for an item's `badge`. A dot on the icon on the rail.                |
+| `Sidebar.Group`    | A group of items that folds open and shut. Groups nest to any depth.                       |
+| `Sidebar.ListItem` | An entry in a section or group for content of your own.                                    |
+| `Sidebar.Trigger`  | Toggles the rail where the sidebar is docked, and the overlay where it isn't.              |
+| `Sidebar.Views`    | Views the sidebar moves between, such as an account's nav and one product's.               |
+| `Sidebar.View`     | One view, with its own header, content, and footer.                                        |
+
+### Current page
+
+Mark the item for the current page with `isCurrent`. It gets `aria-current="page"`, and the groups holding it open to show it. While a group holding it is shut, the group's row is drawn as current.
+
+### Groups with a page of their own
+
+A group's row opens and shuts it. Give the group an `href`, and it's a page of its own too, such as an overview of the pages in it: its label is a link, which by default opens the group as it's followed, and its arrow is a separate button that only opens and shuts it. Both are named by the label, so a screen reader hears "Carriers, link" and "Carriers, button, collapsed". `isCurrent`, `onPress`, `routerOptions`, and `render` work as an item's do.
+
+<Canvas of={SidebarStories.GroupLinks} />
+
+```tsx
+<Sidebar.Group
+  label="Carriers"
+  href="/carriers"
+  isCurrent={path === "/carriers"}
+>
+  <Sidebar.Item href="/carriers/usps">USPS</Sidebar.Item>
+  <Sidebar.Item href="/carriers/ups">UPS</Sidebar.Item>
+</Sidebar.Group>
+```
+
+On the rail, a top-level group's link goes to its page, and its items wait till the sidebar is widened.
+
+To have the link only go to its page, set `expandOnPress={false}`. Following it then leaves the group open or shut as it was, and only the arrow opens and shuts it. The group doesn't open when its own page becomes current either, though it still opens to show a current page inside it.
+
+<Canvas of={SidebarStories.GroupLinksWithoutExpanding} />
+
+### One group open at a time
+
+Groups open and shut on their own. For one open at a time, as an accordion, control them: keep the open group in state, so opening one shuts the rest. A group opening to show the current page calls `onExpandedChange` too, so it takes its place as the open one. Each set of siblings can have its own state, at any depth.
+
+<Canvas of={SidebarStories.OneGroupOpen} />
+
+```tsx
+const [openGroup, setOpenGroup] = useState<string | null>(null);
+const exclusive = (key: string) => ({
+  isExpanded: openGroup === key,
+  onExpandedChange: (isOpen: boolean) => setOpenGroup(isOpen ? key : null),
+});
+
+<Sidebar.Group label="Shipments" {...exclusive("shipments")}>
+  …
+</Sidebar.Group>
+<Sidebar.Group label="Analytics" {...exclusive("analytics")}>
+  …
+</Sidebar.Group>
+```
+
+Shutting the others can hide where the user is, so it suits short sidebars best.
+
+### Items
+
+An item's `badge` sits at the end of its row. Pass a `<Sidebar.Badge />`: a count or word in a small pill, or a dot with no children, in `neutral`, `primary`, or `alert`. Give it an `aria-label` when what it shows doesn't say what it means, such as `"2 need attention"`; the item's name then reads "Claims, 2 need attention". On the rail the pill hides with the label and a dot shows on the item's icon instead. An item's `image` takes the place of its icon, as for a product's logo.
+
+## Views
+
+A sidebar can move into a section's own nav and back, as from an account's nav into one product's. Each `<Sidebar.View />` is a set of nav parts. `useSidebarViews()` moves between them: `showView()` slides a view in, and `goBack()` returns to the one before.
+
+Views not showing are inert and hidden from assistive technology. Moving into a view moves focus into it, and moving back returns focus to the item that opened it. `activeView` and `onActiveViewChange` control which view shows.
+
+<Canvas of={SidebarStories.Views} />
+
+```tsx
+function ProductItem() {
+  const { showView } = useSidebarViews();
+  return (
+    <Sidebar.Item onPress={() => showView("ship")}>EasyPost Ship</Sidebar.Item>
+  );
+}
+
+<Sidebar.Views>
+  <Sidebar.View value="account">
+    <Sidebar.Content>
+      <Sidebar.Section>
+        <ProductItem />
+      </Sidebar.Section>
+    </Sidebar.Content>
+  </Sidebar.View>
+  <Sidebar.View value="ship">
+    <Sidebar.Content>...</Sidebar.Content>
+  </Sidebar.View>
+</Sidebar.Views>;
+```
+
+## Scrolling to an item
+
+Give an item an `id`, and `scrollToItem()` from `useSidebar()` brings it into view. `align` places it (`start`, `center`, `end`, or `auto`, which leaves it alone if it's in view), and `behavior: "smooth"` animates the scroll, except where the user prefers reduced motion.
+
+<Canvas of={SidebarStories.ScrollToItem} />
+
+## Your own parts
+
+Custom parts behave like the built-in ones through the same hooks:
+
+- `useSidebar()` returns the sidebar's state, such as whether it's on the rail, and ways to change it, such as closing its overlay.
+- `useSidebarGroup()` returns how deep a part sits among groups.
+- `useReportCurrent()` tells the groups above a part that it's current, so they open and light up.
+
+Items, groups, and triggers render through an element of your own with `render`, such as your router's link. Pass an element, and the part's props are merged onto it, or a function that receives them.
+
+```tsx
+<Sidebar.Item render={<NextLink href="/shipments" />} icon={LocalShippingIcon}>
+  Shipments
+</Sidebar.Item>
+```
+
+<Canvas of={SidebarStories.CustomItem} />
+
+A trigger's `children` can be a function of the sidebar's state, as for a product's mark on the rail that turns into the toggle's icon when it's pointed at.
+
+## Buttons in the header
+
+The header lays out whatever it's given in a row, so a search or other button can sit beside the trigger. Give the logo `flex: 1` to push the buttons to the end. The trigger is sized as a small ghost `IconButton` is, a 32px square round a 16px icon, so use `size="sm"` beside it. On the rail the header has room for the trigger alone, so hide the rest while `useSidebar().state` is `"rail"`.
+
+<Canvas of={SidebarStories.HeaderActions} />
+
+## Blocks of your own
+
+The content, header, and footer take anything, not only sections, so an app can add blocks of its own around its nav. These stories show three.
+
+A block that shows one way on the rail and another at full width should switch on `isRailShown` from `useSidebar()`, not `isRail`. `isRail` changes the moment the sidebar is toggled, while `isRailShown` follows a step behind, so a block is never laid out at the widths in between. Collapsing, the sidebar fades its labels and your blocks out before it narrows. Expanding, it widens with the rail's blocks still in place, then fades the full ones in. Anything in the header other than the trigger, and anything in the content or footer other than sections and rows, fades this way on its own.
+
+### A search button
+
+A button with a search field's look, at the top of the content, opens the site's search in a modal, as ⌘K or Ctrl+K does. On the rail, render it as a `<Sidebar.Item />` with a search icon, so it's a row with a tooltip like the rest.
+
+<Canvas of={SidebarStories.SearchButton} />
+
+### A promo card
+
+A small, dismissable card advertising a feature fits best in the footer, above its nav. The footer's pinned, so the card's seen however long the nav is, where at the end of the content it would scroll out of sight. Give it the footer's full width (`flex: 1 0 100%`) and it takes a line of its own. Hide it on the rail, and remember when it's dismissed.
+
+<Canvas of={SidebarStories.PromoCardInFooter} />
+
+### A product switcher
+
+The header's logo can be a menu button, with a subtle arrow beside it, that opens a menu of the products to switch between. The menu uses `selectionMode="single"`, so the current product is checked and announced as the chosen one. On the rail only the trigger fits, so it waits till the sidebar's widened.
+
+<Canvas of={SidebarStories.ProductSwitcherInHeader} />
+
+## Section icons
+
+Give a section an `icon` for a small one before its title, such as for a docs site's categories. It sits close beside the title, as one heading, and hides with it on the rail. The AppShell DocsSite story shows it.
+
+## Long labels
+
+Labels end in an ellipsis when they don't fit. For a nav whose labels are long or deeply nested, such as a docs site's, give `<Sidebar />` `wrapLabels` and they wrap onto more lines instead, with each row growing to fit. Icons, badges, and carets stay centered on the first line. On the rail, where labels are hidden, they don't wrap. Each level past the first steps in by `--ezui-c-sidebar-indent`, 20px, to leave deep levels room.
+
+<Canvas of={SidebarStories.WrapLabels} />
+
+## Links
+
+Items link through React Aria's router, as Easy UI's other links do, so a `navigate` function on `<Provider />` keeps Next apps from fully reloading.
+
+## Tokens
+
+Set these custom properties anywhere above the sidebar to change its look.
+
+| Token                                       | Default                             |
+| ------------------------------------------- | ----------------------------------- |
+| `--ezui-c-sidebar-width`                    | `240px`                             |
+| `--ezui-c-sidebar-icon-size`                | `size.icon.xs`, `16px`              |
+| `--ezui-c-sidebar-rail-width`               | An icon and its padding, `56px`     |
+| `--ezui-c-sidebar-background`               | `color.neutral.000`                 |
+| `--ezui-c-sidebar-border`                   | 1px `color.neutral.100` on its edge |
+| `--ezui-c-sidebar-header-height`            | `60px`, the app shell's top bar     |
+| `--ezui-c-sidebar-header-border`            | `0`; a line under the header        |
+| `--ezui-c-sidebar-footer-border`            | `0`; a line above the footer        |
+| `--ezui-c-sidebar-indent`                   | `20px`, each level past the first   |
+| `--ezui-c-sidebar-section-title-color`      | Between `neutral.600` and `500`     |
+| `--ezui-c-sidebar-guide-color`              | Between `neutral.050` and `100`     |
+| `--ezui-c-sidebar-sticky-top`               | `0px`, where it sticks on its own   |
+| `--ezui-c-sidebar-item-color`               | `color.neutral.800`                 |
+| `--ezui-c-sidebar-item-icon-color`          | `color.neutral.600`                 |
+| `--ezui-c-sidebar-item-hover-color`         | `color.neutral.900`                 |
+| `--ezui-c-sidebar-item-hover-background`    | Between `neutral.025` and `050`     |
+| `--ezui-c-sidebar-item-current-color`       | `color.primary.700`                 |
+| `--ezui-c-sidebar-item-current-icon-color`  | `color.primary.600`                 |
+| `--ezui-c-sidebar-item-current-background`  | `primary.050` toward `neutral.200`  |
+| `--ezui-c-sidebar-item-current-font-weight` | `600`                               |
+
+Each one is a CSS custom property, so it's set in a stylesheet, on the sidebar's provider, the app's root, or any element above the sidebar, and everything inside takes it. The border tokens take a whole `border` value, so a line's width, style, and color are all the app's. These lines under the header and above the footer are a 1px line of `neutral.900` at 5%:
+
+```scss
+.app {
+  $line: design-token("shape.border_width.1") solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+
+  --ezui-c-sidebar-header-border: #{$line};
+  --ezui-c-sidebar-footer-border: #{$line};
+}
+```
+
+In an `AppShell`, `--ezui-c-app-shell-top-bar-border` draws the top bar's line the same way, and the header's line meets it.
+
+## Replacing VerticalNav
+
+`Sidebar` covers what `VerticalNav`'s list and tree forms do.
+
+## Properties
+
+<ArgTypes of={SidebarStories} />

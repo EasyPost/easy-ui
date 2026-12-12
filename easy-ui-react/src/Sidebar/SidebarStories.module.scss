@@ -1,0 +1,275 @@
+@use "../styles/common" as *;
+@use "../styles/unstyled";
+
+.page {
+  display: flex;
+  min-height: 100dvh;
+  font-family: design-token("font.family.sans");
+  background: design-token("color.neutral.025");
+}
+
+.article {
+  flex: 1;
+  min-width: 0;
+  padding: design-token("space.3");
+}
+
+.paragraph {
+  max-width: 60ch;
+  color: design-token("color.neutral.800");
+}
+
+.menuButton {
+  margin-bottom: design-token("space.2");
+}
+
+.logo {
+  display: inline-flex;
+  flex: 1;
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+}
+
+// The logo makes way for the trigger on the rail
+nav[data-rail="true"] .logo {
+  @include breakpoint-lg-up {
+    display: none;
+  }
+}
+
+.controls {
+  display: flex;
+  gap: design-token("space.1");
+}
+
+// The usage card: a light card, as the promo card is, round a meter
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1");
+  padding: design-token("space.1.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.025");
+}
+
+.meterHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: design-token("space.1");
+}
+
+.meterBar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: design-token("color.neutral.200");
+}
+
+.meterFill {
+  height: 100%;
+  border-radius: inherit;
+  background: design-token("color.primary.500");
+}
+
+// On the rail: the bar alone, as wide as a row's icon, centered under them
+.meterRail {
+  display: flex;
+  justify-content: center;
+  padding: design-token("space.1") 0;
+  border-radius: design-token("shape.border_radius.md");
+
+  .meterBar {
+    width: design-token("size.icon.xs");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.customLink {
+  @include font-style("subtitle2");
+
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: design-token("space.0.5") design-token("space.1");
+  padding-left: calc(
+    #{design-token("space.1")} + #{design-token("space.4")} * var(--depth)
+  );
+  border-radius: design-token("shape.border_radius.md");
+  color: design-token("color.neutral.800");
+  text-decoration: none;
+
+  &[aria-current="page"] {
+    color: design-token("color.primary.700");
+    font-weight: 600;
+  }
+
+  &:hover {
+    background: design-token("color.neutral.050");
+  }
+}
+
+// Lines under the header and above the footer, set through the sidebar's
+// tokens
+.lined {
+  --ezui-c-sidebar-header-border: #{design-token("shape.border_width.1")} solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+  --ezui-c-sidebar-footer-border: #{design-token("shape.border_width.1")} solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+}
+
+// The search button: a search field's look, as wide as the nav, which opens
+// the site's search
+.searchButton {
+  @include font-style("body2");
+
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  width: 100%;
+  height: design-token("space.4");
+  padding: 0 design-token("space.1");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.300");
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.600");
+  background: design-token("color.neutral.000");
+  cursor: pointer;
+
+  &:hover {
+    border-color: design-token("color.neutral.400");
+  }
+
+  &[data-focus-visible] {
+    @include focus-ring;
+  }
+}
+
+.searchLabel {
+  flex: 1;
+  text-align: left;
+}
+
+.searchKey {
+  @include font-style("caption");
+
+  padding: 0 design-token("space.0.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.sm");
+  color: design-token("color.neutral.600");
+  font-family: inherit;
+}
+
+.searchHeader {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+.searchResults {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: design-token("space.0.5");
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The promo card: a light card on its own line in the footer, above its nav
+.promo {
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  margin-bottom: design-token("space.1");
+  padding: design-token("space.1.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.025");
+}
+
+.promoHeader {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+
+  > :nth-child(2) {
+    flex: 1;
+  }
+
+  // The dismiss button sits in the card's corner, past its padding's edge
+  > :last-child {
+    margin: calc(#{design-token("space.0.5")} * -1);
+  }
+}
+
+.promoIcon {
+  display: inline-flex;
+  color: design-token("color.primary.500");
+}
+
+// The product switcher: the logo and a subtle arrow, as one button
+.switcherWrap {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.switcher {
+  @include unstyled.button;
+
+  display: inline-flex;
+  align-items: center;
+  gap: design-token("space.0.5");
+  margin-left: calc(#{design-token("space.1")} * -1);
+  padding: design-token("space.0.5") design-token("space.1");
+  border-radius: design-token("shape.border_radius.lg");
+  cursor: pointer;
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 6%,
+      transparent
+    );
+  }
+
+  &[data-focus-visible] {
+    @include focus-ring;
+  }
+}
+
+// The arrows are narrow in their square, with room either side of them, so
+// the square tucks into the button's end padding to even out its two ends
+.switcherIcon {
+  display: inline-flex;
+  margin-right: calc(#{design-token("space.0.5")} * -1);
+  color: design-token("color.neutral.500");
+
+  svg {
+    height: design-token("size.icon.xs");
+  }
+}

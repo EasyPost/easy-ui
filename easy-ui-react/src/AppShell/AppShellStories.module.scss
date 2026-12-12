@@ -1,0 +1,596 @@
+@use "../styles/common" as *;
+@use "../styles/unstyled";
+@use "../Button/mixins" as Button;
+
+$ezui-subdued-line: design-token("shape.border_width.1") solid
+  color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
+
+// The dashboard's look, set through the shell's tokens: a grey page, and a
+// frosted top bar of the page's grey, mostly opaque, with no border
+.dashboard {
+  --ezui-c-app-shell-page-background: color-mix(
+    in srgb,
+    #{design-token("color.neutral.025")},
+    #{design-token("color.neutral.050")}
+  );
+  --ezui-c-app-shell-top-bar-background: color-mix(
+    in srgb,
+    var(--ezui-c-app-shell-page-background) 85%,
+    transparent
+  );
+  --ezui-c-app-shell-top-bar-backdrop-filter: blur(12px);
+  // A subdued line under the top bar and the sidebar's header, meeting as one
+  // across the window. It's see-through, so it reads the same on the white
+  // sidebar and the grey bar
+  --ezui-c-app-shell-top-bar-border: #{$ezui-subdued-line};
+  --ezui-c-sidebar-header-border: #{$ezui-subdued-line};
+}
+
+// The docs site's: the dashboard's look on a page just off white, so the
+// frosted top bar, made from the page's color, is too. Its gutter is wider, and
+// grows with the screen, so the top bar's ends line up with the article's
+.docsSite {
+  --ezui-c-app-shell-page-background: #{design-token("color.neutral.025")};
+  --ezui-c-app-shell-gutter: #{design-token("space.3")};
+
+  @include breakpoint-md-up {
+    --ezui-c-app-shell-gutter: #{design-token("space.5")};
+  }
+
+  @include breakpoint-lg-up {
+    --ezui-c-app-shell-gutter: #{design-token("space.7")};
+  }
+}
+
+.logo {
+  display: inline-flex;
+  flex: 1;
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+}
+
+// The logo in the top bar, at its own width
+.brand {
+  display: inline-flex;
+  flex-shrink: 0;
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+}
+
+// The docs lockup, 32px tall as the Ship lockup is in its sidebar. It fills the
+// sidebar's header, as the dashboard's logo does, pushing the trigger to the
+// end.
+.docsBrand {
+  display: inline-flex;
+  flex: 1;
+
+  svg {
+    width: auto;
+    height: design-token("space.4");
+  }
+}
+
+// The EasyPost mark, which the rail's toggle shows till it's pointed at
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: design-token("size.icon.md");
+  height: design-token("size.icon.md");
+
+  svg {
+    width: auto;
+    height: 100%;
+  }
+}
+
+nav[data-rail="true"] .logo,
+nav[data-rail="true"] .docsBrand {
+  @include breakpoint-lg-up {
+    display: none;
+  }
+}
+
+.grow {
+  flex: 1;
+}
+
+.avatar {
+  @include unstyled.button;
+  @include font-style("subtitle2");
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: design-token("space.3.5");
+  height: design-token("space.3.5");
+  margin-left: design-token("space.0.5");
+  border-radius: 50%;
+  color: design-token("color.primary.800");
+  background: design-token("color.primary.100");
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// A prototype of a softer filled button: a light tint of the brand color
+// rather than a solid fill, the same tint as the account avatar. Built on
+// Button's own base, at Button's small size, to try before it's a variant.
+.softButton {
+  @include unstyled.button;
+  @include Button.base;
+  @include font-style("small-button");
+
+  padding: design-token("space.1") design-token("space.1.5");
+  color: design-token("color.primary.800");
+  background-color: design-token("color.primary.100");
+  text-decoration: none;
+
+  &:hover {
+    background-color: design-token("color.primary.200");
+  }
+
+  &:active {
+    background-color: design-token("color.primary.300");
+  }
+}
+
+// The dashboard's own page header, its buttons centered beside the title and
+// description
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: design-token("space.2");
+  padding: var(--ezui-app-shell-gutter) var(--ezui-app-shell-gutter) 0;
+}
+
+.pageHeaderText {
+  min-width: 0;
+}
+
+.pageHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1");
+}
+
+// The page's content, on the grey, in the gutter the shell sets
+.page {
+  padding: design-token("space.3") var(--ezui-app-shell-gutter);
+}
+
+// The docs page's room round its article: the docs site's gutter at its
+// sides, and more above it as the screen grows
+.docsMain {
+  padding: design-token("space.4") var(--ezui-app-shell-gutter);
+
+  @include breakpoint-md-up {
+    padding-top: design-token("space.5");
+    padding-bottom: design-token("space.5");
+  }
+
+  @include breakpoint-lg-up {
+    padding-top: design-token("space.6");
+    padding-bottom: design-token("space.6");
+  }
+}
+
+// A white panel without a border, as the prototype's page cards are
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.2");
+  padding: design-token("space.3");
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1.5");
+}
+
+// Soft rounded shapes in two corners, faint behind the page, after Ship's
+.artTop,
+.artBottom {
+  position: absolute;
+  border-radius: 30%;
+  opacity: 0.3;
+}
+
+.artTop {
+  top: -260px;
+  right: -180px;
+  width: 440px;
+  height: 440px;
+  transform: rotate(-24deg);
+  background: linear-gradient(
+    200deg,
+    #{design-token("color.primary.100")},
+    #{design-token("color.secondary.100")}
+  );
+}
+
+.artBottom {
+  bottom: -300px;
+  left: -160px;
+  width: 480px;
+  height: 480px;
+  transform: rotate(32deg);
+  background: linear-gradient(
+    20deg,
+    #{design-token("color.primary.100")},
+    #{design-token("color.positive.050")}
+  );
+}
+
+// The menu button and mark, on small screens. The button sits on the top
+// bar's padding, and the mark sits 8px past its hover fill, with 24px on to
+// the search
+.topBarBrand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-right: design-token("space.2");
+}
+
+.topBarMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: design-token("space.1");
+  border-radius: design-token("shape.border_radius.md");
+
+  svg {
+    width: auto;
+    height: design-token("space.3");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// The docs site's search, at the top bar's start: as wide as it has room for,
+// up to a comfortable width
+.docsSearch {
+  flex: 1;
+  min-width: 0;
+  max-width: 360px;
+}
+
+// The article's panel and, on wide screens, its table of contents beside it
+.docsLayout {
+  display: flex;
+  align-items: flex-start;
+  gap: design-token("space.3");
+}
+
+// The page's place in the docs, above its title
+.breadcrumbs {
+  margin-bottom: design-token("space.2");
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: design-token("space.0.5");
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    @include font-style("body2");
+
+    display: inline-flex;
+    align-items: center;
+    gap: design-token("space.0.5");
+    color: design-token("color.neutral.700");
+  }
+
+  a {
+    border-radius: design-token("shape.border_radius.md");
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: design-token("color.neutral.900");
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  svg {
+    color: design-token("color.neutral.500");
+  }
+}
+
+.docsArticle {
+  flex: 1;
+  min-width: 0;
+  max-width: 880px;
+}
+
+// The docs site's article format, as easypost-web-docs styles its pages:
+// primary headings, rules between sections, and room above each block
+.guide {
+  @include font-style("body1");
+
+  color: design-token("color.neutral.800");
+
+  > * {
+    margin: 0;
+  }
+
+  > *:not(hr):not(:first-child) {
+    margin-top: design-token("space.3");
+  }
+
+  > *:not(div) + div {
+    margin-top: design-token("space.4");
+  }
+
+  hr {
+    height: 0;
+    margin: design-token("space.4") 0;
+    border: 0;
+    border-top: design-token("shape.border_width.1") solid
+      design-token("color.neutral.100");
+  }
+
+  a:not(.guideRelated) {
+    color: design-token("color.primary.500");
+    text-decoration: underline;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    margin: design-token("space.1") 0;
+    padding-left: design-token("space.4");
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: design-token("color.neutral.300");
+    }
+  }
+}
+
+.guideCode {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  font-family: design-token("font.family.mono");
+  font-size: 0.875em;
+  font-weight: 500;
+  line-height: 1;
+  color: design-token("color.primary.700");
+  overflow-wrap: break-word;
+  background-color: design-token("color.neutral.050");
+}
+
+.guideNote {
+  margin: 0;
+}
+
+.guideEndpoint {
+  font-family: design-token("font.family.mono");
+  white-space: pre-wrap;
+}
+
+.guideTable {
+  max-width: fit-content;
+  overflow: auto;
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.300");
+  border-radius: design-token("shape.border_radius.md");
+  background: design-token("color.neutral.000");
+
+  table {
+    border-collapse: collapse;
+  }
+
+  td {
+    padding: design-token("space.2");
+    vertical-align: top;
+  }
+
+  tr + tr td {
+    border-top: design-token("shape.border_width.1") solid
+      design-token("color.neutral.100");
+  }
+}
+
+.guideCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: design-token("space.2");
+}
+
+.guideRelated {
+  display: block;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.guideRelatedBody {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1");
+  min-width: 0;
+}
+
+.guideRelatedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.paragraph {
+  color: design-token("color.neutral.800");
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--ezui-app-shell-top-bar-height) + #{design-token("space.3")});
+  display: none;
+  flex-direction: column;
+  flex: 0 0 200px;
+  gap: design-token("space.1");
+  align-self: flex-start;
+
+  a {
+    @include font-style("body2");
+
+    color: design-token("color.neutral.700");
+    text-decoration: none;
+  }
+
+  @include breakpoint-xl-up {
+    display: flex;
+  }
+}
+
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.3");
+  max-width: 720px;
+}
+
+.wizardActions {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Custom parts: each example's picker and note, over its page
+.partsPage {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.3");
+  padding: var(--ezui-app-shell-gutter);
+}
+
+.partsPicker {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1.5");
+  max-width: 720px;
+}
+
+// Test mode tints the top bar, through the shell's tokens alone
+.testMode {
+  --ezui-c-app-shell-top-bar-background: #{design-token("color.warning.050")};
+  --ezui-c-app-shell-top-bar-border: #{design-token("shape.border_width.1")}
+    solid #{design-token("color.warning.300")};
+}
+
+// Section tabs in the top bar, on the bar's own background. Tabs sets its
+// tokens on its root, so they're set there.
+.barTabs > div {
+  --ezui-c-tab-nav-background-color: transparent;
+  --ezui-c-tab-nav-border-color: transparent;
+}
+
+// A focused flow's page: its steps beside a summary from md, stacked below it,
+// the summary first
+.focusLayout {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+
+  @include breakpoint-md-up {
+    flex-direction: row;
+  }
+}
+
+.focusContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: design-token("space.3");
+  min-width: 0;
+  padding: var(--ezui-app-shell-gutter);
+}
+
+.focusSummary {
+  box-sizing: border-box;
+  padding: var(--ezui-app-shell-gutter);
+  background: design-token("color.neutral.000");
+  border-bottom: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+
+  @include breakpoint-md-up {
+    position: sticky;
+    top: var(--ezui-app-shell-top-bar-height);
+    flex: 0 0 360px;
+    align-self: flex-start;
+    min-height: calc(100dvh - var(--ezui-app-shell-top-bar-height));
+    border-bottom: 0;
+    border-left: design-token("shape.border_width.1") solid
+      design-token("color.neutral.200");
+  }
+}
+
+.customRail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: design-token("space.1");
+  width: 64px;
+  padding: design-token("space.2") 0;
+  background: design-token("color.primary.900");
+}
+
+.workspace {
+  @include font-style("subtitle1");
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.000");
+  text-decoration: none;
+  background: design-token("color.primary.700");
+
+  &[aria-current="page"] {
+    box-shadow: 0 0 0 2px design-token("color.neutral.000");
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

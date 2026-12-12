@@ -13,6 +13,7 @@ import {
   InlineStoryOnDarkBackgroundDecorator,
   createLabelledOptionsControl,
   getFilledButtonsColorMapping,
+  getGhostButtonsColorMapping,
   getLinkButtonsColorMapping,
   getOutlinedButtonsColorMapping,
   getTextButtonsColorMapping,
@@ -98,6 +99,20 @@ export const Text: Story = {
 
 Text.argTypes = {
   color: getTextButtonsColorMapping(),
+};
+
+export const Ghost: Story = {
+  render: Template.bind({}),
+  args: {
+    variant: "ghost",
+    color: "neutral",
+    size: "sm",
+    iconAtStart: InfoIcon,
+  },
+};
+
+Ghost.argTypes = {
+  color: getGhostButtonsColorMapping(),
 };
 
 export const Icons: Story = {

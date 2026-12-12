@@ -8,5 +8,28 @@
   .product-layout-story {
     background: #f1f1f1;
   }
+  /*
+   * A docs page for a whole-page layout, such as AppShell, can mark itself
+   * with an empty <div className="ezui-wide-docs" />. Its stories then grow
+   * past the docs' 1000px column, as wide as the window allows, to show the
+   * desktop layout, which starts at 1024px.
+   */
+  .sbdocs-content:has(.ezui-wide-docs) {
+    max-width: none;
+  }
+  /* Its prose and tables keep the column's measure; only the stories widen */
+  .sbdocs-content:has(.ezui-wide-docs)
+    > :not(.sbdocs-preview, .sbdocs-preview-actions) {
+    max-width: 1000px;
+  }
+  /*
+   * A story in its own frame sits on a line of text, by default, and the space
+   * under the line's baseline overflows its frame's box, which Storybook
+   * scrolls. Once the story scrolls to an edge, that box scrolls by those few
+   * pixels too, a second scrollbar beside the story's own.
+   */
+  .docs-story iframe {
+    display: block;
+  }
 </style>
 <link rel="stylesheet" href="poppins.css" />

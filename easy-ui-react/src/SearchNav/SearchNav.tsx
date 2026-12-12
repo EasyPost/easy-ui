@@ -114,6 +114,9 @@ export type SearchNavProps<T> = {
 *  );
 * }
 ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved.
  */
 export function SearchNav<T>(props: SearchNavProps<T>) {
   const {
