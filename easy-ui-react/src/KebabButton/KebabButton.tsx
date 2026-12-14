@@ -24,7 +24,7 @@ export type KebabButtonProps = AriaButtonProps &
  *
  * @remarks
  * Can be used alongside Easy UI's `<Menu />` as the trigger
- * element. It's a neutral ghost `<IconButton />` with three horizontal
+ * element. It's a ghost `<IconButton />` in the `support` color, the quiet one Easy UI uses for dismiss buttons, with three horizontal
  * dots, drawn heavier than the Material Symbols glyph so they stay legible
  * at the default 24px size, and it looks and behaves like any other ghost
  * `<IconButton />`.
@@ -39,7 +39,7 @@ export const KebabButton = React.forwardRef<null, KebabButtonProps>(
         icon={MoreHorizBoldIcon}
         accessibilityLabel={accessibilityLabel}
         variant="ghost"
-        color="neutral"
+        color="support"
         size={size}
         {...restProps}
       />
