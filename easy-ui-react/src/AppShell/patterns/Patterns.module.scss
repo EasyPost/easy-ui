@@ -321,3 +321,34 @@
   max-width: 720px;
   margin-inline-end: auto;
 }
+
+// A switch in a box the size of a button beside it: its height, corners, and
+// padding, lightly tinted
+.switchBox {
+  display: inline-flex;
+  align-items: center;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  height: 40px;
+  padding-inline: design-token("space.1.5");
+  border-radius: design-token("shape.border_radius.lg");
+  background: color-mix(
+    in srgb,
+    #{design-token("color.neutral.900")} 4%,
+    transparent
+  );
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 7%,
+      transparent
+    );
+  }
+
+  &[data-size="sm"] {
+    height: 32px;
+    padding-inline: design-token("space.1");
+  }
+}

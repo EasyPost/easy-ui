@@ -15,7 +15,7 @@ import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, createContext, useContext, useState } from "react";
 import { Badge } from "../../Badge";
-import { Button } from "../../Button";
+import { Button, ButtonSize } from "../../Button";
 import { DataGrid } from "../../DataGrid";
 import { Drawer } from "../../Drawer";
 import { Icon } from "../../Icon";
@@ -144,13 +144,23 @@ const TestDataContext = createContext({
   },
 });
 
-/** The switch, for a page header's actions */
-function TestDataToggle() {
+/**
+ * The switch, for a page header's actions, in a box the size of the buttons
+ * beside it, with a smaller label. The whole box is its label.
+ */
+function TestDataToggle({ size }: { size: ButtonSize }) {
   const { isTestData, setIsTestData } = useContext(TestDataContext);
   return (
-    <Toggle isSelected={isTestData} onChange={setIsTestData}>
-      Test data
-    </Toggle>
+    <label className={styles.switchBox} data-size={size}>
+      <Toggle
+        aria-label="Test data"
+        isSelected={isTestData}
+        onChange={setIsTestData}
+      />
+      <Text variant="body2" color="neutral.800">
+        Test data
+      </Text>
+    </label>
   );
 }
 
@@ -323,10 +333,7 @@ function ShipmentsPage() {
         meta={<TestDataBadge />}
         actions={(size) => (
           <>
-            <TestDataToggle />
-            <Button variant="soft" color="support" size={size}>
-              Export
-            </Button>
+            <TestDataToggle size={size} />
             <Button size={size}>Buy label</Button>
           </>
         )}
@@ -681,7 +688,7 @@ function OverviewPage() {
         description="Here's how shipping went this week."
         actions={(size) => (
           <>
-            <TestDataToggle />
+            <TestDataToggle size={size} />
             <Button size={size}>Buy label</Button>
           </>
         )}
@@ -854,14 +861,12 @@ function LumaPage() {
         meta={<TestDataBadge />}
         actions={(size) => (
           <>
-            <TestDataToggle />
+            <TestDataToggle size={size} />
             <Button size={size} variant="soft" color="support">
               Luma Select
             </Button>
             <Button
               size={size}
-              variant={isAdvisorOpen ? "filled" : "soft"}
-              color={isAdvisorOpen ? "primary" : "support"}
               onPress={() => setIsAdvisorOpen((isOpen) => !isOpen)}
             >
               Luma Advisor
