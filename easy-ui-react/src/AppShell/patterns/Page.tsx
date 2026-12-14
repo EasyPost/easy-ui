@@ -181,7 +181,14 @@ function PageHeader(props: PageHeaderProps) {
  * A bar of the page's own that sticks under the top bar, such as its tabs or
  * a table's toolbar. One per page. A line shows under it while it's stuck.
  */
-function PageStickyBar({ children }: { children: ReactNode }) {
+function PageStickyBar(props: {
+  /**
+   * For tabs: they sit on the bar's bottom edge, and their line is its line.
+   */
+  isFlush?: boolean;
+  children: ReactNode;
+}) {
+  const { isFlush = false, children } = props;
   const { setStickyBarHeight } = useContext(PageContext);
   const barRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -205,7 +212,12 @@ function PageStickyBar({ children }: { children: ReactNode }) {
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" />
-      <div ref={barRef} className={styles.stickyBar} data-stuck={isStuck}>
+      <div
+        ref={barRef}
+        className={styles.stickyBar}
+        data-stuck={isStuck}
+        data-flush={isFlush}
+      >
         <div className={styles.measure}>{children}</div>
       </div>
     </>

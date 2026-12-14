@@ -455,7 +455,7 @@ function SettingsPage() {
     // Each tab is as wide as it needs: the form narrow, the rest full
     <Page width={tab === "administration" ? "narrow" : "full"}>
       <Page.Header title="Account settings" />
-      <Page.StickyBar>
+      <Page.StickyBar isFlush>
         <div className={styles.barTabs}>
           <TabNav aria-label="Settings">
             {settingsTabs.map(({ key, label }) => (
@@ -881,7 +881,7 @@ function AnalyticsPage() {
           </>
         )}
       />
-      <Page.StickyBar>
+      <Page.StickyBar isFlush>
         <div className={styles.embedBar}>
           <div className={styles.barTabs}>
             <TabNav aria-label="Dashboards">

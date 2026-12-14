@@ -62,7 +62,6 @@
 // Tabs in the sticky bar, on its own background
 .barTabs > div {
   --ezui-c-tab-nav-background-color: transparent;
-  --ezui-c-tab-nav-border-color: transparent;
 }
 
 .cards {
@@ -285,6 +284,14 @@
 .embedBar {
   display: flex;
   align-items: center;
+  // The tabs' line runs on under the credit, the row's width
+  border-bottom: design-token("shape.border_width.1") solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent);
+
+  .barTabs > div {
+    --ezui-c-tab-nav-border-color: transparent;
+  }
+
   justify-content: space-between;
   gap: design-token("space.2");
   min-width: 0;
@@ -309,7 +316,5 @@
   display: block;
   width: 100%;
   border: 0;
-  border-top: design-token("shape.border_width.1") solid
-    color-mix(in srgb, #{design-token("color.neutral.900")} 8%, transparent);
   background: design-token("color.neutral.000");
 }

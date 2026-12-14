@@ -144,6 +144,12 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
 
     border-bottom: $ezui-subdued-line;
   }
+
+  // Tabs sit on its bottom edge, and their line is its line
+  &[data-flush="true"] {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
 }
 
 .content {
