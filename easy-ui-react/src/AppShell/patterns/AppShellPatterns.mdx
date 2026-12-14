@@ -30,7 +30,7 @@ Either is **full width**, for tables and overviews, or **narrow**, about 720px, 
 2. **One thing sticks under the top bar:** the page's tabs, or its table's toolbar. It shares the bar's background, so the two read as one band, with a line under it only while it's stuck.
 3. **One thing sticks to the bottom:** a footer, for Save, Back and Next, or unsaved changes. It sticks within the page, not to the window, so it lines up with the page beside the sidebar without knowing the sidebar's width.
 4. **What sticks to the page sticks under both.** A table's column headers stick under the top bar and the sticky bar together, through `var(--page-sticky-top)`.
-5. **Banners** go at the top of the page, above the header, and scroll away. **Test mode** is the top bar's tint, and what's stuck under it takes the tint too.
+5. **Banners** go at the top of the page, above the header, and scroll away. **Test data** is the page's: a switch in the header of each page whose data it changes, and a badge beside the title while it's on. It's one setting for the account, so it holds from page to page, but pages it doesn't change, such as settings, don't show it.
 6. **Overlays sit over the shell.** A record opened from a list is a drawer, kept in the URL so it can be linked to and Back closes it. Confirmations are modals.
 
 ## Index
@@ -88,7 +88,7 @@ A standard page of cards: a row of figures, then a main column beside a side one
 
 ## Workspace
 
-The page fills the window below the top bar. Its content scrolls on its own beside a chat docked at its end, reaching the window's edge. Its header stays in the page, since the page doesn't scroll. On small screens the chat covers the content.
+The page fills the window below the top bar, and its header stays in the page, since the page doesn't scroll. Luma's dashboards are another app's pages, Looker's, and a page in a frame scrolls on its own and can't scroll with the window, so a dashboard is always a workspace. The header and the tabs between dashboards are the app's, and each tab is a link; the filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`. Luma Advisor opens a chat docked at the end, reaching the window's edge. On small screens the chat covers the dashboard.
 
 <Canvas of={PatternsStories.Workspace} />
 
@@ -96,26 +96,13 @@ The page fills the window below the top bar. Its content scrolls on its own besi
 <Page
   variant="workspace"
   panel={
-    <Page.Panel aria-label="Ask Luma" isOpen={isOpen}>
+    <Page.Panel aria-label="Luma Advisor" isOpen={isAdvisorOpen}>
       ...
     </Page.Panel>
   }
 >
-  <Page.Header title="Luma insights" />
-  <Page.Content>...</Page.Content>
-</Page>
-```
-
-## Embedded dashboard
-
-A dashboard from another app, such as Looker's, is a workspace: a page in a frame scrolls on its own, and can't scroll with the window. The header and the tabs between dashboards are the app's, and each tab is a link. The filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`.
-
-<Canvas of={PatternsStories.EmbeddedDashboard} />
-
-```tsx
-<Page variant="workspace">
   <Page.Header title="Luma insights" actions={(size) => ...} />
-  <Page.StickyBar>
+  <Page.StickyBar isFlush>
     <TabNav aria-label="Dashboards">...</TabNav>
   </Page.StickyBar>
   <Page.Content fill>

@@ -13,7 +13,7 @@ import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import TuneIcon from "@easypost/easy-ui-icons/Tune";
 import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, createContext, useContext, useState } from "react";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
 import { DataGrid } from "../../DataGrid";
@@ -130,37 +130,60 @@ function AppSidebar() {
   );
 }
 
+/*
+ * Test data is one setting for the account, so it holds as you move between
+ * pages, but it's shown and switched on the pages whose data it changes, in
+ * their headers. Pages it doesn't change, such as settings, don't show it.
+ * In an app it'd be kept where the server can read it, such as a cookie.
+ */
+const TestDataContext = createContext({
+  isTestData: false,
+  setIsTestData: (isTestData: boolean) => {
+    void isTestData;
+  },
+});
+
+/** The switch, for a page header's actions */
+function TestDataToggle() {
+  const { isTestData, setIsTestData } = useContext(TestDataContext);
+  return (
+    <Toggle isSelected={isTestData} onChange={setIsTestData}>
+      Test data
+    </Toggle>
+  );
+}
+
+/** Beside the page's title, while it's showing test data */
+function TestDataBadge() {
+  const { isTestData } = useContext(TestDataContext);
+  return isTestData ? <Badge variant="warning">Test data</Badge> : null;
+}
+
 /**
- * The app's frame: the sidebar, and a top bar with test mode and the app's
- * menus at its end. Test mode tints the top bar, and what's stuck under it,
- * through the shell's tokens.
+ * The app's frame: the sidebar, and a top bar with the app's menus at its
+ * end
  */
 function AppFrame({ children }: { children: ReactNode }) {
-  const [isTestMode, setIsTestMode] = useState(false);
+  const [isTestData, setIsTestData] = useState(false);
   return (
-    <Sidebar.Provider>
-      <AppShell
-        className={`${shellStyles.dashboard} ${
-          isTestMode ? shellStyles.testMode : ""
-        }`}
-      >
-        <AppShell.Sidebar>
-          <AppSidebar />
-        </AppShell.Sidebar>
-        <AppShell.TopBar>
-          <AppShell.TopBarStart>
-            <TopBarBrand href="#home" label="EasyPost home" />
-          </AppShell.TopBarStart>
-          <AppShell.TopBarEnd>
-            <Toggle isSelected={isTestMode} onChange={setIsTestMode}>
-              Test mode
-            </Toggle>
-            <DashboardMenus />
-          </AppShell.TopBarEnd>
-        </AppShell.TopBar>
-        <AppShell.Main>{children}</AppShell.Main>
-      </AppShell>
-    </Sidebar.Provider>
+    <TestDataContext.Provider value={{ isTestData, setIsTestData }}>
+      <Sidebar.Provider>
+        <AppShell className={shellStyles.dashboard}>
+          <AppShell.Sidebar>
+            <AppSidebar />
+          </AppShell.Sidebar>
+          <AppShell.TopBar>
+            <AppShell.TopBarStart>
+              <TopBarBrand href="#home" label="EasyPost home" />
+            </AppShell.TopBarStart>
+            <AppShell.TopBarEnd>
+              <DashboardMenus />
+            </AppShell.TopBarEnd>
+          </AppShell.TopBar>
+          <AppShell.Main>{children}</AppShell.Main>
+        </AppShell>
+      </Sidebar.Provider>
+    </TestDataContext.Provider>
   );
 }
 
@@ -292,8 +315,10 @@ function ShipmentsPage() {
     <Page>
       <Page.Header
         title="Shipments"
+        meta={<TestDataBadge />}
         actions={(size) => (
           <>
+            <TestDataToggle />
             <Button color="inverse" size={size}>
               Export
             </Button>
@@ -657,8 +682,14 @@ function OverviewPage() {
     <Page>
       <Page.Header
         title="Good morning, Stephen"
+        meta={<TestDataBadge />}
         description="Here's how shipping went this week."
-        actions={(size) => <Button size={size}>Buy label</Button>}
+        actions={(size) => (
+          <>
+            <TestDataToggle />
+            <Button size={size}>Buy label</Button>
+          </>
+        )}
       />
       <Page.Content>
         <div className={styles.stack}>
@@ -715,23 +746,14 @@ export const Overview: Story = {
 // Workspace: a page that fills the window, with a panel docked at its end
 // ---------------------------------------------------------------------------
 
-const insights = [
-  "Ground Advantage is 18% cheaper than Priority for your parcels under 1 lb.",
-  "Deliveries to the Northeast slowed 0.6 days this week.",
-  "UPS surcharges rose on 212 shipments to residential addresses.",
-  "Your return rate fell to 2.1%, its lowest this quarter.",
-  "FedEx Home Delivery would have saved $1,480 on oversized parcels.",
-  "Most of your exceptions are address issues in two ZIP codes.",
-];
-
 function LumaPanel({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className={styles.chatHeader}>
-        <Text variant="subtitle1">Ask Luma</Text>
+        <Text variant="subtitle1">Luma Advisor</Text>
         <IconButton
           icon={CloseIcon}
-          accessibilityLabel="Close Luma"
+          accessibilityLabel="Close Luma Advisor"
           variant="ghost"
           size="sm"
           color="neutral"
@@ -757,63 +779,8 @@ function LumaPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function LumaPage() {
-  const [isPanelOpen, setIsPanelOpen] = useState(true);
-  return (
-    <Page
-      variant="workspace"
-      panel={
-        <Page.Panel aria-label="Ask Luma" isOpen={isPanelOpen}>
-          <LumaPanel onClose={() => setIsPanelOpen(false)} />
-        </Page.Panel>
-      }
-    >
-      <Page.Header
-        title="Luma insights"
-        actions={(size) =>
-          !isPanelOpen && (
-            <Button size={size} onPress={() => setIsPanelOpen(true)}>
-              Ask Luma
-            </Button>
-          )
-        }
-      />
-      <Page.Content>
-        <div className={styles.stack}>
-          <div className={styles.kpis}>
-            <Kpi label="Potential savings" value="$6,240" />
-            <Kpi label="Insights this week" value="18" />
-          </div>
-          {[1, 2].flatMap((round) =>
-            insights.map((insight) => (
-              <Panel key={`${round}-${insight}`}>
-                <Text>{insight}</Text>
-              </Panel>
-            )),
-          )}
-        </div>
-      </Page.Content>
-    </Page>
-  );
-}
-
-/**
- * A workspace: the page fills the window below the top bar and doesn't
- * scroll as a document. Its insights scroll on their own, beside a chat
- * docked at its end, reaching the window's edge. On small screens the chat
- * covers the insights.
- */
-export const Workspace: Story = {
-  parameters: { initialPage: "#luma" },
-  render: () => (
-    <AppFrame>
-      <LumaPage />
-    </AppFrame>
-  ),
-};
-
 // ---------------------------------------------------------------------------
-// Embedded dashboard: a workspace whose content is another app's page
+// The Luma page's dashboards, another app's pages
 // ---------------------------------------------------------------------------
 
 const dashboardTabs = [
@@ -867,20 +834,34 @@ function embeddedDashboard(title: string) {
   </body></html>`;
 }
 
-function AnalyticsPage() {
+function LumaPage() {
   const [, tab = "delivery"] = (useStoryPage() ?? "").split("/");
   const current =
     dashboardTabs.find(({ key }) => key === tab) ?? dashboardTabs[0];
+  const [isAdvisorOpen, setIsAdvisorOpen] = useState(true);
   return (
-    <Page variant="workspace">
+    <Page
+      variant="workspace"
+      panel={
+        <Page.Panel aria-label="Luma Advisor" isOpen={isAdvisorOpen}>
+          <LumaPanel onClose={() => setIsAdvisorOpen(false)} />
+        </Page.Panel>
+      }
+    >
       <Page.Header
         title="Luma insights"
+        meta={<TestDataBadge />}
         actions={(size) => (
           <>
+            <TestDataToggle />
             <Button size={size} variant="outlined">
               Luma Select
             </Button>
-            <Button size={size} variant="outlined">
+            <Button
+              size={size}
+              variant={isAdvisorOpen ? "filled" : "outlined"}
+              onPress={() => setIsAdvisorOpen((isOpen) => !isOpen)}
+            >
               Luma Advisor
             </Button>
           </>
@@ -892,7 +873,7 @@ function AnalyticsPage() {
             {dashboardTabs.map(({ key, label }) => (
               <TabNav.Item
                 key={key}
-                href={`#analytics/${key}`}
+                href={`#luma/${key}`}
                 isCurrentPage={key === current.key}
               >
                 {label}
@@ -916,16 +897,19 @@ function AnalyticsPage() {
 }
 
 /**
- * An embedded dashboard, such as Looker's: a workspace, since a page in a
- * frame scrolls on its own and can't scroll with the window. The header and
- * the dashboards' tabs are the app's; the filters are the dashboard's own,
- * and stay in it. The frame fills the rest of the page, edge to edge.
+ * A workspace: the page fills the window below the top bar and doesn't
+ * scroll as a document. Luma's dashboards are another app's pages, Looker's,
+ * in a frame that fills the rest of the page and scrolls on its own, since a
+ * page in a frame can't scroll with the window. The header and the tabs
+ * between dashboards are the app's; the filters are the dashboard's own.
+ * Luma Advisor opens a chat docked at the end, reaching the window's edge;
+ * on small screens it covers the dashboard.
  */
-export const EmbeddedDashboard: Story = {
-  parameters: { initialPage: "#analytics/delivery" },
+export const Workspace: Story = {
+  parameters: { initialPage: "#luma/delivery" },
   render: () => (
     <AppFrame>
-      <AnalyticsPage />
+      <LumaPage />
     </AppFrame>
   ),
 };

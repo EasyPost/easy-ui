@@ -145,7 +145,7 @@ function PageHeader(props: PageHeaderProps) {
         <div className={styles.headerRow}>
           <div className={styles.headerText}>
             <div ref={titleRef} className={styles.titleRow}>
-              <Text as="h1" variant="heading3" weight="semibold">
+              <Text as="h1" variant="heading4" weight="semibold">
                 {title}
               </Text>
               {meta}
@@ -167,9 +167,12 @@ function PageHeader(props: PageHeaderProps) {
         titleSlot &&
         createPortal(
           // Not a heading: the page's `h1` is still the one in the page
-          <Text variant="heading5" truncate>
-            {title}
-          </Text>,
+          <span className={styles.barTitle}>
+            <Text variant="heading5" truncate>
+              {title}
+            </Text>
+            {meta}
+          </span>,
           titleSlot,
         )}
       {hasActionsInBar && actions && createPortal(actions("sm"), actionsSlot!)}
