@@ -14,6 +14,18 @@ By default, an `<IconButton />` renders as a filled variant.
 
 <Controls of={IconButtonStories.Filled} include={["color"]} />
 
+## Soft
+
+Use `variant="soft"` for a secondary action that should stand out more than ghost or outlined but less than filled, such as Login beside a filled Sign up. It fills with a light tint of the color and sets the icon in a dark shade of it; hover and press step the tint darker. Soft supports every color. `neutral` and `support` share a neutral tint, with `support` keeping its navy icon, and `inverse` lays a translucent white wash over dark surfaces.
+
+<Canvas of={IconButtonStories.Soft} />
+
+<Controls of={IconButtonStories.Soft} include={["color"]} />
+
+### Soft colors and sizes
+
+<Canvas of={IconButtonStories.SoftColorsAndSizes} />
+
 ## Outlined
 
 Use `variant="outlined"` to render an outlined variant.

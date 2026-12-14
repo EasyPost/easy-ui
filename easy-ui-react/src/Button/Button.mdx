@@ -18,6 +18,18 @@ By default, a `<Button />` renders as a filled variant.
 
 <Controls of={ButtonStories.Filled} include={["color"]} />
 
+## Soft
+
+Use `variant="soft"` for a secondary action that should stand out more than outlined or text but less than filled, such as Login beside a filled Sign up. It fills with a light tint of the color and sets the text in a dark shade of it; hover and press step the tint darker. Soft supports every color. `neutral` and `support` share a neutral tint, with `support` keeping its navy text, and `inverse` lays a translucent white wash over dark surfaces.
+
+<Canvas of={ButtonStories.Soft} />
+
+<Controls of={ButtonStories.Soft} include={["color"]} />
+
+### Soft colors and sizes
+
+<Canvas of={ButtonStories.SoftColorsAndSizes} />
+
 ## Outlined
 
 Use `variant="outlined"` to render an outlined variant.

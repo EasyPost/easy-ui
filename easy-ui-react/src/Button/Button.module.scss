@@ -38,6 +38,11 @@
   @include Button.variantFilled;
 }
 
+.variantSoft {
+  padding: design-token("space.1.5") design-token("space.2");
+  @include Button.variantSoft;
+}
+
 .variantOutlined {
   @include Button.variantOutlined;
 }
@@ -67,7 +72,8 @@
   @include font-style("small-button");
 }
 
-.sizeSm.variantFilled {
+.sizeSm.variantFilled,
+.sizeSm.variantSoft {
   padding: design-token("space.1");
 }
 

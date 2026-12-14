@@ -12,6 +12,18 @@ export const FILLED_BUTTON_COLORS = [
   "inverse",
 ];
 
+// Soft takes every color. Support and neutral share a neutral tint; support
+// keeps its navy text.
+export const SOFT_BUTTON_COLORS = [
+  "primary",
+  "secondary",
+  "success",
+  "warning",
+  "neutral",
+  "support",
+  "inverse",
+];
+
 export const OUTLINED_BUTTON_COLORS = [
   "primary",
   "secondary",
@@ -33,6 +45,7 @@ export function logWarningIfInvalidColorVariantCombination(
 ): void {
   const validColorVariantCombinations = {
     filled: FILLED_BUTTON_COLORS,
+    soft: SOFT_BUTTON_COLORS,
     outlined: OUTLINED_BUTTON_COLORS,
     link: LINK_BUTTON_COLORS,
     text: TEXT_BUTTON_COLORS,

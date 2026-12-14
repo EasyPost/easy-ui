@@ -45,6 +45,11 @@
   @include Button.variantFilled;
 }
 
+.variantSoft {
+  padding: design-token("space.1.5");
+  @include Button.variantSoft;
+}
+
 .variantGhost {
   padding: design-token("space.1.5");
   @include Button.variantGhost;
@@ -62,7 +67,8 @@
   padding: design-token("space.1");
 }
 
-.sizeSm.variantFilled {
+.sizeSm.variantFilled,
+.sizeSm.variantSoft {
   padding: design-token("space.1");
 }
 
@@ -79,7 +85,8 @@
 }
 
 .sizeXs.variantGhost,
-.sizeXs.variantFilled {
+.sizeXs.variantFilled,
+.sizeXs.variantSoft {
   padding: design-token("space.0.5");
 }
 
