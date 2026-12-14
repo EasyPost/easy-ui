@@ -1,6 +1,5 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
-@use "../Button/mixins" as Button;
 
 $ezui-subdued-line: design-token("shape.border_width.1") solid
   color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
@@ -131,28 +130,6 @@ nav[data-rail="true"] .docsBrand {
 
   &:focus-visible {
     @include focus-ring;
-  }
-}
-
-// A prototype of a softer filled button: a light tint of the brand color
-// rather than a solid fill, the same tint as the account avatar. Built on
-// Button's own base, at Button's small size, to try before it's a variant.
-.softButton {
-  @include unstyled.button;
-  @include Button.base;
-  @include font-style("small-button");
-
-  padding: design-token("space.1") design-token("space.1.5");
-  color: design-token("color.primary.800");
-  background-color: design-token("color.primary.100");
-  text-decoration: none;
-
-  &:hover {
-    background-color: design-token("color.primary.200");
-  }
-
-  &:active {
-    background-color: design-token("color.primary.300");
   }
 }
 

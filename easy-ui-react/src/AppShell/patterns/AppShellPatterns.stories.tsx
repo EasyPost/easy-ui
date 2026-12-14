@@ -324,7 +324,7 @@ function ShipmentsPage() {
         actions={(size) => (
           <>
             <TestDataToggle />
-            <Button color="inverse" size={size}>
+            <Button variant="soft" color="secondary" size={size}>
               Export
             </Button>
             <Button size={size}>Buy label</Button>
@@ -570,7 +570,7 @@ function RecordPage() {
         description="Child account · Created Mar 2, 2025"
         actions={(size) => (
           <>
-            <Button color="inverse" size={size}>
+            <Button variant="soft" color="secondary" size={size}>
               Log in as
             </Button>
             <Menu>
@@ -855,12 +855,13 @@ function LumaPage() {
         actions={(size) => (
           <>
             <TestDataToggle />
-            <Button size={size} variant="outlined">
+            <Button size={size} variant="soft" color="secondary">
               Luma Select
             </Button>
             <Button
               size={size}
-              variant={isAdvisorOpen ? "filled" : "outlined"}
+              variant={isAdvisorOpen ? "filled" : "soft"}
+              color={isAdvisorOpen ? "primary" : "secondary"}
               onPress={() => setIsAdvisorOpen((isOpen) => !isOpen)}
             >
               Luma Advisor

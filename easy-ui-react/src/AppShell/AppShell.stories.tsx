@@ -34,7 +34,6 @@ import { TabNav } from "../TabNav";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
 import { Toggle } from "../Toggle";
-import { UnstyledButton } from "../UnstyledButton";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
@@ -186,7 +185,7 @@ function DashboardPage() {
         title="Shipments"
         actions={(size) => (
           <>
-            <Button color="inverse" size={size}>
+            <Button variant="soft" color="secondary" size={size}>
               Export
             </Button>
             <Button size={size}>Buy label</Button>
@@ -423,9 +422,9 @@ function DocsTopBarLinks() {
           <DocsSearchButton />
         </div>
       )}
-      <UnstyledButton href="#login" className={styles.softButton}>
+      <Button href="#login" variant="soft" size="sm">
         Login
-      </UnstyledButton>
+      </Button>
     </>
   );
 }
