@@ -106,6 +106,24 @@ The page fills the window below the top bar. Its content scrolls on its own besi
 </Page>
 ```
 
+## Embedded dashboard
+
+A dashboard from another app, such as Looker's, is a workspace: a page in a frame scrolls on its own, and can't scroll with the window. The header and the tabs between dashboards are the app's, and each tab is a link. The filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`.
+
+<Canvas of={PatternsStories.EmbeddedDashboard} />
+
+```tsx
+<Page variant="workspace">
+  <Page.Header title="Luma insights" actions={(size) => ...} />
+  <Page.StickyBar>
+    <TabNav aria-label="Dashboards">...</TabNav>
+  </Page.StickyBar>
+  <Page.Content fill>
+    <iframe title="Delivery performance dashboard" src={embedUrl} />
+  </Page.Content>
+</Page>
+```
+
 ## Focus mode
 
 The shell without its sidebar. The flow's way out, its title, and its steps are in the top bar, and leaving asks first. Use it for a flow that needs the room and loses work if it's left halfway, such as importing shipments: upload a file, match its columns, review the rows that need fixing, and buy. The page inside is a standard one, narrow to choose a file and pay and full width to map and review, with Back and Next in its footer.

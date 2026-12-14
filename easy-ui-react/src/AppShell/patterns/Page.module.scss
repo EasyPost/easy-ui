@@ -151,6 +151,25 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   padding: design-token("space.3") var(--ezui-app-shell-gutter);
 }
 
+// One child fills it, edge to edge, and scrolls itself
+.workspaceMain .content[data-fill="true"] {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+
+  > .measure {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    > * {
+      flex: 1;
+      min-height: 0;
+    }
+  }
+}
+
 .footer {
   @include ezui-stuck-surface;
 

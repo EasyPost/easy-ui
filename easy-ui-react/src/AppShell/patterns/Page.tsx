@@ -212,10 +212,15 @@ function PageStickyBar({ children }: { children: ReactNode }) {
   );
 }
 
-/** The page's content, in the shell's gutter. */
-function PageContent({ children }: { children: ReactNode }) {
+/**
+ * The page's content, in the shell's gutter. In a workspace, `fill` gives
+ * it all to one child, edge to edge and without a scroll of its own, for a
+ * frame or a canvas that scrolls itself.
+ */
+function PageContent(props: { fill?: boolean; children: ReactNode }) {
+  const { fill = false, children } = props;
   return (
-    <div className={styles.content}>
+    <div className={styles.content} data-fill={fill}>
       <div className={styles.measure}>{children}</div>
     </div>
   );

@@ -808,6 +808,129 @@ export const Workspace: Story = {
 };
 
 // ---------------------------------------------------------------------------
+// Embedded dashboard: a workspace whose content is another app's page
+// ---------------------------------------------------------------------------
+
+const dashboardTabs = [
+  { key: "delivery", label: "Delivery performance" },
+  { key: "spend", label: "Parcel spend" },
+  { key: "open", label: "Open shipments" },
+  { key: "benchmarks", label: "Benchmarks" },
+  { key: "optimization", label: "Optimization" },
+];
+
+/**
+ * A stand-in for an embedded Looker dashboard: a page of its own, with its
+ * own filters, that scrolls inside its frame
+ */
+function embeddedDashboard(title: string) {
+  const tile = (label: string, value: string) =>
+    `<div class="tile"><span>${label}</span><strong>${value}</strong></div>`;
+  return `<!doctype html><html><head><style>
+    body { margin: 0; padding: 20px 24px; font: 14px/1.4 system-ui, sans-serif; color: #1f2937; background: #fff; }
+    .filters { display: flex; gap: 12px; align-items: end; margin-bottom: 20px; }
+    .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6b7280; }
+    .filters span { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 4px; color: #1f2937; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .tile { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; }
+    .tile span { color: #6b7280; } .tile strong { font-size: 28px; font-weight: 500; }
+    .wide { grid-column: 1 / -1; height: 280px; } @media (min-width: 720px) { .wide { grid-column: span 2; } }
+    .full { grid-column: 1 / -1; height: 320px; }
+    .chart { border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; color: #6b7280;
+      background: linear-gradient(to top, #dbeafe 0 40%, transparent 40%) content-box; }
+    h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  </style></head><body>
+    <h2>${title}</h2>
+    <div class="filters">
+      <label>Carrier<span>is any value</span></label>
+      <label>Service<span>is any value</span></label>
+      <label>Created<span>Last 30 days</span></label>
+    </div>
+    <div class="grid">
+      ${tile("Cartons delivered", "2,914")}
+      ${tile("Carrier on time", "96.8%")}
+      ${tile("Average transit days", "2.7")}
+      ${tile("Late packages", "93")}
+      <div class="chart wide">Deliveries by region</div>
+      <div class="chart wide">Transit days by carrier</div>
+      <div class="chart full">On-time rate, last 30 days</div>
+      ${tile("Exceptions", "14")}
+      ${tile("Returns", "61")}
+      ${tile("Average cost", "$7.16")}
+      ${tile("Claims", "3")}
+    </div>
+  </body></html>`;
+}
+
+function AnalyticsPage() {
+  const [, tab = "delivery"] = (useStoryPage() ?? "").split("/");
+  const current =
+    dashboardTabs.find(({ key }) => key === tab) ?? dashboardTabs[0];
+  return (
+    <Page variant="workspace">
+      <Page.Header
+        title="Luma insights"
+        actions={(size) => (
+          <>
+            <Button size={size} variant="outlined">
+              Luma Select
+            </Button>
+            <Button size={size} variant="outlined">
+              Luma Advisor
+            </Button>
+          </>
+        )}
+      />
+      <Page.StickyBar>
+        <div className={styles.embedBar}>
+          <div className={styles.barTabs}>
+            <TabNav aria-label="Dashboards">
+              {dashboardTabs.map(({ key, label }) => (
+                <TabNav.Item
+                  key={key}
+                  href={`#analytics/${key}`}
+                  isCurrentPage={key === current.key}
+                >
+                  {label}
+                </TabNav.Item>
+              ))}
+            </TabNav>
+          </div>
+          <Text variant="caption" color="neutral.600">
+            Powered by Looker
+          </Text>
+        </div>
+      </Page.StickyBar>
+      {/* The dashboard is another app's page, in a frame that fills the
+          rest of the workspace and scrolls on its own */}
+      <Page.Content fill>
+        <iframe
+          key={current.key}
+          className={styles.embed}
+          title={`${current.label} dashboard`}
+          srcDoc={embeddedDashboard(current.label)}
+        />
+      </Page.Content>
+    </Page>
+  );
+}
+
+/**
+ * An embedded dashboard, such as Looker's: a workspace, since a page in a
+ * frame scrolls on its own and can't scroll with the window. The header and
+ * the dashboards' tabs are the app's; the filters are the dashboard's own,
+ * and stay in it. The frame fills the rest of the page, edge to edge.
+ */
+export const EmbeddedDashboard: Story = {
+  parameters: { initialPage: "#analytics/delivery" },
+  render: () => (
+    <AppFrame>
+      <AnalyticsPage />
+    </AppFrame>
+  ),
+};
+
+// ---------------------------------------------------------------------------
 // Focus mode: the shell without its sidebar, for a flow
 // ---------------------------------------------------------------------------
 
