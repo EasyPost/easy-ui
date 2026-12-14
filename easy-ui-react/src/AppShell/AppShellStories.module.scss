@@ -272,32 +272,6 @@ nav[data-rail="true"] .docsBrand {
   max-width: 360px;
 }
 
-// Search on a small screen: a narrow field, as a button
-.searchButton {
-  @include unstyled.button;
-
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: design-token("space.5");
-  height: design-token("space.4");
-  border: design-token("shape.border_width.1") solid
-    design-token("color.neutral.300");
-  border-radius: design-token("shape.border_radius.md");
-  color: design-token("color.neutral.600");
-  background: design-token("color.neutral.000");
-  cursor: pointer;
-
-  &:hover {
-    border-color: design-token("color.neutral.400");
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
 // The field opened across the whole top bar, over what's in it
 .searchOverlay {
   position: absolute;

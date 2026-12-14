@@ -576,8 +576,8 @@ function DocsSearch() {
 const searchOpenMs = 200;
 
 /**
- * Search on a small screen: a narrow field of a button beside Login, which
- * opens the field across the whole top bar, growing out from where the button
+ * Search on a small screen: a button beside Login, as the bar's others are,
+ * which opens the field across the whole top bar, growing out from where the button
  * sat. Escape, its close button, or leaving it empty puts it back.
  */
 function DocsSearchButton() {
@@ -585,7 +585,8 @@ function DocsSearchButton() {
   const [bar, setBar] = useState<HTMLElement | null>(null);
   const isOpen = bar !== null;
   const [value, setValue] = useState("");
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  // The button pressed to open it, to grow from and give focus back to
+  const buttonRef = useRef<HTMLElement | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   // The overlay's clip, from the button's box in the bar to the whole bar
@@ -634,16 +635,18 @@ function DocsSearchButton() {
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.searchButton}
-        aria-label="Search docs"
+      <IconButton
+        icon={SearchIcon}
+        accessibilityLabel="Search docs"
         aria-expanded={isOpen}
-        onClick={() => setBar(buttonRef.current?.closest("header") ?? null)}
-      >
-        <Icon symbol={SearchIcon} size="xs" />
-      </button>
+        variant="ghost"
+        size="sm"
+        color="neutral"
+        onPress={(e) => {
+          buttonRef.current = e.target as HTMLElement;
+          setBar(buttonRef.current.closest("header"));
+        }}
+      />
       {bar &&
         createPortal(
           <div ref={overlayRef} className={styles.searchOverlay}>
