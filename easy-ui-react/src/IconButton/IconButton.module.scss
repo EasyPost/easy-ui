@@ -45,6 +45,11 @@
   @include Button.variantFilled;
 }
 
+.variantSoft {
+  padding: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
+  @include Button.variantSoft;
+}
+
 .variantGhost {
   padding: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
   @include Button.variantGhost;
@@ -64,7 +69,8 @@
 }
 
 .sizeLg.variantGhost,
-.sizeLg.variantFilled {
+.sizeLg.variantFilled,
+.sizeLg.variantSoft {
   padding: design-token("space.1.5");
 }
 
@@ -78,7 +84,8 @@
   padding: design-token("space.1");
 }
 
-.sizeSm.variantFilled {
+.sizeSm.variantFilled,
+.sizeSm.variantSoft {
   padding: design-token("space.1");
 }
 
@@ -95,7 +102,8 @@
 }
 
 .sizeXs.variantGhost,
-.sizeXs.variantFilled {
+.sizeXs.variantFilled,
+.sizeXs.variantSoft {
   padding: design-token("space.0.5");
 }
 

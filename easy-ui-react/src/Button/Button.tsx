@@ -18,7 +18,8 @@ export type ButtonColor =
   | "support"
   | "inverse";
 
-export type ButtonVariant = "filled" | "outlined" | "link" | "text" | "ghost";
+export type ButtonVariant =
+  "filled" | "soft" | "outlined" | "link" | "text" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = AriaButtonProps &
@@ -54,8 +55,9 @@ export type ButtonProps = AriaButtonProps &
  *
  * @remarks
  * Use to communicate an action the user can take in order to continue
- * flow in the UI. Supports icons, multiple colors, outlined, link, text, and
- * ghost variations, and small size buttons. Underlying element is a button, but becomes an
+ * flow in the UI. Supports icons, multiple colors, soft, outlined, link, text,
+ * and ghost variations, and small and large sizes. Underlying element is a
+ * button, but becomes an
  * anchor when `href` is provided.
  *
  * @example

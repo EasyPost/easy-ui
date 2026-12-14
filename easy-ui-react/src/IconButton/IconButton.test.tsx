@@ -129,6 +129,70 @@ describe("<IconButton />", () => {
     },
   );
 
+  describe("soft variant", () => {
+    let warn: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warn.mockRestore();
+    });
+
+    it.each([
+      ["primary", "colorPrimary"],
+      ["secondary", "colorSecondary"],
+      ["success", "colorSuccess"],
+      ["warning", "colorWarning"],
+      ["neutral", "colorNeutral"],
+      ["support", "colorSupport"],
+      ["inverse", "colorInverse"],
+    ] as const)(
+      "should apply the soft variant class with the color '%s' without warning",
+      (color, className) => {
+        render(
+          <IconButton
+            variant="soft"
+            color={color}
+            icon={ArrowBackIcon}
+            accessibilityLabel="Back"
+          />,
+        );
+        const button = screen.getByRole("button");
+        expect(button).toHaveAttribute(
+          "class",
+          expect.stringContaining("variantSoft"),
+        );
+        expect(button).toHaveAttribute(
+          "class",
+          expect.stringContaining(className),
+        );
+        expect(warn).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(["xs", "sm", "md"] as const)(
+      "should apply the '%s' size class",
+      (size) => {
+        render(
+          <IconButton
+            variant="soft"
+            size={size}
+            icon={ArrowBackIcon}
+            accessibilityLabel="Back"
+          />,
+        );
+        expect(screen.getByRole("button")).toHaveAttribute(
+          "class",
+          expect.stringContaining(
+            `size${size[0].toUpperCase()}${size.slice(1)}`,
+          ),
+        );
+      },
+    );
+  });
+
   describe("ghost variant", () => {
     let warn: ReturnType<typeof vi.spyOn>;
 

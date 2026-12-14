@@ -72,6 +72,73 @@ describe("<Button />", () => {
     );
   });
 
+  describe("soft variant", () => {
+    let warn: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warn.mockRestore();
+    });
+
+    it("should apply the soft variant class", () => {
+      render(<Button variant="soft" />);
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "class",
+        expect.stringContaining("variantSoft"),
+      );
+    });
+
+    it.each([
+      ["primary", "colorPrimary"],
+      ["secondary", "colorSecondary"],
+      ["success", "colorSuccess"],
+      ["warning", "colorWarning"],
+      ["neutral", "colorNeutral"],
+      ["support", "colorSupport"],
+      ["inverse", "colorInverse"],
+    ] as const)(
+      "should support the color '%s' without warning",
+      (color, className) => {
+        render(<Button variant="soft" color={color} />);
+        expect(screen.getByRole("button")).toHaveAttribute(
+          "class",
+          expect.stringContaining(className),
+        );
+        expect(warn).not.toHaveBeenCalled();
+      },
+    );
+
+    it("should render an anchor with the soft variant class", () => {
+      render(
+        <Button variant="soft" href="https://www.easypost.com/">
+          Login
+        </Button>,
+      );
+      const anchor = screen.getByText("Login").closest("a");
+      expect(anchor).toHaveAttribute("href", "https://www.easypost.com/");
+      expect(anchor).toHaveAttribute(
+        "class",
+        expect.stringContaining("variantSoft"),
+      );
+    });
+
+    it("should apply the small size class", () => {
+      render(<Button variant="soft" size="sm" />);
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "class",
+        expect.stringContaining("sizeSm"),
+      );
+    });
+
+    it("should render a disabled soft button", () => {
+      render(<Button variant="soft" isDisabled />);
+      expect(screen.getByRole("button")).toBeDisabled();
+    });
+  });
+
   it("should render a disabled button", () => {
     render(<Button isDisabled />);
     expect(screen.getByRole("button")).toBeDisabled();

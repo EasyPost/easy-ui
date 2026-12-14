@@ -39,6 +39,12 @@
   @include Button.variantFilled;
 }
 
+// No border to make room for, so it pads like filled
+.variantSoft {
+  padding: design-token("space.1") design-token("space.1.5");
+  @include Button.variantSoft;
+}
+
 .variantOutlined {
   @include Button.variantOutlined;
 }
@@ -53,7 +59,7 @@
 
 // No border to make room for, so it pads like filled
 .variantGhost {
-  padding: design-token("space.1.5") design-token("space.2");
+  padding: design-token("space.1") design-token("space.1.5");
   @include Button.variantGhost;
 }
 
@@ -75,7 +81,9 @@
   @include font-style("button");
 }
 
-.sizeLg.variantFilled {
+.sizeLg.variantFilled,
+.sizeLg.variantSoft,
+.sizeLg.variantGhost {
   padding: design-token("space.1.5") design-token("space.2");
 }
 
@@ -93,7 +101,8 @@
 }
 
 .sizeSm.variantFilled,
-.sizeSm.variantGhost {
+.sizeSm.variantGhost,
+.sizeSm.variantSoft {
   padding: design-token("space.1");
 }
 

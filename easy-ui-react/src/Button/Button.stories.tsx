@@ -7,6 +7,7 @@ import { action } from "storybook/actions";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { HorizontalStack } from "../HorizontalStack";
+import { VerticalStack } from "../VerticalStack";
 import {
   FakeClientSideRouter,
   InlineStoryDecorator,
@@ -16,6 +17,7 @@ import {
   getGhostButtonsColorMapping,
   getLinkButtonsColorMapping,
   getOutlinedButtonsColorMapping,
+  getSoftButtonsColorMapping,
   getTextButtonsColorMapping,
 } from "../utilities/storybook";
 import { Button, ButtonProps } from "./Button";
@@ -63,6 +65,65 @@ export const Filled: Story = {
 
 Filled.argTypes = {
   color: getFilledButtonsColorMapping(),
+};
+
+export const Soft: Story = {
+  render: Template.bind({}),
+  args: {
+    variant: "soft",
+    color: "primary",
+  },
+};
+
+Soft.argTypes = {
+  color: getSoftButtonsColorMapping(),
+};
+
+const LIGHT_SOFT_COLORS = [
+  "primary",
+  "secondary",
+  "success",
+  "warning",
+  "neutral",
+  "support",
+] as const;
+
+// Every color at every size, plus disabled, with inverse on a dark surface
+export const SoftColorsAndSizes: Story = {
+  render: () => (
+    <VerticalStack gap="2">
+      {(["md", "sm"] as const).map((size) => (
+        <HorizontalStack key={size} gap="1.5" blockAlign="center" wrap>
+          {LIGHT_SOFT_COLORS.map((color) => (
+            <Button key={color} variant="soft" color={color} size={size}>
+              {color}
+            </Button>
+          ))}
+          <Button variant="soft" size={size} isDisabled>
+            disabled
+          </Button>
+          <Button variant="soft" size={size} href="https://www.easypost.com/">
+            link
+          </Button>
+        </HorizontalStack>
+      ))}
+      <div
+        style={{
+          display: "flex",
+          gap: "12px",
+          padding: "16px",
+          backgroundColor: "var(--ezui-color-blue-800)",
+        }}
+      >
+        <Button variant="soft" color="inverse">
+          inverse
+        </Button>
+        <Button variant="soft" color="inverse" size="sm">
+          inverse
+        </Button>
+      </div>
+    </VerticalStack>
+  ),
 };
 
 export const Outlined: Story = {

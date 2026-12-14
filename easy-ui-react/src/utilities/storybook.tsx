@@ -21,6 +21,7 @@ import {
   LINK_BUTTON_COLORS,
   TEXT_BUTTON_COLORS,
   GHOST_BUTTON_COLORS,
+  SOFT_BUTTON_COLORS,
 } from "../Button/utilities";
 import { InputType } from "storybook/internal/types";
 
@@ -79,7 +80,7 @@ export function getFilledButtonsColorMapping() {
       table: {
         type: {
           summary:
-            '"primary" | "secondary" | "success" | "warning" | "neutral" | "inverse"',
+            '"primary" | "secondary" | "success" | "warning" | "neutral" | "support" | "inverse"',
         },
         defaultValue: { summary: "primary" },
       },
@@ -150,6 +151,23 @@ export function getGhostButtonsColorMapping() {
         defaultValue: { summary: "primary" },
       },
       description: "Supported colors for ghost variant",
+    },
+  );
+}
+
+export function getSoftButtonsColorMapping() {
+  return createLabelledOptionsControl(
+    Object.fromEntries(SOFT_BUTTON_COLORS.map((key) => [key, key])),
+    {},
+    {
+      table: {
+        type: {
+          summary:
+            '"primary" | "secondary" | "success" | "warning" | "neutral" | "inverse"',
+        },
+        defaultValue: { summary: "primary" },
+      },
+      description: "Supported colors for soft variant",
     },
   );
 }
