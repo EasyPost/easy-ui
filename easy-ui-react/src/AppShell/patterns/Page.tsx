@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { VisuallyHidden } from "react-aria";
 import { createPortal } from "react-dom";
 import { ButtonSize } from "../../Button";
 import { Text } from "../../Text";
@@ -98,6 +99,11 @@ export function Page(props: PageProps) {
 export type PageHeaderProps = {
   /** The page's title, its `h1`. */
   title: string;
+  /**
+   * Shown in place of the title's text, such as a product's logo. Hide it
+   * from assistive tech: the title stays the heading's name.
+   */
+  logo?: ReactNode;
   /** Where the page sits, above its title, as links back up. */
   breadcrumbs?: { label: string; href: string }[];
   /** Beside the title, such as a record's status. */
@@ -122,7 +128,7 @@ export type PageHeaderProps = {
  * its content.
  */
 function PageHeader(props: PageHeaderProps) {
-  const { title, breadcrumbs, meta, description, actions } = props;
+  const { title, logo, breadcrumbs, meta, description, actions } = props;
   const { variant } = useContext(PageContext);
   const isWorkspace = variant === "workspace";
   const titleRef = useRef<HTMLDivElement>(null);
@@ -149,9 +155,19 @@ function PageHeader(props: PageHeaderProps) {
           <span className={styles.barTitle}>
             {/* On a standard page it's not a heading: the page's `h1` is
                 still the one in the page */}
-            <Text as={isWorkspace ? "h1" : "span"} variant="heading5" truncate>
-              {title}
-            </Text>
+            {logo ? (
+              <LogoTitle as={isWorkspace ? "h1" : "span"} title={title}>
+                {logo}
+              </LogoTitle>
+            ) : (
+              <Text
+                as={isWorkspace ? "h1" : "span"}
+                variant="heading5"
+                truncate
+              >
+                {title}
+              </Text>
+            )}
             {meta}
           </span>,
           titleSlot,
@@ -182,9 +198,15 @@ function PageHeader(props: PageHeaderProps) {
           <div className={styles.headerText}>
             {isTitleInPage && (
               <div ref={titleRef} className={styles.titleRow}>
-                <Text as="h1" variant="heading4" weight="semibold">
-                  {title}
-                </Text>
+                {logo ? (
+                  <LogoTitle as="h1" title={title} isLarge>
+                    {logo}
+                  </LogoTitle>
+                ) : (
+                  <Text as="h1" variant="heading4" weight="semibold">
+                    {title}
+                  </Text>
+                )}
                 {meta}
               </div>
             )}
@@ -203,6 +225,22 @@ function PageHeader(props: PageHeaderProps) {
       </div>
       {barParts}
     </header>
+  );
+}
+
+/** A title shown as a logo, named by its text */
+function LogoTitle(props: {
+  as: "h1" | "span";
+  title: string;
+  isLarge?: boolean;
+  children: ReactNode;
+}) {
+  const { as: Component, title, isLarge = false, children } = props;
+  return (
+    <Component className={styles.logoTitle} data-large={isLarge}>
+      {children}
+      <VisuallyHidden>{title}</VisuallyHidden>
+    </Component>
   );
 }
 

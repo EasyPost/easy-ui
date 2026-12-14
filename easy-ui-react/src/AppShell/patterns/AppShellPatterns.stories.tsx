@@ -40,6 +40,7 @@ import {
 } from "../../utilities/storybook";
 import { AppShell } from "../index";
 import { DashboardMenus, TopBarBrand } from "./DashboardChrome";
+import { LumaLogo } from "./LumaLogo";
 import { Page } from "./Page";
 
 import shellStyles from "../AppShellStories.module.scss";
@@ -850,6 +851,7 @@ function LumaPage() {
     >
       <Page.Header
         title="Luma insights"
+        logo={<LumaLogo />}
         meta={<TestDataBadge />}
         actions={(size) => (
           <>

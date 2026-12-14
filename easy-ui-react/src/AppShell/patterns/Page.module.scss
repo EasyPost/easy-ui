@@ -121,6 +121,22 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   gap: design-token("space.1.5");
 }
 
+// A title shown as a logo: the logo at the height of the title's text
+.logoTitle {
+  display: flex;
+  margin: 0;
+
+  > svg {
+    display: block;
+    width: auto;
+    height: 20px;
+  }
+
+  &[data-large="true"] > svg {
+    height: 28px;
+  }
+}
+
 // The title in the top bar, with what's beside it in the page
 .barTitle {
   display: flex;
