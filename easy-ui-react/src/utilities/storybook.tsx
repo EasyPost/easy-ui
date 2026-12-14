@@ -156,7 +156,7 @@ export function getSoftButtonsColorMapping() {
       table: {
         type: {
           summary:
-            '"primary" | "secondary" | "success" | "warning" | "neutral" | "support" | "inverse"',
+            '"primary" | "secondary" | "success" | "warning" | "neutral" | "inverse"',
         },
         defaultValue: { summary: "primary" },
       },

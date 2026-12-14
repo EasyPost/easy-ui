@@ -12,15 +12,14 @@ export const FILLED_BUTTON_COLORS = [
   "inverse",
 ];
 
-// Soft takes every color. Support and neutral share a neutral tint; support
-// keeps its navy text.
+// Soft takes every color but support. Support's navy text is already primary's
+// soft text, and on a neutral tint it's hard to tell apart from neutral.
 export const SOFT_BUTTON_COLORS = [
   "primary",
   "secondary",
   "success",
   "warning",
   "neutral",
-  "support",
   "inverse",
 ];
 

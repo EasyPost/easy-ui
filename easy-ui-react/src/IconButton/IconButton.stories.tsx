@@ -82,7 +82,6 @@ const LIGHT_SOFT_COLORS = [
   "success",
   "warning",
   "neutral",
-  "support",
 ] as const;
 
 // Every color at every size, plus disabled, with inverse on a dark surface

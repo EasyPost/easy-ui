@@ -290,10 +290,6 @@
   @include component-token("button", "resting.color", design-token("color.primary.800"));
   @include component-token("button", "hover.focus.color", design-token("color.neutral.900"));
   @include component-token("button", "active.color", design-token("color.neutral.700"));
-  @include component-token("button", "soft.font.color", design-token("color.primary.800"));
-  @include component-token("button", "soft.color", design-token("color.neutral.100"));
-  @include component-token("button", "soft.hover.color", design-token("color.neutral.200"));
-  @include component-token("button", "soft.active.color", design-token("color.neutral.300"));
 }
 
 // prettier-ignore
