@@ -185,7 +185,7 @@ function DashboardPage() {
         title="Shipments"
         actions={(size) => (
           <>
-            <Button variant="soft" color="primary" size={size}>
+            <Button variant="soft" color="support" size={size}>
               Export
             </Button>
             <Button size={size}>Buy label</Button>
