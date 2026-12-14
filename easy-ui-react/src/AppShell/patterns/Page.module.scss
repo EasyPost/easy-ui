@@ -121,6 +121,15 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   gap: design-token("space.1.5");
 }
 
+// The title, a step up from heading4: the type scale goes from 23px to 33px,
+// so it's midway between them
+.titleRow > h1 {
+  font-size: calc(
+    (#{design-token("font.size.300")} + #{design-token("font.size.400")}) / 2
+  );
+  line-height: design-token("font.line_height.3");
+}
+
 // A title shown as a logo: the logo at the height of the title's text
 .logoTitle {
   display: flex;
