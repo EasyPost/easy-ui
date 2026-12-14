@@ -11,11 +11,12 @@ import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SendIcon from "@easypost/easy-ui-icons/Send";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import TuneIcon from "@easypost/easy-ui-icons/Tune";
+import UnfoldMoreIcon from "@easypost/easy-ui-icons/UnfoldMore";
 import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { ReactNode, createContext, useContext, useState } from "react";
+import React, { ReactNode, useState } from "react";
 import { Badge } from "../../Badge";
-import { Button, ButtonSize } from "../../Button";
+import { Button } from "../../Button";
 import { DataGrid } from "../../DataGrid";
 import { Drawer } from "../../Drawer";
 import { Icon } from "../../Icon";
@@ -31,6 +32,7 @@ import { TabNav } from "../../TabNav";
 import { Text } from "../../Text";
 import { TextField } from "../../TextField";
 import { Toggle } from "../../Toggle";
+import { UnstyledButton } from "../../UnstyledButton";
 import { EasyPostLogo } from "../../utilities/EasyPostLogo";
 import { EasyPostMark } from "../../utilities/EasyPostMark";
 import {
@@ -132,73 +134,97 @@ function AppSidebar() {
 }
 
 /*
- * Test data is one setting for the account, so it holds as you move between
- * pages, but it's shown and switched on the pages whose data it changes, in
- * their headers. Pages it doesn't change, such as settings, don't show it.
- * In an app it'd be kept where the server can read it, such as a cookie.
+ * Production or test is one setting for the account, like Clerk's
+ * environments: every page shows the data for the one that's chosen, so it's
+ * chosen once, in the top bar, rather than on each page. In an app it'd be
+ * kept where the server can read it, such as a cookie.
  */
-const TestDataContext = createContext({
-  isTestData: false,
-  setIsTestData: (isTestData: boolean) => {
-    void isTestData;
-  },
-});
+const environments = { production: "Production", test: "Test" } as const;
+type Environment = keyof typeof environments;
 
 /**
- * The switch, for a page header's actions, in a box the size of the buttons
- * beside it, with a smaller label. The whole box is its label.
+ * The environment menu, at the top bar's start: a dot in the environment's
+ * color, its name, and the menu's chevrons
  */
-function TestDataToggle({ size }: { size: ButtonSize }) {
-  const { isTestData, setIsTestData } = useContext(TestDataContext);
+function EnvironmentSwitcher({
+  environment,
+  onChange,
+}: {
+  environment: Environment;
+  onChange: (environment: Environment) => void;
+}) {
   return (
-    <label className={styles.switchBox} data-size={size}>
-      <Toggle
-        aria-label="Test data"
-        isSelected={isTestData}
-        onChange={setIsTestData}
-      />
-      <Text variant="body2" color="neutral.800">
-        Test data
-      </Text>
-    </label>
+    <Menu>
+      <Menu.Trigger>
+        <UnstyledButton
+          className={styles.environment}
+          data-environment={environment}
+          aria-label={`Environment: ${environments[environment]}`}
+        >
+          <span className={styles.environmentDot} aria-hidden="true" />
+          <Text variant="body2" weight="medium" color="neutral.900">
+            {environments[environment]}
+          </Text>
+          <Icon symbol={UnfoldMoreIcon} size="sm" color="neutral.500" />
+        </UnstyledButton>
+      </Menu.Trigger>
+      <Menu.Overlay
+        placement="bottom left"
+        selectionMode="single"
+        selectedKeys={[environment]}
+        onSelectionChange={(keys) => {
+          const [key] = keys === "all" ? [] : [...keys];
+          if (key) {
+            onChange(key as Environment);
+          }
+        }}
+      >
+        {Object.entries(environments).map(([key, label]) => (
+          <Menu.Item key={key}>{label}</Menu.Item>
+        ))}
+      </Menu.Overlay>
+    </Menu>
   );
 }
 
 /**
- * The app's frame: the sidebar, and a top bar with the app's menus at its
- * end. While it's showing test data, the top bar is yellow, and so is the
- * top of the page, fading down.
+ * The app's frame: the sidebar, and a top bar with the environment at its
+ * start and the app's menus at its end. In test, the top bar is yellow, and
+ * so is the top of the page, fading down.
  */
 function AppFrame({ children }: { children: ReactNode }) {
-  const [isTestData, setIsTestData] = useState(false);
+  const [environment, setEnvironment] = useState<Environment>("production");
+  const isTest = environment === "test";
   return (
-    <TestDataContext.Provider value={{ isTestData, setIsTestData }}>
-      <Sidebar.Provider>
-        <AppShell
-          className={`${shellStyles.dashboard} ${
-            isTestData ? shellStyles.testMode : ""
-          }`}
-        >
-          <AppShell.Backdrop>
-            <span className={shellStyles.artTop} />
-            <span className={shellStyles.artBottom} />
-            <span className={styles.testGlow} data-shown={isTestData} />
-          </AppShell.Backdrop>
-          <AppShell.Sidebar>
-            <AppSidebar />
-          </AppShell.Sidebar>
-          <AppShell.TopBar>
-            <AppShell.TopBarStart>
-              <TopBarBrand href="#home" label="EasyPost home" />
-            </AppShell.TopBarStart>
-            <AppShell.TopBarEnd>
-              <DashboardMenus />
-            </AppShell.TopBarEnd>
-          </AppShell.TopBar>
-          <AppShell.Main>{children}</AppShell.Main>
-        </AppShell>
-      </Sidebar.Provider>
-    </TestDataContext.Provider>
+    <Sidebar.Provider>
+      <AppShell
+        className={`${shellStyles.dashboard} ${
+          isTest ? shellStyles.testMode : ""
+        }`}
+      >
+        <AppShell.Backdrop>
+          <span className={shellStyles.artTop} />
+          <span className={shellStyles.artBottom} />
+          <span className={styles.testGlow} data-shown={isTest} />
+        </AppShell.Backdrop>
+        <AppShell.Sidebar>
+          <AppSidebar />
+        </AppShell.Sidebar>
+        <AppShell.TopBar>
+          <AppShell.TopBarStart>
+            <TopBarBrand href="#home" label="EasyPost home" />
+            <EnvironmentSwitcher
+              environment={environment}
+              onChange={setEnvironment}
+            />
+          </AppShell.TopBarStart>
+          <AppShell.TopBarEnd>
+            <DashboardMenus />
+          </AppShell.TopBarEnd>
+        </AppShell.TopBar>
+        <AppShell.Main>{children}</AppShell.Main>
+      </AppShell>
+    </Sidebar.Provider>
   );
 }
 
@@ -330,12 +356,7 @@ function ShipmentsPage() {
     <Page>
       <Page.Header
         title="Shipments"
-        actions={(size) => (
-          <>
-            <TestDataToggle size={size} />
-            <Button size={size}>Buy label</Button>
-          </>
-        )}
+        actions={(size) => <Button size={size}>Buy label</Button>}
       />
       <Page.StickyBar isBare>
         <ShipmentsToolbar selected={count} />
@@ -684,12 +705,7 @@ function OverviewPage() {
       <Page.Header
         title="Good morning, Stephen"
         description="Here's how shipping went this week."
-        actions={(size) => (
-          <>
-            <TestDataToggle size={size} />
-            <Button size={size}>Buy label</Button>
-          </>
-        )}
+        actions={(size) => <Button size={size}>Buy label</Button>}
       />
       <Page.Content>
         <div className={styles.stack}>
@@ -858,7 +874,6 @@ function LumaPage() {
         logo={<LumaLogo />}
         actions={(size) => (
           <>
-            <TestDataToggle size={size} />
             <Button size={size} variant="soft" color="support">
               Luma Select
             </Button>

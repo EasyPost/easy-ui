@@ -324,33 +324,56 @@
 
 // A switch in a box the size of a button beside it: its height, corners, and
 // padding, lightly tinted
-.switchBox {
+// The environment menu's button, in the top bar: a faint box, like Clerk's,
+// with the environment's dot in a soft ring of its own color
+.environment {
+  --ezui-environment-color: #{design-token("color.primary.500")};
+
   display: inline-flex;
   align-items: center;
   gap: design-token("space.1");
   box-sizing: border-box;
-  height: 40px;
-  padding-inline: design-token("space.1.5");
+  height: 32px;
+  padding-inline: design-token("space.1.5") design-token("space.1");
+  border: design-token("shape.border_width.1") solid
+    color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent);
   border-radius: design-token("shape.border_radius.lg");
   background: color-mix(
     in srgb,
-    #{design-token("color.neutral.900")} 4%,
+    #{design-token("color.neutral.000")} 60%,
     transparent
   );
   cursor: pointer;
 
-  &:hover {
-    background: color-mix(
-      in srgb,
-      #{design-token("color.neutral.900")} 7%,
-      transparent
-    );
+  &[data-environment="test"] {
+    --ezui-environment-color: #{design-token("color.warning.600")};
   }
 
-  &[data-size="sm"] {
-    height: 32px;
-    padding-inline: design-token("space.1");
+  // A short rule after it, between it and a title handed up from the page
+  & + * {
+    margin-left: design-token("space.2");
+    padding-left: design-token("space.2");
+    border-left: design-token("shape.border_width.1") solid
+      color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent);
   }
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: design-token("color.neutral.000");
+  }
+
+  &[data-focus-visible] {
+    @include focus-ring;
+  }
+}
+
+.environmentDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ezui-environment-color);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--ezui-environment-color) 25%, transparent);
 }
 
 // Test data's yellow, from under the top bar down the page, fading out
