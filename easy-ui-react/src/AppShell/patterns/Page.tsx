@@ -36,11 +36,13 @@ import styles from "./Page.module.scss";
  */
 
 type PageContextValue = {
+  variant: "standard" | "workspace";
   /** Reports the sticky bar's height, so what sticks under it can stick lower */
   setStickyBarHeight: (height: number) => void;
 };
 
 const PageContext = createContext<PageContextValue>({
+  variant: "standard",
   setStickyBarHeight: () => {},
 });
 
@@ -73,7 +75,7 @@ export function Page(props: PageProps) {
     "--page-sticky-top": `calc(var(--ezui-app-shell-top-bar-height) + ${stickyBarHeight}px)`,
   } as CSSProperties;
   return (
-    <PageContext.Provider value={{ setStickyBarHeight }}>
+    <PageContext.Provider value={{ variant, setStickyBarHeight }}>
       <div
         className={styles.Page}
         data-variant={variant}
@@ -113,10 +115,16 @@ export type PageHeaderProps = {
  * The page's header. On a standard page, once its title scrolls under the
  * top bar, the title and actions move up into the bar's slots. Its own
  * actions go inert meanwhile, so each is found, tabbed to, and read once.
- * Breadcrumbs, meta, and description stay in the page.
+ * Breadcrumbs and description stay in the page.
+ *
+ * A workspace doesn't scroll, so its title and actions are in the bar from
+ * the start, the title as the page's `h1`, and the page below is left to
+ * its content.
  */
 function PageHeader(props: PageHeaderProps) {
   const { title, breadcrumbs, meta, description, actions } = props;
+  const { variant } = useContext(PageContext);
+  const isWorkspace = variant === "workspace";
   const titleRef = useRef<HTMLDivElement>(null);
   const isUnder = useIsUnderTopBar(titleRef);
   const { titleSlot, actionsSlot } = useAppShellTopBar();
@@ -125,8 +133,36 @@ function PageHeader(props: PageHeaderProps) {
   const hasRoomForActions = useMediaQuery(
     `(min-width: ${DOCK_BREAKPOINTS.md})`,
   );
+  const isTitleInBar = isWorkspace ? Boolean(titleSlot) : isUnder;
   const hasActionsInBar =
-    isUnder && hasRoomForActions && Boolean(actions && actionsSlot);
+    isTitleInBar && hasRoomForActions && Boolean(actions && actionsSlot);
+  // A workspace's title is only ever in one place, so it's never inert
+  const isTitleInPage = !(isWorkspace && isTitleInBar);
+  const hasActionsInPage =
+    Boolean(actions) && !(isWorkspace && hasActionsInBar);
+
+  const barParts = (
+    <>
+      {isTitleInBar &&
+        titleSlot &&
+        createPortal(
+          <span className={styles.barTitle}>
+            {/* On a standard page it's not a heading: the page's `h1` is
+                still the one in the page */}
+            <Text as={isWorkspace ? "h1" : "span"} variant="heading5" truncate>
+              {title}
+            </Text>
+            {meta}
+          </span>,
+          titleSlot,
+        )}
+      {hasActionsInBar && actions && createPortal(actions("sm"), actionsSlot!)}
+    </>
+  );
+
+  if (!isTitleInPage && !breadcrumbs && !description && !hasActionsInPage) {
+    return barParts;
+  }
 
   return (
     <header className={styles.header}>
@@ -144,38 +180,28 @@ function PageHeader(props: PageHeaderProps) {
         )}
         <div className={styles.headerRow}>
           <div className={styles.headerText}>
-            <div ref={titleRef} className={styles.titleRow}>
-              <Text as="h1" variant="heading4" weight="semibold">
-                {title}
-              </Text>
-              {meta}
-            </div>
+            {isTitleInPage && (
+              <div ref={titleRef} className={styles.titleRow}>
+                <Text as="h1" variant="heading4" weight="semibold">
+                  {title}
+                </Text>
+                {meta}
+              </div>
+            )}
             {description && (
               <Text as="p" color="neutral.600">
                 {description}
               </Text>
             )}
           </div>
-          {actions && (
+          {actions && hasActionsInPage && (
             <div className={styles.headerActions} inert={hasActionsInBar}>
               {actions("md")}
             </div>
           )}
         </div>
       </div>
-      {isUnder &&
-        titleSlot &&
-        createPortal(
-          // Not a heading: the page's `h1` is still the one in the page
-          <span className={styles.barTitle}>
-            <Text variant="heading5" truncate>
-              {title}
-            </Text>
-            {meta}
-          </span>,
-          titleSlot,
-        )}
-      {hasActionsInBar && actions && createPortal(actions("sm"), actionsSlot!)}
+      {barParts}
     </header>
   );
 }

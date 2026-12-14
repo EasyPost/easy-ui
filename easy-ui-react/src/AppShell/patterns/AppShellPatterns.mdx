@@ -18,7 +18,7 @@ The `Page` here isn't part of Easy UI. It's an example, in [`patterns/Page.tsx`]
 Every page is one of two kinds.
 
 - **A standard page** scrolls with the window. Indexes, record details, settings, forms, and overviews are all standard pages, with different content.
-- **A workspace** fills the window below the top bar, and doesn't scroll as a document. Its content scrolls on its own, beside an optional panel docked at its end, such as a chat.
+- **A workspace** fills the window below the top bar, and doesn't scroll as a document. Its header's title and actions are in the top bar from the start, and its content scrolls on its own, beside an optional panel docked at its end, such as a chat.
 
 Either is **full width**, for tables and overviews, or **narrow**, about 720px, for forms.
 
@@ -88,7 +88,7 @@ A standard page of cards: a row of figures, then a main column beside a side one
 
 ## Workspace
 
-The page fills the window below the top bar, and its header stays in the page, since the page doesn't scroll. Luma's dashboards are another app's pages, Looker's, and a page in a frame scrolls on its own and can't scroll with the window, so a dashboard is always a workspace. The header and the tabs between dashboards are the app's, and each tab is a link; the filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`. Luma Advisor opens a chat docked at the end, reaching the window's edge. On small screens the chat covers the dashboard.
+The page fills the window below the top bar. It doesn't scroll, so its header's title and actions are in the top bar from the start, and the page below is left to its content. Luma's dashboards are another app's pages, Looker's, and a page in a frame scrolls on its own and can't scroll with the window, so a dashboard is always a workspace. The header and the tabs between dashboards are the app's, and each tab is a link; the filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`. Luma Advisor opens a chat docked at the end, reaching the window's edge. On small screens the chat covers the dashboard.
 
 <Canvas of={PatternsStories.Workspace} />
 
