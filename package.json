@@ -52,7 +52,7 @@
     "@storybook/addon-a11y": "^11.0.4",
     "@storybook/addon-docs": "^11.0.4",
     "@storybook/react-vite": "^11.0.3",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^10.16.0",
