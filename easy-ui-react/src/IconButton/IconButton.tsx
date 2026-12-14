@@ -34,14 +34,6 @@ export type IconButtonProps = AriaButtonProps &
   };
 
 /**
- * Not part of the public API. Lets Easy UI components built on `IconButton`,
- * like `KebabButton`, layer their own states over its styles.
- */
-type InternalIconButtonProps = {
-  className?: string;
-};
-
-/**
  * Button element that represents its behavior with a contextually
  * appropriate icon instead of text.
  *
@@ -134,9 +126,8 @@ export const IconButton = forwardRef<null, IconButtonProps>((props, inRef) => {
     size = "md",
     accessibilityLabel,
     isDisabled = false,
-    className,
     ...restProps
-  } = props as IconButtonProps & InternalIconButtonProps;
+  } = props;
 
   logWarningIfInvalidColorVariantCombination(color, variant);
 
@@ -153,7 +144,6 @@ export const IconButton = forwardRef<null, IconButtonProps>((props, inRef) => {
         styles[variationName("variant", variant)],
         styles[variationName("color", color)],
         styles[variationName("size", size)],
-        className,
       )}
       {...restProps}
     >
