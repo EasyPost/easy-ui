@@ -9,7 +9,7 @@ import * as KebabButtonStories from "./KebabButton.stories";
 
 A `<KebabButton />` is an overflow menu button. Its three horizontal dots stand for a list of options or actions related to the current context, revealed when clicked.
 
-It's a ghost `<IconButton />` underneath, so it shares `IconButton`'s sizes, focus ring, and disabled state. The dots are drawn heavier than the Material Symbols glyph so they stay legible in its default 24px box.
+It's a neutral ghost `<IconButton />` underneath, with no states of its own: it hovers, presses, focuses, and disables exactly like any other ghost `<IconButton />`. The dots are drawn heavier than the Material Symbols glyph so they stay legible in its default 24px box.
 
 <Canvas of={KebabButtonStories.Default} />
 

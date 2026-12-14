@@ -22,7 +22,6 @@ describe("<KebabButton />", () => {
       "variantGhost",
       "colorNeutral",
       "sizeXs",
-      "KebabButton",
     ]) {
       expect(className).toContain(name);
     }
