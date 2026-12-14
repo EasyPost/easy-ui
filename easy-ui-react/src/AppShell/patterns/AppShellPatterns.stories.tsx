@@ -11,16 +11,20 @@ import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SendIcon from "@easypost/easy-ui-icons/Send";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import TuneIcon from "@easypost/easy-ui-icons/Tune";
+import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useState } from "react";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
 import { DataGrid } from "../../DataGrid";
 import { Drawer } from "../../Drawer";
+import { Icon } from "../../Icon";
 import { IconButton } from "../../IconButton";
+import { InlineAlert } from "../../InlineAlert";
 import { KebabButton } from "../../KebabButton";
 import { Menu } from "../../Menu";
 import { Modal } from "../../Modal";
+import { Select } from "../../Select";
 import { Sidebar, SidebarItemProps } from "../../Sidebar";
 import { Stepper } from "../../Stepper";
 import { TabNav } from "../../TabNav";
@@ -807,12 +811,193 @@ export const Workspace: Story = {
 // Focus mode: the shell without its sidebar, for a flow
 // ---------------------------------------------------------------------------
 
-const steps = ["Addresses", "Parcel", "Carrier and service", "Review"];
+const importSteps = ["Upload", "Map columns", "Review", "Buy"];
 
-function CreateLabel() {
+const importFile = { name: "holiday-orders.csv", rows: 248 };
+
+const shipmentFields = [
+  { key: "name", label: "Recipient name" },
+  { key: "street", label: "Street" },
+  { key: "city", label: "City" },
+  { key: "state", label: "State" },
+  { key: "zip", label: "ZIP code" },
+  { key: "weight", label: "Weight (oz)" },
+  { key: "reference", label: "Reference" },
+  { key: "skip", label: "Don't import" },
+];
+
+const csvColumns = [
+  { key: "Recipient", sample: "Dana Ortiz", field: "name" },
+  { key: "Addr1", sample: "118 Elm St", field: "street" },
+  { key: "Town", sample: "Boise", field: "city" },
+  { key: "St", sample: "ID", field: "state" },
+  { key: "Zip", sample: "83702", field: "zip" },
+  { key: "Wt", sample: "12", field: "weight" },
+  { key: "Order #", sample: "HD-20418", field: "reference" },
+  { key: "Gift note", sample: "Happy holidays!", field: "skip" },
+];
+
+const issueColumns = [
+  { key: "row", name: "Row" },
+  { key: "problem", name: "Problem" },
+  { key: "value", name: "In your file" },
+];
+
+const issueProblems = [
+  ["ZIP code doesn't match the city", "83702, Austin"],
+  ["Street is missing", "—"],
+  ["Weight is 0", "0"],
+];
+
+const importIssues = Array.from({ length: 12 }, (_, index) => {
+  const [problem, value] = issueProblems[index % issueProblems.length];
+  return {
+    key: String(index + 1),
+    row: String(14 + index * 19),
+    problem,
+    value,
+  };
+});
+
+const readyCount = importFile.rows - importIssues.length;
+
+function ImportUpload(props: {
+  hasFile: boolean;
+  onChoose: (hasFile: boolean) => void;
+}) {
+  const { hasFile, onChoose } = props;
+  return (
+    <Panel title="Upload a CSV">
+      <Text color="neutral.600">
+        One shipment per row. Any column names will do; you&apos;ll match them
+        to shipment fields next.
+      </Text>
+      <div className={styles.dropzone}>
+        <Icon symbol={UploadFileIcon} size="lg" color="neutral.500" />
+        {hasFile ? (
+          <>
+            <Text variant="subtitle2">{importFile.name}</Text>
+            <Text color="neutral.600" variant="body2">
+              {importFile.rows} rows
+            </Text>
+            <Button variant="link" size="sm" onPress={() => onChoose(false)}>
+              Choose another file
+            </Button>
+          </>
+        ) : (
+          <>
+            <Text variant="subtitle2">Drop a CSV here</Text>
+            <Button variant="outlined" size="sm" onPress={() => onChoose(true)}>
+              Choose a file
+            </Button>
+          </>
+        )}
+      </div>
+      <Button variant="link" size="sm">
+        Download the template
+      </Button>
+    </Panel>
+  );
+}
+
+function ImportMapping() {
+  const [mapping, setMapping] = useState(() =>
+    Object.fromEntries(csvColumns.map((column) => [column.key, column.field])),
+  );
+  return (
+    <Panel title="Map columns">
+      <Text color="neutral.600">
+        Match each column in {importFile.name} to a shipment field.
+      </Text>
+      <div className={styles.mapping} role="table" aria-label="Column mapping">
+        <div role="row" className={styles.mappingHead}>
+          <span role="columnheader">Column in your file</span>
+          <span role="columnheader">First row</span>
+          <span role="columnheader">Shipment field</span>
+        </div>
+        {csvColumns.map((column) => (
+          <div role="row" key={column.key}>
+            <Text role="cell" variant="subtitle2">
+              {column.key}
+            </Text>
+            <Text role="cell" color="neutral.600" variant="body2">
+              {column.sample}
+            </Text>
+            <div role="cell">
+              <Select
+                aria-label={`Shipment field for ${column.key}`}
+                selectedKey={mapping[column.key]}
+                onSelectionChange={(key) =>
+                  setMapping((current) => ({
+                    ...current,
+                    [column.key]: String(key),
+                  }))
+                }
+              >
+                {shipmentFields.map((field) => (
+                  <Select.Option key={field.key}>{field.label}</Select.Option>
+                ))}
+              </Select>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function ImportReview() {
+  return (
+    <div className={styles.stack}>
+      <InlineAlert status="warning">
+        <InlineAlert.Title>
+          {importIssues.length} rows need fixing
+        </InlineAlert.Title>
+        <InlineAlert.Description>
+          {readyCount} rows are ready. Fix these in your file and upload it
+          again, or buy the rest and leave these out.
+        </InlineAlert.Description>
+      </InlineAlert>
+      <div className={styles.table}>
+        <DataGrid
+          aria-label="Rows that need fixing"
+          columns={issueColumns}
+          rows={importIssues}
+          renderColumnCell={(column) => String(column.name)}
+          renderRowCell={(item) => String(item)}
+          scrollMode="page"
+          stickyTop="var(--page-sticky-top)"
+        />
+      </div>
+    </div>
+  );
+}
+
+function ImportBuy() {
+  return (
+    <Panel title="Buy labels">
+      <dl className={styles.details}>
+        <dt>Labels</dt>
+        <dd>{readyCount}</dd>
+        <dt>Left out</dt>
+        <dd>{importIssues.length} rows that need fixing</dd>
+        <dt>Rates</dt>
+        <dd>Cheapest service for each, from your carriers</dd>
+        <dt>Total</dt>
+        <dd>$1,712.40</dd>
+      </dl>
+    </Panel>
+  );
+}
+
+function ImportShipments() {
   const [step, setStep] = useState(0);
+  const [hasFile, setHasFile] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const navigate = useStoryNavigate();
+  const isLast = step === importSteps.length - 1;
+  // Mapping and reviewing need the width; choosing a file and paying don't
+  const width = step === 1 || step === 2 ? "full" : "narrow";
   return (
     <AppShell className={shellStyles.dashboard}>
       <AppShell.TopBar>
@@ -825,12 +1010,12 @@ function CreateLabel() {
             color="neutral"
             onPress={() => setIsLeaving(true)}
           />
-          <Text variant="subtitle1">Create a label</Text>
+          <Text variant="subtitle1">Import shipments</Text>
         </AppShell.TopBarStart>
         <AppShell.TopBarCenter>
           <div className={styles.barStepper}>
             <Stepper activeStepIndex={step}>
-              {steps.map((label, index) => (
+              {importSteps.map((label, index) => (
                 <Stepper.Step
                   key={label}
                   stepIndex={index}
@@ -854,19 +1039,14 @@ function CreateLabel() {
         </AppShell.TopBarEnd>
       </AppShell.TopBar>
       <AppShell.Main>
-        <Page width="narrow">
+        <Page width={width}>
           <Page.Content>
-            <Panel title={steps[step]}>
-              <Text color="neutral.600" variant="body2">
-                Step {step + 1} of {steps.length}
-              </Text>
-              <TextField label="Name" />
-              <TextField label="Street" />
-              <div className={styles.cards}>
-                <TextField label="City" />
-                <TextField label="ZIP code" />
-              </div>
-            </Panel>
+            {step === 0 && (
+              <ImportUpload hasFile={hasFile} onChoose={setHasFile} />
+            )}
+            {step === 1 && <ImportMapping />}
+            {step === 2 && <ImportReview />}
+            {step === 3 && <ImportBuy />}
           </Page.Content>
           <Page.Footer>
             <Button
@@ -877,13 +1057,12 @@ function CreateLabel() {
               Back
             </Button>
             <Button
+              isDisabled={!hasFile}
               onPress={() =>
-                step === steps.length - 1
-                  ? navigate("#shipments")
-                  : setStep((s) => s + 1)
+                isLast ? navigate("#shipments") : setStep((s) => s + 1)
               }
             >
-              {step === steps.length - 1 ? "Buy label" : "Next"}
+              {isLast ? `Buy ${readyCount} labels` : "Next"}
             </Button>
           </Page.Footer>
         </Page>
@@ -891,9 +1070,9 @@ function CreateLabel() {
       <Modal.Trigger isOpen={isLeaving} onOpenChange={setIsLeaving}>
         <span hidden />
         <Modal>
-          <Modal.Header>Leave without buying?</Modal.Header>
+          <Modal.Header>Leave the import?</Modal.Header>
           <Modal.Body>
-            <Text>This label&apos;s details won&apos;t be saved.</Text>
+            <Text>Your file and column choices won&apos;t be saved.</Text>
           </Modal.Body>
           <Modal.Footer
             primaryAction={{
@@ -904,7 +1083,7 @@ function CreateLabel() {
               },
             }}
             secondaryAction={{
-              content: "Keep editing",
+              content: "Keep going",
               onAction: () => setIsLeaving(false),
             }}
           />
@@ -915,12 +1094,14 @@ function CreateLabel() {
 }
 
 /**
- * Focus mode: the shell without its sidebar, for a flow such as creating a
- * label. Its way out, title, and steps are in the top bar, and leaving asks
- * first. The page inside is a standard one, narrow, with Back and Next in a
- * footer stuck to the window's bottom.
+ * Focus mode: the shell without its sidebar, for a flow long enough to need
+ * the room and to lose work if left halfway, such as importing shipments from
+ * a CSV. Its way out, title, and steps are in the top bar, and leaving asks
+ * first. The page inside is a standard one, narrow to choose a file and pay,
+ * full width to map columns and review, with Back and Next in a footer stuck
+ * to the window's bottom.
  */
 export const FocusMode: Story = {
-  parameters: { initialPage: "#create-label" },
-  render: () => <CreateLabel />,
+  parameters: { initialPage: "#import" },
+  render: () => <ImportShipments />,
 };

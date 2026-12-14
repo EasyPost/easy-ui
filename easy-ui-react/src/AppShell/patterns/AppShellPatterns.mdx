@@ -22,7 +22,7 @@ Every page is one of two kinds.
 
 Either is **full width**, for tables and overviews, or **narrow**, about 720px, for forms.
 
-**Focus mode** isn't a third kind. It's the shell without its sidebar, for a flow such as creating a label, and the page inside is a standard page or a workspace.
+**Focus mode** isn't a third kind. It's the shell without its sidebar, for a flow such as importing shipments from a file, and the page inside is a standard page or a workspace.
 
 ## How a page meets the shell
 
@@ -108,7 +108,7 @@ The page fills the window below the top bar. Its content scrolls on its own besi
 
 ## Focus mode
 
-The shell without its sidebar. The flow's way out, its title, and its steps are in the top bar, and leaving asks first. The page inside is a narrow standard page, with Back and Next in its footer.
+The shell without its sidebar. The flow's way out, its title, and its steps are in the top bar, and leaving asks first. Use it for a flow that needs the room and loses work if it's left halfway, such as importing shipments: upload a file, match its columns, review the rows that need fixing, and buy. The page inside is a standard one, narrow to choose a file and pay and full width to map and review, with Back and Next in its footer.
 
 <Canvas of={PatternsStories.FocusMode} />
 
@@ -117,14 +117,14 @@ The shell without its sidebar. The flow's way out, its title, and its steps are 
   <AppShell.TopBar>
     <AppShell.TopBarStart>
       <IconButton icon={CloseIcon} accessibilityLabel="Exit" variant="ghost" />
-      <Text variant="subtitle1">Create a label</Text>
+      <Text variant="subtitle1">Import shipments</Text>
     </AppShell.TopBarStart>
     <AppShell.TopBarCenter>
       <Stepper activeStepIndex={step}>...</Stepper>
     </AppShell.TopBarCenter>
   </AppShell.TopBar>
   <AppShell.Main>
-    <Page width="narrow">
+    <Page width={step === 1 || step === 2 ? "full" : "narrow"}>
       <Page.Content>...</Page.Content>
       <Page.Footer>...</Page.Footer>
     </Page>
