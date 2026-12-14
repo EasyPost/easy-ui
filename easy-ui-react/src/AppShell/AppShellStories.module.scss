@@ -496,7 +496,7 @@ nav[data-rail="true"] .docsBrand {
 
 // Test mode tints the top bar, through the shell's tokens alone
 .testMode {
-  --ezui-c-app-shell-top-bar-background: #{design-token("color.warning.050")};
+  --ezui-c-app-shell-top-bar-background: #{design-token("color.warning.200")};
   --ezui-c-app-shell-top-bar-border: #{design-token("shape.border_width.1")}
     solid #{design-token("color.warning.300")};
 }

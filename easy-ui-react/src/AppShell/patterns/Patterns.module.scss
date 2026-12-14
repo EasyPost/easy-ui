@@ -352,3 +352,25 @@
     padding-inline: design-token("space.1");
   }
 }
+
+// Test data's yellow, from under the top bar down the page, fading out
+.testGlow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 480px;
+  background: linear-gradient(
+    to bottom,
+    #{design-token("color.warning.200")},
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+
+  &[data-shown="true"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

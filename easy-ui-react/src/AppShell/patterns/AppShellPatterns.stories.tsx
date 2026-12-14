@@ -164,25 +164,25 @@ function TestDataToggle({ size }: { size: ButtonSize }) {
   );
 }
 
-/** Beside the page's title, while it's showing test data */
-function TestDataBadge() {
-  const { isTestData } = useContext(TestDataContext);
-  return isTestData ? <Badge variant="warning">Test data</Badge> : null;
-}
-
 /**
  * The app's frame: the sidebar, and a top bar with the app's menus at its
- * end
+ * end. While it's showing test data, the top bar is yellow, and so is the
+ * top of the page, fading down.
  */
 function AppFrame({ children }: { children: ReactNode }) {
   const [isTestData, setIsTestData] = useState(false);
   return (
     <TestDataContext.Provider value={{ isTestData, setIsTestData }}>
       <Sidebar.Provider>
-        <AppShell className={shellStyles.dashboard}>
+        <AppShell
+          className={`${shellStyles.dashboard} ${
+            isTestData ? shellStyles.testMode : ""
+          }`}
+        >
           <AppShell.Backdrop>
             <span className={shellStyles.artTop} />
             <span className={shellStyles.artBottom} />
+            <span className={styles.testGlow} data-shown={isTestData} />
           </AppShell.Backdrop>
           <AppShell.Sidebar>
             <AppSidebar />
@@ -330,7 +330,6 @@ function ShipmentsPage() {
     <Page>
       <Page.Header
         title="Shipments"
-        meta={<TestDataBadge />}
         actions={(size) => (
           <>
             <TestDataToggle size={size} />
@@ -684,7 +683,6 @@ function OverviewPage() {
     <Page>
       <Page.Header
         title="Good morning, Stephen"
-        meta={<TestDataBadge />}
         description="Here's how shipping went this week."
         actions={(size) => (
           <>
@@ -858,7 +856,6 @@ function LumaPage() {
       <Page.Header
         title="Luma insights"
         logo={<LumaLogo />}
-        meta={<TestDataBadge />}
         actions={(size) => (
           <>
             <TestDataToggle size={size} />
