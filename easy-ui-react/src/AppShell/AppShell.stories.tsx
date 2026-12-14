@@ -693,7 +693,7 @@ function PartsPicker({ description }: { description: ReactNode }) {
   const [example] = usePartsPage();
   return (
     <div className={styles.partsPicker}>
-      <TabNav aria-label="Examples">
+      <TabNav aria-label="Examples" paddingX="0">
         {partsExamples.map(({ key, label }) => (
           <TabNav.Item
             key={key}
@@ -806,7 +806,7 @@ function PartsTopBarExample() {
             <EasyPostLogo />
           </span>
           <div className={styles.barTabs}>
-            <TabNav aria-label="Sections">
+            <TabNav aria-label="Sections" paddingX="0">
               {partsTabs.map(([key, label]) => (
                 <TabNav.Item
                   key={key}
