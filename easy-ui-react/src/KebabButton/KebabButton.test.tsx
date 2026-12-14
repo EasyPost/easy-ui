@@ -20,7 +20,7 @@ describe("<KebabButton />", () => {
     for (const name of [
       "IconButton",
       "variantGhost",
-      "colorNeutral",
+      "colorSupport",
       "sizeXs",
     ]) {
       expect(className).toContain(name);
