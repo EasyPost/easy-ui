@@ -555,7 +555,7 @@ function RecordPage() {
             </Button>
             <Menu>
               <Menu.Trigger>
-                <KebabButton accessibilityLabel="More actions" size="sm" />
+                <KebabButton accessibilityLabel="More actions" size={size} />
               </Menu.Trigger>
               <Menu.Overlay placement="bottom right" onAction={() => {}}>
                 <Menu.Item key="edit">Edit</Menu.Item>
