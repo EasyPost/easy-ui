@@ -17,7 +17,8 @@
 
 .input {
   @include InputField.input;
-  padding-left: calc(design-token("space.3") + 20px);
+  // 12px inset + 20px swatch + an 8px gap to the text
+  padding-left: design-token("space.5");
 }
 
 .sizeSm .input {
@@ -27,7 +28,8 @@
 
 .sizeLg .input {
   @include InputField.inputLg;
-  padding-left: calc(design-token("space.4") + 28px);
+  // 12px inset + 24px swatch + an 8px gap to the text: 44px
+  padding-left: calc(#{design-token("space.5")} + #{design-token("space.0.5")});
 }
 
 .error .input {
@@ -60,13 +62,9 @@
   left: design-token("space.1");
 }
 
-.sizeLg .swatchContainer {
-  left: design-token("space.2");
-}
-
 .swatch {
-  width: design-token("space.3");
-  height: design-token("space.3");
+  width: 20px;
+  height: 20px;
   // An inner edge so light colors don't melt into the field. Not a
   // `shadow.level` token: those are outer, multi-layer shadows, and `inset`
   // would only reach the first layer.
@@ -80,7 +78,6 @@
 }
 
 .sizeLg .swatch {
-  width: design-token("space.4");
-  height: design-token("space.4");
-  border-radius: design-token("shape.border_radius.md");
+  width: design-token("space.3");
+  height: design-token("space.3");
 }

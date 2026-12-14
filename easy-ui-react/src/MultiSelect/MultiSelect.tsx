@@ -1,4 +1,4 @@
-import KeyboardArrowDownIcon from "@easypost/easy-ui-icons/KeyboardArrowDown";
+import ExpandMoreIcon400 from "@easypost/easy-ui-icons/ExpandMore400";
 import React, { KeyboardEvent, useRef, useState } from "react";
 import { Key, useFilter, VisuallyHidden } from "react-aria";
 import { Button, ComboBox, ComboBoxProps, Input } from "react-aria-components";
@@ -295,7 +295,12 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
           onInputChange={onComboBoxInputChange}
           disabledKeys={disabledKeys}
         >
-          <div className={styles.inputContainer}>
+          <div
+            className={classNames(
+              styles.inputContainer,
+              selectedItems.length > 0 && styles.inputContainerAfterPills,
+            )}
+          >
             <Input
               placeholder={placeholder}
               className={styles.input}
@@ -329,7 +334,7 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
           tabIndex={-1}
         >
           <Text visuallyHidden>Open dropdown</Text>
-          <Icon symbol={KeyboardArrowDownIcon} />
+          <Icon symbol={ExpandMoreIcon400} size={mapIconSize(size)} />
         </button>
       </div>
     </div>

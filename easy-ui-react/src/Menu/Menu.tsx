@@ -1,4 +1,4 @@
-import React, { ReactNode, useMemo } from "react";
+import React, { ReactElement, ReactNode, useMemo } from "react";
 import { useMenuTrigger } from "react-aria";
 import { useMenuTriggerState } from "react-stately";
 import { InternalMenuContext } from "./MenuContext";
@@ -6,6 +6,7 @@ import { MenuItem } from "./MenuItem";
 import { MenuOverlay } from "./MenuOverlay";
 import { MenuSection } from "./MenuSection";
 import { MenuTrigger } from "./MenuTrigger";
+import { MenuSize, getMenuDensity } from "./utilities";
 import { useTriggerWidth } from "./useTriggerWidth";
 
 export type MenuProps = {
@@ -23,7 +24,41 @@ export type MenuProps = {
 
   /** Handler that is called when the menu's open state changes. */
   onOpenChange?: (isOpen: boolean) => void;
+
+  /**
+   * The size of the control that opens the menu. Small controls get compact
+   * rows; medium and large get the default rows. When unset, the menu reads
+   * the `size` of the Easy UI button inside `<Menu.Trigger />`, falling back
+   * to `"md"`.
+   */
+  size?: MenuSize;
 };
+
+const TRIGGER_SIZES: Record<string, MenuSize> = {
+  xs: "sm",
+  sm: "sm",
+  md: "md",
+  lg: "lg",
+};
+
+/**
+ * The `size` of the element inside `<Menu.Trigger />`, so a menu opened from
+ * `<DropdownButton size="sm" />` or `<IconButton size="xs" />` comes out
+ * compact without repeating the size on the menu.
+ */
+function getTriggerSize(children: ReactNode): MenuSize | undefined {
+  for (const child of React.Children.toArray(children)) {
+    if (React.isValidElement(child) && child.type === MenuTrigger) {
+      const trigger = (child as ReactElement<{ children?: ReactNode }>).props
+        .children;
+      if (React.isValidElement(trigger)) {
+        const size = (trigger.props as { size?: unknown }).size;
+        return typeof size === "string" ? TRIGGER_SIZES[size] : undefined;
+      }
+    }
+  }
+  return undefined;
+}
 
 /**
  * An overlay that presents a list of items that a user can choose to perform
@@ -70,9 +105,24 @@ export type MenuProps = {
  *   </Menu.Overlay>
  * </Menu>
  * ```
+ *
+ * @example
+ * _Sized to its trigger:_
+ * ```tsx
+ * // Compact rows, read from the trigger's size
+ * <Menu>
+ *   <Menu.Trigger>
+ *     <DropdownButton size="sm">Click me</DropdownButton>
+ *   </Menu.Trigger>
+ *   <Menu.Overlay onAction={(key) => {}}>
+ *     <Menu.Item key="copy">Copy</Menu.Item>
+ *   </Menu.Overlay>
+ * </Menu>
+ * ```
  */
 export function Menu(props: MenuProps) {
-  const { children } = props;
+  const { children, size } = props;
+  const density = getMenuDensity(size ?? getTriggerSize(children) ?? "md");
 
   const triggerRef = React.useRef<HTMLElement | null>(null);
 
@@ -87,13 +137,20 @@ export function Menu(props: MenuProps) {
 
   const context = useMemo(() => {
     return {
+      density,
       menuPropsFromTrigger,
       menuTriggerProps,
       menuTriggerState,
       triggerRef,
       triggerWidth,
     };
-  }, [triggerWidth, menuTriggerProps, menuPropsFromTrigger, menuTriggerState]);
+  }, [
+    density,
+    triggerWidth,
+    menuTriggerProps,
+    menuPropsFromTrigger,
+    menuTriggerState,
+  ]);
 
   return (
     <InternalMenuContext.Provider value={context}>

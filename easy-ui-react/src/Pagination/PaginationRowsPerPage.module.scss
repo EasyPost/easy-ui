@@ -51,3 +51,17 @@
   height: design-token("space.5");
   padding: 0 design-token("space.2");
 }
+
+.sizeLg {
+  @include font-style("body1");
+
+  height: design-token("space.6");
+  padding: 0 design-token("space.2");
+}
+
+// The button radius, except sm's 24px box, which takes the smaller one as the
+// numbered scheme's squares do
+.sizeMd,
+.sizeLg {
+  border-radius: design-token("shape.border_radius.lg");
+}
