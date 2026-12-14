@@ -22,6 +22,11 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   min-width: 0;
 }
 
+// White, over the page's background and its art
+.Page[data-surface="white"] {
+  background: design-token("color.neutral.000");
+}
+
 // A workspace fills the window below the top bar: its content scrolls on its
 // own beside its panel, and the window doesn't scroll
 .Page[data-variant="workspace"] {

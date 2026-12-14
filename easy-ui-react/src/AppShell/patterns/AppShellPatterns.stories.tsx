@@ -170,6 +170,10 @@ function AppFrame({ children }: { children: ReactNode }) {
     <TestDataContext.Provider value={{ isTestData, setIsTestData }}>
       <Sidebar.Provider>
         <AppShell className={shellStyles.dashboard}>
+          <AppShell.Backdrop>
+            <span className={shellStyles.artTop} />
+            <span className={shellStyles.artBottom} />
+          </AppShell.Backdrop>
           <AppShell.Sidebar>
             <AppSidebar />
           </AppShell.Sidebar>
@@ -843,6 +847,7 @@ function LumaPage() {
   return (
     <Page
       variant="workspace"
+      surface="white"
       panel={
         <Page.Panel aria-label="Luma Advisor" isOpen={isAdvisorOpen}>
           <LumaPanel onClose={() => setIsAdvisorOpen(false)} />
@@ -1109,6 +1114,10 @@ function ImportShipments() {
   const width = step === 1 || step === 2 ? "full" : "narrow";
   return (
     <AppShell className={shellStyles.dashboard}>
+      <AppShell.Backdrop>
+        <span className={shellStyles.artTop} />
+        <span className={shellStyles.artBottom} />
+      </AppShell.Backdrop>
       <AppShell.TopBar>
         <AppShell.TopBarStart>
           <IconButton
