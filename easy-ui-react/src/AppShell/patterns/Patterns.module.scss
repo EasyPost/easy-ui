@@ -282,10 +282,32 @@
 
 // Another app's page, in a frame
 .embed {
+  // What the frame's page lines up with: the card's tabs
+  --embed-gutter: #{design-token("space.3")};
+
   display: block;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   border: 0;
   background: design-token("color.neutral.000");
+}
+
+// A white card filling a workspace under the top bar, in the gutter, with the
+// dashboards' tabs and the dashboard
+.embedCard {
+  display: flex;
+  flex-direction: column;
+  margin: var(--ezui-app-shell-gutter);
+  overflow: hidden;
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+
+  > .barTabs {
+    padding: design-token("space.1") design-token("space.3") 0;
+  }
 }
 
 // A form's width, at the page's start, for a form among tabs that are full

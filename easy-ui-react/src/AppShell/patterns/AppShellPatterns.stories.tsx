@@ -835,9 +835,9 @@ function embeddedDashboard() {
       ${tile("Claims", "3")}
     </div>
     <script>
-      // Its edges line up with the shell's gutter, as the page's do
+      // Its edges line up with the card's tabs
       const sync = () => document.body.style.setProperty("--gutter",
-        getComputedStyle(frameElement).getPropertyValue("--ezui-app-shell-gutter"));
+        getComputedStyle(frameElement).getPropertyValue("--embed-gutter"));
       sync();
       parent.addEventListener("resize", sync);
     </script>
@@ -852,7 +852,6 @@ function LumaPage() {
   return (
     <Page
       variant="workspace"
-      surface="white"
       panel={
         <Page.Panel aria-label="Luma Advisor" isOpen={isAdvisorOpen}>
           <LumaPanel onClose={() => setIsAdvisorOpen(false)} />
@@ -879,30 +878,31 @@ function LumaPage() {
           </>
         )}
       />
-      <Page.StickyBar isFlush>
-        <div className={styles.barTabs}>
-          <TabNav aria-label="Dashboards" paddingX="0" paddingTop="0">
-            {dashboardTabs.map(({ key, label }) => (
-              <TabNav.Item
-                key={key}
-                href={`#luma/${key}`}
-                isCurrentPage={key === current.key}
-              >
-                {label}
-              </TabNav.Item>
-            ))}
-          </TabNav>
-        </div>
-      </Page.StickyBar>
-      {/* The dashboard is another app's page, in a frame that fills the
-          rest of the workspace and scrolls on its own */}
+      {/* A card fills the rest of the workspace, with the tabs between the
+          dashboards and the dashboard itself, another app's page in a frame
+          that scrolls on its own */}
       <Page.Content fill>
-        <iframe
-          key={current.key}
-          className={styles.embed}
-          title={`${current.label} dashboard`}
-          srcDoc={embeddedDashboard()}
-        />
+        <div className={styles.embedCard}>
+          <div className={styles.barTabs}>
+            <TabNav aria-label="Dashboards" paddingX="0">
+              {dashboardTabs.map(({ key, label }) => (
+                <TabNav.Item
+                  key={key}
+                  href={`#luma/${key}`}
+                  isCurrentPage={key === current.key}
+                >
+                  {label}
+                </TabNav.Item>
+              ))}
+            </TabNav>
+          </div>
+          <iframe
+            key={current.key}
+            className={styles.embed}
+            title={`${current.label} dashboard`}
+            srcDoc={embeddedDashboard()}
+          />
+        </div>
       </Page.Content>
     </Page>
   );
@@ -911,9 +911,10 @@ function LumaPage() {
 /**
  * A workspace: the page fills the window below the top bar and doesn't
  * scroll as a document. Luma's dashboards are another app's pages, Looker's,
- * in a frame that fills the rest of the page and scrolls on its own, since a
- * page in a frame can't scroll with the window. The header and the tabs
- * between dashboards are the app's; the filters are the dashboard's own.
+ * in a frame that scrolls on its own, since a page in a frame can't scroll
+ * with the window. A card fills the rest of the page, with the tabs between
+ * the dashboards and the frame in it. The header and tabs are the app's; the
+ * filters are the dashboard's own.
  * Luma Advisor opens a chat docked at the end, reaching the window's edge;
  * on small screens it covers the dashboard.
  */

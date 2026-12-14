@@ -59,12 +59,6 @@ export type PageProps = {
    * @default "full"
    */
   width?: "full" | "narrow";
-  /**
-   * What the page sits on: the shell's page background, art and all, or
-   * white, as for a page that's mostly another app's, such as a dashboard.
-   * @default "page"
-   */
-  surface?: "page" | "white";
   /** A workspace's panel, docked at its end, such as a chat. */
   panel?: ReactNode;
   children: ReactNode;
@@ -76,13 +70,7 @@ export type PageProps = {
  * bar, and the page's sticky bar if it has one.
  */
 export function Page(props: PageProps) {
-  const {
-    variant = "standard",
-    width = "full",
-    surface = "page",
-    panel,
-    children,
-  } = props;
+  const { variant = "standard", width = "full", panel, children } = props;
   const [stickyBarHeight, setStickyBarHeight] = useState(0);
   const style = {
     "--page-sticky-top": `calc(var(--ezui-app-shell-top-bar-height) + ${stickyBarHeight}px)`,
@@ -93,7 +81,6 @@ export function Page(props: PageProps) {
         className={styles.Page}
         data-variant={variant}
         data-width={width}
-        data-surface={surface}
         style={style}
       >
         {variant === "workspace" ? (

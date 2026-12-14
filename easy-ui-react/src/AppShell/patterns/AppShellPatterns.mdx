@@ -90,7 +90,7 @@ A standard page of cards: a row of figures, then a main column beside a side one
 
 ## Workspace
 
-The page fills the window below the top bar. It doesn't scroll, so its header's title and actions are in the top bar from the start, and the page below is left to its content. Luma's dashboards are another app's pages, Looker's, and a page in a frame scrolls on its own and can't scroll with the window, so a dashboard is always a workspace. The header and the tabs between dashboards are the app's, and each tab is a link; the filters are the dashboard's own, and stay in it. The frame fills the rest of the page, edge to edge, with `<Page.Content fill>`. Luma Advisor opens a chat docked at the end, reaching the window's edge. On small screens the chat covers the dashboard.
+The page fills the window below the top bar. It doesn't scroll, so its header's title and actions are in the top bar from the start, and the page below is left to its content. Luma's dashboards are another app's pages, Looker's, and a page in a frame scrolls on its own and can't scroll with the window, so a dashboard is always a workspace. A card fills the rest of the page, through `<Page.Content fill>`, with the tabs between dashboards and the frame in it. The header and the tabs are the app's, and each tab is a link; the filters are the dashboard's own, and stay in it. Luma Advisor opens a chat docked at the end, reaching the window's edge. On small screens the chat covers the dashboard.
 
 <Canvas of={PatternsStories.Workspace} />
 
@@ -104,11 +104,11 @@ The page fills the window below the top bar. It doesn't scroll, so its header's 
   }
 >
   <Page.Header title="Luma insights" actions={(size) => ...} />
-  <Page.StickyBar isFlush>
-    <TabNav aria-label="Dashboards" paddingX="0" paddingTop="0">...</TabNav>
-  </Page.StickyBar>
   <Page.Content fill>
-    <iframe title="Delivery performance dashboard" src={embedUrl} />
+    <div className={styles.card}>
+      <TabNav aria-label="Dashboards" paddingX="0">...</TabNav>
+      <iframe title="Delivery performance dashboard" src={embedUrl} />
+    </div>
   </Page.Content>
 </Page>
 ```
