@@ -280,37 +280,6 @@
   color: design-token("color.neutral.600");
 }
 
-// The dashboards' tabs, and whose they are
-.embedBar {
-  display: flex;
-  align-items: center;
-  // The tabs' line runs on under the credit, the row's width
-  border-bottom: design-token("shape.border_width.1") solid
-    color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent);
-
-  .barTabs > div {
-    --ezui-c-tab-nav-border-color: transparent;
-  }
-
-  justify-content: space-between;
-  gap: design-token("space.2");
-  min-width: 0;
-
-  > :first-child {
-    min-width: 0;
-  }
-
-  // On small screens the tabs have the row
-  > :last-child {
-    display: none;
-    white-space: nowrap;
-
-    @include breakpoint-md-up {
-      display: block;
-    }
-  }
-}
-
 // Another app's page, in a frame
 .embed {
   display: block;

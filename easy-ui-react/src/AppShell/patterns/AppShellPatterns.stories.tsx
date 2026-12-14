@@ -882,23 +882,18 @@ function AnalyticsPage() {
         )}
       />
       <Page.StickyBar isFlush>
-        <div className={styles.embedBar}>
-          <div className={styles.barTabs}>
-            <TabNav aria-label="Dashboards">
-              {dashboardTabs.map(({ key, label }) => (
-                <TabNav.Item
-                  key={key}
-                  href={`#analytics/${key}`}
-                  isCurrentPage={key === current.key}
-                >
-                  {label}
-                </TabNav.Item>
-              ))}
-            </TabNav>
-          </div>
-          <Text variant="caption" color="neutral.600">
-            Powered by Looker
-          </Text>
+        <div className={styles.barTabs}>
+          <TabNav aria-label="Dashboards">
+            {dashboardTabs.map(({ key, label }) => (
+              <TabNav.Item
+                key={key}
+                href={`#analytics/${key}`}
+                isCurrentPage={key === current.key}
+              >
+                {label}
+              </TabNav.Item>
+            ))}
+          </TabNav>
         </div>
       </Page.StickyBar>
       {/* The dashboard is another app's page, in a frame that fills the
