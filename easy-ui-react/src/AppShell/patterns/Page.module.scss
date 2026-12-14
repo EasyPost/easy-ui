@@ -169,6 +169,13 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
     border-bottom: $ezui-subdued-line;
   }
 
+  // Bare, it keeps no surface or line while stuck
+  &[data-bare="true"][data-stuck="true"] {
+    border-bottom-color: transparent;
+    background: none;
+    backdrop-filter: none;
+  }
+
   // A workspace doesn't scroll, so its bar just stays at the page's top,
   // under the top bar, with the header up in the top bar
   .Page[data-variant="workspace"] & {

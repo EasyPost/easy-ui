@@ -253,9 +253,14 @@ function PageStickyBar(props: {
    * For tabs: they sit on the bar's bottom edge, and their line is its line.
    */
   isFlush?: boolean;
+  /**
+   * No surface or line while it's stuck: its controls float over what
+   * scrolls under them, as a table's toolbar can over its rows.
+   */
+  isBare?: boolean;
   children: ReactNode;
 }) {
-  const { isFlush = false, children } = props;
+  const { isFlush = false, isBare = false, children } = props;
   const { setStickyBarHeight } = useContext(PageContext);
   const barRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -284,6 +289,7 @@ function PageStickyBar(props: {
         className={styles.stickyBar}
         data-stuck={isStuck}
         data-flush={isFlush}
+        data-bare={isBare}
       >
         <div className={styles.measure}>{children}</div>
       </div>

@@ -331,61 +331,51 @@ function ShipmentsPage() {
           </>
         )}
       />
-      <Page.StickyBar>
+      <Page.StickyBar isBare>
         <ShipmentsToolbar selected={count} />
       </Page.StickyBar>
       <Page.Content>
-        <div className={styles.table}>
-          <DataGrid
-            aria-label="Shipments"
-            columns={shipmentColumns}
-            rows={shipments}
-            renderColumnCell={(column) => String(column.name)}
-            renderRowCell={(item) => String(item)}
-            selectionMode="multiple"
-            selectedKeys={selected}
-            onSelectionChange={(keys) =>
-              setSelected(
-                keys === "all" ? "all" : new Set([...keys].map(String)),
-              )
-            }
-            onRowAction={(key) => navigate(`#shipments/${key}`)}
-            rowActions={(key) => [
-              {
-                type: "menu",
-                renderMenuOverlay: () => (
-                  <Menu.Overlay
-                    onAction={(action) =>
-                      action === "view" && navigate(`#shipments/${key}`)
-                    }
-                  >
-                    <Menu.Item key="view">View</Menu.Item>
-                    <Menu.Item key="return">Create return</Menu.Item>
-                    <Menu.Item key="void">Void</Menu.Item>
-                  </Menu.Overlay>
-                ),
-              },
-            ]}
-            // The rows scroll with the page, their column headers stuck
-            // under the top bar and the toolbar
-            scrollMode="page"
-            stickyTop="var(--page-sticky-top)"
-            renderFooter={() => (
-              <DataGrid.Footer
-                start={
-                  <Text variant="body2">{shipments.length} shipments</Text>
-                }
-                center={
-                  <DataGrid.Pagination
-                    page={page}
-                    count={4}
-                    onChange={setPage}
-                  />
-                }
-              />
-            )}
-          />
-        </div>
+        <DataGrid
+          aria-label="Shipments"
+          columns={shipmentColumns}
+          rows={shipments}
+          renderColumnCell={(column) => String(column.name)}
+          renderRowCell={(item) => String(item)}
+          selectionMode="multiple"
+          selectedKeys={selected}
+          onSelectionChange={(keys) =>
+            setSelected(keys === "all" ? "all" : new Set([...keys].map(String)))
+          }
+          onRowAction={(key) => navigate(`#shipments/${key}`)}
+          rowActions={(key) => [
+            {
+              type: "menu",
+              renderMenuOverlay: () => (
+                <Menu.Overlay
+                  onAction={(action) =>
+                    action === "view" && navigate(`#shipments/${key}`)
+                  }
+                >
+                  <Menu.Item key="view">View</Menu.Item>
+                  <Menu.Item key="return">Create return</Menu.Item>
+                  <Menu.Item key="void">Void</Menu.Item>
+                </Menu.Overlay>
+              ),
+            },
+          ]}
+          // The rows scroll with the page, their column headers stuck
+          // under the top bar and the toolbar
+          scrollMode="page"
+          stickyTop="var(--page-sticky-top)"
+          renderFooter={() => (
+            <DataGrid.Footer
+              start={<Text variant="body2">{shipments.length} shipments</Text>}
+              center={
+                <DataGrid.Pagination page={page} count={4} onChange={setPage} />
+              }
+            />
+          )}
+        />
       </Page.Content>
       <ShipmentDrawer />
     </Page>
@@ -1078,17 +1068,15 @@ function ImportReview() {
           again, or buy the rest and leave these out.
         </InlineAlert.Description>
       </InlineAlert>
-      <div className={styles.table}>
-        <DataGrid
-          aria-label="Rows that need fixing"
-          columns={issueColumns}
-          rows={importIssues}
-          renderColumnCell={(column) => String(column.name)}
-          renderRowCell={(item) => String(item)}
-          scrollMode="page"
-          stickyTop="var(--page-sticky-top)"
-        />
-      </div>
+      <DataGrid
+        aria-label="Rows that need fixing"
+        columns={issueColumns}
+        rows={importIssues}
+        renderColumnCell={(column) => String(column.name)}
+        renderRowCell={(item) => String(item)}
+        scrollMode="page"
+        stickyTop="var(--page-sticky-top)"
+      />
     </div>
   );
 }
