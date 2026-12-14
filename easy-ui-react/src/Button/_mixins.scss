@@ -285,11 +285,16 @@
   @include component-token("button", "soft.active.color", design-token("color.neutral.300"));
 }
 
+// Soft goes a tint heavier than neutral's, so the two read apart
 // prettier-ignore
 @mixin colorSupport {
   @include component-token("button", "resting.color", design-token("color.primary.800"));
   @include component-token("button", "hover.focus.color", design-token("color.neutral.900"));
   @include component-token("button", "active.color", design-token("color.neutral.700"));
+  @include component-token("button", "soft.font.color", design-token("color.primary.800"));
+  @include component-token("button", "soft.color", design-token("color.neutral.200"));
+  @include component-token("button", "soft.hover.color", design-token("color.neutral.300"));
+  @include component-token("button", "soft.active.color", design-token("color.neutral.400"));
 }
 
 // prettier-ignore

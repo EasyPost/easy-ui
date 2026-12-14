@@ -89,6 +89,7 @@ describe("<Button />", () => {
       ["success", "colorSuccess"],
       ["warning", "colorWarning"],
       ["neutral", "colorNeutral"],
+      ["support", "colorSupport"],
       ["inverse", "colorInverse"],
     ] as const)(
       "should support the color '%s' without warning",
@@ -101,13 +102,6 @@ describe("<Button />", () => {
         expect(warn).not.toHaveBeenCalled();
       },
     );
-
-    it("should warn about the unsupported support color", () => {
-      render(<Button variant="soft" color="support" />);
-      expect(warn).toHaveBeenCalledWith(
-        "The color 'support' is not supported with the 'soft' variant",
-      );
-    });
 
     it("should render an anchor with the soft variant class", () => {
       render(

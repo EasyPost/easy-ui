@@ -112,6 +112,7 @@ describe("<IconButton />", () => {
       ["success", "colorSuccess"],
       ["warning", "colorWarning"],
       ["neutral", "colorNeutral"],
+      ["support", "colorSupport"],
       ["inverse", "colorInverse"],
     ] as const)(
       "should apply the soft variant class with the color '%s' without warning",
@@ -136,20 +137,6 @@ describe("<IconButton />", () => {
         expect(warn).not.toHaveBeenCalled();
       },
     );
-
-    it("should warn about the unsupported support color", () => {
-      render(
-        <IconButton
-          variant="soft"
-          color="support"
-          icon={ArrowBackIcon}
-          accessibilityLabel="Back"
-        />,
-      );
-      expect(warn).toHaveBeenCalledWith(
-        "The color 'support' is not supported with the 'soft' variant",
-      );
-    });
 
     it.each(["xs", "sm", "md"] as const)(
       "should apply the '%s' size class",

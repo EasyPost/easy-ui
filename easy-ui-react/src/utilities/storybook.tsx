@@ -73,7 +73,7 @@ export function getFilledButtonsColorMapping() {
       table: {
         type: {
           summary:
-            '"primary" | "secondary" | "success" | "warning" | "neutral" | "inverse"',
+            '"primary" | "secondary" | "success" | "warning" | "neutral" | "support" | "inverse"',
         },
         defaultValue: { summary: "primary" },
       },
