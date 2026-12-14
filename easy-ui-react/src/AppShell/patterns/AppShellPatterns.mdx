@@ -64,7 +64,7 @@ A standard page whose tabs stick under the top bar, each tab in the URL. The sid
 <Page>
   <Page.Header title="Account settings" />
   <Page.StickyBar>
-    <TabNav aria-label="Settings" paddingX="0">
+    <TabNav aria-label="Settings" paddingX="0" paddingTop="0">
       ...
     </TabNav>
   </Page.StickyBar>
@@ -105,7 +105,7 @@ The page fills the window below the top bar. It doesn't scroll, so its header's 
 >
   <Page.Header title="Luma insights" actions={(size) => ...} />
   <Page.StickyBar isFlush>
-    <TabNav aria-label="Dashboards" paddingX="0">...</TabNav>
+    <TabNav aria-label="Dashboards" paddingX="0" paddingTop="0">...</TabNav>
   </Page.StickyBar>
   <Page.Content fill>
     <iframe title="Delivery performance dashboard" src={embedUrl} />

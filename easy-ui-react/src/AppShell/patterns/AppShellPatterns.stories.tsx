@@ -491,7 +491,7 @@ function SettingsPage() {
       <Page.Header title="Account settings" />
       <Page.StickyBar isFlush>
         <div className={styles.barTabs}>
-          <TabNav aria-label="Settings" paddingX="0">
+          <TabNav aria-label="Settings" paddingX="0" paddingTop="0">
             {settingsTabs.map(({ key, label }) => (
               <TabNav.Item
                 key={key}
@@ -881,7 +881,7 @@ function LumaPage() {
       />
       <Page.StickyBar isFlush>
         <div className={styles.barTabs}>
-          <TabNav aria-label="Dashboards" paddingX="0">
+          <TabNav aria-label="Dashboards" paddingX="0" paddingTop="0">
             {dashboardTabs.map(({ key, label }) => (
               <TabNav.Item
                 key={key}

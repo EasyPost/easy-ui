@@ -183,7 +183,12 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   }
 
   // Tabs sit on its bottom edge, and their line is its line
+  // The space above them is the bar's, as much as the tabs keep below
+  // their labels, so the labels sit midway between the lines
   &[data-flush="true"] {
+    padding-top: calc(
+      #{design-token("space.0.5")} + #{design-token("space.0.25")}
+    );
     padding-bottom: 0;
     border-bottom: 0;
   }
