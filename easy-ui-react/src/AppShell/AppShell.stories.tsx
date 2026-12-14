@@ -3,6 +3,7 @@ import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
 import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
 import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
+import CloseIcon from "@easypost/easy-ui-icons/Close";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
 import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
@@ -19,7 +20,7 @@ import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import SupportIcon from "@easypost/easy-ui-icons/Support";
 import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { ReactNode, useRef, useState } from "react";
+import React, { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, ButtonSize } from "../Button";
 import { Card } from "../Card";
@@ -546,6 +547,7 @@ function DocsTopBarLinks() {
           </Menu.Overlay>
         </Menu>
       )}
+      {!isDocked && <DocsSearchButton />}
       <UnstyledButton href="#login" className={styles.softButton}>
         Login
       </UnstyledButton>
@@ -553,8 +555,12 @@ function DocsTopBarLinks() {
   );
 }
 
-/** Search, always in the top bar, at its start */
+/** Search, at the top bar's start where the sidebar docks */
 function DocsSearch() {
+  const { isDocked } = useSidebar();
+  if (!isDocked) {
+    return null;
+  }
   return (
     <div className={styles.docsSearch}>
       <TextField
@@ -564,6 +570,117 @@ function DocsSearch() {
         size="sm"
       />
     </div>
+  );
+}
+
+const searchOpenMs = 200;
+
+/**
+ * Search on a small screen: a narrow field of a button beside Login, which
+ * opens the field across the whole top bar, growing out from where the button
+ * sat. Escape, its close button, or leaving it empty puts it back.
+ */
+function DocsSearchButton() {
+  // The top bar it opens across, while it's open
+  const [bar, setBar] = useState<HTMLElement | null>(null);
+  const isOpen = bar !== null;
+  const [value, setValue] = useState("");
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // The overlay's clip, from the button's box in the bar to the whole bar
+  const clipFromButton = () => {
+    const button = buttonRef.current?.getBoundingClientRect();
+    const box = bar?.getBoundingClientRect();
+    if (!button || !box) {
+      return "inset(0)";
+    }
+    return `inset(${button.top - box.top}px ${box.right - button.right}px ${
+      box.bottom - button.bottom
+    }px ${button.left - box.left}px round 8px)`;
+  };
+  const animate = (isOpening: boolean) => {
+    const overlay = overlayRef.current;
+    if (!overlay || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return Promise.resolve();
+    }
+    const frames = [{ clipPath: clipFromButton() }, { clipPath: "inset(0)" }];
+    return overlay
+      .animate(isOpening ? frames : frames.reverse(), {
+        duration: searchOpenMs,
+        easing: "ease",
+      })
+      .finished.then(() => undefined);
+  };
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      animate(true);
+    }
+    // Only as it opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // Focus goes back to the button, unless it left for somewhere else
+  const close = ({ isRefocusing = true } = {}) => {
+    animate(false).then(() => {
+      setBar(null);
+      setValue("");
+      if (isRefocusing) {
+        buttonRef.current?.focus();
+      }
+    });
+  };
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={styles.searchButton}
+        aria-label="Search docs"
+        aria-expanded={isOpen}
+        onClick={() => setBar(buttonRef.current?.closest("header") ?? null)}
+      >
+        <Icon symbol={SearchIcon} size="xs" />
+      </button>
+      {bar &&
+        createPortal(
+          <div ref={overlayRef} className={styles.searchOverlay}>
+            <div className={styles.searchOverlayField}>
+              <TextField
+                aria-label="Search docs"
+                placeholder="Search docs"
+                iconAtStart={SearchIcon}
+                size="sm"
+                autoFocus
+                value={value}
+                onChange={setValue}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    close();
+                  }
+                }}
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  if (!value && !overlayRef.current?.contains(next)) {
+                    close({ isRefocusing: false });
+                  }
+                }}
+              />
+            </div>
+            <IconButton
+              icon={CloseIcon}
+              accessibilityLabel="Close search"
+              variant="ghost"
+              size="sm"
+              color="neutral"
+              onPress={() => close()}
+            />
+          </div>,
+          bar,
+        )}
+    </>
   );
 }
 
@@ -659,8 +776,9 @@ export const DocsSite: Story = {
 };
 
 /**
- * The docs site on a small screen: the menu button and search share the top
- * bar's start, and the sidebar opens over the page.
+ * The docs site on a small screen: the menu button is at the top bar's start,
+ * search is a button beside Login that opens the field across the bar, and
+ * the sidebar opens over the page.
  */
 export const DocsSiteSmallScreen: Story = {
   parameters: { initialPage: docsCurrentHref },
