@@ -272,6 +272,11 @@ nav[data-rail="true"] .docsBrand {
   max-width: 360px;
 }
 
+.barIconButtons {
+  display: flex;
+  align-items: center;
+}
+
 // The field opened across the whole top bar, over what's in it
 .searchOverlay {
   position: absolute;

@@ -11,7 +11,6 @@ import HomeIcon from "@easypost/easy-ui-icons/Home";
 import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
-import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
 import RadarIcon from "@easypost/easy-ui-icons/Radar";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
@@ -27,6 +26,7 @@ import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
+import { KebabButton } from "../KebabButton";
 import { Menu } from "../Menu";
 import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
 import { DOCK_BREAKPOINTS } from "../Sidebar/SidebarProvider";
@@ -528,26 +528,24 @@ function DocsTopBarLinks() {
           </Button>
         ))
       ) : (
-        <Menu>
-          <Menu.Trigger>
-            <IconButton
-              icon={MoreVertIcon}
-              accessibilityLabel="More"
-              variant="ghost"
-              size="sm"
-              color="neutral"
-            />
-          </Menu.Trigger>
-          <Menu.Overlay placement="bottom right" onAction={() => {}}>
-            {docsLinks.map(({ label, href }) => (
-              <Menu.Item key={label} href={href}>
-                {label}
-              </Menu.Item>
-            ))}
-          </Menu.Overlay>
-        </Menu>
+        // Two icon buttons side by side, their boxes touching, so their icons
+        // sit as far apart as the search icon from Login
+        <div className={styles.barIconButtons}>
+          <Menu>
+            <Menu.Trigger>
+              <KebabButton accessibilityLabel="More" size="sm" />
+            </Menu.Trigger>
+            <Menu.Overlay placement="bottom right" onAction={() => {}}>
+              {docsLinks.map(({ label, href }) => (
+                <Menu.Item key={label} href={href}>
+                  {label}
+                </Menu.Item>
+              ))}
+            </Menu.Overlay>
+          </Menu>
+          <DocsSearchButton />
+        </div>
       )}
-      {!isDocked && <DocsSearchButton />}
       <UnstyledButton href="#login" className={styles.softButton}>
         Login
       </UnstyledButton>
