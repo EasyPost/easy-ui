@@ -800,11 +800,11 @@ const dashboardTabs = [
  * A stand-in for an embedded Looker dashboard: a page of its own, with its
  * own filters, that scrolls inside its frame
  */
-function embeddedDashboard(title: string) {
+function embeddedDashboard() {
   const tile = (label: string, value: string) =>
     `<div class="tile"><span>${label}</span><strong>${value}</strong></div>`;
   return `<!doctype html><html><head><style>
-    body { margin: 0; padding: 20px 24px; font: 14px/1.4 system-ui, sans-serif; color: #1f2937; background: #fff; }
+    body { margin: 0; padding: 20px var(--gutter, 24px); font: 14px/1.4 system-ui, sans-serif; color: #1f2937; background: #fff; }
     .filters { display: flex; gap: 12px; align-items: end; margin-bottom: 20px; }
     .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6b7280; }
     .filters span { padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 4px; color: #1f2937; font-size: 14px; }
@@ -815,9 +815,7 @@ function embeddedDashboard(title: string) {
     .full { grid-column: 1 / -1; height: 320px; }
     .chart { border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; color: #6b7280;
       background: linear-gradient(to top, #dbeafe 0 40%, transparent 40%) content-box; }
-    h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
   </style></head><body>
-    <h2>${title}</h2>
     <div class="filters">
       <label>Carrier<span>is any value</span></label>
       <label>Service<span>is any value</span></label>
@@ -836,6 +834,13 @@ function embeddedDashboard(title: string) {
       ${tile("Average cost", "$7.16")}
       ${tile("Claims", "3")}
     </div>
+    <script>
+      // Its edges line up with the shell's gutter, as the page's do
+      const sync = () => document.body.style.setProperty("--gutter",
+        getComputedStyle(frameElement).getPropertyValue("--ezui-app-shell-gutter"));
+      sync();
+      parent.addEventListener("resize", sync);
+    </script>
   </body></html>`;
 }
 
@@ -896,7 +901,7 @@ function LumaPage() {
           key={current.key}
           className={styles.embed}
           title={`${current.label} dashboard`}
-          srcDoc={embeddedDashboard(current.label)}
+          srcDoc={embeddedDashboard()}
         />
       </Page.Content>
     </Page>
