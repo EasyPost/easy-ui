@@ -838,7 +838,7 @@ function LumaPage() {
   const [, tab = "delivery"] = (useStoryPage() ?? "").split("/");
   const current =
     dashboardTabs.find(({ key }) => key === tab) ?? dashboardTabs[0];
-  const [isAdvisorOpen, setIsAdvisorOpen] = useState(true);
+  const [isAdvisorOpen, setIsAdvisorOpen] = useState(false);
   return (
     <Page
       variant="workspace"
