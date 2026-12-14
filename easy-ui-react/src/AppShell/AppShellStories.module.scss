@@ -5,14 +5,27 @@
 $ezui-subdued-line: design-token("shape.border_width.1") solid
   color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
 
+$ezui-dashboard-page-background: color-mix(
+  in srgb,
+  #{design-token("color.neutral.025")},
+  #{design-token("color.neutral.050")}
+);
+$ezui-docs-page-background: design-token("color.neutral.025");
+
+// The window scrolls the page, so its bounce past either end shows the
+// document's own background: it's the page's too
+:global(html):has(.dashboard) {
+  background: $ezui-dashboard-page-background;
+}
+
+:global(html):has(.docsSite) {
+  background: $ezui-docs-page-background;
+}
+
 // The dashboard's look, set through the shell's tokens: a grey page, and a
 // frosted top bar of the page's grey, mostly opaque, with no border
 .dashboard {
-  --ezui-c-app-shell-page-background: color-mix(
-    in srgb,
-    #{design-token("color.neutral.025")},
-    #{design-token("color.neutral.050")}
-  );
+  --ezui-c-app-shell-page-background: #{$ezui-dashboard-page-background};
   --ezui-c-app-shell-top-bar-background: color-mix(
     in srgb,
     var(--ezui-c-app-shell-page-background) 85%,
@@ -30,7 +43,7 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
 // frosted top bar, made from the page's color, is too. Its gutter is wider, and
 // grows with the screen, so the top bar's ends line up with the article's
 .docsSite {
-  --ezui-c-app-shell-page-background: #{design-token("color.neutral.025")};
+  --ezui-c-app-shell-page-background: #{$ezui-docs-page-background};
   --ezui-c-app-shell-gutter: #{design-token("space.3")};
 
   @include breakpoint-md-up {

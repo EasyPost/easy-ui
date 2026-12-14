@@ -176,6 +176,8 @@ Set these custom properties anywhere above the shell, or on its `className`.
 
 The dashboard's frosted bar is just token values: the page's grey, mostly opaque, with a blur behind it.
 
+The window scrolls the page, so when it bounces past either end, the browser shows the document's own background. Give `html` the page's background too, or the bounce shows white.
+
 ```scss
 .dashboard {
   --ezui-c-app-shell-page-background: #{$grey};
@@ -186,6 +188,10 @@ The dashboard's frosted bar is just token values: the page's grey, mostly opaque
   );
   --ezui-c-app-shell-top-bar-backdrop-filter: blur(12px);
   --ezui-c-app-shell-top-bar-border: 0;
+}
+
+html {
+  background: $grey;
 }
 ```
 
