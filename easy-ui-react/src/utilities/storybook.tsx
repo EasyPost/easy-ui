@@ -473,6 +473,7 @@ export function FakeClientSideRouter({
 }
 
 const StoryPageContext = createContext<string | undefined>(undefined);
+const StoryNavigateContext = createContext<(page: string) => void>(() => {});
 
 /**
  * A fake router for whole-page stories. Following a link makes its `href`
@@ -490,9 +491,11 @@ export function StoryPages({
   const [page, setPage] = useState(initialPage);
   return (
     <RouterProvider navigate={(to) => setPage(String(to))}>
-      <StoryPageContext.Provider value={page}>
-        {children}
-      </StoryPageContext.Provider>
+      <StoryNavigateContext.Provider value={setPage}>
+        <StoryPageContext.Provider value={page}>
+          {children}
+        </StoryPageContext.Provider>
+      </StoryNavigateContext.Provider>
     </RouterProvider>
   );
 }
@@ -500,6 +503,14 @@ export function StoryPages({
 /** The page the nearest `<StoryPages />` is on. */
 export function useStoryPage() {
   return useContext(StoryPageContext);
+}
+
+/**
+ * Moves the nearest `<StoryPages />` to a page, as an app's router would, for
+ * what isn't a link, such as closing a drawer kept in the URL.
+ */
+export function useStoryNavigate() {
+  return useContext(StoryNavigateContext);
 }
 
 /**

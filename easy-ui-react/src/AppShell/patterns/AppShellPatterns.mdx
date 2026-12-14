@@ -1,0 +1,133 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as PatternsStories from "./AppShellPatterns.stories";
+
+<Meta of={PatternsStories} />
+
+{/* As wide as the window allows, so the stories can show their desktop layout */}
+
+<div className="ezui-wide-docs" />
+
+# AppShell patterns
+
+How an app's pages sit in `<AppShell />`. The shell is the frame: one sidebar, and one top bar with the same actions everywhere. These patterns are what goes under the top bar, so every page in every app meets the shell the same way.
+
+The `Page` here isn't part of Easy UI. It's an example, in [`patterns/Page.tsx`](https://github.com/EasyPost/easy-ui/blob/main/easy-ui-react/src/AppShell/patterns/Page.tsx), for an app to start its own from.
+
+## Two kinds of page, and focus mode
+
+Every page is one of two kinds.
+
+- **A standard page** scrolls with the window. Indexes, record details, settings, forms, and overviews are all standard pages, with different content.
+- **A workspace** fills the window below the top bar, and doesn't scroll as a document. Its content scrolls on its own, beside an optional panel docked at its end, such as a chat.
+
+Either is **full width**, for tables and overviews, or **narrow**, about 720px, for forms.
+
+**Focus mode** isn't a third kind. It's the shell without its sidebar, for a flow such as creating a label, and the page inside is a standard page or a workspace.
+
+## How a page meets the shell
+
+1. **The header moves up.** A standard page's header has its title, an optional trail of breadcrumbs back up, and its actions. Once the title scrolls under the top bar, it and the primary actions move up into the bar. Breadcrumbs, status, and description stay in the page.
+2. **One thing sticks under the top bar:** the page's tabs, or its table's toolbar. It shares the bar's background, so the two read as one band, with a line under it only while it's stuck.
+3. **One thing sticks to the bottom:** a footer, for Save, Back and Next, or unsaved changes. It sticks within the page, not to the window, so it lines up with the page beside the sidebar without knowing the sidebar's width.
+4. **What sticks to the page sticks under both.** A table's column headers stick under the top bar and the sticky bar together, through `var(--page-sticky-top)`.
+5. **Banners** go at the top of the page, above the header, and scroll away. **Test mode** is the top bar's tint, and what's stuck under it takes the tint too.
+6. **Overlays sit over the shell.** A record opened from a list is a drawer, kept in the URL so it can be linked to and Back closes it. Confirmations are modals.
+
+## Index
+
+A standard page, full width. The toolbar sticks under the top bar, and the table's column headers under the toolbar. Select rows, and the filters give way to what can be done to them. Open a row, and the shipment opens in a drawer kept in the URL.
+
+<Canvas of={PatternsStories.Index} />
+
+```tsx
+<Page>
+  <Page.Header
+    title="Shipments"
+    actions={(size) => <Button size={size}>Buy label</Button>}
+  />
+  <Page.StickyBar>
+    <Toolbar />
+  </Page.StickyBar>
+  <Page.Content>
+    <DataGrid scrollMode="page" stickyTop="var(--page-sticky-top)" />
+  </Page.Content>
+</Page>
+```
+
+## Settings
+
+A standard page whose tabs stick under the top bar, each tab in the URL. The sidebar has one Settings item, rather than repeating the tabs. Each tab is as wide as it needs: Administration is a narrow form, saved from a footer.
+
+<Canvas of={PatternsStories.Settings} />
+
+```tsx
+<Page width={tab === "administration" ? "narrow" : "full"}>
+  <Page.Header title="Account settings" />
+  <Page.StickyBar>
+    <TabNav aria-label="Settings">...</TabNav>
+  </Page.StickyBar>
+  <Page.Content>...</Page.Content>
+  <Page.Footer>
+    <Button variant="outlined">Discard</Button>
+    <Button>Save</Button>
+  </Page.Footer>
+</Page>
+```
+
+## Record detail
+
+A standard page with breadcrumbs back up, and the record's name, status, and actions in its header. A long record's sections are linked from beside it, stuck under the top bar.
+
+<Canvas of={PatternsStories.RecordDetail} />
+
+## Overview
+
+A standard page of cards: a row of figures, then a main column beside a side one, stacked on small screens.
+
+<Canvas of={PatternsStories.Overview} />
+
+## Workspace
+
+The page fills the window below the top bar. Its content scrolls on its own beside a chat docked at its end, reaching the window's edge. Its header stays in the page, since the page doesn't scroll. On small screens the chat covers the content.
+
+<Canvas of={PatternsStories.Workspace} />
+
+```tsx
+<Page
+  variant="workspace"
+  panel={
+    <Page.Panel aria-label="Ask Luma" isOpen={isOpen}>
+      ...
+    </Page.Panel>
+  }
+>
+  <Page.Header title="Luma insights" />
+  <Page.Content>...</Page.Content>
+</Page>
+```
+
+## Focus mode
+
+The shell without its sidebar. The flow's way out, its title, and its steps are in the top bar, and leaving asks first. The page inside is a narrow standard page, with Back and Next in its footer.
+
+<Canvas of={PatternsStories.FocusMode} />
+
+```tsx
+<AppShell>
+  <AppShell.TopBar>
+    <AppShell.TopBarStart>
+      <IconButton icon={CloseIcon} accessibilityLabel="Exit" variant="ghost" />
+      <Text variant="subtitle1">Create a label</Text>
+    </AppShell.TopBarStart>
+    <AppShell.TopBarCenter>
+      <Stepper activeStepIndex={step}>...</Stepper>
+    </AppShell.TopBarCenter>
+  </AppShell.TopBar>
+  <AppShell.Main>
+    <Page width="narrow">
+      <Page.Content>...</Page.Content>
+      <Page.Footer>...</Page.Footer>
+    </Page>
+  </AppShell.Main>
+</AppShell>
+```

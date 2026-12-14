@@ -14,14 +14,13 @@ import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
 import RadarIcon from "@easypost/easy-ui-icons/Radar";
 import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
-import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import SupportIcon from "@easypost/easy-ui-icons/Support";
 import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, ButtonSize } from "../Button";
+import { Button } from "../Button";
 import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
@@ -29,7 +28,6 @@ import { IconButton } from "../IconButton";
 import { KebabButton } from "../KebabButton";
 import { Menu } from "../Menu";
 import { Sidebar, SidebarProviderProps, useSidebar } from "../Sidebar";
-import { DOCK_BREAKPOINTS } from "../Sidebar/SidebarProvider";
 import { PageGroup, PageItem } from "../Sidebar/SidebarStoryPages";
 import { Stepper } from "../Stepper";
 import { TabNav } from "../TabNav";
@@ -41,11 +39,12 @@ import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
 import { EasyPostMark } from "../utilities/EasyPostMark";
 import { StoryPagesDecorator, useStoryPage } from "../utilities/storybook";
-import { useMediaQuery } from "../utilities/useMediaQuery";
 import { useRouterLinkProps } from "../utilities/router";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
-import { AppShell, useAppShellTopBar, useIsUnderTopBar } from "./index";
+import { AppShell } from "./index";
+import { DashboardMenus, TopBarBrand } from "./patterns/DashboardChrome";
+import { Page } from "./patterns/Page";
 
 import styles from "./AppShellStories.module.scss";
 
@@ -161,62 +160,6 @@ function DashboardSidebar() {
   );
 }
 
-function DashboardMenus() {
-  return (
-    <>
-      <Menu>
-        <Menu.Trigger>
-          <IconButton
-            icon={HelpIcon}
-            accessibilityLabel="Help"
-            variant="ghost"
-            size="sm"
-            color="neutral"
-          />
-        </Menu.Trigger>
-        <Menu.Overlay placement="bottom right" onAction={() => {}}>
-          <Menu.Item key="docs" href="#docs">
-            Documentation
-          </Menu.Item>
-          <Menu.Item key="support" href="#support">
-            Contact Support
-          </Menu.Item>
-        </Menu.Overlay>
-      </Menu>
-      <Menu>
-        <Menu.Trigger>
-          <IconButton
-            icon={SettingsIcon}
-            accessibilityLabel="Settings"
-            variant="ghost"
-            size="sm"
-            color="neutral"
-          />
-        </Menu.Trigger>
-        <Menu.Overlay placement="bottom right" onAction={() => {}}>
-          <Menu.Section title="Settings">
-            <Menu.Item key="account">Account</Menu.Item>
-            <Menu.Item key="carriers">Carriers</Menu.Item>
-          </Menu.Section>
-        </Menu.Overlay>
-      </Menu>
-      <Menu>
-        <Menu.Trigger>
-          <UnstyledButton className={styles.avatar} aria-label="Account menu">
-            <span aria-hidden="true">S</span>
-          </UnstyledButton>
-        </Menu.Trigger>
-        <Menu.Overlay placement="bottom right" onAction={() => {}}>
-          <Menu.Section title="stephen@example.com">
-            <Menu.Item key="user">User settings</Menu.Item>
-            <Menu.Item key="log-out">Log out</Menu.Item>
-          </Menu.Section>
-        </Menu.Overlay>
-      </Menu>
-    </>
-  );
-}
-
 const shipmentColumns = [
   { key: "date", name: "Date" },
   { key: "to", name: "To" },
@@ -236,61 +179,10 @@ const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
   cost: `$${(6.42 + index * 0.37).toFixed(2)}`,
 }));
 
-/**
- * The dashboard's page header, its own rather than the shell's. Once its
- * title scrolls under the top bar, the title and actions move up into the
- * bar's slots. Its own actions go inert meanwhile, so each action is found,
- * tabbed to, and read once.
- */
-function PageHeader(props: {
-  title: string;
-  /**
-   * The page's buttons, at the size they're given: full size in the page,
-   * small in the top bar
-   */
-  actions: (size: ButtonSize) => ReactNode;
-}) {
-  const { title, actions } = props;
-  const titleRef = useRef<HTMLDivElement>(null);
-  const isUnder = useIsUnderTopBar(titleRef);
-  const { titleSlot, actionsSlot } = useAppShellTopBar();
-  // On small screens the bar has room for the title alone, so the buttons
-  // stay in the page and scroll away with it
-  const hasRoomForActions = useMediaQuery(
-    `(min-width: ${DOCK_BREAKPOINTS.md})`,
-  );
-  const hasActionsInBar = isUnder && hasRoomForActions && Boolean(actionsSlot);
-
-  return (
-    <div className={styles.pageHeader}>
-      <div ref={titleRef} className={styles.pageHeaderText}>
-        <Text as="h1" variant="heading3" weight="semibold">
-          {title}
-        </Text>
-      </div>
-      <div className={styles.pageHeaderActions} inert={hasActionsInBar}>
-        {actions("md")}
-      </div>
-      {isUnder &&
-        titleSlot &&
-        createPortal(
-          // Not a heading: the page's `h1` is still the one in the page
-          <Text variant="heading5" truncate>
-            {title}
-          </Text>,
-          titleSlot,
-        )}
-      {hasActionsInBar &&
-        actionsSlot &&
-        createPortal(actions("sm"), actionsSlot)}
-    </div>
-  );
-}
-
 function DashboardPage() {
   return (
-    <>
-      <PageHeader
+    <Page>
+      <Page.Header
         title="Shipments"
         actions={(size) => (
           <>
@@ -301,7 +193,7 @@ function DashboardPage() {
           </>
         )}
       />
-      <div className={styles.page}>
+      <Page.Content>
         <div className={styles.panel}>
           <div className={styles.filters}>
             <div className={styles.grow}>
@@ -324,8 +216,8 @@ function DashboardPage() {
             renderRowCell={(item) => String(item)}
           />
         </div>
-      </div>
-    </>
+      </Page.Content>
+    </Page>
   );
 }
 
@@ -485,21 +377,6 @@ function DocsSidebar() {
  * The menu button and the mark beside it, while the sidebar and its logo are
  * away. They're a group, spaced by what's drawn rather than by their boxes.
  */
-function TopBarBrand({ href, label }: { href: string; label: string }) {
-  const { isDocked } = useSidebar();
-  if (isDocked) {
-    return null;
-  }
-  return (
-    <div className={styles.topBarBrand}>
-      <Sidebar.Trigger />
-      <a href={href} className={styles.topBarMark} aria-label={label}>
-        <EasyPostMark />
-      </a>
-    </div>
-  );
-}
-
 const docsLinks = [
   { label: "Help", icon: SupportIcon, href: "#help" },
   { label: "Status", icon: RadarIcon, href: "#status" },

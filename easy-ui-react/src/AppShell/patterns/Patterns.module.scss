@@ -1,0 +1,250 @@
+@use "../../styles/common" as *;
+
+// What goes in the patterns' pages: the app's own content, not the page's
+// layout
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.2");
+}
+
+// A white card on the grey page, as the dashboard's are
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: design-token("space.1.5");
+  padding: design-token("space.3");
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+  // Sections linked to stop clear of the top bar
+  scroll-margin-top: calc(
+    var(--ezui-app-shell-top-bar-height) + #{design-token("space.2")}
+  );
+
+  > :not(h2, p, a, span, button) {
+    align-self: stretch;
+  }
+
+  a {
+    color: design-token("color.primary.700");
+  }
+}
+
+// A table on its own card, its column headers stuck under the toolbar
+.table {
+  overflow: clip;
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1");
+  min-height: design-token("space.5");
+}
+
+.search {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+// Tabs in the sticky bar, on its own background
+.barTabs > div {
+  --ezui-c-tab-nav-background-color: transparent;
+  --ezui-c-tab-nav-border-color: transparent;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: design-token("space.2");
+
+  @include breakpoint-md-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// A main column beside a side one, from lg
+.withSide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: design-token("space.2");
+
+  @include breakpoint-lg-up {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+// A record's sections, beside links to them stuck under the top bar
+.withAside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: design-token("space.3");
+
+  @include breakpoint-lg-up {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: start;
+  }
+}
+
+.aside {
+  display: none;
+
+  @include breakpoint-lg-up {
+    position: sticky;
+    top: calc(
+      var(--ezui-app-shell-top-bar-height) + #{design-token("space.3")}
+    );
+    display: flex;
+    flex-direction: column;
+    gap: design-token("space.1");
+  }
+
+  a {
+    @include font-style("body2");
+
+    color: design-token("color.neutral.700");
+    text-decoration: none;
+
+    &:hover {
+      color: design-token("color.primary.700");
+    }
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: design-token("space.1") design-token("space.3");
+  margin: 0;
+
+  dt {
+    color: design-token("color.neutral.600");
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: design-token("space.2");
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  padding: design-token("space.2");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+
+  // Inside a card, it's a figure on the card's own white
+  .panel & {
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+.placeholder {
+  height: 160px;
+  border-radius: design-token("shape.border_radius.md");
+  background: design-token("color.neutral.025");
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: design-token("space.1");
+  height: 220px;
+
+  span {
+    flex: 1;
+    border-radius: design-token("shape.border_radius.sm")
+      design-token("shape.border_radius.sm") 0 0;
+    background: design-token("color.primary.300");
+  }
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: design-token("space.2");
+}
+
+.drawerTitle {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The flow's steps in the top bar, where there's room for them
+.barStepper {
+  display: none;
+
+  @include breakpoint-lg-up {
+    display: block;
+  }
+}
+
+.chatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: design-token("space.1.5") design-token("space.2");
+}
+
+.chatMessages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: design-token("space.1.5");
+  min-height: 0;
+  padding: design-token("space.2");
+  overflow-y: auto;
+
+  p {
+    @include font-style("body1");
+
+    max-width: 85%;
+    margin: 0;
+    padding: design-token("space.1") design-token("space.1.5");
+    border-radius: design-token("shape.border_radius.lg");
+  }
+}
+
+.fromMe {
+  align-self: flex-end;
+  color: design-token("color.neutral.000");
+  background: design-token("color.primary.600");
+}
+
+.fromLuma {
+  align-self: flex-start;
+  background: design-token("color.neutral.050");
+}
+
+.chatInput {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: design-token("space.2");
+}

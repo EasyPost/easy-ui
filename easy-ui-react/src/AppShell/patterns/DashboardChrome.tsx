@@ -1,0 +1,91 @@
+import HelpIcon from "@easypost/easy-ui-icons/Help";
+import SettingsIcon from "@easypost/easy-ui-icons/Settings";
+import React from "react";
+import { IconButton } from "../../IconButton";
+import { Menu } from "../../Menu";
+import { Sidebar, useSidebar } from "../../Sidebar";
+import { UnstyledButton } from "../../UnstyledButton";
+import { EasyPostMark } from "../../utilities/EasyPostMark";
+
+import styles from "../AppShellStories.module.scss";
+
+/*
+ * The dashboard's own pieces for the top bar, shared by the AppShell stories
+ * and its patterns. For stories only.
+ */
+
+/** Help, settings, and the account menu, at the top bar's end */
+export function DashboardMenus() {
+  return (
+    <>
+      <Menu>
+        <Menu.Trigger>
+          <IconButton
+            icon={HelpIcon}
+            accessibilityLabel="Help"
+            variant="ghost"
+            size="sm"
+            color="neutral"
+          />
+        </Menu.Trigger>
+        <Menu.Overlay placement="bottom right" onAction={() => {}}>
+          <Menu.Item key="docs" href="#docs">
+            Documentation
+          </Menu.Item>
+          <Menu.Item key="support" href="#support">
+            Contact Support
+          </Menu.Item>
+        </Menu.Overlay>
+      </Menu>
+      <Menu>
+        <Menu.Trigger>
+          <IconButton
+            icon={SettingsIcon}
+            accessibilityLabel="Settings"
+            variant="ghost"
+            size="sm"
+            color="neutral"
+          />
+        </Menu.Trigger>
+        <Menu.Overlay placement="bottom right" onAction={() => {}}>
+          <Menu.Section title="Settings">
+            <Menu.Item key="account">Account</Menu.Item>
+            <Menu.Item key="carriers">Carriers</Menu.Item>
+          </Menu.Section>
+        </Menu.Overlay>
+      </Menu>
+      <Menu>
+        <Menu.Trigger>
+          <UnstyledButton className={styles.avatar} aria-label="Account menu">
+            <span aria-hidden="true">S</span>
+          </UnstyledButton>
+        </Menu.Trigger>
+        <Menu.Overlay placement="bottom right" onAction={() => {}}>
+          <Menu.Section title="stephen@example.com">
+            <Menu.Item key="user">User settings</Menu.Item>
+            <Menu.Item key="log-out">Log out</Menu.Item>
+          </Menu.Section>
+        </Menu.Overlay>
+      </Menu>
+    </>
+  );
+}
+
+/**
+ * The menu button and the product's mark, at the top bar's start, where the
+ * sidebar opens over the page rather than docking
+ */
+export function TopBarBrand({ href, label }: { href: string; label: string }) {
+  const { isDocked } = useSidebar();
+  if (isDocked) {
+    return null;
+  }
+  return (
+    <div className={styles.topBarBrand}>
+      <Sidebar.Trigger />
+      <a href={href} className={styles.topBarMark} aria-label={label}>
+        <EasyPostMark />
+      </a>
+    </div>
+  );
+}

@@ -125,6 +125,8 @@ function PageHeader({ title, actions }) {
 
 What moves up is yours too: a shorter title, smaller buttons, or only the primary action. The slots take no room till something arrives, and what arrives eases in.
 
+For how whole pages sit under the top bar, as indexes, settings, record details, workspaces, and focused flows, see [AppShell patterns](?path=/docs/components-appshell-patterns--docs). Its example `Page` builds a header like this one.
+
 ## Custom parts
 
 Every region takes the app's own pieces, and none of the built-in ones are needed. In the sidebar slot, a rail of the app's own, with no `Sidebar.Provider`. In the top bar, the app's own logo, section tabs, and test mode switch, which tints the bar through its tokens. And for a flow such as checkout or setup, in place of `FocusedProductLayout`, no sidebar at all: a ghost `IconButton` out of it at the top bar's start, and the page's own layout of steps beside a summary. The tabs at the top of each page move between them.

@@ -143,33 +143,6 @@ nav[data-rail="true"] .docsBrand {
   }
 }
 
-// The dashboard's own page header, its buttons centered beside the title and
-// description
-.pageHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: design-token("space.2");
-  padding: var(--ezui-app-shell-gutter) var(--ezui-app-shell-gutter) 0;
-}
-
-.pageHeaderText {
-  min-width: 0;
-}
-
-.pageHeaderActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: design-token("space.1");
-}
-
-// The page's content, on the grey, in the gutter the shell sets
-.page {
-  padding: design-token("space.3") var(--ezui-app-shell-gutter);
-}
-
 // The docs page's room round its article: the docs site's gutter at its
 // sides, and more above it as the screen grows
 .docsMain {

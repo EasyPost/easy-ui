@@ -1,0 +1,189 @@
+@use "../../styles/common" as *;
+
+// A line as subdued as the dashboard's top bar's, for what's stuck to the
+// page's top or bottom
+$ezui-subdued-line: design-token("shape.border_width.1") solid
+  color-mix(in srgb, #{design-token("color.neutral.900")} 8%, transparent);
+
+// What's stuck to the page shares the top bar's look, so the bar and what's
+// stuck under it read as one band
+@mixin ezui-stuck-surface {
+  background: var(
+    --ezui-c-app-shell-top-bar-background,
+    #{design-token("color.neutral.000")}
+  );
+  backdrop-filter: var(--ezui-c-app-shell-top-bar-backdrop-filter, none);
+}
+
+.Page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// A workspace fills the window below the top bar: its content scrolls on its
+// own beside its panel, and the window doesn't scroll
+.Page[data-variant="workspace"] {
+  position: relative;
+  // Its own height, not grown to its content's in the page's column
+  flex: none;
+  flex-direction: row;
+  height: calc(100dvh - var(--ezui-app-shell-top-bar-height));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspaceMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// Each part keeps to the page's measure: the gutter at full width, or a
+// narrow column for forms
+.measure {
+  min-width: 0;
+}
+
+.Page[data-width="narrow"] .measure {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.header {
+  padding: var(--ezui-app-shell-gutter) var(--ezui-app-shell-gutter) 0;
+}
+
+.breadcrumbs ol {
+  @include font-style("body2");
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: design-token("space.1");
+  margin: 0 0 design-token("space.1");
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: design-token("space.1");
+    color: design-token("color.neutral.600");
+  }
+
+  // The separators between them, after every crumb: the page's own title
+  // ends the trail
+  li::after {
+    content: "/";
+    color: design-token("color.neutral.400");
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: design-token("color.neutral.900");
+      text-decoration: underline;
+    }
+  }
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: design-token("space.2");
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1.5");
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: design-token("space.1");
+}
+
+.stickyBar {
+  position: sticky;
+  top: var(--ezui-app-shell-top-bar-height);
+  // Under the top bar, over the page
+  z-index: 2;
+  margin-top: design-token("space.2");
+  padding: design-token("space.1") var(--ezui-app-shell-gutter);
+  border-bottom: design-token("shape.border_width.1") solid transparent;
+  transition: border-color 150ms ease;
+
+  // Stuck, it takes the top bar's surface, and a line under it
+  &[data-stuck="true"] {
+    @include ezui-stuck-surface;
+
+    border-bottom: $ezui-subdued-line;
+  }
+}
+
+.content {
+  flex: 1;
+  padding: design-token("space.3") var(--ezui-app-shell-gutter);
+}
+
+.footer {
+  @include ezui-stuck-surface;
+
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: design-token("space.1.5") var(--ezui-app-shell-gutter);
+  border-top: $ezui-subdued-line;
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: design-token("space.1");
+}
+
+// A workspace's panel: docked at its end, the page's full height below the
+// top bar, reaching the window's edge. On a small screen, too narrow to sit
+// beside the content, it covers it.
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: design-token("color.neutral.000");
+
+  @include breakpoint-md-up {
+    position: static;
+    flex: 0 0 400px;
+    border-left: $ezui-subdued-line;
+  }
+}
