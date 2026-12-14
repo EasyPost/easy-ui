@@ -1,17 +1,29 @@
 import React from "react";
-import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert600";
+import MoreHorizBoldIcon from "@easypost/easy-ui-icons/MoreHorizBold";
 import { AriaButtonProps } from "react-aria";
-import { UnstyledButton } from "../UnstyledButton/UnstyledButton";
-import { Text } from "../Text";
-import { Icon } from "../Icon";
+import { IconButton, IconButtonProps, IconButtonSize } from "../IconButton";
 import { RouterLinkProps } from "../utilities/router";
 import styles from "./KebabButton.module.scss";
+
+export type KebabButtonSize = IconButtonSize;
 
 export type KebabButtonProps = AriaButtonProps &
   RouterLinkProps & {
     /** Optional custom accessibility label describing the action. */
     accessibilityLabel?: string;
+    /**
+     * Button size, the same square as `<IconButton />` of that size: 24px
+     * (`xs`), 32px (`sm`), or 48px (`md`).
+     * @default "xs"
+     */
+    size?: KebabButtonSize;
   };
+
+// `IconButton` takes a `className` from Easy UI components built on it, but
+// doesn't advertise one to consumers.
+const BaseIconButton = IconButton as React.ForwardRefExoticComponent<
+  IconButtonProps & { className?: string } & React.RefAttributes<null>
+>;
 
 /**
  * Typically used as a trigger to display a set of options
@@ -19,17 +31,25 @@ export type KebabButtonProps = AriaButtonProps &
  *
  * @remarks
  * Can be used alongside Easy UI's `<Menu />` as the trigger
- * element.
+ * element. Renders a ghost `<IconButton />` with three horizontal dots,
+ * drawn heavier than the Material Symbols glyph so they stay legible at
+ * the default 24px size.
  */
 export const KebabButton = React.forwardRef<null, KebabButtonProps>(
   (props, inRef) => {
-    const { accessibilityLabel = "Actions", ...restProps } = props;
+    const { accessibilityLabel = "Actions", size = "xs", ...restProps } = props;
 
     return (
-      <UnstyledButton ref={inRef} className={styles.KebabButton} {...restProps}>
-        <Text visuallyHidden>{accessibilityLabel}</Text>
-        <Icon symbol={MoreVertIcon} />
-      </UnstyledButton>
+      <BaseIconButton
+        ref={inRef}
+        icon={MoreHorizBoldIcon}
+        accessibilityLabel={accessibilityLabel}
+        variant="ghost"
+        color="neutral"
+        size={size}
+        className={styles.KebabButton}
+        {...restProps}
+      />
     );
   },
 );
