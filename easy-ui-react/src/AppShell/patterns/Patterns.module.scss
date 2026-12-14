@@ -287,3 +287,21 @@
   border: 0;
   background: design-token("color.neutral.000");
 }
+
+// A form's width, at the page's start, for a form among tabs that are full
+// width, so the tabs hold still as they're switched
+.form {
+  max-width: 720px;
+}
+
+// A form's buttons, in the page's footer, ending where the form does
+.formActions {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: design-token("space.1");
+  max-width: 720px;
+  margin-inline-end: auto;
+}

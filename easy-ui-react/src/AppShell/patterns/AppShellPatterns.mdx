@@ -56,12 +56,12 @@ A standard page, full width. The toolbar sticks under the top bar, and the table
 
 ## Settings
 
-A standard page whose tabs stick under the top bar, each tab in the URL. The sidebar has one Settings item, rather than repeating the tabs. Each tab is as wide as it needs: Administration is a narrow form, saved from a footer.
+A standard page whose tabs stick under the top bar, each tab in the URL. The sidebar has one Settings item, rather than repeating the tabs. The page is one width for every tab, so the tabs hold still as they're switched. Administration's form keeps to a form's width within it, at the page's start, saved from a footer whose buttons end where the form does.
 
 <Canvas of={PatternsStories.Settings} />
 
 ```tsx
-<Page width={tab === "administration" ? "narrow" : "full"}>
+<Page>
   <Page.Header title="Account settings" />
   <Page.StickyBar>
     <TabNav aria-label="Settings">...</TabNav>

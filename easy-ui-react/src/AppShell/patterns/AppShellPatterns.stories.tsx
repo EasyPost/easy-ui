@@ -401,8 +401,9 @@ const users = [
 ];
 
 /**
- * A form's page: narrow, with its changes saved from a footer stuck to the
- * window's bottom, within the page
+ * A form, kept to a form's width at the page's start, with its changes saved
+ * from a footer stuck to the window's bottom, within the page. Its buttons
+ * end where the form does.
  */
 function AdministrationTab() {
   const [name, setName] = useState("Acme Fulfillment");
@@ -412,7 +413,7 @@ function AdministrationTab() {
   return (
     <>
       <Page.Content>
-        <div className={styles.stack}>
+        <div className={`${styles.stack} ${styles.form}`}>
           <Panel title="Company">
             <TextField label="Company name" value={name} onChange={setName} />
             <TextField
@@ -428,22 +429,24 @@ function AdministrationTab() {
         </div>
       </Page.Content>
       <Page.Footer>
-        {isDirty && (
-          <Text color="neutral.600" variant="body2">
-            Unsaved changes
-          </Text>
-        )}
-        <Button
-          variant="outlined"
-          isDisabled={!isDirty}
-          onPress={() => {
-            setName("Acme Fulfillment");
-            setEmail("billing@acme.example");
-          }}
-        >
-          Discard
-        </Button>
-        <Button isDisabled={!isDirty}>Save</Button>
+        <div className={styles.formActions}>
+          {isDirty && (
+            <Text color="neutral.600" variant="body2">
+              Unsaved changes
+            </Text>
+          )}
+          <Button
+            variant="outlined"
+            isDisabled={!isDirty}
+            onPress={() => {
+              setName("Acme Fulfillment");
+              setEmail("billing@acme.example");
+            }}
+          >
+            Discard
+          </Button>
+          <Button isDisabled={!isDirty}>Save</Button>
+        </div>
       </Page.Footer>
     </>
   );
@@ -452,8 +455,9 @@ function AdministrationTab() {
 function SettingsPage() {
   const [, tab = "users"] = (useStoryPage() ?? "").split("/");
   return (
-    // Each tab is as wide as it needs: the form narrow, the rest full
-    <Page width={tab === "administration" ? "narrow" : "full"}>
+    // One width for every tab, so the tabs hold still as they're switched.
+    // A form within keeps to its own width.
+    <Page>
       <Page.Header title="Account settings" />
       <Page.StickyBar isFlush>
         <div className={styles.barTabs}>
@@ -511,8 +515,9 @@ function SettingsPage() {
 /**
  * Settings: a standard page whose tabs stick under the top bar, each tab in
  * the URL. The sidebar has one Settings item rather than repeating the
- * tabs. Each tab is as wide as it needs: Administration is a narrow form,
- * saved from a footer stuck to the window's bottom within the page.
+ * tabs. The page is one width for every tab, so the tabs hold still;
+ * Administration's form keeps to a form's width within it, saved from a
+ * footer stuck to the window's bottom within the page.
  */
 export const Settings: Story = {
   parameters: { initialPage: "#settings/administration" },
