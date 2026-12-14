@@ -275,6 +275,7 @@ nav[data-rail="true"] .docsBrand {
 .barIconButtons {
   display: flex;
   align-items: center;
+  gap: design-token("space.0.5");
 }
 
 // The field opened across the whole top bar, over what's in it

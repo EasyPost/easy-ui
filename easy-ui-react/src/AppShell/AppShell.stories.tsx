@@ -528,8 +528,8 @@ function DocsTopBarLinks() {
           </Button>
         ))
       ) : (
-        // Two icon buttons side by side, their boxes touching, so their icons
-        // sit as far apart as the search icon from Login
+        // Two icon buttons a little closer than the bar's gap, so their icons
+        // sit about as far apart as the search icon from Login
         <div className={styles.barIconButtons}>
           <Menu>
             <Menu.Trigger>
