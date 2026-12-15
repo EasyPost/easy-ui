@@ -192,6 +192,30 @@ $ezui-fade: 150ms;
   }
 }
 
+/*
+ * A sidebar that collapses away slides shut, its content laid out at full
+ * width as its edge covers and uncovers it. Once shut it's hidden, so nothing
+ * in it can be reached, and the page beside it takes the width.
+ */
+@include docked('.Sidebar[data-collapsible="hidden"]') {
+  > * {
+    min-width: var(--_sidebar-width);
+  }
+}
+
+@include docked('.Sidebar[data-state="hidden"]') {
+  width: 0;
+  border-right-width: 0;
+  visibility: hidden;
+}
+
+.Sidebar[data-animated="true"][data-state="hidden"] {
+  transition:
+    width $ezui-slide,
+    border-right-width $ezui-slide,
+    visibility 0s linear $ezui-slide-duration;
+}
+
 /* On the rail each row is its icon. Its label stays, unseen, as its name. */
 @include docked('.Sidebar[data-rail="true"]') {
   width: var(--_sidebar-rail-width);

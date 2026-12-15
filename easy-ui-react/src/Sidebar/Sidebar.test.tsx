@@ -426,6 +426,29 @@ describe("<Sidebar />", () => {
       expect(navigation).toHaveAttribute("data-state", "expanded");
     });
 
+    it("should hide away when it collapses that way", async () => {
+      const onRailChange = vi.fn();
+      const { user } = render(
+        <Nav collapsible="hidden" onRailChange={onRailChange} />,
+      );
+      const navigation = screen.getByRole("navigation");
+      await user.click(screen.getByRole("button", { name: "Hide sidebar" }));
+      expect(onRailChange).toHaveBeenCalledWith(true);
+      expect(navigation).toHaveAttribute("data-state", "hidden");
+      expect(navigation).toHaveAttribute("data-rail", "false");
+
+      // Hidden, the sidebar's own trigger can't be reached, but it's named
+      // for what it would do
+      expect(screen.getByLabelText("Show sidebar")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+
+      // A trigger in the top bar, marked hideWhenDocked, brings it back
+      await user.click(screen.getByLabelText("Docked menu"));
+      expect(navigation).toHaveAttribute("data-state", "expanded");
+    });
+
     it("should hide a trigger marked hideWhenDocked where it's docked", () => {
       render(<Nav />);
       // jsdom applies every media query's rules, so this checks the attribute

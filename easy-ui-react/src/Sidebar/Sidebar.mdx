@@ -60,10 +60,13 @@ On the rail, each item shows only its icon. Its label stays, unseen, as its acce
 
 <Canvas of={SidebarStories.Rail} />
 
-The rail only works when the top-level rows are pages or groups with icons, so each icon goes somewhere. Where they're headings instead, as in a docs site's nav, give the provider `collapsible="none"`. Docked, the sidebar then stays at full width, and its triggers hide there. Undocked, it still opens over the page. The AppShell DocsSite story does this.
+The rail only works when the top-level rows are pages or groups with icons, so each icon goes somewhere. Where they're headings instead, as in a docs site's nav, give the provider `collapsible="hidden"` or `collapsible="none"`. Undocked, the sidebar opens over the page either way.
+
+- `"hidden"`: docked, the sidebar slides away entirely and the page takes the full width. Its triggers read "Hide sidebar" and "Show sidebar", and a `<Sidebar.Trigger hideWhenDocked />` in the top bar shows while it's hidden, to bring it back. The AppShell DocsSite story does this.
+- `"none"`: docked, the sidebar stays at full width, and its triggers hide there.
 
 ```tsx
-<Sidebar.Provider collapsible="none">...</Sidebar.Provider>
+<Sidebar.Provider collapsible="hidden">...</Sidebar.Provider>
 ```
 
 ### Overlay

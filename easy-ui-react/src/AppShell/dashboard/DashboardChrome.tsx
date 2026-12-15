@@ -83,8 +83,9 @@ export function DashboardMenus() {
  * sidebar opens over the page rather than docking
  */
 export function TopBarBrand({ href, label }: { href: string; label: string }) {
-  const { isDocked } = useSidebar();
-  if (isDocked) {
+  // Docked, the sidebar has its own trigger, unless it's hidden away
+  const { state } = useSidebar();
+  if (state === "expanded" || state === "rail") {
     return null;
   }
   return (

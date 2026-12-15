@@ -50,8 +50,15 @@ export function SidebarRoot(props: SidebarProps) {
     className,
     wrapLabels = false,
   } = props;
-  const { sidebarId, state, isRail, isRailShown, dockAt, hasToggled } =
-    useSidebar();
+  const {
+    sidebarId,
+    state,
+    isRail,
+    isRailShown,
+    dockAt,
+    collapsible,
+    hasToggled,
+  } = useSidebar();
   const isPlacedByLayout = useIsPlacedByLayout();
 
   const nav = (
@@ -67,6 +74,7 @@ export function SidebarRoot(props: SidebarProps) {
       data-fading={isRail && !isRailShown}
       // Expanding: the content is laid out at full width as the sidebar widens
       data-widening={!isRail && isRailShown}
+      data-collapsible={collapsible}
       data-dock-at={dockAt}
       data-animated={hasToggled}
       data-wrap-labels={wrapLabels}

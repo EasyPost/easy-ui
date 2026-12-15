@@ -18,12 +18,13 @@ import { useMediaQuery } from "../utilities/useMediaQuery";
  *
  * - `expanded`: docked beside the page at its full width.
  * - `rail`: docked beside the page, narrowed to its icons.
+ * - `hidden`: docked, but slid away, so the page takes the full width.
  * - `overlay`: not docked, so it opens over the page, behind a trigger.
  */
-export type SidebarState = "expanded" | "rail" | "overlay";
+export type SidebarState = "expanded" | "rail" | "hidden" | "overlay";
 
-/** How a docked sidebar collapses: to its rail, or not at all. */
-export type SidebarCollapsible = "rail" | "none";
+/** How a docked sidebar collapses: to its rail, away entirely, or not at all. */
+export type SidebarCollapsible = "rail" | "hidden" | "none";
 
 /**
  * The breakpoint from which the sidebar docks beside the page. Below it, the
@@ -153,9 +154,14 @@ export type SidebarProviderProps = {
    */
   dockAt?: SidebarDockBreakpoint;
   /**
-   * How the docked sidebar collapses: to a `"rail"` of its icons, or not at
-   * all, for `"none"`, as for a docs site whose top-level rows are headings
-   * rather than pages. Undocked, it opens over the page either way.
+   * How the docked sidebar collapses: to a `"rail"` of its icons; away
+   * entirely, for `"hidden"`, leaving the page the full width; or not at all,
+   * for `"none"`. A nav whose top-level rows are headings rather than pages,
+   * as a docs site's, has no icons worth a rail, so it hides or stays.
+   * Undocked, it opens over the page whichever it is.
+   *
+   * Collapsed, whether to the rail or away, is the state `isRail`,
+   * `defaultRail` and `onRailChange` hold.
    * @default "rail"
    */
   collapsible?: SidebarCollapsible;
@@ -216,9 +222,10 @@ export function SidebarProvider(props: SidebarProviderProps) {
     defaultRail,
     onRailChange,
   );
-  // A sidebar that doesn't collapse is never on the rail, whatever was set
-  const canCollapse = collapsible === "rail";
-  const isRail = canCollapse && isRailSet;
+  // A sidebar that doesn't collapse is never collapsed, whatever was set
+  const canCollapse = collapsible !== "none";
+  const isCollapsed = canCollapse && isRailSet;
+  const isRail = collapsible === "rail" && isCollapsed;
   const [isOverlayOpen, setOverlayOpen] = useControllableState(
     isOverlayOpenProp,
     defaultOverlayOpen,
@@ -268,11 +275,11 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
   const toggle = useCallback(() => {
     if (isDocked) {
-      setRail(!isRail);
+      setRail(!isCollapsed);
     } else {
       setOverlayOpen(!isOverlayOpen);
     }
-  }, [isDocked, isRail, isOverlayOpen, setRail, setOverlayOpen]);
+  }, [isDocked, isCollapsed, isOverlayOpen, setRail, setOverlayOpen]);
 
   const openerRef = useRef<HTMLElement | null>(null);
   const setOpener = useCallback((element: HTMLElement | null) => {
@@ -309,7 +316,9 @@ export function SidebarProvider(props: SidebarProviderProps) {
     ? "overlay"
     : isRail
       ? "rail"
-      : "expanded";
+      : isCollapsed
+        ? "hidden"
+        : "expanded";
 
   const value = useMemo(
     () => ({

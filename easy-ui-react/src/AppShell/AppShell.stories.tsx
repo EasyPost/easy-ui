@@ -52,7 +52,7 @@ const meta: Meta<typeof Sidebar.Provider> = {
     },
     collapsible: {
       control: "inline-radio",
-      options: ["rail", "none"],
+      options: ["rail", "hidden", "none"],
     },
     children: { control: false },
   },
@@ -511,8 +511,8 @@ function DocsPage() {
 function DocsShell(args: SidebarProviderProps) {
   return (
     // Its top-level rows are headings, not pages, so a rail of their icons
-    // would lead nowhere: docked, it stays at full width
-    <Sidebar.Provider collapsible="none" {...args}>
+    // would lead nowhere: docked, it hides away, and the page takes the width
+    <Sidebar.Provider collapsible="hidden" {...args}>
       <AppShell className={`${styles.dashboard} ${styles.docsSite}`}>
         <AppShell.Backdrop>
           <span className={styles.artTop} />
@@ -543,8 +543,9 @@ function DocsShell(args: SidebarProviderProps) {
  * the sidebar, and search always at the top bar's start. The page is the
  * docs site's Address Verification Guide, in the site's own format, with a
  * table of contents beside it on wide screens. Its top-level rows are
- * headings rather than pages, so docked, its sidebar doesn't collapse to a
- * rail, through `collapsible="none"`.
+ * headings rather than pages, so docked, its sidebar hides away rather than
+ * collapse to a rail, through `collapsible="hidden"`, and the top bar's
+ * sidebar button brings it back.
  */
 export const DocsSite: Story = {
   parameters: { initialPage: docsCurrentHref },

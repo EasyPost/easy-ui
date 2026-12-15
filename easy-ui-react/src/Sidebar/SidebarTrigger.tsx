@@ -32,8 +32,10 @@ export type SidebarTriggerProps = {
   "aria-label"?: string;
   /**
    * Hides the trigger where the sidebar is docked, as for a menu button in a
-   * top bar that only opens the overlay. A sidebar that doesn't collapse,
-   * with `collapsible="none"`, hides its triggers there anyway.
+   * top bar that only opens the overlay. It shows there while the sidebar is
+   * hidden, with `collapsible="hidden"`, as the way to bring it back. A
+   * sidebar that doesn't collapse, with `collapsible="none"`, hides its
+   * triggers there anyway.
    * @default false
    */
   hideWhenDocked?: boolean;
@@ -84,9 +86,13 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
     ? isOverlayOpen
       ? "Close menu"
       : "Open menu"
-    : isExpanded
-      ? "Collapse sidebar"
-      : "Expand sidebar";
+    : collapsible === "hidden"
+      ? isExpanded
+        ? "Hide sidebar"
+        : "Show sidebar"
+      : isExpanded
+        ? "Collapse sidebar"
+        : "Expand sidebar";
   // The same panel icon opens the sidebar at every size; only the open
   // overlay's own trigger is a close button
   const defaultIcon = isOverlay && isOverlayOpen ? CloseIcon : LeftPanelIcon;
@@ -105,8 +111,12 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
       type: "button",
       className: classNames(
         styles.trigger,
-        // Docked, a sidebar that doesn't collapse has nothing to toggle
-        (hideWhenDocked || collapsible === "none") && styles.hideWhenDocked,
+        // Docked, a sidebar that doesn't collapse has nothing to toggle. One
+        // that's hidden can only be brought back from outside it, so a
+        // trigger there shows
+        (hideWhenDocked || collapsible === "none") &&
+          state !== "hidden" &&
+          styles.hideWhenDocked,
         className,
       ),
       "data-dock-at": dockAt,
