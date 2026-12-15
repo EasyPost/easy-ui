@@ -11,7 +11,6 @@ import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SendIcon from "@easypost/easy-ui-icons/Send";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import TuneIcon from "@easypost/easy-ui-icons/Tune";
-import UnfoldMoreIcon from "@easypost/easy-ui-icons/UnfoldMore";
 import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
 import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useState } from "react";
@@ -144,7 +143,8 @@ type Environment = keyof typeof environments;
 
 /**
  * The environment menu, at the top bar's start: a dot in the environment's
- * color, its name, and the menu's chevrons
+ * color, its name, and the menu's chevrons, small and heavy, in the text's
+ * color. Like the bar's other buttons, its box shows only on hover.
  */
 function EnvironmentSwitcher({
   environment,
@@ -165,7 +165,13 @@ function EnvironmentSwitcher({
           <Text variant="body2" weight="medium" color="neutral.900">
             {environments[environment]}
           </Text>
-          <Icon symbol={UnfoldMoreIcon} size="sm" color="neutral.500" />
+          <svg
+            className={styles.environmentChevrons}
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path d="M5.25 6.25 8 3.5l2.75 2.75M5.25 9.75 8 12.5l2.75-2.75" />
+          </svg>
         </UnstyledButton>
       </Menu.Trigger>
       <Menu.Overlay
