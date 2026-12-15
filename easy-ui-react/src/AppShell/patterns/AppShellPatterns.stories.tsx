@@ -198,9 +198,16 @@ function EnvironmentSwitcher({
  * start and the app's menus at its end. In test, the top bar is a soft orange, and
  * so is the top of the page, fading down.
  */
-function AppFrame({ children }: { children: ReactNode }) {
+function AppFrame({
+  hasEnvironment = true,
+  children,
+}: {
+  /** Pages whose data doesn't depend on the environment, such as Luma's, leave it out */
+  hasEnvironment?: boolean;
+  children: ReactNode;
+}) {
   const [environment, setEnvironment] = useState<Environment>("production");
-  const isTest = environment === "test";
+  const isTest = hasEnvironment && environment === "test";
   return (
     <Sidebar.Provider>
       <AppShell
@@ -219,10 +226,12 @@ function AppFrame({ children }: { children: ReactNode }) {
         <AppShell.TopBar>
           <AppShell.TopBarStart>
             <TopBarBrand href="#home" label="EasyPost home" />
-            <EnvironmentSwitcher
-              environment={environment}
-              onChange={setEnvironment}
-            />
+            {hasEnvironment && (
+              <EnvironmentSwitcher
+                environment={environment}
+                onChange={setEnvironment}
+              />
+            )}
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>
             <DashboardMenus />
@@ -930,12 +939,13 @@ function LumaPage() {
  * the dashboards and the frame in it. The header and tabs are the app's; the
  * filters are the dashboard's own.
  * Luma Advisor opens a chat docked at the end, reaching the window's edge;
- * on small screens it covers the dashboard.
+ * on small screens it covers the dashboard. Its data isn't split between
+ * production and test, so the top bar leaves out the environment menu.
  */
 export const Workspace: Story = {
   parameters: { initialPage: "#luma/delivery" },
   render: () => (
-    <AppFrame>
+    <AppFrame hasEnvironment={false}>
       <LumaPage />
     </AppFrame>
   ),
