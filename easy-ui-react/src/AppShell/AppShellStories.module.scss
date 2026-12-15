@@ -204,6 +204,21 @@ nav[data-rail="true"] .docsBrand {
 // The menu button and mark, on small screens. The button sits on the top
 // bar's padding, and the mark sits 8px past its hover fill, with 24px on to
 // the search
+.dashboardMenus {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+
+  // After the page's actions, when there are any: 12px each side, counting
+  // the bar's gap
+  :not(:empty) + & {
+    margin-left: design-token("space.0.5");
+    padding-left: design-token("space.1.5");
+    border-left: design-token("shape.border_width.1") solid
+      color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent);
+  }
+}
+
 .topBarBrand {
   display: flex;
   flex-shrink: 0;

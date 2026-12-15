@@ -14,10 +14,13 @@ import styles from "../AppShellStories.module.scss";
  * and its patterns. For stories only.
  */
 
-/** Help, settings, and the account menu, at the top bar's end */
+/**
+ * Help, settings, and the account menu, at the top bar's end. When a page
+ * hands its actions up to the bar, a short rule sits between them and these.
+ */
 export function DashboardMenus() {
   return (
-    <>
+    <div className={styles.dashboardMenus}>
       <Menu>
         <Menu.Trigger>
           <IconButton
@@ -67,7 +70,7 @@ export function DashboardMenus() {
           </Menu.Section>
         </Menu.Overlay>
       </Menu>
-    </>
+    </div>
   );
 }
 
