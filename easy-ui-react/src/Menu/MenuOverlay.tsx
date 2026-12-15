@@ -136,12 +136,16 @@ function MenuOverlayContent<T extends object>(
   const { isSelectionPending, markSelectionPending, markSelectionStale } =
     useSelectionCapture();
   const {
-    density,
+    density: triggerDensity,
     menuTriggerState,
     triggerRef,
     triggerWidth,
     menuPropsFromTrigger,
   } = useInternalMenuContext();
+  // A multiple-selection item is a `<Checkbox />`, which has no compact size:
+  // its 24px label won't fit a 28px compact row, so these menus keep the
+  // default rows whatever their trigger's size.
+  const density = selectionMode === "multiple" ? "default" : triggerDensity;
 
   const {
     popoverProps,

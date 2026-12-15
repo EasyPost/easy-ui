@@ -573,6 +573,17 @@ describe("<Menu />", () => {
       expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
     });
 
+    it("should keep default rows for multiple selection from a small trigger", async () => {
+      const { user } = render(
+        getMenu({
+          triggerProps: { size: "sm" },
+          menuOverlayProps: { selectionMode: "multiple" },
+        }),
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
     it("should fall back to default rows for a trigger without a size", async () => {
       const { user } = render(
         <Menu>
