@@ -1,8 +1,10 @@
 import { MutableRefObject, createContext, useContext } from "react";
 import { AriaButtonProps, AriaMenuOptions } from "react-aria";
 import { MenuTriggerState } from "react-stately";
+import type { MenuDensity } from "./utilities";
 
 type InternalMenuContextType = {
+  density: MenuDensity;
   menuPropsFromTrigger: AriaMenuOptions<unknown>;
   menuTriggerProps: AriaButtonProps;
   menuTriggerState: MenuTriggerState;

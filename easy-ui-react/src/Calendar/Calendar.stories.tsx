@@ -48,6 +48,13 @@ export const DefaultValue: Story = {
   render: () => <Calendar defaultValue={new CalendarDate(2024, 7, 4)} />,
 };
 
+export const Small: Story = {
+  render: Template.bind({}),
+  args: {
+    size: "sm",
+  },
+};
+
 export const LimitAvailableDates: Story = {
   render: () => (
     <Calendar

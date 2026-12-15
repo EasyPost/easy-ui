@@ -25,6 +25,23 @@ describe("<RangeCalendar />", () => {
     expect(screen.getByText("13")).toBeInTheDocument();
   });
 
+  it("should render at the medium size by default", () => {
+    const { container } = render(<RangeCalendar />);
+    const root = container.querySelector("[data-calendar-size]");
+    expect(root).toHaveAttribute("data-calendar-size", "md");
+    expect(root).not.toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeSm"),
+    );
+  });
+
+  it("should render at the small size", () => {
+    const { container } = render(<RangeCalendar size="sm" />);
+    const root = container.querySelector("[data-calendar-size]");
+    expect(root).toHaveAttribute("data-calendar-size", "sm");
+    expect(root).toHaveAttribute("class", expect.stringContaining("sizeSm"));
+  });
+
   it("should show several months side by side, paging one at a time", async () => {
     const { user } = render(
       <RangeCalendar visibleMonths={2} defaultValue={defaultValue} />,

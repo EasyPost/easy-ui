@@ -41,9 +41,11 @@ Supplying only `onPrevious` and `onNext` steps a page at a time without the jump
 
 ## Sizes
 
-The numbered scheme comes in two sizes through `size`. `md` is the default; `sm` is the compact bar used in places like a `<DataGrid />` footer. `size` has no effect on the dropdown scheme, which has a single size.
+The numbered scheme comes in three sizes through `size`: 24px (`sm`), 40px (`md`, the default), and 48px (`lg`) squares. `sm` is the compact bar used in places like a `<DataGrid />` footer; `md` and `lg` match the heights of buttons of the same size and share their 8px corners. `size` has no effect on the dropdown scheme, which has a single size.
 
 <Canvas of={PaginationStories.WithPageNumbersSmall} />
+
+<Canvas of={PaginationStories.WithPageNumbersLarge} />
 
 ## With Rows Per Page
 
@@ -52,6 +54,8 @@ The numbered scheme comes in two sizes through `size`. `md` is the default; `sm`
 <Canvas of={PaginationStories.WithRowsPerPage} />
 
 <Canvas of={PaginationStories.WithRowsPerPageSmall} />
+
+<Canvas of={PaginationStories.WithRowsPerPageLarge} />
 
 ## Disabled
 
