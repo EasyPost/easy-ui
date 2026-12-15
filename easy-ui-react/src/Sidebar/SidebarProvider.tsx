@@ -22,6 +22,9 @@ import { useMediaQuery } from "../utilities/useMediaQuery";
  */
 export type SidebarState = "expanded" | "rail" | "overlay";
 
+/** How a docked sidebar collapses: to its rail, or not at all. */
+export type SidebarCollapsible = "rail" | "none";
+
 /**
  * The breakpoint from which the sidebar docks beside the page. Below it, the
  * sidebar opens over the page. `xs` always docks it, and `never` never does.
@@ -73,6 +76,8 @@ export type SidebarContextValue = {
   toggle: () => void;
   /** The breakpoint the sidebar docks from. */
   dockAt: SidebarDockBreakpoint;
+  /** How the docked sidebar collapses. */
+  collapsible: SidebarCollapsible;
   /** The id of the sidebar's element, for a trigger's `aria-controls`. */
   sidebarId: string;
   /**
@@ -147,6 +152,13 @@ export type SidebarProviderProps = {
    * @default "lg"
    */
   dockAt?: SidebarDockBreakpoint;
+  /**
+   * How the docked sidebar collapses: to a `"rail"` of its icons, or not at
+   * all, for `"none"`, as for a docs site whose top-level rows are headings
+   * rather than pages. Undocked, it opens over the page either way.
+   * @default "rail"
+   */
+  collapsible?: SidebarCollapsible;
   /** Whether the docked sidebar is narrowed to its icons (controlled). */
   isRail?: boolean;
   /**
@@ -188,6 +200,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
   const {
     children,
     dockAt = "lg",
+    collapsible = "rail",
     isRail: isRailProp,
     defaultRail = false,
     onRailChange,
@@ -198,11 +211,14 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
   const sidebarId = useId();
   const isDocked = useMediaQuery(dockMediaQuery(dockAt));
-  const [isRail, setRailState] = useControllableState(
+  const [isRailSet, setRailState] = useControllableState(
     isRailProp,
     defaultRail,
     onRailChange,
   );
+  // A sidebar that doesn't collapse is never on the rail, whatever was set
+  const canCollapse = collapsible === "rail";
+  const isRail = canCollapse && isRailSet;
   const [isOverlayOpen, setOverlayOpen] = useControllableState(
     isOverlayOpenProp,
     defaultOverlayOpen,
@@ -234,10 +250,13 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
   const setRail = useCallback(
     (value: boolean) => {
+      if (!canCollapse) {
+        return;
+      }
       setHasToggled(true);
       setRailState(value);
     },
-    [setRailState],
+    [canCollapse, setRailState],
   );
 
   // Docking leaves nothing to show over the page
@@ -303,6 +322,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       setOverlayOpen,
       toggle,
       dockAt,
+      collapsible,
       sidebarId,
       hasToggled,
       openerRef,
@@ -320,6 +340,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
       setOverlayOpen,
       toggle,
       dockAt,
+      collapsible,
       sidebarId,
       hasToggled,
       setOpener,

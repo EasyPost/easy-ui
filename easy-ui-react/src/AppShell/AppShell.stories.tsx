@@ -50,6 +50,10 @@ const meta: Meta<typeof Sidebar.Provider> = {
       control: "select",
       options: ["xs", "sm", "md", "lg", "xl", "never"],
     },
+    collapsible: {
+      control: "inline-radio",
+      options: ["rail", "none"],
+    },
     children: { control: false },
   },
   // Following a sidebar link makes its page current, as in an app
@@ -506,7 +510,9 @@ function DocsPage() {
 
 function DocsShell(args: SidebarProviderProps) {
   return (
-    <Sidebar.Provider {...args}>
+    // Its top-level rows are headings, not pages, so a rail of their icons
+    // would lead nowhere: docked, it stays at full width
+    <Sidebar.Provider collapsible="none" {...args}>
       <AppShell className={`${styles.dashboard} ${styles.docsSite}`}>
         <AppShell.Backdrop>
           <span className={styles.artTop} />
@@ -536,7 +542,9 @@ function DocsShell(args: SidebarProviderProps) {
  * The docs site, in the dashboard's shell and look: its own logo and nav in
  * the sidebar, and search always at the top bar's start. The page is the
  * docs site's Address Verification Guide, in the site's own format, with a
- * table of contents beside it on wide screens.
+ * table of contents beside it on wide screens. Its top-level rows are
+ * headings rather than pages, so docked, its sidebar doesn't collapse to a
+ * rail, through `collapsible="none"`.
  */
 export const DocsSite: Story = {
   parameters: { initialPage: docsCurrentHref },

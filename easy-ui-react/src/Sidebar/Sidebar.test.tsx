@@ -409,6 +409,23 @@ describe("<Sidebar />", () => {
       );
     });
 
+    it("should stay at full width when it doesn't collapse", async () => {
+      const onRailChange = vi.fn();
+      const { user } = render(
+        <Nav collapsible="none" defaultRail onRailChange={onRailChange} />,
+      );
+      const navigation = screen.getByRole("navigation");
+      expect(navigation).toHaveAttribute("data-state", "expanded");
+
+      // Docked, its triggers are hidden; one pressed anyway does nothing
+      expect(
+        screen.queryByRole("button", { name: "Collapse sidebar" }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByLabelText("Menu"));
+      expect(onRailChange).not.toHaveBeenCalled();
+      expect(navigation).toHaveAttribute("data-state", "expanded");
+    });
+
     it("should hide a trigger marked hideWhenDocked where it's docked", () => {
       render(<Nav />);
       // jsdom applies every media query's rules, so this checks the attribute

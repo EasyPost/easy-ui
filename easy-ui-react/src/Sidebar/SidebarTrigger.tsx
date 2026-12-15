@@ -32,7 +32,8 @@ export type SidebarTriggerProps = {
   "aria-label"?: string;
   /**
    * Hides the trigger where the sidebar is docked, as for a menu button in a
-   * top bar that only opens the overlay.
+   * top bar that only opens the overlay. A sidebar that doesn't collapse,
+   * with `collapsible="none"`, hides its triggers there anyway.
    * @default false
    */
   hideWhenDocked?: boolean;
@@ -58,8 +59,15 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
     render,
     className,
   } = props;
-  const { state, isOverlayOpen, toggle, sidebarId, dockAt, setOpener } =
-    useSidebar();
+  const {
+    state,
+    isOverlayOpen,
+    toggle,
+    sidebarId,
+    dockAt,
+    collapsible,
+    setOpener,
+  } = useSidebar();
   const [isHovered, setIsHovered] = useState(false);
   const handleClick = useCallback(
     (event: MouseEvent<HTMLElement>) => {
@@ -97,7 +105,8 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
       type: "button",
       className: classNames(
         styles.trigger,
-        hideWhenDocked && styles.hideWhenDocked,
+        // Docked, a sidebar that doesn't collapse has nothing to toggle
+        (hideWhenDocked || collapsible === "none") && styles.hideWhenDocked,
         className,
       ),
       "data-dock-at": dockAt,

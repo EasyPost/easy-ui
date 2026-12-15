@@ -8,6 +8,7 @@ export {
   type SidebarProviderProps,
   type SidebarScrollOptions,
   type SidebarState,
+  type SidebarCollapsible,
 } from "./SidebarProvider";
 export type { SidebarSectionProps } from "./SidebarRegions";
 export {

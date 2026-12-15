@@ -60,6 +60,12 @@ On the rail, each item shows only its icon. Its label stays, unseen, as its acce
 
 <Canvas of={SidebarStories.Rail} />
 
+The rail only works when the top-level rows are pages or groups with icons, so each icon goes somewhere. Where they're headings instead, as in a docs site's nav, give the provider `collapsible="none"`. Docked, the sidebar then stays at full width, and its triggers hide there. Undocked, it still opens over the page. The AppShell DocsSite story does this.
+
+```tsx
+<Sidebar.Provider collapsible="none">...</Sidebar.Provider>
+```
+
 ### Overlay
 
 Opened over the page, the sidebar takes focus and holds it, and the page behind it is hidden from assistive technology. Escape, a press on the scrim, or a trigger closes it, and focus goes back to the trigger that opened it. Following an item's link closes it too.
