@@ -91,7 +91,8 @@
 }
 
 .sizeSm.variantOutlined,
-.sizeSm.variantLink {
+.sizeSm.variantLink,
+.sizeSm.variantText {
   padding: calc(
     #{design-token("space.1")} - #{design-token("shape.border_width.1")}
   );
