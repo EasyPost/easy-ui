@@ -65,6 +65,20 @@ export type ButtonProps = AriaButtonProps &
  * ```
  *
  * @example
+ * _Soft variant:_
+ * ```tsx
+ * import { Button } from "@easypost/easy-ui/Button";
+ *
+ * export function Component() {
+ *   return (
+ *    <Button onPress={() => alert("clicked")} variant="soft">
+ *      Login
+ *    </Button>
+ *   );
+ * }
+ * ```
+ *
+ * @example
  * _Outlined variant:_
  * ```tsx
  * import { Button } from "@easypost/easy-ui/Button";

@@ -65,6 +65,24 @@ export type IconButtonProps = AriaButtonProps &
  * ```
  *
  * @example
+ * _Soft variant:_
+ * ```tsx
+ * import { IconButton } from "@easypost/easy-ui/IconButton";
+ * import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
+ *
+ * export function Component() {
+ *  return (
+ *    <IconButton
+ *      onPress={() => alert("clicked")}
+ *      icon={ArrowBackIcon}
+ *      accessibilityLabel="Back"
+ *      variant="soft"
+ *    />
+ *  );
+ * }
+ * ```
+ *
+ * @example
  * _Outlined variant:_
  * ```tsx
  * import { IconButton } from "@easypost/easy-ui/IconButton";
