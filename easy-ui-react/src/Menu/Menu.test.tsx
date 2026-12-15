@@ -3,6 +3,7 @@ import { act, screen } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import React, { ComponentProps, forwardRef } from "react";
 import { vi } from "vitest";
+import { Button } from "../Button";
 import { DropdownButton } from "../DropdownButton";
 import { IconButton } from "../IconButton";
 import { UnstyledButton } from "../UnstyledButton";
@@ -597,6 +598,44 @@ describe("<Menu />", () => {
       );
       await clickMenuTrigger(user, getTrigger());
       expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it("should ignore the size of a trigger that isn't an Easy UI button", async () => {
+      // A custom trigger's `size` may not be a control size, like an avatar's
+      const CustomTrigger = forwardRef<
+        HTMLButtonElement,
+        ComponentProps<typeof UnstyledButton> & { size: string }
+      >(({ size: _size, ...props }, ref) => (
+        <UnstyledButton {...props} ref={ref} />
+      ));
+      CustomTrigger.displayName = "CustomTrigger";
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <CustomTrigger size="sm">Click me</CustomTrigger>
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it("should read the size of a Button trigger", async () => {
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <Button size="sm">Click me</Button>
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(COMPACT_ITEM_HEIGHT);
     });
   });
 

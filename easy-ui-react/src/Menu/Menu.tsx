@@ -1,6 +1,9 @@
 import React, { ReactElement, ReactNode, useMemo } from "react";
 import { useMenuTrigger } from "react-aria";
 import { useMenuTriggerState } from "react-stately";
+import { Button } from "../Button";
+import { DropdownButton } from "../DropdownButton";
+import { IconButton } from "../IconButton";
 import { InternalMenuContext } from "./MenuContext";
 import { MenuItem } from "./MenuItem";
 import { MenuOverlay } from "./MenuOverlay";
@@ -28,8 +31,9 @@ export type MenuProps = {
   /**
    * The size of the control that opens the menu. Small controls get compact
    * rows; medium and large get the default rows. When unset, the menu reads
-   * the `size` of the Easy UI button inside `<Menu.Trigger />`, falling back
-   * to `"md"`.
+   * the `size` of a `<Button />`, `<IconButton />`, or `<DropdownButton />`
+   * inside `<Menu.Trigger />`, falling back to `"md"`. Set it for any other
+   * trigger.
    */
   size?: MenuSize;
 };
@@ -42,16 +46,27 @@ const TRIGGER_SIZES: Record<string, MenuSize> = {
 };
 
 /**
- * The `size` of the element inside `<Menu.Trigger />`, so a menu opened from
- * `<DropdownButton size="sm" />` or `<IconButton size="xs" />` comes out
- * compact without repeating the size on the menu.
+ * The triggers whose `size` is a control size the menu can match. Any other
+ * element's `size` may mean something else, such as an avatar's, so it's
+ * ignored and the menu needs an explicit `size`.
+ */
+const SIZED_TRIGGERS: ReadonlySet<unknown> = new Set([
+  Button,
+  IconButton,
+  DropdownButton,
+]);
+
+/**
+ * The `size` of the Easy UI button inside `<Menu.Trigger />`, so a menu
+ * opened from `<DropdownButton size="sm" />` or `<IconButton size="xs" />`
+ * comes out compact without repeating the size on the menu.
  */
 function getTriggerSize(children: ReactNode): MenuSize | undefined {
   for (const child of React.Children.toArray(children)) {
     if (React.isValidElement(child) && child.type === MenuTrigger) {
       const trigger = (child as ReactElement<{ children?: ReactNode }>).props
         .children;
-      if (React.isValidElement(trigger)) {
+      if (React.isValidElement(trigger) && SIZED_TRIGGERS.has(trigger.type)) {
         const size = (trigger.props as { size?: unknown }).size;
         return typeof size === "string" ? TRIGGER_SIZES[size] : undefined;
       }
