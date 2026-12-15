@@ -9,7 +9,7 @@ $ezui-dashboard-page-background: color-mix(
   #{design-token("color.neutral.025")},
   #{design-token("color.neutral.050")}
 );
-$ezui-docs-page-background: design-token("color.neutral.025");
+$ezui-docs-page-background: design-token("color.neutral.000");
 
 // The window scrolls the page, so its bounce past either end shows the
 // document's own background: it's the page's too
