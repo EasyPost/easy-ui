@@ -50,7 +50,8 @@
 }
 
 // In single selection, the chosen item carries a check at its end, past
-// the label, so labels keep their place whichever item is chosen.
+// the label, so labels keep their place whichever item is chosen. Every item
+// keeps the check's space, so the menu's width doesn't change with the choice.
 .itemCheck {
   @include component-token(
     "menu",
@@ -60,6 +61,7 @@
 
   display: flex;
   flex-shrink: 0;
+  width: component-token("menu", "icon.size");
   margin-left: auto;
   color: component-token("menu", "color.check");
 }

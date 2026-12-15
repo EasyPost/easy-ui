@@ -164,7 +164,7 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
         {selectionMode !== "multiple" ? (
           <MenuItemLabel
             iconAtStart={iconAtStart}
-            isChecked={selectionMode === "single" && isSelected}
+            isChecked={selectionMode === "single" ? isSelected : undefined}
           >
             {item.rendered}
           </MenuItemLabel>
@@ -197,7 +197,12 @@ type MenuItemLabelProps = {
   iconAtStart?: IconSymbol;
   /** A checkbox styles its own label text, so it gets no `<Text />`. */
   isCheckboxLabel?: boolean;
-  /** The chosen item in single selection, marked with a check at its end. */
+  /**
+   * In single selection, whether this is the chosen item, marked with a check
+   * at its end. Every item in single selection keeps the check's space, so
+   * the menu's width and labels' truncation don't depend on the choice.
+   * Left out of other selection modes.
+   */
   isChecked?: boolean;
 };
 
@@ -207,7 +212,7 @@ function MenuItemLabel({
   children,
   iconAtStart,
   isCheckboxLabel = false,
-  isChecked = false,
+  isChecked,
 }: MenuItemLabelProps) {
   const text = isCheckboxLabel ? (
     children
@@ -224,9 +229,9 @@ function MenuItemLabel({
         </span>
       )}
       {text}
-      {isChecked && (
+      {isChecked !== undefined && (
         <span className={styles.itemCheck}>
-          <Icon symbol={CheckIcon} size="sm" />
+          {isChecked && <Icon symbol={CheckIcon} size="sm" />}
         </span>
       )}
     </span>
