@@ -80,7 +80,7 @@ export function PaginationRowsPerPage(props: PaginationRowsPerPageProps) {
       >
         {label}
       </Text>
-      <Menu isDisabled={isDisabled}>
+      <Menu isDisabled={isDisabled} size={size}>
         <Menu.Trigger>
           <UnstyledButton
             className={classNames(

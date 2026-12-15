@@ -43,6 +43,29 @@ $ezui-calendar-weekdays-height: component-token("calendar", "weekdays-height");
   );
 }
 
+// sm pairs with small fields: a 32px column around a 28px day, and a header
+// scaled down to match. Doubled up with `.Calendar` so it outranks the
+// defaults `.Calendar` sets below.
+.Calendar.sizeSm {
+  @include component-token("calendar", "padding", design-token("space.1"));
+  @include component-token(
+    "calendar",
+    "header-inset",
+    design-token("space.0.5")
+  );
+  @include component-token(
+    "calendar",
+    "caption-height",
+    design-token("space.3.5")
+  );
+  @include component-token(
+    "calendar",
+    "weekdays-height",
+    design-token("space.3")
+  );
+  @include component-token("calendar", "month-gap", design-token("space.2"));
+}
+
 .Calendar {
   @include tokens;
   position: relative;

@@ -8,14 +8,17 @@ import React, {
 } from "react";
 import { mergeProps, useMenuItem } from "react-aria";
 import { Item, Node, TreeState } from "react-stately";
+import CheckIcon from "@easypost/easy-ui-icons/Check";
 import { Checkbox } from "../Checkbox";
 import { Icon } from "../Icon";
 import { Text } from "../Text";
 import { IconSymbol, NoInfer } from "../types";
 import {
+  getMenuTextVariants,
   isSelectAllIndeterminate,
   isSelectAllSelected,
   SELECT_ALL_KEY,
+  useMenuDensity,
 } from "./utilities";
 
 import styles from "./Menu.module.scss";
@@ -161,7 +164,10 @@ export function MenuItemContent<T>({ item, state }: MenuItemContentProps<T>) {
     >
       <div className={styles.itemContent}>
         {selectionMode !== "multiple" ? (
-          <MenuItemLabel iconAtStart={iconAtStart}>
+          <MenuItemLabel
+            iconAtStart={iconAtStart}
+            isChecked={selectionMode === "single" ? isSelected : undefined}
+          >
             {item.rendered}
           </MenuItemLabel>
         ) : (
@@ -193,6 +199,13 @@ type MenuItemLabelProps = {
   iconAtStart?: IconSymbol;
   /** A checkbox styles its own label text, so it gets no `<Text />`. */
   isCheckboxLabel?: boolean;
+  /**
+   * In single selection, whether this is the chosen item, marked with a check
+   * at its end. Every item in single selection keeps the check's space, so
+   * the menu's width and labels' truncation don't depend on the choice.
+   * Left out of other selection modes.
+   */
+  isChecked?: boolean;
 };
 
 // An item's label, with its icon ahead of it. The icon is decorative—the
@@ -201,11 +214,13 @@ function MenuItemLabel({
   children,
   iconAtStart,
   isCheckboxLabel = false,
+  isChecked,
 }: MenuItemLabelProps) {
+  const density = useMenuDensity();
   const text = isCheckboxLabel ? (
     children
   ) : (
-    <Text variant="body1" truncate>
+    <Text variant={getMenuTextVariants(density).label} truncate>
       {children}
     </Text>
   );
@@ -213,10 +228,18 @@ function MenuItemLabel({
     <span className={styles.itemLabel}>
       {iconAtStart && (
         <span className={styles.itemIcon}>
-          <Icon symbol={iconAtStart} size="sm" />
+          <Icon
+            symbol={iconAtStart}
+            size={density === "compact" ? "xs" : "sm"}
+          />
         </span>
       )}
       {text}
+      {isChecked !== undefined && (
+        <span className={styles.itemCheck}>
+          {isChecked && <Icon symbol={CheckIcon} size="sm" />}
+        </span>
+      )}
     </span>
   );
 }
