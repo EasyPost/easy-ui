@@ -216,7 +216,9 @@ function ShipmentDrawer() {
                   <Drawer.Title>{shipment?.tracking}</Drawer.Title>
                   <Drawer.CloseButton />
                 </div>
-                <Badge variant="primary">{shipment?.status}</Badge>
+                <Badge variant="primary" emphasis="subtle">
+                  {shipment.status}
+                </Badge>
                 <dl className={styles.details}>
                   <dt>To</dt>
                   <dd>{shipment?.to}</dd>
@@ -487,7 +489,11 @@ function RecordPage() {
       <Page.Header
         breadcrumbs={[{ label: "Sub-accounts", href: "#sub-accounts" }]}
         title="Acme Fulfillment"
-        meta={<Badge variant="success">Active</Badge>}
+        meta={
+          <Badge variant="success" emphasis="subtle">
+            Active
+          </Badge>
+        }
         description="Child account · Created Mar 2, 2025"
         actions={(size) => (
           <>
