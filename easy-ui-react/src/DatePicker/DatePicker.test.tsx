@@ -102,6 +102,34 @@ describe("<DatePicker />", () => {
     ).not.toHaveAttribute("aria-disabled");
   });
 
+  it("should apply the large size class", () => {
+    const { container } = render(
+      <DatePicker aria-label="Date picker" size="lg" />,
+    );
+    expect(container.querySelector("[class*='datePickerLg']")).not.toBeNull();
+  });
+
+  it.each([
+    ["sm", "sm"],
+    ["md", "md"],
+    ["lg", "md"],
+  ] as const)(
+    "should open a '%s' picker's calendar at '%s'",
+    async (size, calendarSize) => {
+      const { user } = render(
+        <DatePicker aria-label="Date picker" size={size} />,
+      );
+      await clickElement(
+        user,
+        screen.getByRole("button", { name: /calendar/i }),
+      );
+      expect(document.querySelector("[data-calendar-size]")).toHaveAttribute(
+        "data-calendar-size",
+        calendarSize,
+      );
+    },
+  );
+
   it("should be disabled", () => {
     render(<DatePicker aria-label="Date picker" isDisabled />);
     expect(screen.getByRole("group")).toHaveAttribute("aria-disabled");

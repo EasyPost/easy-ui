@@ -13,7 +13,7 @@ import styles from "./DatePicker.module.scss";
 
 export type DatePickerTriggerProps = {
   isDisabled?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   triggerRef: MutableRefObject<null>;
   datePickerRef: MutableRefObject<null>;
   buttonProps: AriaButtonProps;

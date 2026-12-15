@@ -11,7 +11,7 @@ import styles from "./IconButton.module.scss";
 import { UnstyledButton } from "../UnstyledButton";
 
 export type IconButtonVariant = "filled" | "outlined" | "ghost";
-export type IconButtonSize = "xs" | "sm" | "md";
+export type IconButtonSize = "xs" | "sm" | "md" | "lg";
 
 export type IconButtonProps = AriaButtonProps &
   RouterLinkProps & {
@@ -22,8 +22,9 @@ export type IconButtonProps = AriaButtonProps &
     /** Icon symbol */
     icon: IconSymbol;
     /**
-     * Button size: 48px (`md`), 32px (`sm`), or 24px (`xs`) square. Use `xs`
-     * for compact controls inside other components, like a dismiss button.
+     * Button size: 24px (`xs`), 32px (`sm`), 40px (`md`), or 48px (`lg`)
+     * square, matching buttons and fields of the same size. Use `xs` for
+     * compact controls inside other components, like a dismiss button.
      * @default "md"
      */
     size?: IconButtonSize;
@@ -133,7 +134,7 @@ export const IconButton = forwardRef<null, IconButtonProps>((props, inRef) => {
 
   // A 16px icon at `sm` and `xs` matches the non-icon small button; `xs`
   // trims the padding for compact spots like banner and dialog dismissals.
-  const iconSize = size === "md" ? "md" : "xs";
+  const iconSize = size === "lg" ? "md" : size === "md" ? "sm" : "xs";
 
   return (
     <UnstyledButton

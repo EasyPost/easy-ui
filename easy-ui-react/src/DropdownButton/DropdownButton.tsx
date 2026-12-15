@@ -10,6 +10,7 @@ import styles from "./DropdownButton.module.scss";
 import { UnstyledButton } from "../UnstyledButton";
 
 export type DropdownButtonVariant = "filled" | "outlined";
+export type DropdownButtonSize = "sm" | "md" | "lg";
 
 export type DropdownButtonProps = AriaButtonProps &
   RouterLinkProps & {
@@ -17,6 +18,12 @@ export type DropdownButtonProps = AriaButtonProps &
     color?: ButtonColor;
     /** Button variant */
     variant?: DropdownButtonVariant;
+    /**
+     * Button size: 32px (`sm`), 40px (`md`), or 48px (`lg`) tall, matching
+     * `<Button />`. A `<Menu />` it opens takes its row density from it.
+     * @default "md"
+     */
+    size?: DropdownButtonSize;
     /** Disables button */
     isDisabled?: boolean;
     /** Content inside button  */
@@ -76,6 +83,7 @@ export const DropdownButton = forwardRef<null, DropdownButtonProps>(
     const {
       color = "primary",
       variant = "filled",
+      size = "md",
       isDisabled = false,
       children = "Button",
       ...restProps
@@ -90,13 +98,17 @@ export const DropdownButton = forwardRef<null, DropdownButtonProps>(
         className={classNames(
           styles.DropdownButton,
           styles[variationName("variant", variant)],
+          styles[variationName("size", size)],
           styles[variationName("color", color)],
         )}
         {...restProps}
       >
         <span>{children}</span>
         <span className={classNames(styles.pipeSeparator)}></span>
-        <Icon symbol={ExpandMoreIcon400} />
+        <Icon
+          symbol={ExpandMoreIcon400}
+          size={size === "sm" ? "xs" : size === "lg" ? "md" : "sm"}
+        />
       </UnstyledButton>
     );
   },

@@ -277,6 +277,20 @@ describe("<Pagination />", () => {
     );
   });
 
+  it("should render pages at the large size", () => {
+    render(
+      createPagination({
+        label: "Example Pagination",
+        size: "lg",
+        children: <Pagination.Pages onSelect={() => {}} page={5} count={10} />,
+      }),
+    );
+    expect(screen.getByRole("navigation")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeLg"),
+    );
+  });
+
   it("should not size the dropdown scheme", () => {
     render(
       createPagination({
@@ -359,6 +373,23 @@ describe("<Pagination.RowsPerPage />", () => {
       "class",
       expect.stringContaining("sizeSm"),
     );
+  });
+
+  it("should render at the large size", () => {
+    render(createRowsPerPage({ size: "lg" }));
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeLg"),
+    );
+  });
+
+  it("should open compact rows at the small size", async () => {
+    const { user } = render(createRowsPerPage({ size: "sm" }));
+    await userClick(user, screen.getByRole("button"));
+    // 28px rows, the compact menu density
+    expect(screen.getByRole("menu").parentElement).toHaveStyle({
+      "--ezui-c-menu-item-height": "1.75rem",
+    });
   });
 
   it("should render as disabled", () => {

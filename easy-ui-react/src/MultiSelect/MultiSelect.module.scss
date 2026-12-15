@@ -14,15 +14,17 @@
   align-items: center;
   gap: design-token("space.1");
 
+  // A row of 32px pills fits the 40px field with 4px above and below; with
+  // no pills, the min-height centers the input
   padding: calc(
-      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+      #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
     )
-    design-token("space.1.5");
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
   background-color: component-token("inputfield", "color.background");
   border: design-token("shape.border_width.1") solid
     component-token("inputfield", "color.border.resting");
   border-radius: component-token("inputfield", "border_radius");
-  min-height: design-token("space.6");
+  min-height: design-token("space.5");
   width: 100%;
   @include InputField.transition;
 
@@ -58,6 +60,13 @@
   align-items: center;
 }
 
+// Bare placeholder text reads tighter against a pill's border than two pills
+// do against each other, so it sits 12px from the last pill, not the field's
+// 8px gap
+.inputContainerAfterPills {
+  margin-left: design-token("space.0.5");
+}
+
 .input {
   @include font-style("body1");
   flex: 1 1 0%;
@@ -79,13 +88,20 @@
   }
 }
 
+// Only as wide as its icon, so the caret's right edge lands where `<Select />`
+// and `<ComboBox />` put theirs, and in their gray
 .dropdownArrowButton {
   @include unstyled.button;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: design-token("space.3");
   height: design-token("space.3");
+  color: component-token("inputfield", "color.text.gray.resting");
+  cursor: pointer;
+
+  &:hover {
+    color: component-token("inputfield", "color.text.gray.bold");
+  }
 }
 
 .sizeSm {
@@ -93,7 +109,7 @@
   padding: calc(
       #{design-token("space.0.5")} - #{design-token("shape.border_width.1")}
     )
-    design-token("space.1.5");
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
 
   .input {
     @include font-style("label2");
@@ -103,9 +119,9 @@
 }
 
 .sizeLg {
-  min-height: design-token("space.7");
+  min-height: design-token("space.6");
   padding: calc(
-      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+      #{design-token("space.1")} - #{design-token("shape.border_width.1")}
     )
-    design-token("space.1.5");
+    calc(#{design-token("space.1.5")} - #{design-token("shape.border_width.1")});
 }
