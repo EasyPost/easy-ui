@@ -13,7 +13,7 @@ export type ButtonColor =
   | "neutral"
   | "support"
   | "inverse";
-export type ButtonVariant = "filled" | "outlined" | "link";
+export type ButtonVariant = "filled" | "soft" | "outlined" | "link";
 export type ButtonSize = "sm" | "md";
 export type ButtonProps = {
   /**
@@ -75,6 +75,11 @@ import AddIcon from "@easypost/easy-ui-icons/Add";
 <Button color="success" />
 <Button color="warning" />
 <Button color="neutral" />
+// Soft: a light tint of the color with dark text. Supports every color.
+<Button color="primary" variant="soft" />
+<Button color="neutral" variant="soft" />
+<Button color="support" variant="soft" />
+<Button color="inverse" variant="soft" />
 // Outlined
 <Button color="primary" variant="outlined" />
 <Button color="secondary" variant="outlined" />

@@ -13,7 +13,7 @@ export type ButtonColor =
   | "neutral"
   | "support"
   | "inverse";
-export type IconButtonVariant = "filled" | "outlined" | "ghost";
+export type IconButtonVariant = "filled" | "soft" | "outlined" | "ghost";
 export type IconButtonProps = {
   /**
    * Button color
@@ -49,6 +49,11 @@ import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 <IconButton color="success"  icon={ArrowBackIcon} accessibilityLabel="Back"  />
 <IconButton color="warning"  icon={ArrowBackIcon} accessibilityLabel="Back"  />
 <IconButton color="neutral"  icon={ArrowBackIcon} accessibilityLabel="Back"  />
+// Soft: a light tint of the color with a dark icon. Supports every color.
+<IconButton color="primary" variant="soft" icon={ArrowBackIcon} accessibilityLabel="Back" />
+<IconButton color="neutral" variant="soft" icon={ArrowBackIcon} accessibilityLabel="Back" />
+<IconButton color="support" variant="soft" icon={ArrowBackIcon} accessibilityLabel="Back" />
+<IconButton color="inverse" variant="soft" icon={ArrowBackIcon} accessibilityLabel="Back" />
 // Outlined
 <IconButton color="primary" variant="outlined"  icon={ArrowBackIcon} accessibilityLabel="Back"  />
 <IconButton color="secondary" variant="outlined"  icon={ArrowBackIcon} accessibilityLabel="Back"  />
