@@ -195,7 +195,7 @@ nav[data-rail="true"] .docsBrand {
   );
 }
 
-// The menu button and mark, on small screens. The button sits on the top
+// The sidebar button and mark, on small screens. The button sits on the top
 // bar's padding, and the mark sits 8px past its hover fill, with 24px on to
 // the search
 .dashboardMenus {
@@ -227,11 +227,17 @@ nav[data-rail="true"] .docsBrand {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  margin-right: design-token("space.2");
+  margin-right: design-token("space.1");
+
+  @include breakpoint-md-up {
+    margin-right: design-token("space.2");
+  }
 }
 
+// The mark beside the trigger, from md up; on phones the trigger has the
+// bar's start to itself, as the bar is crowded
 .topBarMark {
-  display: inline-flex;
+  display: none;
   flex-shrink: 0;
   margin-left: design-token("space.1");
   border-radius: design-token("shape.border_radius.md");
@@ -243,6 +249,10 @@ nav[data-rail="true"] .docsBrand {
 
   &:focus-visible {
     @include focus-ring;
+  }
+
+  @include breakpoint-md-up {
+    display: inline-flex;
   }
 }
 

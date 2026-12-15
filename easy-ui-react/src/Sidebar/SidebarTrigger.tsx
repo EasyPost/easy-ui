@@ -1,7 +1,6 @@
 import React, { MouseEvent, ReactNode, useCallback, useState } from "react";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
 import LeftPanelIcon from "@easypost/easy-ui-icons/LeftPanel";
-import MenuIcon from "@easypost/easy-ui-icons/Menu";
 import { Icon } from "../Icon";
 import { classNames } from "../utilities/css";
 import { RenderProp, renderElement } from "../utilities/renderElement";
@@ -80,11 +79,9 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
     : isExpanded
       ? "Collapse sidebar"
       : "Expand sidebar";
-  const defaultIcon = isOverlay
-    ? isOverlayOpen
-      ? CloseIcon
-      : MenuIcon
-    : LeftPanelIcon;
+  // The same panel icon opens the sidebar at every size; only the open
+  // overlay's own trigger is a close button
+  const defaultIcon = isOverlay && isOverlayOpen ? CloseIcon : LeftPanelIcon;
 
   // A function returning nothing keeps the default icon
   const content = (typeof children === "function"

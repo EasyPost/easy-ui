@@ -79,7 +79,7 @@ export function DashboardMenus() {
 }
 
 /**
- * The menu button and the product's mark, at the top bar's start, where the
+ * The sidebar button, and from md up the product's mark, at the top bar's start, where the
  * sidebar opens over the page rather than docking
  */
 export function TopBarBrand({ href, label }: { href: string; label: string }) {

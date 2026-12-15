@@ -163,7 +163,7 @@ function ShippingNav() {
 /**
  * The sidebar on its own, outside an `AppShell`, in a docs page's layout. Its
  * groups nest three levels deep, and the one holding the current page opens
- * to show it. Below `lg` it opens over the page from the menu button.
+ * to show it. Below `lg` it opens over the page from the sidebar button.
  */
 export const Default: Story = {
   parameters: { initialPage: "#on-time" },

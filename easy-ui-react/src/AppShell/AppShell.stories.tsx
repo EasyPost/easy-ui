@@ -160,7 +160,7 @@ export const DashboardRail: Story = {
 
 /**
  * The dashboard on a small screen. The sidebar opens over the page from the
- * top bar's menu button, and the page behind it is inert. Page headers stay
+ * top bar's sidebar button, and the page behind it is inert. Page headers stay
  * in the page.
  */
 export const DashboardSmallScreen: Story = {
@@ -270,7 +270,7 @@ function DocsSidebar() {
 }
 
 /**
- * The menu button and the mark beside it, while the sidebar and its logo are
+ * The sidebar button and the mark beside it, while the sidebar and its logo are
  * away. They're a group, spaced by what's drawn rather than by their boxes.
  */
 const docsLinks = [
@@ -550,7 +550,7 @@ export const DocsSite: Story = {
 };
 
 /**
- * The docs site on a small screen: the menu button is at the top bar's start,
+ * The docs site on a small screen: the sidebar button is at the top bar's start,
  * search is a button beside Login that opens the field across the bar, and
  * the sidebar opens over the page.
  */
