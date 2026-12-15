@@ -19,7 +19,7 @@ export type ButtonColor =
   | "inverse";
 
 export type ButtonVariant = "filled" | "outlined" | "link" | "text";
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = AriaButtonProps &
   RouterLinkProps & {
@@ -27,7 +27,11 @@ export type ButtonProps = AriaButtonProps &
     color?: ButtonColor;
     /** Button variant */
     variant?: ButtonVariant;
-    /** Button size */
+    /**
+     * Button size: 32px (`sm`), 40px (`md`), or 48px (`lg`) tall, matching
+     * fields of the same size.
+     * @default "md"
+     */
     size?: ButtonSize;
     /** Disables button */
     isDisabled?: boolean;
@@ -131,7 +135,7 @@ export const Button = forwardRef<null, ButtonProps>((props, inRef) => {
   logWarningIfInvalidColorVariantCombination(color, variant);
 
   // xs icon is more consistent with non-icon button sm size
-  const iconSize = size === "sm" ? "xs" : "md";
+  const iconSize = size === "sm" ? "xs" : size === "lg" ? "md" : "sm";
 
   return (
     <UnstyledButton

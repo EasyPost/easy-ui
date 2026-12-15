@@ -79,6 +79,20 @@ describe("<TabNav />", () => {
     });
   });
 
+  it("should let `paddingTop` win over `paddingY` and `padding`", () => {
+    render(
+      <TabNav aria-label="Test" padding="2" paddingX="1" paddingTop="0">
+        <TabNav.Item href="#tab-1">Tab 1</TabNav.Item>
+      </TabNav>,
+    );
+    expect(screen.getByRole("list")).toHaveCustomProperties({
+      ...getResponsiveDesignToken("tab-nav", "padding-top", "space", "0"),
+      ...getResponsiveDesignToken("tab-nav", "padding-bottom", "space", "2"),
+      ...getResponsiveDesignToken("tab-nav", "padding-left", "space", "1"),
+      ...getResponsiveDesignToken("tab-nav", "padding-right", "space", "1"),
+    });
+  });
+
   it("should render pointer-only scroll buttons that scroll the bar", () => {
     const { container } = render(
       <TabNav aria-label="Test">

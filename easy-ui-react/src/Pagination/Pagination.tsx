@@ -17,7 +17,7 @@ import { getDisplayNameFromReactNode } from "../utilities/react";
 import { classNames, variationName } from "../utilities/css";
 import styles from "./Pagination.module.scss";
 
-export type PaginationSize = "sm" | "md";
+export type PaginationSize = "sm" | "md" | "lg";
 
 export type PaginationProps = {
   /**
@@ -66,8 +66,9 @@ export type PaginationProps = {
    */
   label: string;
   /**
-   * Size of the pagination controls. Only relevant in the numbered scheme;
-   * the dropdown scheme has a single size.
+   * Size of the pagination controls: 24px (`sm`), 40px (`md`), or 48px
+   * (`lg`) squares. Only relevant in the numbered scheme; the dropdown scheme
+   * has a single size.
    * @default md
    */
   size?: PaginationSize;

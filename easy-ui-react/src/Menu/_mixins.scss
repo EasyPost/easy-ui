@@ -92,6 +92,17 @@
   justify-content: center;
   height: component-token("menu", "item_height");
   padding: 0 component-token("menu", "padding.x");
+  @include itemTransition;
+}
+
+// Eases the highlight in and out as the pointer or arrow keys move between
+// options, on the 100ms used by fields and buttons.
+@mixin itemTransition {
+  transition: background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 // An option that can carry a description. With a label alone it's a row's

@@ -1,6 +1,6 @@
 import { AriaLabelingProps } from "@react-types/shared";
 import React, { ReactNode } from "react";
-import { Tabs, TabsPaddingProps } from "../Tabs";
+import { Tabs, TabsPaddingProps, splitTabsPaddingProps } from "../Tabs";
 import { TabNavItem } from "./TabNavItem";
 
 export type TabNavProps = AriaLabelingProps &
@@ -27,12 +27,11 @@ export type TabNavProps = AriaLabelingProps &
  * </TabNav>
  */
 export function TabNav(props: TabNavProps) {
-  const { children, padding, paddingX, paddingY, ...labelingProps } = props;
+  const [paddingProps, { children, ...labelingProps }] =
+    splitTabsPaddingProps(props);
   return (
     <Tabs
-      padding={padding}
-      paddingX={paddingX}
-      paddingY={paddingY}
+      {...paddingProps}
       containerComponent="nav"
       containerProps={labelingProps}
       listComponent="ul"

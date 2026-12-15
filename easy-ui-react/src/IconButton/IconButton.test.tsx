@@ -95,6 +95,40 @@ describe("<IconButton />", () => {
     ).toHaveAttribute("style", expect.stringContaining("size-icon-xs"));
   });
 
+  it("should apply the large size class", () => {
+    render(
+      <IconButton size="lg" icon={ArrowBackIcon} accessibilityLabel="Back" />,
+    );
+    expect(screen.getByRole("button")).toHaveAttribute(
+      "class",
+      expect.stringContaining("sizeLg"),
+    );
+  });
+
+  it.each([
+    ["xs", "xs"],
+    ["sm", "xs"],
+    ["md", "sm"],
+    ["lg", "md"],
+  ] as const)(
+    "should size the icon of a '%s' button to '%s'",
+    (size, iconSize) => {
+      const { container } = render(
+        <IconButton
+          size={size}
+          icon={ArrowBackIcon}
+          accessibilityLabel="Back"
+        />,
+      );
+      expect(
+        container.querySelector("span[style*='--ezui-c-icon-size']"),
+      ).toHaveAttribute(
+        "style",
+        expect.stringContaining(`size-icon-${iconSize})`),
+      );
+    },
+  );
+
   describe("ghost variant", () => {
     let warn: ReturnType<typeof vi.spyOn>;
 

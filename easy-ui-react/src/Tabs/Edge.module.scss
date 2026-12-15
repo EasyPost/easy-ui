@@ -1,34 +1,26 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
 
+// the chevron floats over the faded edge of the tabs, with no backdrop of its
+// own. the fade is a mask on the tabs, in Tabs.module.scss
 .Edge {
   position: absolute;
   top: 0;
-  // stop above the bar's bottom border so it stays continuous
-  bottom: 1px;
+  bottom: 0;
   display: flex;
   width: design-token("space.4");
-  background: component-token("tab-nav", "background-color");
   opacity: 0;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 100ms ease-out;
+  transition: opacity 150ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: component-token("tab-nav", "edge-shadow-opacity");
   }
 }
 
 .button {
   @include unstyled.button;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,15 +34,13 @@
   }
 
   &:hover {
-    color: design-token("color.blue.700");
+    color: design-token("color.neutral.900");
   }
 }
 
 .sideLeft {
   left: 0;
-  &::before {
-    box-shadow: component-token("tab-nav", "edge-shadow-left");
-  }
+
   .button svg {
     transform: rotate(180deg);
   }
@@ -58,9 +48,6 @@
 
 .sideRight {
   right: 0;
-  &::before {
-    box-shadow: component-token("tab-nav", "edge-shadow-right");
-  }
 }
 
 .activated {
@@ -68,7 +55,7 @@
   pointer-events: auto;
 }
 
-// on touch screens the edge is just a fade: the bar scrolls by swiping, and
+// on touch screens the edge is just the fade: the bar scrolls by swiping, and
 // the chevron would otherwise take taps meant for the tabs beneath it
 @media (hover: none), (pointer: coarse) {
   .activated {

@@ -2,7 +2,7 @@ import { AriaLabelingProps, ItemElement } from "@react-types/shared";
 import React, { useEffect } from "react";
 import { mergeProps, useTab, useTabList } from "react-aria";
 import { TabListState, useTabListState, Node } from "react-stately";
-import { Tabs, TabsPaddingProps } from "../Tabs";
+import { Tabs, TabsPaddingProps, splitTabsPaddingProps } from "../Tabs";
 import { TabPanelsItemProps } from "./TabPanelsItem";
 import { useTabPanels } from "./context";
 
@@ -27,7 +27,7 @@ type TabPanelsTabProps = {
  * Represents a container of tabs in a `<TabPanels />`.
  */
 export function TabPanelsTabs(props: TabPanelsTabsProps) {
-  const { padding, paddingX, paddingY, ...restProps } = props;
+  const [paddingProps, restProps] = splitTabsPaddingProps(props);
   const { tabProps, setTabListState } = useTabPanels();
   const ref = React.useRef(null);
   const mergedProps = mergeProps(tabProps, restProps);
@@ -58,9 +58,7 @@ export function TabPanelsTabs(props: TabPanelsTabsProps) {
 
   return (
     <Tabs
-      padding={padding}
-      paddingX={paddingX}
-      paddingY={paddingY}
+      {...paddingProps}
       containerComponent="div"
       containerProps={{}}
       listComponent="div"

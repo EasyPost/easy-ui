@@ -51,30 +51,51 @@
 /// surface and the ring survives forced-colors mode, which drops shadows. The
 /// soft halo beyond it is a shadow, and so is decoration only.
 ///
+/// An outside ring reads `--ezui-c-focus-ring-offset` and
+/// `--ezui-c-focus-ring-halo`, so `<FocusRingScope placement="inside">` can
+/// draw every ring within it inside instead, where an app's own container
+/// would clip them.
+///
 /// @param $placement - `outside`, or `inside` where a container clips anything
 ///   drawn past the element's edge (grid cells, scroll viewports).
 /// @param $halo - Set to `false` where the element's own `box-shadow` must win.
-@mixin focus-ring($placement: outside, $halo: true) {
+/// @param $scoped - Set to `false` on controls too small to draw the ring
+///   inside, such as a checkbox's box: they keep the outside ring in a
+///   `FocusRingScope`, so the container needs room for it.
+@mixin focus-ring($placement: outside, $halo: true, $scoped: true) {
   outline: 2px solid design-token("color.primary.400");
 
   @if $placement == inside {
     outline-offset: -2px;
-  } @else {
+  } @else if not $scoped {
     outline-offset: 2px;
 
     @if $halo {
       box-shadow: design-token("shadow.focus_halo");
     }
+  } @else {
+    outline-offset: var(--ezui-c-focus-ring-offset, 2px);
+
+    @if $halo {
+      box-shadow: var(
+        --ezui-c-focus-ring-halo,
+        #{design-token("shadow.focus_halo")}
+      );
+    }
   }
 }
 
-@mixin native-focus-ring {
-  outline-width: 2px;
-  outline-style: solid;
-  outline-color: Highlight;
+/// The white band a `FocusRingScope` draws under an inside ring, so it reads
+/// over a fill. The ring covers its outer 2px, leaving a 2px gap between the
+/// ring and the fill, as outside.
+@function focus-ring-inside-gap() {
+  @return inset 0 0 0 4px #{design-token("color.neutral.000")};
+}
 
-  @media (-webkit-min-device-pixel-ratio: 0) {
-    outline-color: -webkit-focus-ring-color;
-    outline-style: auto;
-  }
+/// @deprecated Use `focus-ring`. Kept so stylesheets that include it keep
+/// building. It draws the shared ring's outline only, with no offset or halo,
+/// as the browser outline it replaced did, so an `outline-offset` or
+/// `box-shadow` you set on the element still applies.
+@mixin native-focus-ring {
+  outline: 2px solid design-token("color.primary.400");
 }

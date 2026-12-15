@@ -120,6 +120,17 @@
   isolation: isolate;
 
   @include DataGrid.hide-scrollbars;
+
+  // The grid itself takes focus when it has no rows to focus. The ring goes on
+  // the scroll container, inside, since the table can be wider than it and the
+  // grid's rounded frame clips anything drawn outside.
+  &:has(.table:focus-visible) {
+    @include focus-ring(inside);
+  }
+}
+
+.table:focus-visible {
+  outline: none;
 }
 
 // `maxRows="auto"` bounds the grid by the space its container offers instead of

@@ -10,14 +10,14 @@
     design-token("color.neutral.200");
 
   &:first-of-type {
-    border-radius: design-token("shape.border_radius.md") 0 0
-      design-token("shape.border_radius.md");
+    border-radius: design-token("shape.border_radius.lg") 0 0
+      design-token("shape.border_radius.lg");
     border-right: none;
   }
 
   &:last-of-type {
-    border-radius: 0 design-token("shape.border_radius.md")
-      design-token("shape.border_radius.md") 0;
+    border-radius: 0 design-token("shape.border_radius.lg")
+      design-token("shape.border_radius.lg") 0;
     border-left: none;
   }
 
@@ -47,7 +47,7 @@
   gap: component-token("pagination", "control-gap");
 }
 
-// The page numbers read as one tight run at either size, so this gap only has
+// The page numbers read as one tight run at every size, so this gap only has
 // to keep adjacent squares from fusing. It's the gaps between the scheme's
 // groups that scale.
 .pageRow {
@@ -66,6 +66,12 @@
   min-width: component-token("pagination", "control-size");
   height: component-token("pagination", "control-size");
   color: design-token("color.primary.800");
+  // The button radius. sm's 24px squares take the smaller one, as
+  // `<IconButton size="xs" />` does.
+  border-radius: design-token("shape.border_radius.lg");
+}
+
+.sizeSm .pagedButton {
   border-radius: design-token("shape.border_radius.md");
 }
 
@@ -130,7 +136,7 @@
   background: design-token("color.primary.500");
 }
 
-// Both sizes are described in one place each so the parts of the scheme grow
+// Each size is described in one place so the parts of the scheme grow
 // together. Only the numbered scheme is sized; the dropdown scheme has a single
 // size in design.
 .sizeSm {
@@ -169,6 +175,24 @@
   );
 }
 
+.sizeLg {
+  @include component-token(
+    "pagination",
+    "control-size",
+    design-token("space.6")
+  );
+  @include component-token(
+    "pagination",
+    "jump-control-width",
+    design-token("space.10")
+  );
+  @include component-token(
+    "pagination",
+    "control-gap",
+    design-token("space.2")
+  );
+}
+
 // `<UnstyledButton />` only inherits font size and line height, so the buttons
 // take their type directly rather than through the nav
 .sizeSm .pagedButton {
@@ -176,5 +200,9 @@
 }
 
 .sizeMd .pagedButton {
+  @include font-style("button");
+}
+
+.sizeLg .pagedButton {
   @include font-style("button");
 }

@@ -4,4 +4,16 @@
   display: flex;
   align-items: center;
   overflow: auto;
+
+  // The snippet and its `pre` are both tab stops when they scroll. The ring
+  // goes inside the snippet, since a long line makes the `pre` wider than the
+  // snippet and an outline on it would be cut off.
+  &:focus-visible,
+  &:has(pre:focus-visible) {
+    @include focus-ring(inside);
+  }
+
+  pre:focus-visible {
+    outline: none;
+  }
 }

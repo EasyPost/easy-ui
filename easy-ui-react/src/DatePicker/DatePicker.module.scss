@@ -44,6 +44,11 @@
   @include Input.iconEndInput;
 }
 
+.datePickerLg .datePickerTrigger {
+  @include Input.inputLg;
+  @include Input.iconEndInput;
+}
+
 .datePickerTrigger:not(.disabled) > :last-child {
   color: design-token("color.neutral.700");
   cursor: pointer;
@@ -53,15 +58,12 @@
   }
 }
 
+// Centered at every size. The calendar's rings sit above its box, which
+// pushes the box below the date's digits; raising the icon by space.0.125
+// lines the box up with them
 .datePickerTrigger > :last-child {
-  top: calc(design-token("space.1-5") - design-token("shape.border_width.1"));
-  // The calendar's rings sit above its box, which pushes the box below the
-  // date's digits; raising the icon by space.0.125 lines the box up with them
-  transform: translateY(calc(-1 * #{design-token("space.0.125")}));
-}
-
-.datePickerSm .datePickerTrigger > :last-child {
-  top: calc(design-token("space.1") - design-token("shape.border_width.1"));
+  top: 50%;
+  transform: translateY(calc(-50% - #{design-token("space.0.125")}));
 }
 
 .errorInput {

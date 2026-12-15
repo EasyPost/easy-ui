@@ -1,14 +1,14 @@
 import { ReactNode } from "react";
 import { InputSize } from "./InputField";
 
-/** Small fields need xs icon */
+/** Icons step with the field: 16px at sm, 20px at md, 24px at lg */
 export function mapIconSize(size: InputSize) {
   if (size === "sm") {
     return "xs";
   } else if (size === "lg") {
     return "md";
   }
-  return size;
+  return "sm";
 }
 
 export function logWarningsForInvalidPropConfiguration(

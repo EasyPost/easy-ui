@@ -5,6 +5,7 @@ import React from "react";
 import { vi } from "vitest";
 import { render, userType } from "../utilities/test";
 import { InputField } from "./InputField";
+import { mapIconSize } from "./utilities";
 
 describe("<InputField />", () => {
   beforeEach(() => {
@@ -146,6 +147,16 @@ describe("<InputField />", () => {
       render(<InputField aria-label="Business name" isRequired />);
       expect(screen.queryByText("*")).not.toBeInTheDocument();
     });
+  });
+});
+
+describe("mapIconSize", () => {
+  it.each([
+    ["sm", "xs"],
+    ["md", "sm"],
+    ["lg", "md"],
+  ] as const)("should map a '%s' field to a '%s' icon", (size, iconSize) => {
+    expect(mapIconSize(size)).toBe(iconSize);
   });
 });
 

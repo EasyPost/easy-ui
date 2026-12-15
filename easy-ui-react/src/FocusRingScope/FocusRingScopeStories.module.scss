@@ -1,0 +1,18 @@
+@use "../styles/common" as *;
+
+// Styles for the stories' example content only.
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: design-token("space.1.5") design-token("space.2");
+  border-bottom: design-token("shape.border_width.1") solid
+    design-token("color.neutral.100");
+  text-align: left;
+  color: design-token("color.primary.800");
+
+  &:hover {
+    background-color: design-token("color.neutral.025");
+  }
+}

@@ -10,6 +10,7 @@ import { MenuOverlayProps } from "../Menu/MenuOverlay";
 import {
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
   getMenuPopoverMaxHeight,
+  getOverlayOffset,
   getMenuSizeStyles,
   getMenuTextVariants,
   MenuDensity,
@@ -63,6 +64,7 @@ export function MultiSelectDropdown<T extends Item>(
       triggerRef={triggerRef}
       scrollRef={menuRef}
       trigger="ComboBox"
+      offset={getOverlayOffset(density)}
       maxHeight={getMenuPopoverMaxHeight({ maxItemsUntilScroll, density })}
     >
       <MenuDensityContext.Provider value={density}>
