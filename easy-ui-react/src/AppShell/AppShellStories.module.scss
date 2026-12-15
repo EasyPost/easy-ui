@@ -236,6 +236,16 @@ nav[data-rail="true"] .docsBrand {
   margin-right: design-token("space.2");
 }
 
+// On phones, once a page has handed its title up to the bar (the top bar's
+// start ends with it), the mark makes room for it. The menu button stays.
+.topBarBrand:has(~ :last-child:not(:empty)) .topBarMark {
+  display: none;
+
+  @include breakpoint-md-up {
+    display: inline-flex;
+  }
+}
+
 .topBarMark {
   display: inline-flex;
   flex-shrink: 0;

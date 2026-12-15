@@ -378,6 +378,16 @@
   }
 }
 
+// Only the dot and chevrons on phones: the name is still its label, and in
+// test the bar's orange says so
+.environmentName {
+  display: none;
+
+  @include breakpoint-md-up {
+    display: contents;
+  }
+}
+
 .environmentChevrons {
   flex-shrink: 0;
   width: 14px;
