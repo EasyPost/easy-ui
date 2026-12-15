@@ -131,6 +131,12 @@ nav[data-rail="true"] .logo {
 .searchButton {
   @include font-style("body2");
 
+  // 12px from the nav under it, as from the header above, rather than the
+  // content's 24px between sections, so it reads as the nav's own
+  margin-bottom: calc(
+    #{design-token("space.1.5")} - #{design-token("space.3")}
+  );
+
   display: flex;
   align-items: center;
   gap: design-token("space.1");
