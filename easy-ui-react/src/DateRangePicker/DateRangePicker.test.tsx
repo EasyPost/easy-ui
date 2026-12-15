@@ -21,10 +21,17 @@ const defaultValue = {
 };
 
 describe("<DateRangePicker />", () => {
+  // Default to the single-month layout. jsdom implements matchMedia and its
+  // 1024px window matches the two-month query, so tests that assume one month
+  // must not depend on the environment. Tests covering the two-month layout
+  // mock it explicitly.
+  let restoreDefaultMatchMedia: () => void;
   beforeEach(() => {
     vi.useFakeTimers();
+    restoreDefaultMatchMedia = mockMatchMedia({ getMatches: () => false });
   });
   afterEach(() => {
+    restoreDefaultMatchMedia();
     vi.useRealTimers();
   });
 
