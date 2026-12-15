@@ -497,7 +497,7 @@ function RecordPage() {
         description="Child account · Created Mar 2, 2025"
         actions={(size) => (
           <>
-            <Button variant="soft" color="support" size={size}>
+            <Button variant="outlined" size={size}>
               Log in as
             </Button>
             <Menu>
@@ -747,7 +747,7 @@ function LumaPage() {
         logo={<LumaLogo />}
         actions={(size) => (
           <>
-            <Button size={size} variant="soft" color="support">
+            <Button size={size} variant="outlined">
               Luma Select
             </Button>
             <Button

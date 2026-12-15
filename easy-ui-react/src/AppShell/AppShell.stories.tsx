@@ -319,7 +319,7 @@ function DocsTopBarLinks() {
           <DocsSearchButton />
         </div>
       )}
-      <Button href="#login" variant="soft" size="sm">
+      <Button href="#login" size="sm">
         Login
       </Button>
     </>
