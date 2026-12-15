@@ -342,7 +342,7 @@
   cursor: pointer;
 
   &[data-environment="test"] {
-    --ezui-environment-color: #{design-token("color.warning.600")};
+    --ezui-environment-color: #{design-token("color.orange.600")};
   }
 
   // A short rule after it, between it and a title handed up from the page
@@ -393,9 +393,11 @@
   position: absolute;
   inset: 0 0 auto;
   height: 360px;
+  // Orange, as Clerk's and Stripe's are: a yellow fading into the grey page
+  // goes muddy
   background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, #{design-token("color.warning.200")} 50%, transparent),
+    in oklab to bottom,
+    color-mix(in srgb, #{design-token("color.orange.100")} 70%, transparent),
     transparent
   );
   opacity: 0;

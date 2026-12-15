@@ -195,7 +195,7 @@ function EnvironmentSwitcher({
 
 /**
  * The app's frame: the sidebar, and a top bar with the environment at its
- * start and the app's menus at its end. In test, the top bar is yellow, and
+ * start and the app's menus at its end. In test, the top bar is a soft orange, and
  * so is the top of the page, fading down.
  */
 function AppFrame({ children }: { children: ReactNode }) {
