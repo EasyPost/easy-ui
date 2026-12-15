@@ -1,5 +1,47 @@
 # @easypost/easy-ui
 
+## 1.0.0-alpha.163
+
+### Minor Changes
+
+- dbe6db7: feat: consistent sizing across controls
+
+  Buttons, fields, pickers, menus, and pagination now share one size scale, so a `sm`, `md`, or `lg` control is the same height whatever the component, and its icons, text, and popup follow suit.
+
+  - **One height scale.** `sm` is 32px, `md` 40px, and `lg` 48px. `md` was 48px and field `lg` was 56px, so default controls are 8px shorter. This applies to `Button`, `IconButton`, `DropdownButton`, `TextField`, `Textarea`, `Select`, `ComboBox`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `ColorPickerInputField`, and `Pagination` (whose `sm` stays a compact 24px square).
+  - **Sizes fill in where they were missing.** `Button`, `IconButton`, `DatePicker`, `DateRangePicker`, `Pagination`, and `Pagination.RowsPerPage` gain `lg`. `DropdownButton` gains `size` (`sm`, `md`, `lg`; it was fixed at 48px). `Calendar` and `RangeCalendar` gain `size="sm"`, with 28px days, which `sm` date pickers open automatically.
+  - **Icons step with size.** Icons in buttons and fields are 16px at `sm`, 20px at `md`, and 24px at `lg` (`md` was 24px). Field text sits 8px after a leading icon at every size, and the `ColorPickerInputField` swatch steps 18/20/24px.
+  - **Button text matches field text.** Buttons and fields both use 13px text at `sm` and 15px at `md` and `lg`. The `button` font style is now 15px (it was 16px) and `small_button` is 13px (it was 12px), which also sets the text of `RadioButtonGroup`, `ActivityTray` actions, and `Stepper` step numbers.
+  - **Small text buttons get small padding.** `<Button variant="text" size="sm">` used `md`'s padding and rendered about 40px tall; it now uses the 8px `sm` padding like the other variants and is 32px.
+  - **Menus match their trigger.** `Menu` takes `size`, and when it's unset reads the `size` of a `Button`, `IconButton`, or `DropdownButton` in `Menu.Trigger`. Other triggers' `size` is ignored; set `size` on the `Menu` for those. Menus from `sm` controls use compact 28px rows, as `Select`, `ComboBox`, and `MultiSelect` already did. Popups from `sm` controls also sit 4px from the control instead of 8px.
+  - **Consistent details.** `Pagination` uses the 8px button radius at `md` and `lg`. `MultiSelect` pills fit a 40px field, and its caret matches `Select`'s. The `DropdownButton` divider is a softer tint of the text color.
+
+  Layouts that relied on 48px default controls or 24px icons will tighten; pass `size="lg"` to keep the previous 48px height.
+
+- 891b4c7: feat(DropdownButton): drop the divider ahead of the arrow, so it no longer reads as a split button
+- 1b55ee5: feat: `KebabButton` shows three horizontal dots and is now a ghost `IconButton` in the `support` color, matching Easy UI's dismiss buttons, with a `size` (`xs` | `sm` | `md` | `lg`, default `xs`). It hovers, presses, and focuses like any other ghost `IconButton`, so its own gray hover boxes, the navy box while its menu is open, and the gray box behind it in a hovered `DataGrid` row are gone. The box stays 24px by default; the dots are drawn on a 16px grid at 2.5px so they stay legible without outweighing the thin icons beside them. `Toolbar.Menu` uses the same dots for its default icon, in place of `MoreVert`.
+- 9e94766: feat(Menu): mark the chosen item with a check in single selection. `Pagination.RowsPerPage`, which uses single selection, now shows the check on the current page size.
+- 12ea44e: feat(MultiSelect): add `pillOverflow="collapse"`, which keeps the field to one line with a "+N" pill for the pills that don't fit, and opens it out over the content below while it has focus
+- ad39dba: feat(SplitButton): add a SplitButton, a main action joined to a menu of related ones
+- 12ea44e: feat: add `Toolbar`, which groups the filters, search, and actions above a data grid into cards of flush controls with shared dividers
+
+  - Easy UI fields drop their own border, corners, and focus halo inside a toolbar, so they compose without extra props. A field's focus and hover borders stay inside its own segment.
+  - `Toolbar.Button` is a quiet button sized to the toolbar, and `Toolbar.Menu` is an icon button that opens a menu of extra actions.
+  - `Toolbar.Group` splits a toolbar into cards on one row, which wrap whole when the row runs out of room. `isExpanded` takes the remaining width, and `isExpandedWhenAlone` fills a line the group has to itself. A group of groups has no card of its own; its cards and slots wrap together.
+  - `Toolbar.Item` sizes a control, `Toolbar.Row` keeps controls together on one row when their card stacks, and `Toolbar.Slot` puts any other content, such as a result count, into the layout.
+  - `orientation` on `Toolbar` and `Toolbar.Group` sets whether a card is a row or a stack at each breakpoint. Without it, a card with a field stacks below `md`. `width` on `Item`, `Group`, `Row`, and `Slot` takes any CSS length, or one per breakpoint.
+  - A card wider than its container scrolls sideways, with its scrollbar hidden and its edges faded while there's more past them.
+  - Left and Right arrows move between controls, leaving a text field only when the caret is at its start or end. Each control is also its own Tab stop.
+
+### Patch Changes
+
+- 12ea44e: fix(InputField): end a placeholder too long for its field in an ellipsis, rather than cutting it off mid-letter
+- 12ea44e: fix(MultiSelect): darken the border on hover, matching `Select`
+- Updated dependencies [dbe6db7]
+- Updated dependencies [1b55ee5]
+  - @easypost/easy-ui-tokens@1.0.0-alpha.23
+  - @easypost/easy-ui-icons@1.0.0-alpha.63
+
 ## 1.0.0-alpha.162
 
 ### Minor Changes
