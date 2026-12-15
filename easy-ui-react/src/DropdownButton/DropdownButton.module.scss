@@ -1,6 +1,8 @@
 @use "../styles/common" as *;
 @use "../Button/mixins" as Button;
 
+// The label and its arrow, a Button `iconAtEnd`'s distance apart. No divider
+// sits between them: that's a split button's mark, two actions in one.
 .DropdownButton {
   @include Button.base;
 }
@@ -87,18 +89,4 @@
       #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
     )
     calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
-}
-
-.pipeSeparator {
-  width: design-token("space.0");
-  height: design-token("space.2");
-  border-left-width: design-token("shape.border_width.1");
-  border-left-style: solid;
-  // A faint tint of the text color, so the divider separates the label from
-  // the caret without competing with either, whatever the color or variant
-  border-left-color: color-mix(in srgb, currentcolor 40%, transparent);
-}
-
-.sizeSm .pipeSeparator {
-  height: design-token("space.1.5");
 }

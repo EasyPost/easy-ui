@@ -36,7 +36,8 @@ export type DropdownButtonProps = AriaButtonProps &
  *
  * @remarks
  * Can be used alongside Easy UI's `<Menu />` as the trigger element.
- * Comes pre-styled with separator and right-aligned arrow icon. Supports
+ * Comes pre-styled with a right-aligned arrow icon. It has no divider ahead
+ * of the arrow, which would make it read as a split button. Supports
  * multiple colors and an outlined variant. Underlying element is a button.
  *
  * @example
@@ -104,7 +105,6 @@ export const DropdownButton = forwardRef<null, DropdownButtonProps>(
         {...restProps}
       >
         <span>{children}</span>
-        <span className={classNames(styles.pipeSeparator)}></span>
         <Icon
           symbol={ExpandMoreIcon400}
           size={size === "sm" ? "xs" : size === "lg" ? "md" : "sm"}
