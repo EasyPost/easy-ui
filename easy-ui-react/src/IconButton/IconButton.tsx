@@ -10,7 +10,7 @@ import { RouterLinkProps } from "../utilities/router";
 import styles from "./IconButton.module.scss";
 import { UnstyledButton } from "../UnstyledButton";
 
-export type IconButtonVariant = "filled" | "soft" | "outlined" | "ghost";
+export type IconButtonVariant = "filled" | "outlined" | "ghost";
 export type IconButtonSize = "xs" | "sm" | "md" | "lg";
 
 export type IconButtonProps = AriaButtonProps &
@@ -40,7 +40,7 @@ export type IconButtonProps = AriaButtonProps &
  *
  * @remarks
  * Use to communicate an action the user can take in order to continue
- * flow in the UI. Supports multiple colors, soft, outlined, and ghost
+ * flow in the UI. Supports multiple colors, outlined and ghost
  * variations, and an accessibility label that describes the icon.
  * Underlying element is a button.
  *

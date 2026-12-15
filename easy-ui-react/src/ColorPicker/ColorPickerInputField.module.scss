@@ -23,7 +23,10 @@
 
 .sizeSm .input {
   @include InputField.inputSm;
-  padding-left: calc(design-token("space.2") + 16px);
+  // 8px inset + 18px swatch + an 8px gap to the text: 34px
+  padding-left: calc(
+    #{design-token("space.4")} + #{design-token("space.0.25")}
+  );
 }
 
 .sizeLg .input {

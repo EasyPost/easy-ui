@@ -1,5 +1,11 @@
 # @easypost/easy-ui-icons
 
+## 1.0.0-alpha.63
+
+### Minor Changes
+
+- 1b55ee5: feat: add `MoreHorizBold`, three heavy horizontal dots drawn for small sizes, and build custom `.svg` icons into JS modules again
+
 ## 1.0.0-alpha.62
 
 ### Patch Changes

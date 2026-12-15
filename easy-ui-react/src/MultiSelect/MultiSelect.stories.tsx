@@ -99,6 +99,47 @@ export const StandardDropdown: Story = {
   },
 };
 
+/**
+ * `pillOverflow="collapse"` keeps the field to one line. The pills that
+ * don't fit are counted in a "+N" pill, and the field opens out over the
+ * content below while it has focus, so the layout around it never moves.
+ */
+export const CollapsedPills: Story = {
+  render: () => {
+    const [selectedItems, setSelectedItems] = React.useState<Item[]>(
+      fruits.slice(0, 5),
+    );
+    const { contains } = useFilter({ sensitivity: "base" });
+    const filter = useCallback(
+      (item: Item, filterText: string) => contains(item.label, filterText),
+      [contains],
+    );
+    const list = useListData<Item>({ initialItems: fruits, filter });
+    return (
+      <div style={{ maxWidth: 320 }}>
+        <MultiSelect
+          dropdownItems={list.items}
+          inputValue={list.filterText}
+          onInputChange={list.setFilterText}
+          selectedItems={selectedItems}
+          onSelectionChange={setSelectedItems}
+          disabledKeys={selectedItems.map((item) => item.key)}
+          placeholder="Select a fruit"
+          pillOverflow="collapse"
+          renderPill={(item) => <MultiSelect.Pill label={item.label} />}
+        >
+          {(item) => (
+            <MultiSelect.Option textValue={item.label}>
+              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
+            </MultiSelect.Option>
+          )}
+        </MultiSelect>
+        <p>Content below the field stays put as it opens out.</p>
+      </div>
+    );
+  },
+};
+
 export const AsyncDropdown: Story = {
   render: () => {
     const [selectedItems, setSelectedItems] = React.useState<Item[]>([

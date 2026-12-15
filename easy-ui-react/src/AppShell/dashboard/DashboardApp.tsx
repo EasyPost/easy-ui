@@ -645,7 +645,7 @@ function LumaPanel({ onClose }: { onClose: () => void }) {
           accessibilityLabel="Close Luma Advisor"
           variant="ghost"
           size="sm"
-          color="neutral"
+          color="support"
           onPress={onClose}
         />
       </div>
@@ -991,7 +991,7 @@ function ImportShipments() {
             accessibilityLabel="Exit"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
             onPress={() => setIsLeaving(true)}
           />
           <Text variant="subtitle1">Import shipments</Text>
@@ -1018,7 +1018,7 @@ function ImportShipments() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
         </AppShell.TopBarEnd>
       </AppShell.TopBar>

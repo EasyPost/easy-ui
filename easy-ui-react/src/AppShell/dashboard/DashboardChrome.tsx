@@ -28,7 +28,7 @@ export function DashboardMenus() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
@@ -47,7 +47,7 @@ export function DashboardMenus() {
             accessibilityLabel="Settings"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>

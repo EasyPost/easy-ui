@@ -146,8 +146,7 @@ function SidebarSearch() {
                     <li key={href}>
                       <Button
                         href={href}
-                        variant="ghost"
-                        color="neutral"
+                        variant="text"
                         size="sm"
                         onPress={() => setIsOpen(false)}
                       >
@@ -192,7 +191,7 @@ function PromoCard() {
           icon={CloseIcon}
           accessibilityLabel="Dismiss"
           variant="ghost"
-          color="neutral"
+          color="support"
           size="xs"
           onPress={() => setIsDismissed(true)}
         />

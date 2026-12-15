@@ -174,41 +174,6 @@
   }
 }
 
-// A light tint of the color as the fill, with a dark shade of it for the
-// text, like Radix's and Joy's "soft" or Material's "filled tonal". Hover
-// darkens the tint by half a step and press by a whole one, while the text
-// stays put, so it holds 8.8:1 or better in every state. Use it for a
-// secondary action that should stand out more than ghost or outlined but less
-// than filled, like Login beside Sign up.
-@mixin variantSoft {
-  background-color: component-token("button", "soft.color");
-  color: component-token("button", "soft.font.color");
-
-  &[data-focus-visible] {
-    background-color: component-token("button", "soft.hover.color");
-  }
-
-  &:disabled {
-    color: design-token("color.neutral.400");
-    background-color: design-token("color.neutral.100");
-  }
-
-  &:link {
-    text-decoration: none;
-  }
-
-  &:not(:disabled):active {
-    background-color: component-token("button", "soft.active.color");
-    &[data-focus-visible] {
-      box-shadow: none;
-    }
-  }
-
-  &:hover:not(:disabled):not(:active) {
-    background-color: component-token("button", "soft.hover.color");
-  }
-}
-
 // prettier-ignore
 @mixin colorPrimary {
   @include component-token("button", "filled.font.color", design-token("color.neutral.000"));
@@ -218,10 +183,6 @@
   @include component-token("button", "hover.focus.color", design-token("color.primary.600"));
   @include component-token("button", "active.color", design-token("color.primary.400"));
   @include component-token("button", "filled.active.color", design-token("color.primary.400"));
-  @include component-token("button", "soft.font.color", design-token("color.primary.800"));
-  @include component-token("button", "soft.color", design-token("color.primary.100"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.primary.100"), design-token("color.primary.200")));
-  @include component-token("button", "soft.active.color", design-token("color.primary.200"));
 }
 
 // prettier-ignore
@@ -233,10 +194,6 @@
   @include component-token("button", "hover.focus.color", design-token("color.secondary.600"));
   @include component-token("button", "active.color", design-token("color.secondary.400"));
   @include component-token("button", "filled.active.color", design-token("color.secondary.400"));
-  @include component-token("button", "soft.font.color", design-token("color.secondary.800"));
-  @include component-token("button", "soft.color", design-token("color.secondary.100"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.secondary.100"), design-token("color.secondary.200")));
-  @include component-token("button", "soft.active.color", design-token("color.secondary.200"));
 }
 
 // Pressed goes a shade darker than hover, unlike the other colors; white text
@@ -250,10 +207,6 @@
   @include component-token("button", "hover.focus.color", design-token("color.positive.700"));
   @include component-token("button", "active.color", design-token("color.positive.800"));
   @include component-token("button", "filled.active.color", design-token("color.positive.800"));
-  @include component-token("button", "soft.font.color", design-token("color.positive.800"));
-  @include component-token("button", "soft.color", design-token("color.positive.100"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.positive.100"), design-token("color.positive.200")));
-  @include component-token("button", "soft.active.color", design-token("color.positive.200"));
 }
 
 // prettier-ignore
@@ -265,10 +218,6 @@
   @include component-token("button", "hover.focus.color", design-token("color.negative.700"));
   @include component-token("button", "active.color", design-token("color.negative.500"));
   @include component-token("button", "filled.active.color", design-token("color.negative.500"));
-  @include component-token("button", "soft.font.color", design-token("color.negative.800"));
-  @include component-token("button", "soft.color", design-token("color.negative.100"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.negative.100"), design-token("color.negative.200")));
-  @include component-token("button", "soft.active.color", design-token("color.negative.200"));
 }
 
 // prettier-ignore
@@ -280,22 +229,13 @@
   @include component-token("button", "hover.focus.color", design-token("color.neutral.900"));
   @include component-token("button", "active.color", design-token("color.neutral.500"));
   @include component-token("button", "filled.active.color", design-token("color.neutral.500"));
-  @include component-token("button", "soft.font.color", design-token("color.neutral.800"));
-  @include component-token("button", "soft.color", design-token("color.neutral.100"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.neutral.100"), design-token("color.neutral.200")));
-  @include component-token("button", "soft.active.color", design-token("color.neutral.200"));
 }
 
-// Soft goes a tint heavier than neutral's, so the two read apart
 // prettier-ignore
 @mixin colorSupport {
   @include component-token("button", "resting.color", design-token("color.primary.800"));
   @include component-token("button", "hover.focus.color", design-token("color.neutral.900"));
   @include component-token("button", "active.color", design-token("color.neutral.700"));
-  @include component-token("button", "soft.font.color", design-token("color.primary.800"));
-  @include component-token("button", "soft.color", design-token("color.neutral.200"));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.neutral.200"), design-token("color.neutral.300")));
-  @include component-token("button", "soft.active.color", design-token("color.neutral.300"));
 }
 
 // prettier-ignore
@@ -307,8 +247,4 @@
   @include component-token("button", "hover.focus.color", design-token("color.neutral.050"));
   @include component-token("button", "active.color", design-token("color.neutral.000"));
   @include component-token("button", "filled.active.color", design-token("color.neutral.050"));
-  @include component-token("button", "soft.font.color", design-token("color.neutral.000"));
-  @include component-token("button", "soft.color", color-mix(in srgb, design-token("color.neutral.000") 12%, transparent));
-  @include component-token("button", "soft.hover.color", color-mix(in srgb, design-token("color.neutral.000") 20%, transparent));
-  @include component-token("button", "soft.active.color", color-mix(in srgb, design-token("color.neutral.000") 28%, transparent));
 }

@@ -223,6 +223,34 @@ nav[data-rail="true"] .docsBrand {
   }
 }
 
+// The docs site's Help and Status links in the top bar: quiet, as the bar's
+// other controls are, with a faint fill on hover
+.barLink {
+  @include font-style("small-button");
+
+  display: inline-flex;
+  align-items: center;
+  gap: design-token("space.0.5");
+  box-sizing: border-box;
+  height: 32px;
+  padding-inline: design-token("space.1");
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.800");
+  text-decoration: none;
+
+  &:hover {
+    background: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 5%,
+      transparent
+    );
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
 .topBarBrand {
   display: flex;
   flex-shrink: 0;

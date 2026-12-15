@@ -12,17 +12,6 @@ export const FILLED_BUTTON_COLORS = [
   "inverse",
 ];
 
-// Soft takes every color.
-export const SOFT_BUTTON_COLORS = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "neutral",
-  "support",
-  "inverse",
-];
-
 export const OUTLINED_BUTTON_COLORS = [
   "primary",
   "secondary",
@@ -35,9 +24,8 @@ export const LINK_BUTTON_COLORS = ["primary", "secondary"];
 
 export const TEXT_BUTTON_COLORS = ["primary", "secondary"];
 
-// Ghost is outlined without the border, so it supports the same colors, plus
-// neutral for quiet actions in top bars and toolbars.
-export const GHOST_BUTTON_COLORS = [...OUTLINED_BUTTON_COLORS, "neutral"];
+// Ghost is outlined without the border, so it supports the same colors.
+export const GHOST_BUTTON_COLORS = OUTLINED_BUTTON_COLORS;
 
 export function logWarningIfInvalidColorVariantCombination(
   color: ButtonColor,
@@ -45,7 +33,6 @@ export function logWarningIfInvalidColorVariantCombination(
 ): void {
   const validColorVariantCombinations = {
     filled: FILLED_BUTTON_COLORS,
-    soft: SOFT_BUTTON_COLORS,
     outlined: OUTLINED_BUTTON_COLORS,
     link: LINK_BUTTON_COLORS,
     text: TEXT_BUTTON_COLORS,

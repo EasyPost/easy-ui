@@ -10,10 +10,7 @@ import {
   getFilledButtonsColorMapping,
   getGhostButtonsColorMapping,
   getOutlinedButtonsColorMapping,
-  getSoftButtonsColorMapping,
 } from "../utilities/storybook";
-import { HorizontalStack } from "../HorizontalStack";
-import { VerticalStack } from "../VerticalStack";
 import { IconButton, IconButtonProps } from "./IconButton";
 
 type Story = StoryObj<typeof IconButton>;
@@ -61,74 +58,6 @@ export const Outlined: Story = {
 
 Outlined.argTypes = {
   color: getOutlinedButtonsColorMapping(),
-};
-
-export const Soft: Story = {
-  render: Template.bind({}),
-  args: {
-    variant: "soft",
-    color: "primary",
-    icon: ArrowBackIcon,
-  },
-};
-
-Soft.argTypes = {
-  color: getSoftButtonsColorMapping(),
-};
-
-const LIGHT_SOFT_COLORS = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "neutral",
-  "support",
-] as const;
-
-// Every color at every size, plus disabled, with inverse on a dark surface
-export const SoftColorsAndSizes: Story = {
-  render: () => (
-    <VerticalStack gap="2">
-      {(["md", "sm", "xs"] as const).map((size) => (
-        <HorizontalStack key={size} gap="1.5" blockAlign="center" wrap>
-          {LIGHT_SOFT_COLORS.map((color) => (
-            <IconButton
-              key={color}
-              variant="soft"
-              color={color}
-              size={size}
-              {...sharedIconButtonProps}
-            />
-          ))}
-          <IconButton
-            variant="soft"
-            size={size}
-            isDisabled
-            {...sharedIconButtonProps}
-          />
-        </HorizontalStack>
-      ))}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          padding: "16px",
-          backgroundColor: "var(--ezui-color-blue-800)",
-        }}
-      >
-        {(["md", "sm", "xs"] as const).map((size) => (
-          <IconButton
-            key={size}
-            variant="soft"
-            color="inverse"
-            size={size}
-            {...sharedIconButtonProps}
-          />
-        ))}
-      </div>
-    </VerticalStack>
-  ),
 };
 
 export const Ghost: Story = {

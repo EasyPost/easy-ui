@@ -3,6 +3,7 @@ import { act, screen } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import React, { ComponentProps, forwardRef } from "react";
 import { vi } from "vitest";
+import { Button } from "../Button";
 import { DropdownButton } from "../DropdownButton";
 import { IconButton } from "../IconButton";
 import { UnstyledButton } from "../UnstyledButton";
@@ -399,6 +400,59 @@ describe("<Menu />", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("keeps the check's space on every item in single selection", () => {
+    render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", defaultSelectedKeys: [] },
+      }),
+    );
+    screen.getAllByRole("menuitemradio").forEach((item) => {
+      expect(item.querySelector("[class*='itemCheck']")).toBeInTheDocument();
+      expect(item.querySelector("svg")).toBeNull();
+    });
+  });
+
+  it("clears the choice when the chosen item is chosen again", async () => {
+    const handleSelectionChange = vi.fn();
+    const { user } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: {
+          selectionMode: "single",
+          defaultSelectedKeys: ["2"],
+          onSelectionChange: handleSelectionChange,
+        },
+      }),
+    );
+    await clickMenuItem(user, screen.getAllByRole("menuitemradio")[1]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(new Set());
+  });
+
+  it("follows a controlled choice in single selection", async () => {
+    const { rerender } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", selectedKeys: ["1"] },
+      }),
+    );
+    expect(screen.getAllByRole("menuitemradio")[0]).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    rerender(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", selectedKeys: ["3"] },
+      }),
+    );
+    const radios = screen.getAllByRole("menuitemradio");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[0].querySelector("svg")).toBeNull();
+    expect(radios[2]).toHaveAttribute("aria-checked", "true");
+    expect(radios[2].querySelector("svg")).toBeInTheDocument();
+  });
+
   it("supports multiple selection", async () => {
     const { user } = render(
       getMenu({
@@ -604,6 +658,17 @@ describe("<Menu />", () => {
       expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
     });
 
+    it("should keep default rows for multiple selection from a small trigger", async () => {
+      const { user } = render(
+        getMenu({
+          triggerProps: { size: "sm" },
+          menuOverlayProps: { selectionMode: "multiple" },
+        }),
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
     it("should fall back to default rows for a trigger without a size", async () => {
       const { user } = render(
         <Menu>
@@ -617,6 +682,44 @@ describe("<Menu />", () => {
       );
       await clickMenuTrigger(user, getTrigger());
       expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it("should ignore the size of a trigger that isn't an Easy UI button", async () => {
+      // A custom trigger's `size` may not be a control size, like an avatar's
+      const CustomTrigger = forwardRef<
+        HTMLButtonElement,
+        ComponentProps<typeof UnstyledButton> & { size: string }
+      >(({ size: _size, ...props }, ref) => (
+        <UnstyledButton {...props} ref={ref} />
+      ));
+      CustomTrigger.displayName = "CustomTrigger";
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <CustomTrigger size="sm">Click me</CustomTrigger>
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(DEFAULT_ITEM_HEIGHT);
+    });
+
+    it("should read the size of a Button trigger", async () => {
+      const { user } = render(
+        <Menu>
+          <Menu.Trigger>
+            <Button size="sm">Click me</Button>
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="1">1</Menu.Item>
+          </Menu.Overlay>
+        </Menu>,
+      );
+      await clickMenuTrigger(user, getTrigger());
+      expect(getItemHeight()).toBe(COMPACT_ITEM_HEIGHT);
     });
   });
 

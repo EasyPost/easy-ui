@@ -289,16 +289,10 @@ function DocsTopBarLinks() {
     <>
       {isDocked ? (
         docsLinks.map(({ label, icon, href }) => (
-          <Button
-            key={label}
-            href={href}
-            iconAtStart={icon}
-            variant="ghost"
-            size="sm"
-            color="neutral"
-          >
+          <a key={label} href={href} className={styles.barLink}>
+            <Icon symbol={icon} size="xs" />
             {label}
-          </Button>
+          </a>
         ))
       ) : (
         // Two icon buttons a little closer than the bar's gap, so their icons
@@ -412,7 +406,7 @@ function DocsSearchButton() {
         aria-expanded={isOpen}
         variant="ghost"
         size="sm"
-        color="neutral"
+        color="support"
         onPress={(e) => {
           buttonRef.current = e.target as HTMLElement;
           setBar(buttonRef.current.closest("header"));
@@ -448,7 +442,7 @@ function DocsSearchButton() {
               accessibilityLabel="Close search"
               variant="ghost"
               size="sm"
-              color="neutral"
+              color="support"
               onPress={() => close()}
             />
           </div>,
@@ -656,7 +650,7 @@ function PartsSidebarExample() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
         </AppShell.TopBarEnd>
       </AppShell.TopBar>
@@ -762,7 +756,7 @@ function PartsFocusExample() {
             href={partsHref("top-bar", "shipments")}
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
           <span className={styles.brand}>
             <EasyPostLogo />
@@ -775,7 +769,7 @@ function PartsFocusExample() {
             accessibilityLabel="Help"
             variant="ghost"
             size="sm"
-            color="neutral"
+            color="support"
           />
         </AppShell.TopBarEnd>
       </AppShell.TopBar>
