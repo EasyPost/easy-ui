@@ -9,7 +9,7 @@ import React, {
   useEffect,
 } from "react";
 import { AriaButtonProps, useObjectRef } from "react-aria";
-import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
+import MoreHorizBoldIcon from "@easypost/easy-ui-icons/MoreHorizBold";
 import { Icon } from "../Icon";
 import { Menu } from "../Menu";
 import { MenuOverlayProps } from "../Menu/MenuOverlay";
@@ -525,7 +525,7 @@ export type ToolbarMenuProps<T> = Pick<
 
   /**
    * The menu button's icon.
-   * @default MoreVert
+   * @default MoreHorizBold, the dots `<KebabButton />` uses
    */
   icon?: IconSymbol;
 
@@ -542,7 +542,7 @@ function ToolbarMenu<T extends object>(props: ToolbarMenuProps<T>) {
   const {
     children,
     label = "More actions",
-    icon = MoreVertIcon,
+    icon = MoreHorizBoldIcon,
     isDisabled,
     ...overlayProps
   } = props;
