@@ -75,10 +75,12 @@ export const Outlined: Story = {
 export const Sizes: Story = {
   render: () => (
     <HorizontalStack gap="2" blockAlign="center">
-      <DeployMenu size="md" />
       <DeployMenu size="sm" />
-      <DeployMenu size="md" variant="outlined" />
+      <DeployMenu size="md" />
+      <DeployMenu size="lg" />
       <DeployMenu size="sm" variant="outlined" />
+      <DeployMenu size="md" variant="outlined" />
+      <DeployMenu size="lg" variant="outlined" />
     </HorizontalStack>
   ),
 };

@@ -81,7 +81,7 @@ type SplitButtonContextValue = {
   size: ButtonSize;
 };
 
-const SplitButtonContext = createContext<SplitButtonContextValue>({
+export const SplitButtonContext = createContext<SplitButtonContextValue>({
   isDisabled: false,
   size: "md",
 });
@@ -190,7 +190,10 @@ export const SplitButtonMenuTrigger = forwardRef<
       isDisabled={isDisabled || isTriggerDisabled}
       className={styles.menuTrigger}
     >
-      <Icon symbol={ExpandMoreIcon400} size={size === "sm" ? "xs" : "md"} />
+      <Icon
+        symbol={ExpandMoreIcon400}
+        size={size === "sm" ? "xs" : size === "lg" ? "md" : "sm"}
+      />
     </UnstyledButton>
   );
 });

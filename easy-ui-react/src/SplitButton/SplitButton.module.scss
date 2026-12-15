@@ -63,12 +63,19 @@
   @include Button.colorInverse;
 }
 
+// Heights match `<Button />`: sm 32px, md 40px, lg 48px. The arrow half is
+// square, as an `<IconButton />` of the same size is.
+.sizeSm {
+  @include font-style("small-button");
+}
+
 .sizeMd {
   @include font-style("button");
 }
 
-.sizeSm {
-  @include font-style("small-button");
+// lg's text stays at md's, as a lg Button's does.
+.sizeLg {
+  @include font-style("button");
 }
 
 // Filled: each half takes its own hover and press. The seam is a hairline of
@@ -79,32 +86,40 @@
     @include Button.variantFilled;
   }
 
-  .action {
-    padding: design-token("space.1.5") design-token("space.2");
-  }
-
-  .menuTrigger {
-    padding: design-token("space.1.5");
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: 0;
-      width: design-token("shape.border_width.1");
-      background: color-mix(in srgb, currentColor 20%, transparent);
-    }
+  .menuTrigger::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: design-token("shape.border_width.1");
+    background: color-mix(in srgb, currentColor 20%, transparent);
   }
 
   &.sizeSm .action,
   &.sizeSm .menuTrigger {
     padding: design-token("space.1");
   }
+
+  &.sizeMd .action {
+    padding: design-token("space.1") design-token("space.1.5");
+  }
+
+  &.sizeMd .menuTrigger {
+    padding: calc(#{design-token("space.1")} + #{design-token("space.0.25")});
+  }
+
+  &.sizeLg .action {
+    padding: design-token("space.1.5") design-token("space.2");
+  }
+
+  &.sizeLg .menuTrigger {
+    padding: design-token("space.1.5");
+  }
 }
 
 // Outlined: the arrow overlaps the action's border, so they share one line.
 // The half under the pointer or focus comes to the front, so its border
-// shows whole.
+// shows whole. Each half's padding gives up the border's width.
 .variantOutlined {
   .action,
   .menuTrigger {
@@ -116,24 +131,40 @@
     }
   }
 
-  .action {
-    padding: calc(
-        #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
-      )
-      calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
-  }
-
   .menuTrigger {
     margin-inline-start: calc(#{design-token("shape.border_width.1")} * -1);
-    padding: calc(
-      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
-    );
   }
 
   &.sizeSm .action,
   &.sizeSm .menuTrigger {
     padding: calc(
       #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+    );
+  }
+
+  &.sizeMd .action {
+    padding: calc(
+        #{design-token("space.1")} - #{design-token("shape.border_width.1")}
+      )
+      calc(
+        #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+      );
+  }
+
+  &.sizeMd .menuTrigger {
+    padding: calc(#{design-token("space.1")} + #{design-token("space.0.125")});
+  }
+
+  &.sizeLg .action {
+    padding: calc(
+        #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
+      )
+      calc(#{design-token("space.2")} - #{design-token("shape.border_width.1")});
+  }
+
+  &.sizeLg .menuTrigger {
+    padding: calc(
+      #{design-token("space.1.5")} - #{design-token("shape.border_width.1")}
     );
   }
 }

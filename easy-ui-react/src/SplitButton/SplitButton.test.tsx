@@ -126,6 +126,24 @@ describe("<SplitButton />", () => {
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
+
+  it.each([
+    ["sm", "1.75rem"],
+    ["md", "2.25rem"],
+    ["lg", "2.25rem"],
+  ] as const)(
+    "opens a menu sized to a '%s' split button",
+    async (size, height) => {
+      const { user } = render(getSplitButton({ props: { size } }));
+      await user.click(
+        screen.getByRole("button", { name: "More deploy options" }),
+      );
+      const surface = screen.getByRole("menu").parentElement as HTMLElement;
+      expect(surface.style.getPropertyValue("--ezui-c-menu-item-height")).toBe(
+        height,
+      );
+    },
+  );
 });
 
 function getSplitButton({

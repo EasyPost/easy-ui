@@ -1,9 +1,13 @@
-import React, { ReactElement, ReactNode, useMemo } from "react";
+import React, { ReactElement, ReactNode, useContext, useMemo } from "react";
 import { useMenuTrigger } from "react-aria";
 import { useMenuTriggerState } from "react-stately";
 import { Button } from "../Button";
 import { DropdownButton } from "../DropdownButton";
 import { IconButton } from "../IconButton";
+import {
+  SplitButtonContext,
+  SplitButtonMenuTrigger,
+} from "../SplitButton/SplitButton";
 import { InternalMenuContext } from "./MenuContext";
 import { MenuItem } from "./MenuItem";
 import { MenuOverlay } from "./MenuOverlay";
@@ -59,13 +63,24 @@ const SIZED_TRIGGERS: ReadonlySet<unknown> = new Set([
 /**
  * The `size` of the Easy UI button inside `<Menu.Trigger />`, so a menu
  * opened from `<DropdownButton size="sm" />` or `<IconButton size="xs" />`
- * comes out compact without repeating the size on the menu.
+ * comes out compact without repeating the size on the menu. A
+ * `<SplitButton.MenuTrigger />` takes its size from its `<SplitButton />`,
+ * passed in as `splitButtonSize`.
  */
-function getTriggerSize(children: ReactNode): MenuSize | undefined {
+function getTriggerSize(
+  children: ReactNode,
+  splitButtonSize: string,
+): MenuSize | undefined {
   for (const child of React.Children.toArray(children)) {
     if (React.isValidElement(child) && child.type === MenuTrigger) {
       const trigger = (child as ReactElement<{ children?: ReactNode }>).props
         .children;
+      if (
+        React.isValidElement(trigger) &&
+        trigger.type === SplitButtonMenuTrigger
+      ) {
+        return TRIGGER_SIZES[splitButtonSize];
+      }
       if (React.isValidElement(trigger) && SIZED_TRIGGERS.has(trigger.type)) {
         const size = (trigger.props as { size?: unknown }).size;
         return typeof size === "string" ? TRIGGER_SIZES[size] : undefined;
@@ -137,7 +152,10 @@ function getTriggerSize(children: ReactNode): MenuSize | undefined {
  */
 export function Menu(props: MenuProps) {
   const { children, size } = props;
-  const density = getMenuDensity(size ?? getTriggerSize(children) ?? "md");
+  const { size: splitButtonSize } = useContext(SplitButtonContext);
+  const density = getMenuDensity(
+    size ?? getTriggerSize(children, splitButtonSize) ?? "md",
+  );
 
   const triggerRef = React.useRef<HTMLElement | null>(null);
 
