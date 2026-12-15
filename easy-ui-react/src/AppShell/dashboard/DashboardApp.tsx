@@ -1,136 +1,47 @@
-import { Meta, StoryObj } from "@storybook/react-vite";
-import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
-import BoltIcon from "@easypost/easy-ui-icons/Bolt";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
-import GroupsIcon from "@easypost/easy-ui-icons/Groups";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
-import HomeIcon from "@easypost/easy-ui-icons/Home";
-import KeyIcon from "@easypost/easy-ui-icons/Key";
-import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SendIcon from "@easypost/easy-ui-icons/Send";
-import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import TuneIcon from "@easypost/easy-ui-icons/Tune";
 import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
-import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
-import React, { ReactNode, useState } from "react";
+import React, {
+  Fragment,
+  ReactNode,
+  createContext,
+  useContext,
+  useState,
+} from "react";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
 import { DataGrid } from "../../DataGrid";
-import { Drawer } from "../../Drawer";
+import { Drawer, DrawerContainer } from "../../Drawer";
 import { Icon } from "../../Icon";
 import { IconButton } from "../../IconButton";
 import { InlineAlert } from "../../InlineAlert";
 import { KebabButton } from "../../KebabButton";
 import { Menu } from "../../Menu";
-import { Modal } from "../../Modal";
+import { Modal, ModalContainer } from "../../Modal";
 import { Select } from "../../Select";
-import { Sidebar, SidebarItemProps } from "../../Sidebar";
+import { Sidebar, SidebarProviderProps } from "../../Sidebar";
 import { Stepper } from "../../Stepper";
 import { TabNav } from "../../TabNav";
 import { Text } from "../../Text";
 import { TextField } from "../../TextField";
 import { Toggle } from "../../Toggle";
 import { UnstyledButton } from "../../UnstyledButton";
-import { EasyPostLogo } from "../../utilities/EasyPostLogo";
-import { EasyPostMark } from "../../utilities/EasyPostMark";
-import {
-  StoryPagesDecorator,
-  useStoryNavigate,
-  useStoryPage,
-} from "../../utilities/storybook";
+import { useStoryNavigate, useStoryPage } from "../../utilities/storybook";
 import { AppShell } from "../index";
 import { DashboardMenus, TopBarBrand } from "./DashboardChrome";
 import { LumaLogo } from "./LumaLogo";
+import { DashboardSidebar, dashboardPages } from "./DashboardSidebar";
 import { Page } from "./Page";
 
 import shellStyles from "../AppShellStories.module.scss";
-import styles from "./Patterns.module.scss";
-
-type Story = StoryObj<typeof Page>;
-
-const meta: Meta<typeof Page> = {
-  title: "Components/AppShell/Patterns",
-  component: Page,
-  // Following a link makes its page current, as in an app
-  decorators: [StoryPagesDecorator],
-  parameters: {
-    layout: "fullscreen",
-    // Each story is a whole page, in its own frame on the docs page
-    docs: { story: { inline: false, iframeHeight: 640 } },
-  },
-};
-export default meta;
+import styles from "./Dashboard.module.scss";
 
 // ---------------------------------------------------------------------------
 // The frame every page shares: one sidebar, and one top bar
 // ---------------------------------------------------------------------------
-
-/** The section of the app the story's page is in, as `#shipments` */
-function usePageSection() {
-  return (useStoryPage() ?? "").split("/")[0];
-}
-
-/** A sidebar item that's current anywhere in its section */
-function NavItem(props: SidebarItemProps) {
-  const section = usePageSection();
-  return <Sidebar.Item {...props} isCurrent={props.href === section} />;
-}
-
-function AppSidebar() {
-  return (
-    <Sidebar aria-label="Main">
-      <Sidebar.Header>
-        <a href="#home" className={shellStyles.logo} aria-label="EasyPost home">
-          <EasyPostLogo />
-        </a>
-        <Sidebar.Trigger>
-          {({ state, isHovered }) =>
-            state === "rail" && !isHovered ? (
-              <span className={shellStyles.mark} aria-hidden="true">
-                <EasyPostMark />
-              </span>
-            ) : undefined
-          }
-        </Sidebar.Trigger>
-      </Sidebar.Header>
-      <Sidebar.Content>
-        <Sidebar.Section>
-          <NavItem href="#home" icon={HomeIcon}>
-            Home
-          </NavItem>
-          <NavItem href="#shipments" icon={LocalShippingIcon}>
-            Shipments
-          </NavItem>
-          <NavItem href="#luma" icon={BoltIcon}>
-            Luma
-          </NavItem>
-          <NavItem href="#analytics" icon={BarChartIcon}>
-            Analytics
-          </NavItem>
-          <NavItem href="#sub-accounts" icon={GroupsIcon}>
-            Sub-accounts
-          </NavItem>
-        </Sidebar.Section>
-        <Sidebar.Section title="Developers">
-          <NavItem href="#api-keys" icon={KeyIcon}>
-            API keys
-          </NavItem>
-          <NavItem href="#webhooks" icon={WebhookIcon}>
-            Webhooks
-          </NavItem>
-        </Sidebar.Section>
-      </Sidebar.Content>
-      <Sidebar.Footer>
-        <Sidebar.Section>
-          <NavItem href="#settings" icon={SettingsIcon}>
-            Settings
-          </NavItem>
-        </Sidebar.Section>
-      </Sidebar.Footer>
-    </Sidebar>
-  );
-}
 
 /*
  * Production or test is one setting for the account, like Clerk's
@@ -140,6 +51,12 @@ function AppSidebar() {
  */
 const environments = { production: "Production", test: "Test" } as const;
 type Environment = keyof typeof environments;
+
+/** The environment, kept above the pages so it holds as you move between them */
+const EnvironmentContext = createContext<{
+  environment: Environment;
+  setEnvironment: (environment: Environment) => void;
+}>({ environment: "production", setEnvironment: () => {} });
 
 /**
  * The environment menu, at the top bar's start: a dot in the environment's
@@ -195,51 +112,47 @@ function EnvironmentSwitcher({
 
 /**
  * The app's frame: the sidebar, and a top bar with the environment at its
- * start and the app's menus at its end. In test, the top bar is a soft orange, and
- * so is the top of the page, fading down.
+ * start and the app's menus at its end. In test, the top bar is a soft
+ * orange, and so is the top of the page, fading down.
  */
 function AppFrame({
-  hasEnvironment = true,
+  hasEnvironment,
   children,
 }: {
   /** Pages whose data doesn't depend on the environment, such as Luma's, leave it out */
-  hasEnvironment?: boolean;
+  hasEnvironment: boolean;
   children: ReactNode;
 }) {
-  const [environment, setEnvironment] = useState<Environment>("production");
+  const { environment, setEnvironment } = useContext(EnvironmentContext);
   const isTest = hasEnvironment && environment === "test";
   return (
-    <Sidebar.Provider>
-      <AppShell
-        className={`${shellStyles.dashboard} ${
-          isTest ? shellStyles.testMode : ""
-        }`}
-      >
-        <AppShell.Backdrop>
-          <span className={shellStyles.artTop} />
-          <span className={shellStyles.artBottom} />
-          <span className={styles.testGlow} data-shown={isTest} />
-        </AppShell.Backdrop>
-        <AppShell.Sidebar>
-          <AppSidebar />
-        </AppShell.Sidebar>
-        <AppShell.TopBar>
-          <AppShell.TopBarStart>
-            <TopBarBrand href="#home" label="EasyPost home" />
-            {hasEnvironment && (
-              <EnvironmentSwitcher
-                environment={environment}
-                onChange={setEnvironment}
-              />
-            )}
-          </AppShell.TopBarStart>
-          <AppShell.TopBarEnd>
-            <DashboardMenus />
-          </AppShell.TopBarEnd>
-        </AppShell.TopBar>
-        <AppShell.Main>{children}</AppShell.Main>
-      </AppShell>
-    </Sidebar.Provider>
+    <AppShell
+      className={`${shellStyles.dashboard} ${isTest ? shellStyles.testMode : ""}`}
+    >
+      <AppShell.Backdrop>
+        <span className={shellStyles.artTop} />
+        <span className={shellStyles.artBottom} />
+        <span className={styles.testGlow} data-shown={isTest} />
+      </AppShell.Backdrop>
+      <AppShell.Sidebar>
+        <DashboardSidebar />
+      </AppShell.Sidebar>
+      <AppShell.TopBar>
+        <AppShell.TopBarStart>
+          <TopBarBrand href="#home" label="EasyPost home" />
+          {hasEnvironment && (
+            <EnvironmentSwitcher
+              environment={environment}
+              onChange={setEnvironment}
+            />
+          )}
+        </AppShell.TopBarStart>
+        <AppShell.TopBarEnd>
+          <DashboardMenus />
+        </AppShell.TopBarEnd>
+      </AppShell.TopBar>
+      <AppShell.Main>{children}</AppShell.Main>
+    </AppShell>
   );
 }
 
@@ -293,35 +206,33 @@ function ShipmentDrawer() {
   const navigate = useStoryNavigate();
   const shipment = shipments.find(({ key }) => key === id);
   return (
-    <Drawer.Trigger
-      isOpen={Boolean(shipment)}
-      onOpenChange={(isOpen) => !isOpen && navigate("#shipments")}
-    >
-      <span hidden />
-      <Drawer>
-        <Drawer.Body>
-          <Drawer.StandaloneContentArea>
-            <div className={styles.drawer}>
-              <div className={styles.drawerTitle}>
-                <Drawer.Title>{shipment?.tracking}</Drawer.Title>
-                <Drawer.CloseButton />
+    <DrawerContainer onDismiss={() => navigate("#shipments")}>
+      {shipment && (
+        <Drawer>
+          <Drawer.Body>
+            <Drawer.StandaloneContentArea>
+              <div className={styles.drawer}>
+                <div className={styles.drawerTitle}>
+                  <Drawer.Title>{shipment?.tracking}</Drawer.Title>
+                  <Drawer.CloseButton />
+                </div>
+                <Badge variant="primary">{shipment?.status}</Badge>
+                <dl className={styles.details}>
+                  <dt>To</dt>
+                  <dd>{shipment?.to}</dd>
+                  <dt>Carrier</dt>
+                  <dd>{shipment?.carrier}</dd>
+                  <dt>Created</dt>
+                  <dd>{shipment?.date}</dd>
+                  <dt>Cost</dt>
+                  <dd>{shipment?.cost}</dd>
+                </dl>
               </div>
-              <Badge variant="primary">{shipment?.status}</Badge>
-              <dl className={styles.details}>
-                <dt>To</dt>
-                <dd>{shipment?.to}</dd>
-                <dt>Carrier</dt>
-                <dd>{shipment?.carrier}</dd>
-                <dt>Created</dt>
-                <dd>{shipment?.date}</dd>
-                <dt>Cost</dt>
-                <dd>{shipment?.cost}</dd>
-              </dl>
-            </div>
-          </Drawer.StandaloneContentArea>
-        </Drawer.Body>
-      </Drawer>
-    </Drawer.Trigger>
+            </Drawer.StandaloneContentArea>
+          </Drawer.Body>
+        </Drawer>
+      )}
+    </DrawerContainer>
   );
 }
 
@@ -423,22 +334,6 @@ function ShipmentsPage() {
     </Page>
   );
 }
-
-/**
- * An index: a standard page, full width. Its header's title and actions move
- * up into the top bar as it scrolls, its toolbar sticks under the bar, and
- * the table's column headers stick under the toolbar. Select rows and the
- * toolbar's filters give way to what can be done to them. Open a row and the
- * shipment opens in a drawer kept in the URL.
- */
-export const Index: Story = {
-  parameters: { initialPage: "#shipments" },
-  render: () => (
-    <AppFrame>
-      <ShipmentsPage />
-    </AppFrame>
-  ),
-};
 
 // ---------------------------------------------------------------------------
 // Settings: a standard page, its tabs stuck under the top bar
@@ -574,22 +469,6 @@ function SettingsPage() {
   );
 }
 
-/**
- * Settings: a standard page whose tabs stick under the top bar, each tab in
- * the URL. The sidebar has one Settings item rather than repeating the
- * tabs. The page is one width for every tab, so the tabs hold still;
- * Administration's form keeps to a form's width within it, saved from a
- * footer stuck to the window's bottom within the page.
- */
-export const Settings: Story = {
-  parameters: { initialPage: "#settings/administration" },
-  render: () => (
-    <AppFrame>
-      <SettingsPage />
-    </AppFrame>
-  ),
-};
-
 // ---------------------------------------------------------------------------
 // Record detail: a standard page, with breadcrumbs and a record's header
 // ---------------------------------------------------------------------------
@@ -692,20 +571,6 @@ function Kpi({ label, value }: { label: string; value: string }) {
   );
 }
 
-/**
- * A record's detail: a standard page with breadcrumbs back up, and the
- * record's name, status, and actions in its header. A long record's sections
- * are linked from beside it, stuck under the top bar.
- */
-export const RecordDetail: Story = {
-  parameters: { initialPage: "#sub-accounts/acme" },
-  render: () => (
-    <AppFrame>
-      <RecordPage />
-    </AppFrame>
-  ),
-};
-
 // ---------------------------------------------------------------------------
 // Overview: a standard page of cards, with a side column
 // ---------------------------------------------------------------------------
@@ -759,19 +624,6 @@ function OverviewPage() {
     </Page>
   );
 }
-
-/**
- * An overview: a standard page of cards. A row of figures, then a main
- * column beside a side one, stacked on small screens.
- */
-export const Overview: Story = {
-  parameters: { initialPage: "#home" },
-  render: () => (
-    <AppFrame>
-      <OverviewPage />
-    </AppFrame>
-  ),
-};
 
 // ---------------------------------------------------------------------------
 // Workspace: a page that fills the window, with a panel docked at its end
@@ -930,26 +782,6 @@ function LumaPage() {
     </Page>
   );
 }
-
-/**
- * A workspace: the page fills the window below the top bar and doesn't
- * scroll as a document. Luma's dashboards are another app's pages, Looker's,
- * in a frame that scrolls on its own, since a page in a frame can't scroll
- * with the window. A card fills the rest of the page, with the tabs between
- * the dashboards and the frame in it. The header and tabs are the app's; the
- * filters are the dashboard's own.
- * Luma Advisor opens a chat docked at the end, reaching the window's edge;
- * on small screens it covers the dashboard. Its data isn't split between
- * production and test, so the top bar leaves out the environment menu.
- */
-export const Workspace: Story = {
-  parameters: { initialPage: "#luma/delivery" },
-  render: () => (
-    <AppFrame hasEnvironment={false}>
-      <LumaPage />
-    </AppFrame>
-  ),
-};
 
 // ---------------------------------------------------------------------------
 // Focus mode: the shell without its sidebar, for a flow
@@ -1213,41 +1045,96 @@ function ImportShipments() {
           </Page.Footer>
         </Page>
       </AppShell.Main>
-      <Modal.Trigger isOpen={isLeaving} onOpenChange={setIsLeaving}>
-        <span hidden />
-        <Modal>
-          <Modal.Header>Leave the import?</Modal.Header>
-          <Modal.Body>
-            <Text>Your file and column choices won&apos;t be saved.</Text>
-          </Modal.Body>
-          <Modal.Footer
-            primaryAction={{
-              content: "Leave",
-              onAction: () => {
-                setIsLeaving(false);
-                navigate("#shipments");
-              },
-            }}
-            secondaryAction={{
-              content: "Keep going",
-              onAction: () => setIsLeaving(false),
-            }}
-          />
-        </Modal>
-      </Modal.Trigger>
+      <ModalContainer onDismiss={() => setIsLeaving(false)}>
+        {isLeaving && (
+          <Modal>
+            <Modal.Header>Leave the import?</Modal.Header>
+            <Modal.Body>
+              <Text>Your file and column choices won&apos;t be saved.</Text>
+            </Modal.Body>
+            <Modal.Footer
+              primaryAction={{
+                content: "Leave",
+                onAction: () => {
+                  setIsLeaving(false);
+                  navigate("#shipments");
+                },
+              }}
+              secondaryAction={{
+                content: "Keep going",
+                onAction: () => setIsLeaving(false),
+              }}
+            />
+          </Modal>
+        )}
+      </ModalContainer>
     </AppShell>
   );
 }
 
+// ---------------------------------------------------------------------------
+// The app: one frame, and the page the story's router is on
+// ---------------------------------------------------------------------------
+
+/** A page that isn't one of the examples, there so the whole nav goes somewhere */
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <Page>
+      <Page.Header title={title} />
+      <Page.Content>
+        <Panel>
+          <Text color="neutral.600">
+            This page isn&apos;t one of the examples. Try Home, All shipments,
+            Import, Luma, or Settings.
+          </Text>
+        </Panel>
+      </Page.Content>
+    </Page>
+  );
+}
+
+function DashboardPage({ section }: { section: string }) {
+  switch (section) {
+    case "#home":
+      return <OverviewPage />;
+    case "#shipments":
+      return <ShipmentsPage />;
+    case "#settings":
+      return <SettingsPage />;
+    case "#sub-accounts":
+      return <RecordPage />;
+    case "#luma":
+      return <LumaPage />;
+    default:
+      return <PlaceholderPage title={dashboardPages[section] ?? "Not found"} />;
+  }
+}
+
+export type DashboardAppProps = Omit<SidebarProviderProps, "children">;
+
 /**
- * Focus mode: the shell without its sidebar, for a flow long enough to need
- * the room and to lose work if left halfway, such as importing shipments from
- * a CSV. Its way out, title, and steps are in the top bar, and leaving asks
- * first. The page inside is a standard one, narrow to choose a file and pay,
- * full width to map columns and review, with Back and Next in a footer stuck
- * to the window's bottom.
+ * The example dashboard: the sidebar and top bar around whichever page the
+ * story's router is on, so following the nav moves between the pages. Import
+ * is a flow in focus mode, with the shell's sidebar left out. For stories
+ * only.
  */
-export const FocusMode: Story = {
-  parameters: { initialPage: "#import" },
-  render: () => <ImportShipments />,
-};
+export function DashboardApp(props: DashboardAppProps) {
+  const section = (useStoryPage() ?? "#home").split("/")[0];
+  const [environment, setEnvironment] = useState<Environment>("production");
+  return (
+    <EnvironmentContext.Provider value={{ environment, setEnvironment }}>
+      <Sidebar.Provider {...props}>
+        {section === "#import" ? (
+          <ImportShipments />
+        ) : (
+          <AppFrame hasEnvironment={!section.startsWith("#luma")}>
+            {/* A new page starts afresh, as it would on a route change */}
+            <Fragment key={section}>
+              <DashboardPage section={section} />
+            </Fragment>
+          </AppFrame>
+        )}
+      </Sidebar.Provider>
+    </EnvironmentContext.Provider>
+  );
+}

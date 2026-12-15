@@ -1,28 +1,20 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
-import BarChartIcon from "@easypost/easy-ui-icons/BarChart";
 import CampaignIcon from "@easypost/easy-ui-icons/Campaign";
 import ArrowBackIcon from "@easypost/easy-ui-icons/ArrowBack";
 import ChevronRightIcon from "@easypost/easy-ui-icons/ChevronRight400";
 import CloseIcon from "@easypost/easy-ui-icons/Close";
 import CodeIcon from "@easypost/easy-ui-icons/Code";
-import DescriptionIcon from "@easypost/easy-ui-icons/Description";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
-import HomeIcon from "@easypost/easy-ui-icons/Home";
-import KeyIcon from "@easypost/easy-ui-icons/Key";
 import LocalShippingIcon from "@easypost/easy-ui-icons/LocalShipping";
 import MenuBookIcon from "@easypost/easy-ui-icons/MenuBook";
 import RadarIcon from "@easypost/easy-ui-icons/Radar";
-import ReceiptIcon from "@easypost/easy-ui-icons/Receipt";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
-import StorefrontIcon from "@easypost/easy-ui-icons/Storefront";
 import SupportIcon from "@easypost/easy-ui-icons/Support";
 import TerminalIcon from "@easypost/easy-ui-icons/Terminal";
-import WebhookIcon from "@easypost/easy-ui-icons/Webhook";
 import React, { ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../Button";
 import { Card } from "../Card";
-import { DataGrid } from "../DataGrid";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { KebabButton } from "../KebabButton";
@@ -42,8 +34,8 @@ import { useRouterLinkProps } from "../utilities/router";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
 import { DocsNavNode, docsCurrentHref, docsNav } from "./AppShellDocsNav";
 import { AppShell } from "./index";
-import { DashboardMenus, TopBarBrand } from "./patterns/DashboardChrome";
-import { Page } from "./patterns/Page";
+import { DashboardApp } from "./dashboard/DashboardApp";
+import { TopBarBrand } from "./dashboard/DashboardChrome";
 
 import styles from "./AppShellStories.module.scss";
 
@@ -72,205 +64,110 @@ const meta: Meta<typeof Sidebar.Provider> = {
 export default meta;
 
 // ---------------------------------------------------------------------------
-// The dashboard: its nav, menus, and look are its own content and tokens
+// The dashboard: one example app, each story starting on one of its pages.
+// Its nav, menus, and look are its own content and token values.
 // ---------------------------------------------------------------------------
 
-function DashboardSidebar() {
-  return (
-    <Sidebar aria-label="Main">
-      <Sidebar.Header>
-        <a href="#home" className={styles.logo} aria-label="EasyPost home">
-          <EasyPostLogo />
-        </a>
-        {/* On the rail the toggle is the product's mark till it's pointed at */}
-        <Sidebar.Trigger>
-          {({ state, isHovered }) =>
-            state === "rail" && !isHovered ? (
-              <span className={styles.mark} aria-hidden="true">
-                <EasyPostMark />
-              </span>
-            ) : undefined
-          }
-        </Sidebar.Trigger>
-      </Sidebar.Header>
-      <Sidebar.Content>
-        <Sidebar.Section>
-          <PageItem href="#home" icon={HomeIcon}>
-            Home
-          </PageItem>
-          {/* The parent's dot says something inside wants a look; the child says how much */}
-          <Sidebar.Group
-            label="Shipments"
-            icon={LocalShippingIcon}
-            badge={
-              <Sidebar.Badge variant="primary" aria-label="Batches to review" />
-            }
-          >
-            <PageItem href="#shipments">All shipments</PageItem>
-            <PageItem
-              href="#batches"
-              badge={
-                <Sidebar.Badge variant="primary" aria-label="3 to review">
-                  3
-                </Sidebar.Badge>
-              }
-            >
-              Batches
-            </PageItem>
-            <PageItem href="#scan-forms">Scan forms</PageItem>
-            <PageItem href="#pickups">Pickups</PageItem>
-          </Sidebar.Group>
-          <PageItem
-            href="#claims"
-            icon={DescriptionIcon}
-            badge={
-              <Sidebar.Badge variant="alert" aria-label="2 need attention">
-                2
-              </Sidebar.Badge>
-            }
-          >
-            Claims
-          </PageItem>
-          <Sidebar.Group label="Analytics" icon={BarChartIcon}>
-            <PageItem href="#usage">Usage</PageItem>
-            <PageItem href="#carriers">Carrier performance</PageItem>
-          </Sidebar.Group>
-        </Sidebar.Section>
-        <Sidebar.Section title="Products">
-          <PageItem href="#ship" icon={StorefrontIcon}>
-            EasyPost Ship
-          </PageItem>
-          <PageItem href="#billing" icon={ReceiptIcon}>
-            Billing
-          </PageItem>
-        </Sidebar.Section>
-      </Sidebar.Content>
-      <Sidebar.Footer>
-        <Sidebar.Section title="Developers" className={styles.grow}>
-          <PageItem href="#api-keys" icon={KeyIcon}>
-            API keys
-          </PageItem>
-          <PageItem href="#webhooks" icon={WebhookIcon}>
-            Webhooks
-          </PageItem>
-        </Sidebar.Section>
-      </Sidebar.Footer>
-    </Sidebar>
-  );
-}
-
-const shipmentColumns = [
-  { key: "date", name: "Date" },
-  { key: "to", name: "To" },
-  { key: "status", name: "Status" },
-  { key: "tracking", name: "Tracking code" },
-  { key: "cost", name: "Cost" },
-];
-
-const cities = ["Boise, ID", "Austin, TX", "Portland, ME", "Tulsa, OK"];
-const statuses = ["In transit", "Delivered", "Pre-transit", "Out for delivery"];
-const shipmentRows = Array.from({ length: 24 }, (_, index) => ({
-  key: index,
-  date: `Dec ${String(10 - (index % 9)).padStart(2, "0")}, 2026`,
-  to: cities[index % cities.length],
-  status: statuses[index % statuses.length],
-  tracking: `9400 1112 0206 ${String(4417 + index * 37).padStart(4, "0")}`,
-  cost: `$${(6.42 + index * 0.37).toFixed(2)}`,
-}));
-
-function DashboardPage() {
-  return (
-    <Page>
-      <Page.Header
-        title="Shipments"
-        actions={(size) => (
-          <>
-            <Button variant="soft" color="support" size={size}>
-              Export
-            </Button>
-            <Button size={size}>Buy label</Button>
-          </>
-        )}
-      />
-      <Page.Content>
-        <div className={styles.panel}>
-          <div className={styles.filters}>
-            <div className={styles.grow}>
-              <TextField
-                aria-label="Search shipments"
-                placeholder="ID, reference, or tracking code"
-                iconAtStart={SearchIcon}
-                size="sm"
-              />
-            </div>
-            <Button variant="outlined" size="sm">
-              Request CSV
-            </Button>
-          </div>
-          <DataGrid
-            aria-label="Shipments"
-            columns={shipmentColumns}
-            rows={shipmentRows}
-            renderColumnCell={(column) => String(column.name)}
-            renderRowCell={(item) => String(item)}
-          />
-        </div>
-      </Page.Content>
-    </Page>
-  );
-}
-
-function DashboardShell(args: SidebarProviderProps) {
-  return (
-    <Sidebar.Provider {...args}>
-      <AppShell className={styles.dashboard}>
-        <AppShell.Backdrop>
-          <span className={styles.artTop} />
-          <span className={styles.artBottom} />
-        </AppShell.Backdrop>
-        <AppShell.Sidebar>
-          <DashboardSidebar />
-        </AppShell.Sidebar>
-        <AppShell.TopBar>
-          <AppShell.TopBarStart>
-            <TopBarBrand href="#home" label="EasyPost home" />
-          </AppShell.TopBarStart>
-          <AppShell.TopBarEnd>
-            <DashboardMenus />
-          </AppShell.TopBarEnd>
-        </AppShell.TopBar>
-        <AppShell.Main>
-          <DashboardPage />
-        </AppShell.Main>
-      </AppShell>
-    </Sidebar.Provider>
-  );
+function renderDashboard(args: SidebarProviderProps) {
+  return <DashboardApp {...args} />;
 }
 
 /**
- * The dashboard's shell, as in the unified nav prototype: a frosted top bar
- * over a grey page with white cards and corner art. Scroll the page, and its
- * header's title and actions move up into the top bar. The menus, the
- * product's mark on the rail toggle, and the look are the dashboard's own
- * content and token values.
+ * The dashboard's shell: a frosted top bar over a grey page with corner art,
+ * and a sidebar with search above the nav, badges on its items, Developers
+ * and a promo card pinned in its footer. Each Dashboard story is this one app
+ * on another page, so its nav moves between them. Its home is an overview, a
+ * standard page of cards: a row of figures, then a main column beside a side
+ * one, stacked on small screens. Production or test is chosen from the menu
+ * at the top bar's start, and test turns the frame orange.
  */
 export const Dashboard: Story = {
-  render: DashboardShell,
+  parameters: { initialPage: "#home" },
+  render: renderDashboard,
+};
+
+/**
+ * An index: a standard page, full width. Its header's title and actions move
+ * up into the top bar as it scrolls, its toolbar sticks under the bar, and
+ * the table's column headers stick under the toolbar. Select rows and the
+ * toolbar's filters give way to what can be done to them. Open a row and the
+ * shipment opens in a drawer kept in the URL.
+ */
+export const DashboardIndex: Story = {
+  name: "Dashboard: Index",
+  parameters: { initialPage: "#shipments" },
+  render: renderDashboard,
+};
+
+/**
+ * A record's detail: a standard page with breadcrumbs back up, and the
+ * record's name, status, and actions in its header. A long record's sections
+ * are linked from beside it, stuck under the top bar. Open it from the
+ * settings menu's Sub-accounts.
+ */
+export const DashboardRecordDetail: Story = {
+  name: "Dashboard: Record Detail",
+  parameters: { initialPage: "#sub-accounts/acme" },
+  render: renderDashboard,
+};
+
+/**
+ * Settings: a standard page whose tabs stick under the top bar, each tab in
+ * the URL. The page is one width for every tab, so the tabs hold still;
+ * Administration's form keeps to a form's width within it, saved from a
+ * footer stuck to the window's bottom within the page.
+ */
+export const DashboardSettings: Story = {
+  name: "Dashboard: Settings",
+  parameters: { initialPage: "#settings/administration" },
+  render: renderDashboard,
+};
+
+/**
+ * A workspace: the page fills the window below the top bar and doesn't
+ * scroll as a document, so its header is in the top bar from the start.
+ * Luma's dashboards are another app's pages, in a frame that scrolls on its
+ * own, in a card with the app's tabs. Luma Advisor opens a chat docked at the
+ * end. Its data isn't split between production and test, so the top bar
+ * leaves out the environment menu.
+ */
+export const DashboardWorkspace: Story = {
+  name: "Dashboard: Workspace",
+  parameters: { initialPage: "#luma/delivery" },
+  render: renderDashboard,
+};
+
+/**
+ * Focus mode: the shell without its sidebar, for a flow long enough to need
+ * the room and to lose work if left halfway, such as importing shipments from
+ * a CSV. Its way out, title, and steps are in the top bar, and leaving asks
+ * first. Narrow to choose a file and pay, full width to map columns and
+ * review, with Back and Next in a footer stuck to the window's bottom.
+ */
+export const DashboardFocusMode: Story = {
+  name: "Dashboard: Focus Mode",
+  parameters: { initialPage: "#import" },
+  render: renderDashboard,
 };
 
 /** The dashboard with its sidebar on the rail. */
 export const DashboardRail: Story = {
+  name: "Dashboard: Rail",
   args: { defaultRail: true },
-  render: DashboardShell,
+  parameters: { initialPage: "#shipments" },
+  render: renderDashboard,
 };
 
 /**
  * The dashboard on a small screen. The sidebar opens over the page from the
- * top bar's menu button, and the page behind it is inert.
+ * top bar's menu button, and the page behind it is inert. Page headers stay
+ * in the page.
  */
 export const DashboardSmallScreen: Story = {
+  name: "Dashboard: Small Screen",
   globals: { viewport: { value: "xs", isRotated: false } },
-  render: DashboardShell,
+  parameters: { initialPage: "#shipments" },
+  render: renderDashboard,
 };
 
 // ---------------------------------------------------------------------------

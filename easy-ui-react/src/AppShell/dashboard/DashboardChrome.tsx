@@ -52,8 +52,12 @@ export function DashboardMenus() {
         </Menu.Trigger>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Section title="Settings">
-            <Menu.Item key="account">Account</Menu.Item>
-            <Menu.Item key="carriers">Carriers</Menu.Item>
+            <Menu.Item key="account" href="#settings/administration">
+              Account
+            </Menu.Item>
+            <Menu.Item key="sub-accounts" href="#sub-accounts/acme">
+              Sub-accounts
+            </Menu.Item>
           </Menu.Section>
         </Menu.Overlay>
       </Menu>

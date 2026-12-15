@@ -161,12 +161,6 @@ nav[data-rail="true"] .docsBrand {
     color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
 }
 
-.filters {
-  display: flex;
-  align-items: center;
-  gap: design-token("space.1.5");
-}
-
 // Soft rounded shapes in two corners, faint behind the page, after Ship's
 .artTop,
 .artBottom {
@@ -465,10 +459,6 @@ nav[data-rail="true"] .docsBrand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.paragraph {
-  color: design-token("color.neutral.800");
 }
 
 .toc {
