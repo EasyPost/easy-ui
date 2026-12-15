@@ -11,7 +11,7 @@ import styles from "../AppShellStories.module.scss";
 
 /*
  * The dashboard's own pieces for the top bar, shared by the AppShell stories
- * and its patterns. For stories only.
+ * and its example dashboard. For stories only.
  */
 
 /**

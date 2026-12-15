@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 
 /**
- * Luma AI's logo, for the patterns' Luma page. Hidden from assistive tech:
+ * Luma AI's logo, for the dashboard's Luma page. Hidden from assistive tech:
  * the heading it's in is named by its text.
  */
 export function LumaLogo({ className }: { className?: string }) {
