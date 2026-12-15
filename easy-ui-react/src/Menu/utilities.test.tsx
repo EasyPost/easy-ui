@@ -1,5 +1,29 @@
 import { renderHook } from "@testing-library/react";
-import { getPopupTransitionAttributes, useOpenCount } from "./utilities";
+import {
+  getMenuDensity,
+  getOverlayOffset,
+  getPopupTransitionAttributes,
+  useOpenCount,
+} from "./utilities";
+
+describe("getMenuDensity", () => {
+  it.each([
+    ["sm", "compact"],
+    ["md", "default"],
+    ["lg", "default"],
+    [undefined, "default"],
+  ] as const)("should map size '%s' to '%s'", (size, density) => {
+    expect(getMenuDensity(size)).toBe(density);
+  });
+});
+
+describe("getOverlayOffset", () => {
+  it("should hang a compact popup closer than a default one", () => {
+    expect(getOverlayOffset("compact")).toBe(4);
+    expect(getOverlayOffset("default")).toBe(8);
+    expect(getOverlayOffset()).toBe(8);
+  });
+});
 
 describe("useOpenCount", () => {
   it("should count each opening", () => {

@@ -56,6 +56,16 @@ The `width` of the `<Menu.Overlay />` can also be set to any arbitrary value bas
 
 <Canvas of={MenuStories.DefinedResponsiveWidth} />
 
+## Sizes
+
+A `<Menu />` sizes its rows to the control that opens it. It reads the `size` of a `<Button />`, `<IconButton />`, or `<DropdownButton />` inside `<Menu.Trigger />`: a small trigger, such as `<DropdownButton size="sm" />` or `<IconButton size="xs" />`, opens compact 28px rows that sit 4px from the trigger; `md` and `lg` triggers open the default 36px rows, 8px away.
+
+<Canvas of={MenuStories.Sizes} />
+
+Any other trigger's `size` is ignored, since it may not be a control size (an avatar's, say). For a custom trigger, set `size` on the `<Menu />` instead. It also overrides the trigger's size when both are set.
+
+<Canvas of={MenuStories.ExplicitSize} />
+
 ## With Icons
 
 Use `iconAtStart` on a `Menu.Item` to show an icon before its label. Once any item has an icon, items without one indent so every label lines up.
@@ -109,6 +119,14 @@ A `<Menu />` can be placed on different edges of its trigger element. See the co
 <Canvas of={MenuStories.CustomPlacement} />
 
 <Controls of={MenuStories.CustomPlacement} include={["placement"]} />
+
+## Single Selection
+
+By default a `<Menu />` has no selection: its items are actions, reported through `onAction`. Setting `selectionMode="single"` on `<Menu.Overlay />` makes them a choice of one instead. The chosen item carries a check at its end, it's announced as the checked option of a group (`menuitemradio`), and the menu closes on a choice. `onSelectionChange` reports the new choice, `selectedKeys` controls it, and `defaultSelectedKeys` sets it uncontrolled. `onAction` still fires alongside.
+
+Choosing the item that's already chosen clears the selection, so a controlled menu that needs a choice at all times should keep its value when the new selection is empty, as the example does.
+
+<Canvas of={MenuStories.SingleSelection} />
 
 ## Multiple Selection
 

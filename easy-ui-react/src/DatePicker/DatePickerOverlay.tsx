@@ -10,6 +10,8 @@ import { DatePickerState, DateRangePickerState } from "react-stately";
 import {
   DEFAULT_PLACEMENT,
   OVERLAY_OFFSET,
+  getMenuDensity,
+  getOverlayOffset,
   OVERLAY_PADDING_FROM_CONTAINER,
   getPopupTransitionAttributes,
   useOpenCount,
@@ -18,6 +20,8 @@ import styles from "./DatePicker.module.scss";
 
 type DatePickerOverlayProps = {
   children: ReactNode;
+  /** The size of the field it opens from; sm hangs the calendar closer. */
+  size?: "sm" | "md" | "lg";
   triggerRef: MutableRefObject<null>;
   dialogProps: AriaDialogProps;
   state: DatePickerState | DateRangePickerState;
@@ -49,13 +53,20 @@ function DatePickerContent(
     isExiting: boolean;
   },
 ) {
-  const { children, triggerRef, dialogProps, state, popoverRef, isExiting } =
-    props;
+  const {
+    children,
+    triggerRef,
+    dialogProps,
+    state,
+    popoverRef,
+    isExiting,
+    size,
+  } = props;
 
   const { popoverProps, underlayProps, placement } = usePopover(
     {
       containerPadding: OVERLAY_PADDING_FROM_CONTAINER,
-      offset: OVERLAY_OFFSET,
+      offset: size ? getOverlayOffset(getMenuDensity(size)) : OVERLAY_OFFSET,
       placement: DEFAULT_PLACEMENT,
       popoverRef,
       triggerRef,

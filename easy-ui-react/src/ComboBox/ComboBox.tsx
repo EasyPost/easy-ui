@@ -34,7 +34,7 @@ import {
   DEFAULT_MAX_ITEMS_UNTIL_SCROLL,
   MenuDensity,
   MenuDensityContext,
-  OVERLAY_OFFSET,
+  getOverlayOffset,
   OVERLAY_PADDING_FROM_CONTAINER,
   getMenuDensity,
   getMenuPopoverMaxHeight,
@@ -366,7 +366,7 @@ export function ComboBox<T extends object>(props: ComboBoxProps<T>) {
       <Popover
         className={styles.popover}
         style={popoverStyle}
-        offset={OVERLAY_OFFSET}
+        offset={getOverlayOffset(density)}
         containerPadding={OVERLAY_PADDING_FROM_CONTAINER}
       >
         <MenuDensityContext.Provider value={density}>

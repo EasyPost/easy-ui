@@ -76,7 +76,7 @@ Ghost.argTypes = {
 export const GhostSizes: Story = {
   render: () => (
     <>
-      {(["md", "sm", "xs"] as const).map((size) => (
+      {(["lg", "md", "sm", "xs"] as const).map((size) => (
         <IconButton
           key={size}
           variant="ghost"
@@ -106,6 +106,45 @@ export const Inverse: Story = {
 
 export const Small: Story = {
   render: () => <IconButton size="sm" {...sharedIconButtonProps} />,
+  decorators: [InlineStoryDecorator],
+};
+
+export const Large: Story = {
+  render: () => (
+    <>
+      <IconButton size="lg" {...sharedIconButtonProps} />
+      <IconButton size="lg" variant="outlined" {...sharedIconButtonProps} />
+      <IconButton
+        size="lg"
+        variant="ghost"
+        color="support"
+        {...sharedIconButtonProps}
+      />
+    </>
+  ),
+  decorators: [InlineStoryDecorator],
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <>
+      {(["xs", "sm", "md", "lg"] as const).map((size) => (
+        <IconButton
+          key={`filled-${size}`}
+          size={size}
+          {...sharedIconButtonProps}
+        />
+      ))}
+      {(["xs", "sm", "md", "lg"] as const).map((size) => (
+        <IconButton
+          key={`outlined-${size}`}
+          size={size}
+          variant="outlined"
+          {...sharedIconButtonProps}
+        />
+      ))}
+    </>
+  ),
   decorators: [InlineStoryDecorator],
 };
 
@@ -149,7 +188,7 @@ export const GhostOnSurfaces: Story = {
             background,
           }}
         >
-          {(["md", "sm", "xs"] as const).map((size) => (
+          {(["lg", "md", "sm", "xs"] as const).map((size) => (
             <IconButton
               key={size}
               variant="ghost"
