@@ -17,8 +17,10 @@
 
   position: relative;
 
+  // Above a hovered or pressed half (z-index 1), so the other half's border
+  // never paints over the focus ring where the ring crosses into it.
   &[data-focus-visible] {
-    z-index: 1;
+    z-index: 2;
   }
 }
 
