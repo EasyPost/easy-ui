@@ -101,7 +101,7 @@ function SidebarSearch() {
   return (
     <>
       {isRailShown ? (
-        <Sidebar.Section>
+        <Sidebar.Section className={styles.searchSection}>
           <Sidebar.Item icon={SearchIcon} onPress={() => setIsOpen(true)}>
             Search
           </Sidebar.Item>

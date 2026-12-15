@@ -424,14 +424,19 @@
 
 // The search button: a search field's look, as wide as the nav, which opens
 // the site's search
-.searchButton {
-  @include font-style("body2");
-
-  // 12px from the nav under it, as from the header above, rather than the
-  // content's 24px between sections, so it reads as the nav's own
+// 12px from the nav under it, as from the header above, rather than the
+// content's 24px between sections, so it reads as the nav's own. On the rail
+// it's a row in a section of its own, kept the same 12px off, so the icons
+// under it don't move as the sidebar narrows.
+.searchButton,
+.searchSection {
   margin-bottom: calc(
     #{design-token("space.1.5")} - #{design-token("space.3")}
   );
+}
+
+.searchButton {
+  @include font-style("body2");
 
   display: flex;
   align-items: center;
