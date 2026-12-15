@@ -4,7 +4,7 @@ import DownloadIcon from "@easypost/easy-ui-icons/Download";
 import EditIcon from "@easypost/easy-ui-icons/Edit";
 import ExpandMoreIcon400 from "@easypost/easy-ui-icons/ExpandMore400";
 import LinkIcon from "@easypost/easy-ui-icons/Link";
-import MoreVertIcon from "@easypost/easy-ui-icons/MoreVert";
+import MoreHorizBoldIcon from "@easypost/easy-ui-icons/MoreHorizBold";
 import { action } from "storybook/actions";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import type { Selection } from "react-stately";
@@ -268,7 +268,10 @@ export const ShortTrigger: Story = {
   render: () => (
     <Menu>
       <Menu.Trigger>
-        <IconButton icon={MoreVertIcon} accessibilityLabel="More actions" />
+        <IconButton
+          icon={MoreHorizBoldIcon}
+          accessibilityLabel="More actions"
+        />
       </Menu.Trigger>
       <Menu.Overlay onAction={action("onAction")} placement="bottom start">
         <Menu.Item key="duplicate" iconAtStart={ContentCopyIcon}>
