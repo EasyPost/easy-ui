@@ -91,6 +91,41 @@ describe("<SplitButton />", () => {
       screen.getByRole("button", { name: "More deploy options" }),
     ).not.toBeDisabled();
   });
+
+  it("disables the trigger on its own", () => {
+    render(
+      <SplitButton aria-label="Deploy">
+        <SplitButton.Action>Deploy</SplitButton.Action>
+        <Menu>
+          <Menu.Trigger>
+            <SplitButton.MenuTrigger
+              aria-label="More deploy options"
+              isDisabled
+            />
+          </Menu.Trigger>
+          <Menu.Overlay>
+            <Menu.Item key="staging">Deploy to staging</Menu.Item>
+          </Menu.Overlay>
+        </Menu>
+      </SplitButton>,
+    );
+    expect(screen.getByRole("button", { name: "Deploy" })).not.toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "More deploy options" }),
+    ).toBeDisabled();
+  });
+
+  it("tabs to each half and opens the menu from the keyboard", async () => {
+    const { user } = render(getSplitButton());
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Deploy" })).toHaveFocus();
+    await user.tab();
+    expect(
+      screen.getByRole("button", { name: "More deploy options" }),
+    ).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
 });
 
 function getSplitButton({
