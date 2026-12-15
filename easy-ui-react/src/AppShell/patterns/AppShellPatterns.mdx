@@ -26,7 +26,7 @@ Either is **full width**, for tables and overviews, or **narrow**, about 720px, 
 
 ## How a page meets the shell
 
-1. **The header moves up.** A standard page's header has its title, an optional trail of breadcrumbs back up, and its actions. Once the title scrolls under the top bar, it and the primary actions move up into the bar. Breadcrumbs, status, and description stay in the page.
+1. **The header moves up.** A standard page's header has its title, an optional trail of breadcrumbs back up, and its actions. Once the title scrolls under the top bar, it and the primary actions move up into the bar. Breadcrumbs, status, and description stay in the page. On phones the bar is full with the app's own controls, so the header stays in the page and scrolls away.
 2. **One thing sticks under the top bar:** the page's tabs, or its table's toolbar. It shares the bar's background, so the two read as one band, with a line under it only while it's stuck.
 3. **One thing sticks to the bottom:** a footer, for Save, Back and Next, or unsaved changes. It sticks within the page, not to the window, so it lines up with the page beside the sidebar without knowing the sidebar's width.
 4. **What sticks to the page sticks under both.** A table's column headers stick under the top bar and the sticky bar together, through `var(--page-sticky-top)`.

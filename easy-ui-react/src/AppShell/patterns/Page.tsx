@@ -134,14 +134,13 @@ function PageHeader(props: PageHeaderProps) {
   const titleRef = useRef<HTMLDivElement>(null);
   const isUnder = useIsUnderTopBar(titleRef);
   const { titleSlot, actionsSlot } = useAppShellTopBar();
-  // On small screens the bar has room for the title alone, so the buttons
-  // stay in the page and scroll away with it
-  const hasRoomForActions = useMediaQuery(
-    `(min-width: ${DOCK_BREAKPOINTS.md})`,
-  );
-  const isTitleInBar = isWorkspace ? Boolean(titleSlot) : isUnder;
+  // On phones the bar is full with the app's own controls, so a page's
+  // header stays in the page and scrolls away with it. A workspace's is in
+  // the bar at every size, since its page doesn't scroll.
+  const hasRoom = useMediaQuery(`(min-width: ${DOCK_BREAKPOINTS.md})`);
+  const isTitleInBar = isWorkspace ? Boolean(titleSlot) : isUnder && hasRoom;
   const hasActionsInBar =
-    isTitleInBar && hasRoomForActions && Boolean(actions && actionsSlot);
+    isTitleInBar && hasRoom && Boolean(actions && actionsSlot);
   // A workspace's title is only ever in one place, so it's never inert
   const isTitleInPage = !(isWorkspace && isTitleInBar);
   const hasActionsInPage =
