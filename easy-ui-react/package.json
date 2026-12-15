@@ -1,6 +1,6 @@
 {
   "name": "@easypost/easy-ui",
-  "version": "1.0.0-alpha.162",
+  "version": "1.0.0-alpha.163",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EasyPost/easy-ui.git",
@@ -34,8 +34,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@easypost/easy-ui-icons": "1.0.0-alpha.62",
-    "@easypost/easy-ui-tokens": "1.0.0-alpha.22",
+    "@easypost/easy-ui-icons": "1.0.0-alpha.63",
+    "@easypost/easy-ui-tokens": "1.0.0-alpha.23",
     "@react-aria/overlays": "^3.32.1",
     "@react-aria/utils": "^3.34.1",
     "@react-stately/grid": "^3.12.1",
