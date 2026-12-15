@@ -666,6 +666,24 @@ const TEXT_INPUT_TYPES = new Set([
   "number",
 ]);
 
+// Widgets that move focus or selection with the arrow keys themselves, often
+// through a roving tab stop, such as a radio group or tabs in a
+// `Toolbar.Slot`. Taking the arrows from one would strand every item but its
+// one Tab stop, so the toolbar leaves them to it.
+const ARROW_KEY_WIDGET_SELECTOR = [
+  "[role='radiogroup']",
+  "[role='tablist']",
+  "[role='listbox']",
+  "[role='grid']",
+  "[role='treegrid']",
+  "[role='tree']",
+  "[role='menu']",
+  "[role='menubar']",
+  "[role='slider']",
+  "input[type='radio']",
+  "input[type='range']",
+].join(",");
+
 /** The controls a toolbar's arrow keys visit, in document order. */
 function getTabbables(toolbar: HTMLElement) {
   return Array.from(
@@ -742,6 +760,11 @@ function handleArrowNavigation(
   const direction: 1 | -1 = (e.key === "ArrowRight") !== isRtl ? 1 : -1;
 
   if (isCaretInside(target, direction)) {
+    return;
+  }
+
+  const widget = target.closest(ARROW_KEY_WIDGET_SELECTOR);
+  if (widget && widget !== toolbar && toolbar.contains(widget)) {
     return;
   }
 

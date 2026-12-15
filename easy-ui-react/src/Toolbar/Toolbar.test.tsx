@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
 import { Menu } from "../Menu";
+import { RadioGroup } from "../RadioGroup";
 import { Select } from "../Select";
 import { TextField } from "../TextField";
 import { render, userClick, userKeyboard } from "../utilities/test";
@@ -320,6 +321,26 @@ describe("<Toolbar />", () => {
     screen.getByRole("button", { name: "One" }).focus();
     await userKeyboard(user, "{ArrowRight}");
     expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
+  });
+
+  it("leaves the arrow keys to a radio group in a slot", async () => {
+    const { user } = render(
+      <Toolbar aria-label="View">
+        <Toolbar.Button>Before</Toolbar.Button>
+        <Toolbar.Slot>
+          <RadioGroup aria-label="Density" defaultValue="comfortable">
+            <RadioGroup.Item value="comfortable">Comfortable</RadioGroup.Item>
+            <RadioGroup.Item value="compact">Compact</RadioGroup.Item>
+          </RadioGroup>
+        </Toolbar.Slot>
+        <Toolbar.Button>After</Toolbar.Button>
+      </Toolbar>,
+    );
+    screen.getByRole("radio", { name: "Comfortable" }).focus();
+    await userKeyboard(user, "{ArrowRight}");
+    const compact = screen.getByRole("radio", { name: "Compact" });
+    expect(compact).toHaveFocus();
+    expect(compact).toBeChecked();
   });
 
   it("forwards refs to the toolbar and its parts", () => {
