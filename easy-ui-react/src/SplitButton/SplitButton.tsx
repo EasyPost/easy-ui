@@ -93,7 +93,7 @@ const SplitButtonContext = createContext<SplitButtonContextValue>({
  * @remarks
  * Use it when one action is the usual choice but has close variations, such
  * as deploying now or to staging. When the button only opens a menu, use
- * `<DropdownButton />`; for a row of independent actions, `<Toolbar />`.
+ * `<DropdownButton />`; for independent actions, use separate `<Button />`s.
  *
  * The two halves share one color, variant, and size, set on the root, and
  * meet at a single seam. The arrow is a trigger for Easy UI's `<Menu />`, so
