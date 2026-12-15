@@ -144,8 +144,7 @@ type Environment = keyof typeof environments;
 /**
  * The environment menu, at the top bar's start: a dot in the environment's
  * color, its name, and the menu's chevrons, small and heavy, in the text's
- * color. Like the bar's other buttons, its box shows only on hover. On
- * phones it's only the dot and chevrons, leaving room for a page's title.
+ * color. Like the bar's other buttons, its box shows only on hover.
  */
 function EnvironmentSwitcher({
   environment,
@@ -163,11 +162,9 @@ function EnvironmentSwitcher({
           aria-label={`Environment: ${environments[environment]}`}
         >
           <span className={styles.environmentDot} aria-hidden="true" />
-          <span className={styles.environmentName}>
-            <Text variant="body2" weight="medium" color="neutral.900">
-              {environments[environment]}
-            </Text>
-          </span>
+          <Text variant="body2" weight="medium" color="neutral.900">
+            {environments[environment]}
+          </Text>
           <svg
             className={styles.environmentChevrons}
             viewBox="0 0 16 16"
