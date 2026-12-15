@@ -245,15 +245,21 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
         .forEach((pill) => pill.setAttribute(COLLAPSED_ATTRIBUTE, ""));
       setHiddenCount(pills.length - count);
       setRestHeight(root.offsetHeight);
+      // Measuring adds and removes a copy of the "+N" pill; those aren't
+      // changes to the field, so drop them rather than measure again.
+      mutationObserver?.takeRecords();
     };
     // Called once on observing, before the first paint.
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(root);
-    const mutationObserver = new MutationObserver(measure);
+    let mutationObserver: MutationObserver | undefined = new MutationObserver(
+      measure,
+    );
     mutationObserver.observe(root, { childList: true, subtree: true });
     return () => {
       resizeObserver.disconnect();
-      mutationObserver.disconnect();
+      mutationObserver?.disconnect();
+      mutationObserver = undefined;
     };
   }, [isCollapsing, isFocused]);
 
@@ -483,7 +489,8 @@ const COLLAPSED_ATTRIBUTE = "data-collapsed";
 /**
  * How many of a collapsing field's pills fit on its one line, beside its
  * icon and its input at the input's narrowest. Leaves room for the "+N" pill
- * when they don't all fit.
+ * when they don't all fit, at the width it will have with the count it will
+ * show, not the one it shows now: "+12" is wider than "+0".
  */
 function countPillsThatFit(root: HTMLElement, pills: HTMLElement[]) {
   const style = getComputedStyle(root);
@@ -512,17 +519,38 @@ function countPillsThatFit(root: HTMLElement, pills: HTMLElement[]) {
   }
 
   const counter = root.querySelector<HTMLElement>(`.${styles.overflowCount}`);
-  available -= (counter?.offsetWidth ?? 0) + gap;
-  let used = 0;
-  let count = 0;
-  for (const width of widths) {
-    if (used + width > available) {
-      break;
+  // The most pills that fit with the counter beside them, from the most down,
+  // since showing fewer pills only makes the counter's number bigger.
+  let used = widths.reduce((sum, width) => sum + width, 0);
+  for (let count = pills.length - 1; count >= 0; count--) {
+    used -= widths[count];
+    const counterWidth = counter
+      ? measureCounter(counter, pills.length - count)
+      : 0;
+    if (used + counterWidth + gap <= available) {
+      return count;
     }
-    used += width;
-    count += 1;
   }
-  return count;
+  return 0;
+}
+
+/**
+ * The width of a "+N" pill showing `hidden`. Measures a hidden copy, since
+ * the pill itself still shows the last count, and changing its text would
+ * leave React's copy of it out of date.
+ */
+function measureCounter(counter: HTMLElement, hidden: number) {
+  const copy = counter.cloneNode(true) as HTMLElement;
+  copy.setAttribute("data-empty", "");
+  copy.setAttribute("aria-hidden", "true");
+  const number = copy.firstElementChild;
+  if (number) {
+    number.textContent = `+${hidden}`;
+  }
+  counter.after(copy);
+  const width = copy.offsetWidth;
+  copy.remove();
+  return width;
 }
 
 /**
