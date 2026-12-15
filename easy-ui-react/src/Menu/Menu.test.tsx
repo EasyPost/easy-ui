@@ -369,6 +369,90 @@ describe("<Menu />", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
+  it("leaves items as plain actions without a selection mode", () => {
+    render(getMenu({ menuProps: { defaultOpen: true } }));
+    const items = screen.getAllByRole("menuitem");
+    items.forEach((item) => {
+      expect(item).not.toHaveAttribute("aria-checked");
+      expect(item.querySelector("svg")).toBeNull();
+    });
+  });
+
+  it("marks the chosen item with a check in single selection", async () => {
+    const handleSelectionChange = vi.fn();
+    const { user } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: {
+          selectionMode: "single",
+          defaultSelectedKeys: ["2"],
+          onSelectionChange: handleSelectionChange,
+        },
+      }),
+    );
+    const radios = screen.getAllByRole("menuitemradio");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[0].querySelector("svg")).toBeNull();
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1].querySelector("svg")).toBeInTheDocument();
+    await clickMenuItem(user, radios[0]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(new Set(["1"]));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("keeps the check's space on every item in single selection", () => {
+    render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", defaultSelectedKeys: [] },
+      }),
+    );
+    screen.getAllByRole("menuitemradio").forEach((item) => {
+      expect(item.querySelector("[class*='itemCheck']")).toBeInTheDocument();
+      expect(item.querySelector("svg")).toBeNull();
+    });
+  });
+
+  it("clears the choice when the chosen item is chosen again", async () => {
+    const handleSelectionChange = vi.fn();
+    const { user } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: {
+          selectionMode: "single",
+          defaultSelectedKeys: ["2"],
+          onSelectionChange: handleSelectionChange,
+        },
+      }),
+    );
+    await clickMenuItem(user, screen.getAllByRole("menuitemradio")[1]);
+    expect(handleSelectionChange).toHaveBeenCalledWith(new Set());
+  });
+
+  it("follows a controlled choice in single selection", async () => {
+    const { rerender } = render(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", selectedKeys: ["1"] },
+      }),
+    );
+    expect(screen.getAllByRole("menuitemradio")[0]).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    rerender(
+      getMenu({
+        menuProps: { defaultOpen: true },
+        menuOverlayProps: { selectionMode: "single", selectedKeys: ["3"] },
+      }),
+    );
+    const radios = screen.getAllByRole("menuitemradio");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[0].querySelector("svg")).toBeNull();
+    expect(radios[2]).toHaveAttribute("aria-checked", "true");
+    expect(radios[2].querySelector("svg")).toBeInTheDocument();
+  });
+
   it("supports multiple selection", async () => {
     const { user } = render(
       getMenu({
