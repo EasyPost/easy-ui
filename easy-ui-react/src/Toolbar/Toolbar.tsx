@@ -483,7 +483,8 @@ const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
       ...restProps
     } = props;
     const { size } = useToolbarContext();
-    const iconSize = size === "md" ? "md" : "sm";
+    // 20px at `md` (40px) and 16px at `sm` (32px), as on `IconButton`.
+    const iconSize = size === "md" ? "sm" : "xs";
     const isIconOnly = !!icon;
 
     return (

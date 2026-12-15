@@ -288,7 +288,7 @@ $ezui-toolbar-divider-out: calc(-1 * #{$ezui-toolbar-divider});
 }
 
 .Toolbar {
-  @include component-token("toolbar", "height", design-token("space.6"));
+  @include component-token("toolbar", "height", design-token("space.5"));
   @include component-token(
     "toolbar",
     "divider.color",
