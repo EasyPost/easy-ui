@@ -392,10 +392,10 @@
 .testGlow {
   position: absolute;
   inset: 0 0 auto;
-  height: 480px;
+  height: 360px;
   background: linear-gradient(
     to bottom,
-    #{design-token("color.warning.200")},
+    color-mix(in srgb, #{design-token("color.warning.200")} 50%, transparent),
     transparent
   );
   opacity: 0;
