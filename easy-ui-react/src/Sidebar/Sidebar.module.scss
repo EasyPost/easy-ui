@@ -178,8 +178,11 @@ $ezui-fade: 150ms;
 
 // Expanding, blocks of your own come in once the sidebar has widened, as the
 // labels do: they mount then, through `isRailShown`, and fade in. So do the
-// rail's, as it narrows.
-.Sidebar[data-animated="true"]:not([data-fading="true"]) {
+// rail's, as it narrows. A sidebar that hides away never fades them out, so
+// they don't fade in either.
+.Sidebar[data-animated="true"][data-collapsible="rail"]:not(
+    [data-fading="true"]
+  ) {
   .header > :not(.trigger),
   :is(.contentList, .footer) > :not(.section, .listItem, .views) {
     animation: ezui-sidebar-reveal $ezui-slide backwards;

@@ -28,7 +28,7 @@ import { TextField } from "../TextField";
 import { Toggle } from "../Toggle";
 import { EasyPostDocsLogo } from "../utilities/EasyPostDocsLogo";
 import { EasyPostLogo } from "../utilities/EasyPostLogo";
-import { EasyPostMark } from "../utilities/EasyPostMark";
+import { EasyPostDocsMark } from "../utilities/EasyPostDocsMark";
 import { StoryPagesDecorator, useStoryPage } from "../utilities/storybook";
 import { useRouterLinkProps } from "../utilities/router";
 import { AddressVerificationGuide, guideSections } from "./AppShellDocsGuide";
@@ -252,7 +252,7 @@ function DocsSidebar() {
           {({ state, isHovered }) =>
             state === "rail" && !isHovered ? (
               <span className={styles.mark} aria-hidden="true">
-                <EasyPostMark />
+                <EasyPostDocsMark />
               </span>
             ) : undefined
           }
@@ -523,7 +523,11 @@ function DocsShell(args: SidebarProviderProps) {
         </AppShell.Sidebar>
         <AppShell.TopBar>
           <AppShell.TopBarStart>
-            <TopBarBrand href="#docs" label="EasyPost docs" />
+            <TopBarBrand
+              href="#docs"
+              label="EasyPost docs"
+              mark={<EasyPostDocsMark />}
+            />
             <DocsSearch />
           </AppShell.TopBarStart>
           <AppShell.TopBarEnd>

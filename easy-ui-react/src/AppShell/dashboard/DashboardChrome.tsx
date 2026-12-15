@@ -1,6 +1,6 @@
 import HelpIcon from "@easypost/easy-ui-icons/Help";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
-import React from "react";
+import React, { ReactNode } from "react";
 import { IconButton } from "../../IconButton";
 import { Menu } from "../../Menu";
 import { Sidebar, useSidebar } from "../../Sidebar";
@@ -82,7 +82,16 @@ export function DashboardMenus() {
  * The sidebar button, and from md up the product's mark, at the top bar's start, where the
  * sidebar opens over the page rather than docking
  */
-export function TopBarBrand({ href, label }: { href: string; label: string }) {
+export function TopBarBrand({
+  href,
+  label,
+  mark = <EasyPostMark />,
+}: {
+  href: string;
+  label: string;
+  /** The product's mark, to match its sidebar's logo */
+  mark?: ReactNode;
+}) {
   // Docked, the sidebar has its own trigger, unless it's hidden away
   const { state } = useSidebar();
   if (state === "expanded" || state === "rail") {
@@ -92,7 +101,7 @@ export function TopBarBrand({ href, label }: { href: string; label: string }) {
     <div className={styles.topBarBrand}>
       <Sidebar.Trigger />
       <a href={href} className={styles.topBarMark} aria-label={label}>
-        <EasyPostMark />
+        {mark}
       </a>
     </div>
   );
