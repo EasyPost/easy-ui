@@ -9,14 +9,12 @@ import RedeemIcon from "@easypost/easy-ui-icons/Redeem";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import ShieldIcon from "@easypost/easy-ui-icons/Shield";
 import TrackChangesIcon from "@easypost/easy-ui-icons/TrackChanges";
-import React, { useEffect, useId, useState } from "react";
+import React, { useId, useState } from "react";
 import { Button } from "../../Button";
 import { Icon } from "../../Icon";
 import { IconButton } from "../../IconButton";
-import { Modal, ModalContainer } from "../../Modal";
 import { Sidebar, SidebarItemProps, useSidebar } from "../../Sidebar";
 import { Text } from "../../Text";
-import { TextField } from "../../TextField";
 import { UnstyledButton } from "../../UnstyledButton";
 import { EasyPostLogo } from "../../utilities/EasyPostLogo";
 import { EasyPostMark } from "../../utilities/EasyPostMark";
@@ -77,92 +75,25 @@ function NavItem(props: SidebarItemProps) {
 }
 
 /**
- * A search field's look, as a button that opens the dashboard's search in a
- * modal. ⌘K or Ctrl+K opens it too. On the rail it's a row of the nav's
- * own, with its icon and tooltip.
+ * A search field's look, as a button, mocked: it shows where an app's search
+ * goes and does nothing. The Sidebar stories' search button shows one that
+ * opens a modal. On the rail it's a row of the nav's own, with its icon and
+ * tooltip.
  */
 function SidebarSearch() {
   const { isRailShown } = useSidebar();
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setIsOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-  const results = Object.entries(dashboardPages).filter(([, label]) =>
-    label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-  return (
-    <>
-      {isRailShown ? (
-        <Sidebar.Section className={styles.searchSection}>
-          <Sidebar.Item icon={SearchIcon} onPress={() => setIsOpen(true)}>
-            Search
-          </Sidebar.Item>
-        </Sidebar.Section>
-      ) : (
-        <UnstyledButton
-          className={styles.searchButton}
-          onPress={() => setIsOpen(true)}
-        >
-          <Icon symbol={SearchIcon} size="xs" />
-          <span className={styles.searchLabel}>Search</span>
-          <kbd className={styles.searchKey} aria-hidden="true">
-            ⌘K
-          </kbd>
-        </UnstyledButton>
-      )}
-      <ModalContainer
-        onDismiss={() => {
-          setIsOpen(false);
-          setQuery("");
-        }}
-      >
-        {isOpen && (
-          <Modal size="md">
-            <Modal.Header layout="custom">
-              <div className={styles.searchHeader}>
-                <TextField
-                  aria-label="Search"
-                  placeholder="Search EasyPost"
-                  iconAtStart={SearchIcon}
-                  value={query}
-                  onChange={setQuery}
-                  autoFocus
-                />
-                <Modal.CloseButton />
-              </div>
-            </Modal.Header>
-            <Modal.Body>
-              {results.length > 0 ? (
-                <ul className={styles.searchResults}>
-                  {results.map(([href, label]) => (
-                    <li key={href}>
-                      <Button
-                        href={href}
-                        variant="text"
-                        size="sm"
-                        onPress={() => setIsOpen(false)}
-                      >
-                        {label}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Text color="neutral.600">No pages match “{query}”.</Text>
-              )}
-            </Modal.Body>
-          </Modal>
-        )}
-      </ModalContainer>
-    </>
+  return isRailShown ? (
+    <Sidebar.Section className={styles.searchSection}>
+      <Sidebar.Item icon={SearchIcon}>Search</Sidebar.Item>
+    </Sidebar.Section>
+  ) : (
+    <UnstyledButton className={styles.searchButton}>
+      <Icon symbol={SearchIcon} size="xs" />
+      <span className={styles.searchLabel}>Search</span>
+      <kbd className={styles.searchKey} aria-hidden="true">
+        ⌘K
+      </kbd>
+    </UnstyledButton>
   );
 }
 

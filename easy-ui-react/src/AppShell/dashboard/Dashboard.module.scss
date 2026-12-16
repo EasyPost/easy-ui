@@ -496,26 +496,6 @@
   font-family: inherit;
 }
 
-.searchHeader {
-  display: flex;
-  align-items: center;
-  gap: design-token("space.1");
-
-  > :first-child {
-    flex: 1;
-  }
-}
-
-.searchResults {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: design-token("space.0.5");
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 // The promo card: a light card on its own line in the footer, above its nav
 .promo {
   display: flex;
