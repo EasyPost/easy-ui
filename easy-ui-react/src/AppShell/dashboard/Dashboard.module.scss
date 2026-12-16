@@ -436,7 +436,7 @@
 .testGlow {
   --ezui-environment-glow: color-mix(
     in srgb,
-    #{design-token("color.orange.100")} 70%,
+    #{design-token("color.orange.100")} 50%,
     transparent
   );
 }

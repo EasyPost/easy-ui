@@ -562,11 +562,22 @@ nav[data-rail="true"] .docsBrand {
   );
 }
 
-// Test mode tints the top bar, through the shell's tokens alone
+// Test tints the top bar with its orange, as production does with its blue,
+// a little stronger, so it's the one that stands out
 .testMode {
-  --ezui-c-app-shell-top-bar-background: #{design-token("color.orange.100")};
+  --ezui-c-app-shell-top-bar-background: color-mix(
+    in srgb,
+    color-mix(
+        in srgb,
+        #{design-token("color.orange.100")} 50%,
+        var(--ezui-c-app-shell-page-background)
+      )
+      85%,
+    transparent
+  );
   --ezui-c-app-shell-top-bar-border: #{design-token("shape.border_width.1")}
-    solid #{design-token("color.orange.200")};
+    solid
+    color-mix(in srgb, #{design-token("color.orange.200")} 60%, transparent);
 }
 
 // Section tabs in the top bar, on the bar's own background. Tabs sets its
