@@ -153,9 +153,8 @@ function EnvironmentSwitcher({
 
 /**
  * The app's frame: the sidebar, and a top bar with the environment at its
- * start and the app's menus at its end. The top bar and the top of the page
- * take on the environment's color: a faint blue in production, a soft orange
- * in test.
+ * start and the app's menus at its end. In test, the top bar and the top of
+ * the page take on a soft orange; production, the normal case, has no tint.
  */
 function AppFrame({
   lockedEnvironment,
@@ -171,22 +170,16 @@ function AppFrame({
   const context = useContext(EnvironmentContext);
   const environment = lockedEnvironment ?? context.environment;
   const isTest = environment === "test";
-  const isProduction = environment === "production";
   return (
     <AppShell
       className={classNames(
         shellStyles.dashboard,
         isTest && shellStyles.testMode,
-        isProduction && shellStyles.productionMode,
       )}
     >
       <AppShell.Backdrop>
         <span className={shellStyles.artTop} />
         <span className={shellStyles.artBottom} />
-        <span
-          className={`${styles.environmentGlow} ${styles.productionGlow}`}
-          data-shown={isProduction}
-        />
         <span
           className={`${styles.environmentGlow} ${styles.testGlow}`}
           data-shown={isTest}
