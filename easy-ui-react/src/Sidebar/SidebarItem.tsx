@@ -1,5 +1,6 @@
 import React, {
   CSSProperties,
+  MouseEvent,
   ReactNode,
   createContext,
   useContext,
@@ -169,12 +170,17 @@ export function SidebarItem(props: SidebarItemProps) {
       href,
       target,
       rel,
-      type: href ? undefined : "button",
+      // Only the built-in button needs it: an element of the app's own, as
+      // a router's link, keeps its own
+      type: href || render ? undefined : "button",
       "aria-current": isCurrent ? "page" : undefined,
-      onClick: () => {
+      onClick: (event: MouseEvent<HTMLElement>) => {
         onPress?.();
-        // A link opens a new page, which shouldn't arrive behind the overlay
-        if (href && state === "overlay") {
+        // A link opens a new page, which shouldn't arrive behind the overlay.
+        // A router's link has its href on its own element, not the item.
+        const isLink =
+          Boolean(href) || event.currentTarget.closest("a[href]") !== null;
+        if (isLink && state === "overlay") {
           setOverlayOpen(false);
         }
       },

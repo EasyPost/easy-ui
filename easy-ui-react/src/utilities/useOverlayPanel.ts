@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 import { ariaHideOutside } from "@react-aria/overlays";
+import { usePreventScroll } from "react-aria";
 
 const FOCUSABLE = [
   "a[href]",
@@ -17,10 +18,33 @@ const FOCUSABLE = [
 ].join(",");
 
 /**
+ * The first control a person could reach in the panel: not inside something
+ * inert or hidden, such as a view that's slid out or a folded group, and
+ * rendered
+ */
+function firstReachable(panel: HTMLElement) {
+  for (const candidate of panel.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+    if (candidate.closest("[inert], [aria-hidden='true']")) {
+      continue;
+    }
+    const isVisible =
+      typeof candidate.checkVisibility === "function"
+        ? candidate.checkVisibility({ visibilityProperty: true })
+        : // Without it, as in older browsers and jsdom, the inert check stands
+          true;
+    if (isVisible) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
  * Behaviour for a panel that opens over the page, such as an undocked
  * sidebar: focus moves into it as it opens, the rest of the page is hidden
  * from assistive technology, Escape closes it, and focus goes back to
- * whatever opened it once it closes.
+ * whatever opened it once it closes. The page behind it doesn't scroll
+ * while it's open.
  *
  * Pair it with a `<FocusScope contain />` around the panel's content, so Tab
  * stays inside it.
@@ -43,6 +67,7 @@ export function useOverlayPanel({
   openerRef?: RefObject<HTMLElement | null>;
 }) {
   const returnToRef = useRef<HTMLElement | null>(null);
+  usePreventScroll({ isDisabled: !isOpen });
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -54,10 +79,11 @@ export function useOverlayPanel({
       active instanceof HTMLElement && active !== document.body
         ? active
         : (openerRef?.current ?? null);
-    const first = panel.querySelector<HTMLElement>(FOCUSABLE);
-    if (first) {
-      first.focus();
-    } else {
+    const first = firstReachable(panel);
+    first?.focus();
+    // Nothing to focus, or nothing that took it: the panel itself holds it,
+    // so Escape and Tab still work from inside
+    if (!panel.contains(document.activeElement)) {
       panel.setAttribute("tabindex", "-1");
       panel.focus();
     }
