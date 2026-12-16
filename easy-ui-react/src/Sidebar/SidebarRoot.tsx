@@ -53,6 +53,7 @@ export function SidebarRoot(props: SidebarProps) {
   const {
     sidebarId,
     state,
+    isCollapsed,
     isRail,
     isRailShown,
     dockAt,
@@ -68,10 +69,14 @@ export function SidebarRoot(props: SidebarProps) {
       aria-labelledby={ariaLabelledBy}
       className={classNames(styles.Sidebar, className)}
       data-state={state}
-      // Narrows once its content has faded out, and widens straight away
+      // Set whether or not it's docked, as on the server, where the
+      // stylesheet's media queries decide; its docked rules key on it
+      data-collapsed={isCollapsed}
+      // Narrows once its content has faded out, and widens straight away.
+      // Open over the page, it's at full width.
       data-rail={isRail && isRailShown}
       // Collapsing: the content fades out before the sidebar narrows
-      data-fading={isRail && !isRailShown}
+      data-fading={isRail && !isRailShown && state !== "overlay"}
       // Expanding: the content is laid out at full width as the sidebar widens
       data-widening={!isRail && isRailShown}
       data-collapsible={collapsible}

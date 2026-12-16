@@ -68,6 +68,7 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
     sidebarId,
     dockAt,
     collapsible,
+    isCollapsed,
     setOpener,
   } = useSidebar();
   const [isHovered, setIsHovered] = useState(false);
@@ -111,15 +112,15 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
       type: "button",
       className: classNames(
         styles.trigger,
-        // Docked, a sidebar that doesn't collapse has nothing to toggle. One
-        // that's hidden can only be brought back from outside it, so a
-        // trigger there shows
-        (hideWhenDocked || collapsible === "none") &&
-          state !== "hidden" &&
-          styles.hideWhenDocked,
+        // Docked, a sidebar that doesn't collapse has nothing to toggle
+        (hideWhenDocked || collapsible === "none") && styles.hideWhenDocked,
         className,
       ),
       "data-dock-at": dockAt,
+      // One that's hidden can only be brought back from outside it, so a
+      // trigger there shows while it's hidden. Set whether or not it's
+      // docked, as on the server, where the stylesheet decides.
+      "data-sidebar-hidden": collapsible === "hidden" && isCollapsed,
       "aria-label": ariaLabel ?? defaultLabel,
       "aria-expanded": isExpanded,
       "aria-controls": sidebarId,

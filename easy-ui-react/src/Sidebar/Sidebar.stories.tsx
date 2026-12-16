@@ -517,7 +517,7 @@ export const Nested: Story = {
  * and on focus. A group's row widens the sidebar and opens the group.
  */
 export const Rail: Story = {
-  args: { defaultRail: true },
+  args: { defaultCollapsed: true },
   render: Default.render,
 };
 
@@ -1041,9 +1041,13 @@ export const ProductSwitcherInHeader: Story = {
 /** A sidebar whose rail state the app controls, as to keep it in a cookie. */
 export const Controlled: Story = {
   render: function Render(args: SidebarProviderProps) {
-    const [isRail, setIsRail] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
     return (
-      <Sidebar.Provider {...args} isRail={isRail} onRailChange={setIsRail}>
+      <Sidebar.Provider
+        {...args}
+        isCollapsed={isCollapsed}
+        onCollapsedChange={setIsCollapsed}
+      >
         <DocsPage>
           <Sidebar aria-label="Main">
             <BrandHeader />
@@ -1052,7 +1056,7 @@ export const Controlled: Story = {
             </Sidebar.Content>
             <Sidebar.Footer>
               <Text variant="caption" color="neutral.600">
-                {isRail ? "Rail" : "Expanded"}
+                {isCollapsed ? "Rail" : "Expanded"}
               </Text>
             </Sidebar.Footer>
           </Sidebar>

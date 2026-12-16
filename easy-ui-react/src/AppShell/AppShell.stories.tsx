@@ -157,7 +157,7 @@ export const DashboardFocusMode: Story = {
 /** The dashboard with its sidebar on the rail. */
 export const DashboardRail: Story = {
   name: "Dashboard: Rail",
-  args: { defaultRail: true },
+  args: { defaultCollapsed: true },
   parameters: { initialPage: "#shipments" },
   render: renderDashboard,
 };

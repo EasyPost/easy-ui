@@ -30,6 +30,6 @@ export {
   type SidebarViewsProps,
 } from "./SidebarViews";
 export {
-  useStoredSidebarRail,
-  type SidebarRailStorage,
-} from "./useStoredSidebarRail";
+  useStoredSidebarCollapsed,
+  type SidebarCollapsedStorage,
+} from "./useStoredSidebarCollapsed";

@@ -11,7 +11,6 @@ import React, {
   useState,
 } from "react";
 import { useControllableState } from "../utilities/useControllableState";
-import { useMediaQuery } from "../utilities/useMediaQuery";
 
 /**
  * Where the sidebar is showing.
@@ -54,25 +53,34 @@ export type SidebarContextValue = {
   /** Whether the sidebar is docked beside the page at this screen size. */
   isDocked: boolean;
   /**
-   * Whether the sidebar narrows to its icons when docked. It keeps this
-   * while it's undocked, so it comes back the same.
+   * Whether the docked sidebar is collapsed: narrowed to its rail, or hidden
+   * away, as `collapsible` says. It keeps this while it's undocked, so it
+   * comes back the same.
+   */
+  isCollapsed: boolean;
+  /** Collapses or expands the docked sidebar. Does nothing for `collapsible="none"`. */
+  setCollapsed: (isCollapsed: boolean) => void;
+  /**
+   * Whether the docked sidebar is collapsed to its rail: `isCollapsed`, for
+   * `collapsible="rail"`. Read-only; set it through `setCollapsed`.
    */
   isRail: boolean;
   /**
    * Whether the sidebar is showing as the rail, for blocks of your own that
-   * show one way on the rail and another at full width. It follows `isRail`
-   * a step behind, so nothing is laid out at the widths in between:
-   * collapsing, the full blocks fade out before the sidebar narrows; expanding,
-   * the rail blocks stay while it widens, and the full ones fade in after.
+   * show one way on the rail and another at full width. Only while it's
+   * docked: open over the page, it's at full width. It follows `isRail` a
+   * step behind, so nothing is laid out at the widths in between:
+   * collapsing, the full blocks fade out before the sidebar narrows;
+   * expanding, the rail blocks stay while it widens, and the full ones fade
+   * in after.
    */
   isRailShown: boolean;
-  setRail: (isRail: boolean) => void;
   /** Whether the undocked sidebar is open over the page. */
   isOverlayOpen: boolean;
   setOverlayOpen: (isOpen: boolean) => void;
   /**
-   * Toggles whatever the sidebar's state calls for: the rail when docked, the
-   * overlay otherwise.
+   * Toggles whatever the sidebar's state calls for: collapsing it when
+   * docked, the overlay otherwise.
    */
   toggle: () => void;
   /** The breakpoint the sidebar docks from. */
@@ -144,6 +152,27 @@ function dockMediaQuery(dockAt: SidebarDockBreakpoint) {
     : `(min-width: ${DOCK_BREAKPOINTS[dockAt]})`;
 }
 
+/**
+ * Whether the screen is past the dock breakpoint: `undefined` until the
+ * query runs, as on the server and the first render, where the stylesheet's
+ * own media queries lay the sidebar out.
+ */
+function useDockMatch(dockAt: SidebarDockBreakpoint) {
+  const [matches, setMatches] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    // Where media queries can't be evaluated, it opens over the page
+    const list =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(dockMediaQuery(dockAt))
+        : null;
+    const update = () => setMatches(list ? list.matches : false);
+    update();
+    list?.addEventListener("change", update);
+    return () => list?.removeEventListener("change", update);
+  }, [dockAt]);
+  return matches;
+}
+
 export type SidebarProviderProps = {
   /** The sidebar, and anything that reads or toggles its state. */
   children: ReactNode;
@@ -159,21 +188,21 @@ export type SidebarProviderProps = {
    * for `"none"`. A nav whose top-level rows are headings rather than pages,
    * as a docs site's, has no icons worth a rail, so it hides or stays.
    * Undocked, it opens over the page whichever it is.
-   *
-   * Collapsed, whether to the rail or away, is the state `isRail`,
-   * `defaultRail` and `onRailChange` hold.
    * @default "rail"
    */
   collapsible?: SidebarCollapsible;
-  /** Whether the docked sidebar is narrowed to its icons (controlled). */
-  isRail?: boolean;
   /**
-   * Whether the docked sidebar starts narrowed to its icons (uncontrolled).
+   * Whether the docked sidebar is collapsed, to its rail or away, as
+   * `collapsible` says (controlled).
+   */
+  isCollapsed?: boolean;
+  /**
+   * Whether the docked sidebar starts collapsed (uncontrolled).
    * @default false
    */
-  defaultRail?: boolean;
-  /** Called when the docked sidebar narrows or widens. */
-  onRailChange?: (isRail: boolean) => void;
+  defaultCollapsed?: boolean;
+  /** Called when the docked sidebar collapses or expands. */
+  onCollapsedChange?: (isCollapsed: boolean) => void;
   /** Whether the undocked sidebar is open over the page (controlled). */
   isOverlayOpen?: boolean;
   /**
@@ -207,24 +236,26 @@ export function SidebarProvider(props: SidebarProviderProps) {
     children,
     dockAt = "lg",
     collapsible = "rail",
-    isRail: isRailProp,
-    defaultRail = false,
-    onRailChange,
+    isCollapsed: isCollapsedProp,
+    defaultCollapsed = false,
+    onCollapsedChange,
     isOverlayOpen: isOverlayOpenProp,
     defaultOverlayOpen = false,
     onOverlayOpenChange,
   } = props;
 
   const sidebarId = useId();
-  const isDocked = useMediaQuery(dockMediaQuery(dockAt));
-  const [isRailSet, setRailState] = useControllableState(
-    isRailProp,
-    defaultRail,
-    onRailChange,
+  // Unknown, as on the server and the first render, until the query runs
+  const dockMatch = useDockMatch(dockAt);
+  const isDocked = dockMatch === true;
+  const [isCollapsedSet, setCollapsedState] = useControllableState(
+    isCollapsedProp,
+    defaultCollapsed,
+    onCollapsedChange,
   );
   // A sidebar that doesn't collapse is never collapsed, whatever was set
   const canCollapse = collapsible !== "none";
-  const isCollapsed = canCollapse && isRailSet;
+  const isCollapsed = canCollapse && isCollapsedSet;
   const isRail = collapsible === "rail" && isCollapsed;
   const [isOverlayOpen, setOverlayOpen] = useControllableState(
     isOverlayOpenProp,
@@ -233,10 +264,29 @@ export function SidebarProvider(props: SidebarProviderProps) {
   );
   const [hasToggled, setHasToggled] = useState(false);
 
+  // The app collapsing or expanding it through its own props, as from a
+  // shortcut, animates as a trigger does. The change right after mount
+  // doesn't: that's a stored choice arriving as the page hydrates.
+  const [isSettled, setIsSettled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const [lastCollapsedSet, setLastCollapsedSet] = useState(isCollapsedSet);
+  const isChangedByApp =
+    isSettled && !hasToggled && lastCollapsedSet !== isCollapsedSet;
+  if (lastCollapsedSet !== isCollapsedSet) {
+    setLastCollapsedSet(isCollapsedSet);
+    if (isChangedByApp) {
+      setHasToggled(true);
+    }
+  }
+  const isAnimated = hasToggled || isChangedByApp;
+
   // The rail as shown, a step behind the rail as set: collapsing, it waits
   // for the content to fade out; expanding, for the sidebar to widen. Without
   // the animation, as before the first toggle, it keeps up.
-  const isSequenced = hasToggled && isDocked && !prefersReducedMotion();
+  const isSequenced = isAnimated && isDocked && !prefersReducedMotion();
   const [lastRailShown, setLastRailShown] = useState(isRail);
   // Without the animation it keeps up as it renders, so a later toggle
   // starts from where the sidebar really is
@@ -253,17 +303,20 @@ export function SidebarProvider(props: SidebarProviderProps) {
     );
     return () => clearTimeout(timeout);
   }, [isRail, lastRailShown, isSequenced]);
-  const isRailShown = isSequenced ? lastRailShown : isRail;
+  // Open over the page, it's at full width. Until the dock query has run,
+  // it's taken as docked, so a server-rendered rail matches the client's.
+  const isRailShown =
+    dockMatch !== false && (isSequenced ? lastRailShown : isRail);
 
-  const setRail = useCallback(
+  const setCollapsed = useCallback(
     (value: boolean) => {
       if (!canCollapse) {
         return;
       }
       setHasToggled(true);
-      setRailState(value);
+      setCollapsedState(value);
     },
-    [canCollapse, setRailState],
+    [canCollapse, setCollapsedState],
   );
 
   // Docking leaves nothing to show over the page
@@ -275,11 +328,11 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
   const toggle = useCallback(() => {
     if (isDocked) {
-      setRail(!isCollapsed);
+      setCollapsed(!isCollapsed);
     } else {
       setOverlayOpen(!isOverlayOpen);
     }
-  }, [isDocked, isCollapsed, isOverlayOpen, setRail, setOverlayOpen]);
+  }, [isDocked, isCollapsed, isOverlayOpen, setCollapsed, setOverlayOpen]);
 
   const openerRef = useRef<HTMLElement | null>(null);
   const setOpener = useCallback((element: HTMLElement | null) => {
@@ -324,16 +377,17 @@ export function SidebarProvider(props: SidebarProviderProps) {
     () => ({
       state,
       isDocked,
+      isCollapsed,
+      setCollapsed,
       isRail,
       isRailShown,
-      setRail,
       isOverlayOpen,
       setOverlayOpen,
       toggle,
       dockAt,
       collapsible,
       sidebarId,
-      hasToggled,
+      hasToggled: isAnimated,
       openerRef,
       setOpener,
       scrollToItem,
@@ -342,16 +396,17 @@ export function SidebarProvider(props: SidebarProviderProps) {
     [
       state,
       isDocked,
+      isCollapsed,
+      setCollapsed,
       isRail,
       isRailShown,
-      setRail,
       isOverlayOpen,
       setOverlayOpen,
       toggle,
       dockAt,
       collapsible,
       sidebarId,
-      hasToggled,
+      isAnimated,
       setOpener,
       scrollToItem,
       registerItem,

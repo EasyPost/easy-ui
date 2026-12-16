@@ -1,22 +1,22 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-/** Where `useStoredSidebarRail` keeps the choice. Defaults to `localStorage`. */
-export type SidebarRailStorage = Pick<
+/** Where `useStoredSidebarCollapsed` keeps the choice. Defaults to `localStorage`. */
+export type SidebarCollapsedStorage = Pick<
   Storage,
   "getItem" | "setItem" | "removeItem"
 >;
 
-const RAIL = "rail";
+const COLLAPSED = "collapsed";
 const listeners = new Set<() => void>();
 // What was chosen on this page, which stands even where storage refuses it
 const chosen = new Map<string, boolean>();
 
-function read(key: string, storage?: SidebarRailStorage) {
+function read(key: string, storage?: SidebarCollapsedStorage) {
   if (chosen.has(key)) {
     return chosen.get(key) as boolean;
   }
   try {
-    return (storage ?? defaultStorage())?.getItem(key) === RAIL;
+    return (storage ?? defaultStorage())?.getItem(key) === COLLAPSED;
   } catch {
     return false;
   }
@@ -29,7 +29,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-function defaultStorage(): SidebarRailStorage | undefined {
+function defaultStorage(): SidebarCollapsedStorage | undefined {
   try {
     return typeof window === "undefined" ? undefined : window.localStorage;
   } catch {
@@ -39,41 +39,44 @@ function defaultStorage(): SidebarRailStorage | undefined {
 }
 
 /**
- * Remembers whether the user narrowed the sidebar to its rail, for the
- * `isRail` and `onRailChange` of a `<Sidebar.Provider />`.
+ * Remembers whether the user collapsed the sidebar, to its rail or away, for
+ * the `isCollapsed` and `onCollapsedChange` of a `<Sidebar.Provider />`.
  *
  * @remarks
  * Server rendering can't read the browser's storage, so a server-rendered
- * page renders the full sidebar and narrows it, without animating, once it
- * hydrates. To render the rail on the server too, keep the choice where the
- * server can read it, such as a cookie, and pass it to `isRail` yourself.
+ * page renders the full sidebar and collapses it, without animating, once it
+ * hydrates. To render it collapsed on the server too, keep the choice where
+ * the server can read it, such as a cookie, and pass it to `isCollapsed`
+ * yourself.
  *
  * @param key the storage key
  * @param storage where to keep it, `localStorage` by default
- * @returns whether the sidebar is on the rail, and a setter
+ * @returns whether the sidebar is collapsed, and a setter
  *
  * @example
  * ```tsx
- * const [isRail, setRail] = useStoredSidebarRail("dashboard-sidebar");
- * <Sidebar.Provider isRail={isRail} onRailChange={setRail}>...</Sidebar.Provider>
+ * const [isCollapsed, setCollapsed] = useStoredSidebarCollapsed("dashboard-sidebar");
+ * <Sidebar.Provider isCollapsed={isCollapsed} onCollapsedChange={setCollapsed}>
+ *   ...
+ * </Sidebar.Provider>
  * ```
  */
-export function useStoredSidebarRail(
+export function useStoredSidebarCollapsed(
   key: string,
-  storage?: SidebarRailStorage,
-): [boolean, (isRail: boolean) => void] {
-  const isRail = useSyncExternalStore(
+  storage?: SidebarCollapsedStorage,
+): [boolean, (isCollapsed: boolean) => void] {
+  const isCollapsed = useSyncExternalStore(
     subscribe,
     () => read(key, storage),
     () => false,
   );
-  const setRail = useCallback(
+  const setCollapsed = useCallback(
     (value: boolean) => {
       chosen.set(key, value);
       const store = storage ?? defaultStorage();
       try {
         if (value) {
-          store?.setItem(key, RAIL);
+          store?.setItem(key, COLLAPSED);
         } else {
           store?.removeItem(key);
         }
@@ -84,5 +87,5 @@ export function useStoredSidebarRail(
     },
     [key, storage],
   );
-  return [isRail, setRail];
+  return [isCollapsed, setCollapsed];
 }

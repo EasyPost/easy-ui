@@ -206,13 +206,13 @@ $ezui-fade: 150ms;
   }
 }
 
-@include docked('.Sidebar[data-state="hidden"]') {
+@include docked('.Sidebar[data-collapsible="hidden"][data-collapsed="true"]') {
   width: 0;
   border-right-width: 0;
   visibility: hidden;
 }
 
-.Sidebar[data-animated="true"][data-state="hidden"] {
+.Sidebar[data-animated="true"][data-collapsible="hidden"][data-collapsed="true"] {
   transition:
     width $ezui-slide,
     border-right-width $ezui-slide,
@@ -868,7 +868,7 @@ $ezui-fade: 150ms;
   }
 }
 
-@include docked(".hideWhenDocked") {
+@include docked('.hideWhenDocked:not([data-sidebar-hidden="true"])') {
   display: none;
 }
 

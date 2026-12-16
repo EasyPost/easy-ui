@@ -122,7 +122,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
     render,
     className,
   } = props;
-  const { state, setRail, setOverlayOpen } = useSidebar();
+  const { state, setCollapsed, setOverlayOpen } = useSidebar();
   const { depth } = useSidebarGroup();
   const listItemRef = useRegisterItem(id);
   const listId = useId();
@@ -243,7 +243,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
     "aria-controls": listId,
     onClick: () => {
       if (isRail) {
-        setRail(false);
+        setCollapsed(false);
         setExpanded(true);
       } else {
         setExpanded(!isExpanded);

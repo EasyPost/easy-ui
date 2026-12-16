@@ -11,7 +11,7 @@ import {
   SidebarProviderProps,
   useSidebar,
   useSidebarViews,
-  useStoredSidebarRail,
+  useStoredSidebarCollapsed,
 } from "./index";
 
 /** Docked, or not, as a screen wider or narrower than `lg` would have it. */
@@ -390,8 +390,8 @@ describe("<Sidebar />", () => {
     });
 
     it("should report its state on the trigger, and narrow to the rail", async () => {
-      const onRailChange = vi.fn();
-      const { user } = render(<Nav onRailChange={onRailChange} />);
+      const onCollapsedChange = vi.fn();
+      const { user } = render(<Nav onCollapsedChange={onCollapsedChange} />);
       const trigger = screen.getByRole("button", { name: "Collapse sidebar" });
       expect(trigger).toHaveAttribute("aria-expanded", "true");
       expect(trigger).toHaveAttribute(
@@ -400,7 +400,7 @@ describe("<Sidebar />", () => {
       );
 
       await user.click(trigger);
-      expect(onRailChange).toHaveBeenCalledWith(true);
+      expect(onCollapsedChange).toHaveBeenCalledWith(true);
       const expand = screen.getByRole("button", { name: "Expand sidebar" });
       expect(expand).toHaveAttribute("aria-expanded", "false");
       expect(screen.getByRole("navigation")).toHaveAttribute(
@@ -410,9 +410,13 @@ describe("<Sidebar />", () => {
     });
 
     it("should stay at full width when it doesn't collapse", async () => {
-      const onRailChange = vi.fn();
+      const onCollapsedChange = vi.fn();
       const { user } = render(
-        <Nav collapsible="none" defaultRail onRailChange={onRailChange} />,
+        <Nav
+          collapsible="none"
+          defaultCollapsed
+          onCollapsedChange={onCollapsedChange}
+        />,
       );
       const navigation = screen.getByRole("navigation");
       expect(navigation).toHaveAttribute("data-state", "expanded");
@@ -422,18 +426,18 @@ describe("<Sidebar />", () => {
         screen.queryByRole("button", { name: "Collapse sidebar" }),
       ).not.toBeInTheDocument();
       await user.click(screen.getByLabelText("Menu"));
-      expect(onRailChange).not.toHaveBeenCalled();
+      expect(onCollapsedChange).not.toHaveBeenCalled();
       expect(navigation).toHaveAttribute("data-state", "expanded");
     });
 
     it("should hide away when it collapses that way", async () => {
-      const onRailChange = vi.fn();
+      const onCollapsedChange = vi.fn();
       const { user } = render(
-        <Nav collapsible="hidden" onRailChange={onRailChange} />,
+        <Nav collapsible="hidden" onCollapsedChange={onCollapsedChange} />,
       );
       const navigation = screen.getByRole("navigation");
       await user.click(screen.getByRole("button", { name: "Hide sidebar" }));
-      expect(onRailChange).toHaveBeenCalledWith(true);
+      expect(onCollapsedChange).toHaveBeenCalledWith(true);
       expect(navigation).toHaveAttribute("data-state", "hidden");
       expect(navigation).toHaveAttribute("data-rail", "false");
 
@@ -466,7 +470,7 @@ describe("<Sidebar />", () => {
     });
 
     it("should keep icon-only items named", () => {
-      render(<Nav defaultRail />);
+      render(<Nav defaultCollapsed />);
       expect(screen.getByRole("navigation")).toHaveAttribute(
         "data-state",
         "rail",
@@ -478,7 +482,7 @@ describe("<Sidebar />", () => {
     });
 
     it("should show an item's name in a tooltip on focus", async () => {
-      const { user } = render(<Nav defaultRail />);
+      const { user } = render(<Nav defaultCollapsed />);
       await user.tab();
       await user.tab();
       expect(screen.getByRole("link", { name: "Home" })).toHaveFocus();
@@ -489,7 +493,7 @@ describe("<Sidebar />", () => {
     });
 
     it("should widen the sidebar and open a group pressed on the rail", async () => {
-      const { user } = render(<Nav defaultRail />);
+      const { user } = render(<Nav defaultCollapsed />);
       await user.click(screen.getByRole("button", { name: "Reports" }));
       expect(screen.getByRole("navigation")).toHaveAttribute(
         "data-state",
@@ -690,9 +694,11 @@ describe("<Sidebar />", () => {
 
     it("should let custom parts read and toggle the state", async () => {
       function RailSwitch() {
-        const { state, setRail, isRail } = useSidebar();
+        const { state, setCollapsed, isCollapsed } = useSidebar();
         return (
-          <button onClick={() => setRail(!isRail)}>State is {state}</button>
+          <button onClick={() => setCollapsed(!isCollapsed)}>
+            State is {state}
+          </button>
         );
       }
       const { user } = render(
@@ -757,12 +763,12 @@ describe("<Sidebar />", () => {
     });
   });
 
-  describe("useStoredSidebarRail", () => {
+  describe("useStoredSidebarCollapsed", () => {
     beforeEach(() => {
       restoreMatchMedia = setScreen(true);
     });
 
-    it("should remember the rail in the storage given", async () => {
+    it("should remember the collapse in the storage given", async () => {
       const store = new Map<string, string>();
       const storage = {
         getItem: (key: string) => store.get(key) ?? null,
@@ -770,14 +776,19 @@ describe("<Sidebar />", () => {
         removeItem: (key: string) => void store.delete(key),
       };
       function Stored() {
-        const [isRail, setRail] = useStoredSidebarRail("test-rail", storage);
-        return <Nav isRail={isRail} onRailChange={setRail} />;
+        const [isCollapsed, setCollapsed] = useStoredSidebarCollapsed(
+          "test-rail",
+          storage,
+        );
+        return (
+          <Nav isCollapsed={isCollapsed} onCollapsedChange={setCollapsed} />
+        );
       }
       const { user } = render(<Stored />);
       await user.click(
         screen.getByRole("button", { name: "Collapse sidebar" }),
       );
-      expect(store.get("test-rail")).toBe("rail");
+      expect(store.get("test-rail")).toBe("collapsed");
       expect(screen.getByRole("navigation")).toHaveAttribute(
         "data-state",
         "rail",
