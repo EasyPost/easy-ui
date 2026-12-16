@@ -646,7 +646,7 @@ $ezui-fade: 150ms;
   --_sidebar-badge-background: #{design-token("color.negative.600")};
 }
 
-// It ends where a pill does, so every badge in the column shares one edge
+// It ends where a pill does, so every badge in a column shares one edge
 .badgeDot {
   width: design-token("space.1");
   min-width: 0;
@@ -662,6 +662,12 @@ $ezui-fade: 150ms;
   &[data-variant="alert"] {
     background: design-token("color.negative.600");
   }
+}
+
+// On a group's row a badge, pill or dot, sits by the chevron, as one mark
+// with it. Without a chevron it ends at the row's padding.
+.badge:has(+ .chevron) {
+  margin-right: calc(#{design-token("space.1")} * -1);
 }
 
 // The caret takes the toggle's box, at its inset from the row's end, so the
