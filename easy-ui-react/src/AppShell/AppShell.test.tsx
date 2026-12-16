@@ -113,6 +113,18 @@ describe("<AppShell />", () => {
       expect(skip).toHaveAttribute("href", `#${screen.getByRole("main").id}`);
     });
 
+    it("should keep the app's own id on its main, for the skip link", () => {
+      render(
+        <AppShell>
+          <AppShell.Main id="content">Page</AppShell.Main>
+        </AppShell>,
+      );
+      expect(screen.getByRole("main")).toHaveAttribute("id", "content");
+      expect(
+        screen.getByRole("link", { name: "Skip to content" }),
+      ).toHaveAttribute("href", "#content");
+    });
+
     it("should dock its sidebar slot by the sidebar's breakpoint", () => {
       render(<Shell />);
       const slot = document.querySelector("[data-open]");

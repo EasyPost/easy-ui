@@ -61,6 +61,12 @@ function Nav(
   );
 }
 
+/** Says which blocks a custom part would show, by `isRailShown`. */
+function RailProbe() {
+  const { isRailShown } = useSidebar();
+  return <li>{isRailShown ? "Rail blocks" : "Full blocks"}</li>;
+}
+
 /** The page's menu button. */
 function menuButton() {
   return screen.getByRole("button", { name: "Menu" });
@@ -492,6 +498,44 @@ describe("<Sidebar />", () => {
       expect(screen.getByRole("tooltip")).toHaveTextContent("Home");
     });
 
+    it("should animate a collapse the app makes through its props", async () => {
+      function Controlled() {
+        const [isCollapsed, setIsCollapsed] = useState(false);
+        return (
+          <>
+            <button onClick={() => setIsCollapsed(!isCollapsed)}>
+              Shortcut
+            </button>
+            <Nav isCollapsed={isCollapsed} onCollapsedChange={setIsCollapsed} />
+          </>
+        );
+      }
+      const { user } = render(<Controlled />);
+      const navigation = screen.getByRole("navigation");
+      expect(navigation).toHaveAttribute("data-animated", "false");
+      // Past the first frame, after which a change is the app's, not a
+      // stored choice arriving
+      act(() => {
+        vi.advanceTimersByTime(50);
+      });
+      await user.click(screen.getByRole("button", { name: "Shortcut" }));
+      expect(navigation).toHaveAttribute("data-animated", "true");
+    });
+
+    it("should mark a hidden sidebar collapsed, docked or not", () => {
+      render(<Nav collapsible="hidden" defaultCollapsed />);
+      // Hidden, it's out of the accessibility tree
+      const navigation = screen.getByRole("navigation", { hidden: true });
+      expect(navigation).toHaveAttribute("data-state", "hidden");
+      expect(navigation).toHaveAttribute("data-collapsed", "true");
+      expect(navigation).toHaveAttribute("data-rail", "false");
+      // The top bar's trigger shows while it's hidden, to bring it back
+      expect(screen.getByLabelText("Docked menu")).toHaveAttribute(
+        "data-sidebar-hidden",
+        "true",
+      );
+    });
+
     it("should widen the sidebar and open a group pressed on the rail", async () => {
       const { user } = render(<Nav defaultCollapsed />);
       await user.click(screen.getByRole("button", { name: "Reports" }));
@@ -520,6 +564,67 @@ describe("<Sidebar />", () => {
       const nav = screen.getByRole("navigation");
       expect(nav).toHaveAttribute("data-state", "overlay");
       expect(nav).toContainElement(document.activeElement as HTMLElement);
+    });
+
+    it("should be at full width over the page, even collapsed to the rail", async () => {
+      const { user } = render(
+        <Nav defaultCollapsed>
+          <Sidebar.Section>
+            <RailProbe />
+          </Sidebar.Section>
+        </Nav>,
+      );
+      await user.click(menuButton());
+      const navigation = screen.getByRole("navigation");
+      expect(navigation).toHaveAttribute("data-state", "overlay");
+      expect(navigation).toHaveAttribute("data-rail", "false");
+      expect(navigation).toHaveAttribute("data-fading", "false");
+      expect(screen.getByText("Full blocks")).toBeInTheDocument();
+    });
+
+    it("should focus a control in the view that's showing", async () => {
+      const { user } = render(
+        <Sidebar.Provider>
+          <Sidebar>
+            <Sidebar.Views defaultView="ship">
+              <Sidebar.View value="account">
+                <Sidebar.Content>
+                  <Sidebar.Section>
+                    <Sidebar.Item href="/home">Home</Sidebar.Item>
+                  </Sidebar.Section>
+                </Sidebar.Content>
+              </Sidebar.View>
+              <Sidebar.View value="ship">
+                <Sidebar.Content>
+                  <Sidebar.Section>
+                    <Sidebar.Item href="/orders">Orders</Sidebar.Item>
+                  </Sidebar.Section>
+                </Sidebar.Content>
+              </Sidebar.View>
+            </Sidebar.Views>
+          </Sidebar>
+          <Sidebar.Trigger aria-label="Menu" />
+        </Sidebar.Provider>,
+      );
+      await user.click(menuButton());
+      expect(screen.getByRole("link", { name: "Orders" })).toHaveFocus();
+    });
+
+    it("should close for an item rendered as an app's own link", async () => {
+      const { user } = render(
+        <Nav>
+          <Sidebar.Section>
+            <Sidebar.Item render={<a href="/app-link" />}>
+              App link
+            </Sidebar.Item>
+          </Sidebar.Section>
+        </Nav>,
+      );
+      await user.click(menuButton());
+      const link = screen.getByRole("link", { name: "App link" });
+      expect(link).not.toHaveAttribute("type");
+      await user.click(link);
+      expect(menuButton()).toHaveAttribute("aria-expanded", "false");
     });
 
     it("should hide the page behind it from assistive technology", async () => {
@@ -645,6 +750,44 @@ describe("<Sidebar />", () => {
       const orders = screen.getByText("Orders").closest("[data-view-position]");
       expect(orders).toHaveAttribute("inert");
       expect(orders).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("should start its back history over when the view changes from outside", async () => {
+      function GoBackState() {
+        const { canGoBack } = useSidebarViews();
+        return <li>{canGoBack ? "Can go back" : "At the start"}</li>;
+      }
+      function Controlled() {
+        const [view, setView] = useState("account");
+        return (
+          <Sidebar.Provider>
+            <button onClick={() => setView("account")}>Reset</button>
+            <Sidebar>
+              <Sidebar.Views activeView={view} onActiveViewChange={setView}>
+                <Sidebar.View value="account">
+                  <Sidebar.Content>
+                    <Sidebar.Section>
+                      <Into />
+                      <GoBackState />
+                    </Sidebar.Section>
+                  </Sidebar.Content>
+                </Sidebar.View>
+                <Sidebar.View value="ship">
+                  <Sidebar.Content>
+                    <Sidebar.Section>
+                      <Back />
+                    </Sidebar.Section>
+                  </Sidebar.Content>
+                </Sidebar.View>
+              </Sidebar.Views>
+            </Sidebar>
+          </Sidebar.Provider>
+        );
+      }
+      const { user } = render(<Controlled />);
+      await user.click(screen.getByRole("button", { name: "EasyPost Ship" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      expect(screen.getByText("At the start")).toBeInTheDocument();
     });
 
     it("should move focus into a view and back to its opener", async () => {
