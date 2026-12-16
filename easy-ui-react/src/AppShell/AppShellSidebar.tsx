@@ -1,8 +1,9 @@
-import React, { ReactNode, useCallback, useLayoutEffect, useRef } from "react";
+import React, { ReactNode, useCallback, useRef } from "react";
 import { FocusScope } from "react-aria";
 import { useOptionalSidebar } from "../Sidebar/SidebarProvider";
 import { PlacementContext } from "../utilities/PlacementContext";
 import { useOverlayPanel } from "../utilities/useOverlayPanel";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 
 import styles from "./AppShell.module.scss";
 
@@ -39,7 +40,7 @@ export function AppShellSidebar({ children }: AppShellSidebarProps) {
   // The slot is fixed to the window, out of the shell's grid, so its width
   // goes onto the shell, for its column and the top bar's start, as it
   // changes, as when the sidebar narrows to the rail
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const slot = panelRef.current;
     const shell = slot?.parentElement;
     if (!slot || !shell || typeof ResizeObserver === "undefined") {
