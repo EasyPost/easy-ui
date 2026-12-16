@@ -1,5 +1,13 @@
 # @easypost/easy-ui-icons
 
+## 1.0.0-alpha.64
+
+### Minor Changes
+
+- e19aa82: feat: add `LeftPanel`, an icon of our own for showing and hiding a sidebar
+
+  Icons drawn for Easy UI, rather than taken from Material Symbols, can now sit in `src/own/` as SVGs, each with a JSON entry that points to it by `path`.
+
 ## 1.0.0-alpha.63
 
 ### Minor Changes
