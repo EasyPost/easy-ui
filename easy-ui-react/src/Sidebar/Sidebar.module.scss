@@ -1,18 +1,8 @@
 @use "sass:map";
 @use "../styles/common" as *;
 @use "../styles/unstyled";
+@use "./dock" as *;
 @use "@easypost/easy-ui-tokens/scss/variables" as *;
-
-// The breakpoints a sidebar can dock from. Each `data-dock-at` gets its own
-// media queries, so the docked and undocked layouts come from CSS alone and
-// the server's render matches the client's
-$ezui-dock-breakpoints: (
-  "xs": 0px,
-  "sm": $ezui-breakpoint-sm,
-  "md": $ezui-breakpoint-md,
-  "lg": $ezui-breakpoint-lg,
-  "xl": $ezui-breakpoint-xl,
-);
 
 // The sidebar's width animates over this, and what comes in after it waits
 // as long
@@ -20,31 +10,6 @@ $ezui-slide-duration: 150ms;
 $ezui-slide: $ezui-slide-duration ease;
 $ezui-fold: 200ms;
 $ezui-fade: 150ms;
-
-@mixin docked($root) {
-  @each $name, $width in $ezui-dock-breakpoints {
-    @media (min-width: #{$width}) {
-      #{$root}[data-dock-at="#{$name}"] {
-        @content;
-      }
-    }
-  }
-}
-
-@mixin undocked($root) {
-  @each $name, $width in $ezui-dock-breakpoints {
-    @if $width != 0px {
-      @media (max-width: calc(#{$width} - 0.02px)) {
-        #{$root}[data-dock-at="#{$name}"] {
-          @content;
-        }
-      }
-    }
-  }
-  #{$root}[data-dock-at="never"] {
-    @content;
-  }
-}
 
 /*
  * The sidebar itself. Its tokens are set here, so an app can set its own on

@@ -1,6 +1,8 @@
 import { act, screen, within } from "@testing-library/react";
 import React, { useRef } from "react";
 import { createPortal } from "react-dom";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { vi } from "vitest";
 import { Sidebar } from "../Sidebar";
 import { mockMatchMedia, render } from "../utilities/test";
@@ -80,6 +82,48 @@ function Shell() {
 }
 
 describe("<AppShell />", () => {
+  it("should hydrate a server's render on a wide screen without a mismatch", async () => {
+    const restore = mockMatchMedia({
+      getMatches: (query) => query.includes("min-width"),
+    });
+    const tree = (
+      <Sidebar.Provider>
+        <AppShell>
+          <AppShell.Sidebar>
+            <Sidebar aria-label="Main">
+              <Sidebar.Content>
+                <Sidebar.Item href="/home">Home</Sidebar.Item>
+              </Sidebar.Content>
+            </Sidebar>
+          </AppShell.Sidebar>
+          <AppShell.TopBar>
+            <AppShell.TopBarStart>
+              <Sidebar.Trigger />
+            </AppShell.TopBarStart>
+          </AppShell.TopBar>
+          <AppShell.Main>Page</AppShell.Main>
+        </AppShell>
+      </Sidebar.Provider>
+    );
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(tree);
+    document.body.appendChild(container);
+    const onRecoverableError = vi.fn();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, tree, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    // Once hydrated, it reads the screen: docked, so the nav isn't hidden
+    expect(within(container).getByRole("navigation")).toBeVisible();
+    error.mockRestore();
+    act(() => root?.unmount());
+    container.remove();
+    restore();
+  });
+
   let restoreMatchMedia: () => void;
 
   beforeEach(() => {

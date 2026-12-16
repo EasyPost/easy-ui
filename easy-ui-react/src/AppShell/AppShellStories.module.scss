@@ -1,5 +1,6 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
+@use "../Sidebar/dock" as *;
 
 $ezui-subdued-line: design-token("shape.border_width.1") solid
   color-mix(in srgb, #{design-token("color.neutral.900")} 5%, transparent);
@@ -306,6 +307,24 @@ nav[data-rail="true"] .docsBrand {
   display: flex;
   align-items: center;
   gap: design-token("space.0.5");
+}
+
+// What the docs site shows docked and undocked, by CSS from the sidebar's
+// `dockAt`, so the server's render, which can't know the screen, is right
+.whenDocked {
+  display: contents;
+}
+
+@include undocked(".whenDocked") {
+  display: none;
+}
+
+@include undocked(".docsSearch") {
+  display: none;
+}
+
+@include docked(".barIconButtons") {
+  display: none;
 }
 
 // The field opened across the whole top bar, over what's in it

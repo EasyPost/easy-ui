@@ -9,6 +9,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useControllableState } from "../utilities/useControllableState";
 
@@ -153,24 +154,33 @@ function dockMediaQuery(dockAt: SidebarDockBreakpoint) {
 }
 
 /**
- * Whether the screen is past the dock breakpoint: `undefined` until the
- * query runs, as on the server and the first render, where the stylesheet's
- * own media queries lay the sidebar out.
+ * Whether the screen is past the dock breakpoint: `undefined` on the server
+ * and while hydrating, where the stylesheet's own media queries lay the
+ * sidebar out. A client-only render reads it from the first render.
  */
 function useDockMatch(dockAt: SidebarDockBreakpoint) {
-  const [matches, setMatches] = useState<boolean | undefined>(undefined);
-  useEffect(() => {
-    // Where media queries can't be evaluated, it opens over the page
-    const list =
-      typeof window.matchMedia === "function"
-        ? window.matchMedia(dockMediaQuery(dockAt))
-        : null;
-    const update = () => setMatches(list ? list.matches : false);
-    update();
-    list?.addEventListener("change", update);
-    return () => list?.removeEventListener("change", update);
-  }, [dockAt]);
-  return matches;
+  const query = dockMediaQuery(dockAt);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (typeof window.matchMedia !== "function") {
+        return () => {};
+      }
+      const list = window.matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  // Where media queries can't be evaluated, it opens over the page
+  const getSnapshot = () =>
+    typeof window.matchMedia === "function"
+      ? window.matchMedia(query).matches
+      : false;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+function getServerSnapshot() {
+  return undefined;
 }
 
 export type SidebarProviderProps = {

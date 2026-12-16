@@ -285,38 +285,38 @@ const docsLinks = [
 /**
  * The docs site's links and login, at the top bar's end. Labelled while the
  * sidebar is docked; on smaller screens they fold into one menu, leaving room
- * for the search.
+ * for the search. Both are rendered, and CSS shows the one for the screen, so
+ * a server's render, which can't know the screen, matches the client's.
  */
 function DocsTopBarLinks() {
-  const { isDocked } = useSidebar();
+  const { dockAt } = useSidebar();
   return (
     <>
-      {isDocked ? (
-        docsLinks.map(({ label, icon, href }) => (
+      <span className={styles.whenDocked} data-dock-at={dockAt}>
+        {docsLinks.map(({ label, icon, href }) => (
           <a key={label} href={href} className={styles.barLink}>
             <Icon symbol={icon} size="xs" />
             {label}
           </a>
-        ))
-      ) : (
-        // Two icon buttons a little closer than the bar's gap, so their icons
-        // sit about as far apart as the search icon from Login
-        <div className={styles.barIconButtons}>
-          <Menu>
-            <Menu.Trigger>
-              <KebabButton accessibilityLabel="More" size="sm" />
-            </Menu.Trigger>
-            <Menu.Overlay placement="bottom right" onAction={() => {}}>
-              {docsLinks.map(({ label, href }) => (
-                <Menu.Item key={label} href={href}>
-                  {label}
-                </Menu.Item>
-              ))}
-            </Menu.Overlay>
-          </Menu>
-          <DocsSearchButton />
-        </div>
-      )}
+        ))}
+      </span>
+      {/* Two icon buttons a little closer than the bar's gap, so their icons
+          sit about as far apart as the search icon from Login */}
+      <div className={styles.barIconButtons} data-dock-at={dockAt}>
+        <Menu>
+          <Menu.Trigger>
+            <KebabButton accessibilityLabel="More" size="sm" />
+          </Menu.Trigger>
+          <Menu.Overlay placement="bottom right" onAction={() => {}}>
+            {docsLinks.map(({ label, href }) => (
+              <Menu.Item key={label} href={href}>
+                {label}
+              </Menu.Item>
+            ))}
+          </Menu.Overlay>
+        </Menu>
+        <DocsSearchButton />
+      </div>
       <Button href="#login" size="sm">
         Login
       </Button>
@@ -324,14 +324,14 @@ function DocsTopBarLinks() {
   );
 }
 
-/** Search, at the top bar's start where the sidebar docks */
+/**
+ * Search, at the top bar's start where the sidebar docks. Shown by CSS, as
+ * the links are, so it's there in the server's render.
+ */
 function DocsSearch() {
-  const { isDocked } = useSidebar();
-  if (!isDocked) {
-    return null;
-  }
+  const { dockAt } = useSidebar();
   return (
-    <div className={styles.docsSearch}>
+    <div className={styles.docsSearch} data-dock-at={dockAt}>
       <TextField
         aria-label="Search docs"
         placeholder="Search docs"

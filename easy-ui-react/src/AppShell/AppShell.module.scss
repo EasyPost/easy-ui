@@ -1,41 +1,19 @@
 @use "../styles/common" as *;
 @use "../styles/unstyled";
+@use "../Sidebar/dock" as *;
 @use "@easypost/easy-ui-tokens/scss/variables" as *;
-
-$ezui-dock-breakpoints: (
-  "xs": 0px,
-  "sm": $ezui-breakpoint-sm,
-  "md": $ezui-breakpoint-md,
-  "lg": $ezui-breakpoint-lg,
-  "xl": $ezui-breakpoint-xl,
-);
 
 $ezui-slide: 150ms ease;
 
-@mixin docked($root) {
-  @each $name, $width in $ezui-dock-breakpoints {
-    @media (min-width: #{$width}) {
-      #{$root}[data-dock-at="#{$name}"] {
-        @content;
-      }
-    }
-  }
-}
-
-@mixin undocked($root) {
-  @each $name, $width in $ezui-dock-breakpoints {
-    @if $width != 0px {
-      @media (max-width: calc(#{$width} - 0.02px)) {
-        #{$root}[data-dock-at="#{$name}"] {
-          @content;
-        }
-      }
-    }
-  }
-  #{$root}[data-dock-at="never"] {
-    @content;
-  }
-}
+// The sidebar's rail width, as it sets it, for the column before it's measured
+$ezui-icon-size: var(
+  --ezui-c-sidebar-icon-size,
+  #{design-token("size.icon.xs")}
+);
+$ezui-default-rail-width: var(
+  --ezui-c-sidebar-rail-width,
+  calc(5 * #{design-token("space.1")} + #{$ezui-icon-size})
+);
 
 /*
  * The frame: a sidebar slot down the left, and a column beside it with the
@@ -150,7 +128,10 @@ $ezui-slide: 150ms ease;
   height: 100dvh;
 }
 
-// Docked, the sidebar's column, and the top bar's start, keep to its width
+// Docked, the sidebar's column, and the top bar's start, keep to its width.
+// It's measured once the page runs; till then, as in a server's render, it
+// comes from the sidebar's own state, so a sidebar rendered collapsed, as
+// from a cookie, starts at its rail's width, or none if it hides
 @each $name, $width in $ezui-dock-breakpoints {
   @media (min-width: #{$width}) {
     .AppShell:has(> .sidebar[data-dock-at="#{$name}"]) {
@@ -158,6 +139,20 @@ $ezui-slide: 150ms ease;
         --_sidebar-measured-width,
         var(--ezui-c-sidebar-width, 240px)
       );
+    }
+
+    .AppShell:has(> .sidebar[data-dock-at="#{$name}"] [data-rail="true"]) {
+      --_sidebar-slot-width: var(
+        --_sidebar-measured-width,
+        #{$ezui-default-rail-width}
+      );
+    }
+
+    .AppShell:has(
+      > .sidebar[data-dock-at="#{$name}"]
+        [data-collapsible="hidden"][data-collapsed="true"]
+    ) {
+      --_sidebar-slot-width: var(--_sidebar-measured-width, 0px);
     }
   }
 }

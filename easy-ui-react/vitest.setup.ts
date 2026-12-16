@@ -51,4 +51,7 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 installJestCompatibleFakeTimers();
-installScrollToMock();
+// Server-render tests run in the node environment, with no DOM to mock
+if (typeof Element !== "undefined") {
+  installScrollToMock();
+}
