@@ -294,7 +294,8 @@ $ezui-slide: 150ms ease;
   padding-top: 0;
 }
 
-// Anchors stop clear of the fixed top bar
+// Anchors stop clear of the fixed top bar. The bar sets its measured height
+// once it's mounted; this is for the server's render.
 :global(html):has(.AppShell > .topBar) {
   scroll-padding-top: var(--ezui-c-app-shell-top-bar-height, 60px);
 }

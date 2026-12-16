@@ -8,6 +8,8 @@ export type AppShellContextValue = {
 };
 
 type AppShellInternalContextValue = AppShellContextValue & {
+  /** Registers the id an app gives `<AppShell.Main />`, or clears it. */
+  setOwnMainId: (id: string | null) => void;
   topBar: HTMLElement | null;
   setTopBar: (element: HTMLElement | null) => void;
   /** Where content portaled up from the page goes in the bar's start. */

@@ -2,6 +2,7 @@ import React, {
   ComponentPropsWithoutRef,
   ReactNode,
   useCallback,
+  useEffect,
   useRef,
 } from "react";
 import { classNames } from "../utilities/css";
@@ -29,6 +30,23 @@ export type AppShellTopBarProps = {
 export function AppShellTopBar({ children, className }: AppShellTopBarProps) {
   const { setTopBar, isPageInert } = useAppShellInternal();
   const ref = useRef<HTMLElement | null>(null);
+  // Anchors stop clear of the bar. The stylesheet can't read a height set on
+  // the shell from the document's root, so the bar's own goes there.
+  useEffect(() => {
+    const bar = ref.current;
+    if (!bar || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.scrollPaddingTop = `${bar.getBoundingClientRect().height}px`;
+    });
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("scroll-padding-top");
+    };
+  }, []);
   const refCallback = useCallback(
     (element: HTMLElement | null) => {
       ref.current = element;
@@ -95,15 +113,23 @@ export type AppShellMainProps = ComponentPropsWithoutRef<"main"> & {
 /**
  * The page, as the `main` landmark. The skip link goes here.
  */
-export function AppShellMain({ className, ...props }: AppShellMainProps) {
-  const { mainId, isPageInert } = useAppShellInternal();
+export function AppShellMain({ className, id, ...props }: AppShellMainProps) {
+  const { mainId, setOwnMainId, isPageInert } = useAppShellInternal();
   const ref = useRef<HTMLElement>(null);
   useInert(ref, isPageInert);
+  // An id of the app's own stays, and the skip link follows it
+  useEffect(() => {
+    if (!id) {
+      return;
+    }
+    setOwnMainId(id);
+    return () => setOwnMainId(null);
+  }, [id, setOwnMainId]);
   return (
     <main
       {...props}
       ref={ref}
-      id={mainId}
+      id={id ?? mainId}
       tabIndex={-1}
       className={classNames(styles.main, className)}
     />

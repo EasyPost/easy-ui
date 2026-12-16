@@ -99,6 +99,21 @@ export function SidebarViews(props: SidebarViewsProps) {
 
   // The views moved through to get here, and what opened each
   const [history, setHistory] = useState<string[]>([]);
+  // The history a move will leave, kept until the view really changes: a
+  // controlled parent can turn the move down. A change from outside, not
+  // through a move, starts the history over.
+  const [pendingMove, setPendingMove] = useState<{
+    to: string;
+    history: string[];
+  } | null>(null);
+  const [lastActiveView, setLastActiveView] = useState(activeView);
+  if (lastActiveView !== activeView) {
+    setLastActiveView(activeView);
+    setHistory(
+      pendingMove && pendingMove.to === activeView ? pendingMove.history : [],
+    );
+    setPendingMove(null);
+  }
   const openersRef = useRef(new Map<string, HTMLElement>());
   const pendingFocusRef = useRef<"into" | HTMLElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -114,10 +129,10 @@ export function SidebarViews(props: SidebarViewsProps) {
       }
       pendingFocusRef.current = "into";
       setIsAnimated(true);
-      setHistory((stack) => [...stack, activeView]);
+      setPendingMove({ to: view, history: [...history, activeView] });
       setActiveView(view);
     },
-    [activeView, setActiveView],
+    [activeView, history, setActiveView],
   );
 
   const previousView = history[history.length - 1];
@@ -128,9 +143,9 @@ export function SidebarViews(props: SidebarViewsProps) {
     pendingFocusRef.current = openersRef.current.get(activeView) ?? "into";
     openersRef.current.delete(activeView);
     setIsAnimated(true);
-    setHistory((stack) => stack.slice(0, -1));
+    setPendingMove({ to: previousView, history: history.slice(0, -1) });
     setActiveView(previousView);
-  }, [activeView, previousView, setActiveView]);
+  }, [activeView, history, previousView, setActiveView]);
 
   // Focus follows the move: into the new view, or back to what opened the one left
   useIsomorphicLayoutEffect(() => {

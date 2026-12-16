@@ -34,7 +34,11 @@ export type AppShellProps = {
  */
 export function AppShellRoot(props: AppShellProps) {
   const { children, skipLinkLabel = "Skip to content", className } = props;
-  const mainId = useId();
+  const generatedMainId = useId();
+  // The app's own id for its main, if it gives one, which the skip link
+  // follows
+  const [ownMainId, setOwnMainId] = useState<string | null>(null);
+  const mainId = ownMainId ?? generatedMainId;
   const sidebar = useOptionalSidebar();
   const [topBar, setTopBar] = useState<HTMLElement | null>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
@@ -46,6 +50,7 @@ export function AppShellRoot(props: AppShellProps) {
   const context = useMemo(
     () => ({
       mainId,
+      setOwnMainId,
       topBar,
       setTopBar,
       titleSlot,
