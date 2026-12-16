@@ -2,12 +2,15 @@ import HelpIcon from "@easypost/easy-ui-icons/Help";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
 import React, { ReactElement, ReactNode, Ref, cloneElement } from "react";
 import { mergeProps, mergeRefs } from "react-aria";
+import { Icon } from "../../Icon";
 import { IconButton } from "../../IconButton";
 import { Menu } from "../../Menu";
 import { Sidebar, useSidebar } from "../../Sidebar";
+import { DOCK_BREAKPOINTS } from "../../Sidebar/SidebarProvider";
 import { Tooltip } from "../../Tooltip";
 import { UnstyledButton } from "../../UnstyledButton";
 import { EasyPostMark } from "../../utilities/EasyPostMark";
+import { useMediaQuery } from "../../utilities/useMediaQuery";
 
 import styles from "../AppShellStories.module.scss";
 
@@ -75,18 +78,30 @@ function FromMenu({
  * hands its actions up to the bar, a short rule sits between them and these.
  */
 export function DashboardMenus() {
+  // Phones keep Help to its icon, to leave the bar room
+  const hasRoom = useMediaQuery(`(min-width: ${DOCK_BREAKPOINTS.md})`);
   return (
     <div className={styles.dashboardMenus}>
       <Menu>
-        <MenuTriggerWithTooltip tooltip="Help">
-          <IconButton
-            icon={HelpIcon}
-            accessibilityLabel="Help"
-            variant="ghost"
-            size="sm"
-            color="support"
-          />
-        </MenuTriggerWithTooltip>
+        {hasRoom ? (
+          // Labelled, as the docs site's links are, so help is easy to find
+          <Menu.Trigger>
+            <UnstyledButton className={styles.barLink}>
+              <Icon symbol={HelpIcon} size="xs" />
+              Help
+            </UnstyledButton>
+          </Menu.Trigger>
+        ) : (
+          <MenuTriggerWithTooltip tooltip="Help">
+            <IconButton
+              icon={HelpIcon}
+              accessibilityLabel="Help"
+              variant="ghost"
+              size="sm"
+              color="support"
+            />
+          </MenuTriggerWithTooltip>
+        )}
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Item key="docs" href="#docs">
             Documentation

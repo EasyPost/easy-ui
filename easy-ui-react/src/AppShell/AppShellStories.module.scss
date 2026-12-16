@@ -238,7 +238,8 @@ nav[data-rail="true"] .docsBrand {
   color: design-token("color.neutral.800");
   text-decoration: none;
 
-  &:hover {
+  &:hover,
+  &[aria-expanded="true"] {
     background: color-mix(
       in srgb,
       #{design-token("color.neutral.900")} 5%,
