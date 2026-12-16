@@ -1,9 +1,11 @@
 import CloseIcon from "@easypost/easy-ui-icons/Close";
+import DownloadIcon from "@easypost/easy-ui-icons/Download";
+import FilterAltIcon from "@easypost/easy-ui-icons/FilterAlt";
 import HelpIcon from "@easypost/easy-ui-icons/Help";
 import SearchIcon from "@easypost/easy-ui-icons/Search";
 import SendIcon from "@easypost/easy-ui-icons/Send";
-import TuneIcon from "@easypost/easy-ui-icons/Tune";
 import UploadFileIcon from "@easypost/easy-ui-icons/UploadFile";
+import { getLocalTimeZone, today } from "@internationalized/date";
 import React, {
   Fragment,
   ReactNode,
@@ -14,6 +16,7 @@ import React, {
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
 import { DataGrid } from "../../DataGrid";
+import { DateRangePicker } from "../../DateRangePicker";
 import { Drawer, DrawerContainer } from "../../Drawer";
 import { Icon } from "../../Icon";
 import { IconButton } from "../../IconButton";
@@ -23,15 +26,18 @@ import { Menu } from "../../Menu";
 import { Modal, ModalContainer } from "../../Modal";
 import { Select } from "../../Select";
 import { Sidebar, SidebarProviderProps } from "../../Sidebar";
+import { DOCK_BREAKPOINTS } from "../../Sidebar/SidebarProvider";
 import { Stepper } from "../../Stepper";
 import { TabNav } from "../../TabNav";
 import { Text } from "../../Text";
 import { TextField } from "../../TextField";
 import { Toggle } from "../../Toggle";
+import { Toolbar } from "../../Toolbar";
 import { Tooltip } from "../../Tooltip";
 import { UnstyledButton } from "../../UnstyledButton";
 import { classNames } from "../../utilities/css";
 import { useStoryNavigate, useStoryPage } from "../../utilities/storybook";
+import { useMediaQuery } from "../../utilities/useMediaQuery";
 import { AppShell } from "../index";
 import { DashboardMenus, TopBarBrand } from "./DashboardChrome";
 import { LumaLogo } from "./LumaLogo";
@@ -51,6 +57,9 @@ import styles from "./Dashboard.module.scss";
  * chosen once, in the top bar, rather than on each page. In an app it'd be
  * kept where the server can read it, such as a cookie.
  */
+const now = today(getLocalTimeZone());
+const lastMonth = { start: now.subtract({ months: 1 }), end: now };
+
 const environments = { production: "Production", test: "Test" } as const;
 type Environment = keyof typeof environments;
 
@@ -289,38 +298,81 @@ function ShipmentDrawer() {
   );
 }
 
+/**
+ * The filters, search, and actions above the grid, in a `Toolbar`, split by
+ * group into scope filters, search, and actions, as the Toolbar stories'
+ * Shipments page is. Selecting rows swaps them for what can be done to the
+ * rows. On a phone, Request CSV moves into the overflow menu, which joins
+ * the search, so the actions don't sit alone on a row of their own.
+ */
 function ShipmentsToolbar({ selected }: { selected: number }) {
-  // Selecting rows swaps the filters for what can be done to them
+  const hasRoom = useMediaQuery(`(min-width: ${DOCK_BREAKPOINTS.md})`);
   if (selected > 0) {
     return (
-      <div className={styles.toolbar}>
-        <Text weight="semibold">{selected} selected</Text>
-        <div className={styles.grow} />
-        <Button variant="outlined" size="sm">
-          Void
-        </Button>
-        <Button size="sm">Buy labels</Button>
-      </div>
+      <Toolbar isBlock size="sm" aria-label="Selected shipments">
+        <Toolbar.Slot>
+          <Text variant="body2" weight="semibold">
+            {selected} selected
+          </Text>
+        </Toolbar.Slot>
+        <Toolbar.Group aria-label="Selection actions">
+          <Toolbar.Button>Void</Toolbar.Button>
+          <Toolbar.Button color="primary">Buy labels</Toolbar.Button>
+        </Toolbar.Group>
+      </Toolbar>
     );
   }
+  const moreActions = [
+    <Menu.Item key="print">Print labels</Menu.Item>,
+    <Menu.Item key="scan-form">Create scan form</Menu.Item>,
+    <Menu.Item key="columns">Customize columns</Menu.Item>,
+  ];
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.search}>
-        <TextField
-          aria-label="Search shipments"
-          placeholder="ID, reference, or tracking code"
-          iconAtStart={SearchIcon}
+    <Toolbar isBlock size="sm" aria-label="Shipments">
+      <Toolbar.Group aria-label="Filters">
+        <Toolbar.Item width="160px">
+          <Select
+            aria-label="Status"
+            iconAtStart={FilterAltIcon}
+            size="sm"
+            defaultSelectedKey="all"
+          >
+            <Select.Option key="all">All statuses</Select.Option>
+            <Select.Option key="pre-transit">Pre-transit</Select.Option>
+            <Select.Option key="in-transit">In transit</Select.Option>
+            <Select.Option key="delivered">Delivered</Select.Option>
+          </Select>
+        </Toolbar.Item>
+        <DateRangePicker
+          aria-label="Date range"
           size="sm"
+          defaultValue={lastMonth}
         />
-      </div>
-      <Button variant="outlined" size="sm" iconAtStart={TuneIcon}>
-        Filters
-      </Button>
-      <div className={styles.grow} />
-      <Button variant="outlined" size="sm">
-        Request CSV
-      </Button>
-    </div>
+      </Toolbar.Group>
+      <Toolbar.Group aria-label="Search" isExpanded orientation="horizontal">
+        <Toolbar.Item isExpanded={hasRoom} width={hasRoom ? undefined : "100%"}>
+          <TextField
+            aria-label="Search shipments"
+            placeholder="ID, reference, or tracking code"
+            iconAtStart={SearchIcon}
+            size="sm"
+          />
+        </Toolbar.Item>
+        {!hasRoom && (
+          <Toolbar.Menu>
+            {[<Menu.Item key="csv">Request CSV</Menu.Item>, ...moreActions]}
+          </Toolbar.Menu>
+        )}
+      </Toolbar.Group>
+      {hasRoom && (
+        <Toolbar.Group aria-label="Actions">
+          <Tooltip content="Request CSV">
+            <Toolbar.Button icon={DownloadIcon} aria-label="Request CSV" />
+          </Tooltip>
+          <Toolbar.Menu>{moreActions}</Toolbar.Menu>
+        </Toolbar.Group>
+      )}
+    </Toolbar>
   );
 }
 

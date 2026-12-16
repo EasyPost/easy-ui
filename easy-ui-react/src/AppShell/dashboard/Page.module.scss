@@ -210,6 +210,13 @@ $ezui-subdued-line: design-token("shape.border_width.1") solid
   padding: design-token("space.3") var(--ezui-app-shell-gutter);
 }
 
+// Under a bare bar, as a toolbar over a data grid, the content sits close,
+// 12px from the toolbar, so the two read as one, and the header above them
+// stays further off
+.stickyBar[data-bare="true"] + .content {
+  padding-top: design-token("space.0.5");
+}
+
 // One child fills it, edge to edge, and scrolls itself
 .workspaceMain .content[data-fill="true"] {
   display: flex;

@@ -39,20 +39,6 @@
   }
 }
 
-// A table on its own card, its column headers stuck under the toolbar
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: design-token("space.1");
-  min-height: design-token("space.5");
-}
-
-.search {
-  flex: 0 1 320px;
-  min-width: 0;
-}
-
 // Tabs in the sticky bar, on its own background
 .barTabs > div {
   --ezui-c-tab-nav-background-color: transparent;
