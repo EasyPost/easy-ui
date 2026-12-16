@@ -547,6 +547,21 @@ nav[data-rail="true"] .docsBrand {
   max-width: 720px;
 }
 
+// Production tints the top bar faintly with its blue, the same as the top of
+// the page's wash, so the two read as one, through the shell's tokens alone
+.productionMode {
+  --ezui-c-app-shell-top-bar-background: color-mix(
+    in srgb,
+    color-mix(
+        in srgb,
+        #{design-token("color.primary.100")} 25%,
+        var(--ezui-c-app-shell-page-background)
+      )
+      85%,
+    transparent
+  );
+}
+
 // Test mode tints the top bar, through the shell's tokens alone
 .testMode {
   --ezui-c-app-shell-top-bar-background: #{design-token("color.orange.100")};

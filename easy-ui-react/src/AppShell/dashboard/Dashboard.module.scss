@@ -426,7 +426,7 @@
 .productionGlow {
   --ezui-environment-glow: color-mix(
     in srgb,
-    #{design-token("color.primary.100")} 45%,
+    #{design-token("color.primary.100")} 25%,
     transparent
   );
 }

@@ -29,6 +29,7 @@ import { Text } from "../../Text";
 import { TextField } from "../../TextField";
 import { Toggle } from "../../Toggle";
 import { UnstyledButton } from "../../UnstyledButton";
+import { classNames } from "../../utilities/css";
 import { useStoryNavigate, useStoryPage } from "../../utilities/storybook";
 import { AppShell } from "../index";
 import { DashboardMenus, TopBarBrand } from "./DashboardChrome";
@@ -125,16 +126,21 @@ function AppFrame({
 }) {
   const { environment, setEnvironment } = useContext(EnvironmentContext);
   const isTest = hasEnvironment && environment === "test";
+  const isProduction = hasEnvironment && environment === "production";
   return (
     <AppShell
-      className={`${shellStyles.dashboard} ${isTest ? shellStyles.testMode : ""}`}
+      className={classNames(
+        shellStyles.dashboard,
+        isTest && shellStyles.testMode,
+        isProduction && shellStyles.productionMode,
+      )}
     >
       <AppShell.Backdrop>
         <span className={shellStyles.artTop} />
         <span className={shellStyles.artBottom} />
         <span
           className={`${styles.environmentGlow} ${styles.productionGlow}`}
-          data-shown={hasEnvironment && environment === "production"}
+          data-shown={isProduction}
         />
         <span
           className={`${styles.environmentGlow} ${styles.testGlow}`}
