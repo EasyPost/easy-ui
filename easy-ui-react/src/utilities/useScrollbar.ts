@@ -1,4 +1,4 @@
-import { EventListeners } from "overlayscrollbars";
+import { EventListeners, ScrollbarsAutoHideBehavior } from "overlayscrollbars";
 import { useOverlayScrollbars } from "overlayscrollbars-react";
 import { MutableRefObject, useEffect, useMemo } from "react";
 
@@ -8,14 +8,19 @@ import { MutableRefObject, useEffect, useMemo } from "react";
  * @param scrollRef Ref of element to scroll
  * @param theme Name of theme to apply—see styles/_scrollbars.scss
  * @param events OverlayScrollbars event listeners
+ * @param autoHide When the scrollbar hides itself; never, by default
  */
 export function useScrollbar(
   scrollRef: MutableRefObject<HTMLElement | null>,
   theme: string,
   events?: EventListeners,
+  autoHide: ScrollbarsAutoHideBehavior = "never",
 ) {
   // Stable across renders, so OverlayScrollbars doesn't re-apply it each time.
-  const options = useMemo(() => ({ scrollbars: { theme } }), [theme]);
+  const options = useMemo(
+    () => ({ scrollbars: { theme, autoHide } }),
+    [theme, autoHide],
+  );
   const [initialize] = useOverlayScrollbars({
     options,
     events,

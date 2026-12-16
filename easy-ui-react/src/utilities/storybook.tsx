@@ -1,6 +1,13 @@
 import tokens from "@easypost/easy-ui-tokens/js/tokens";
 import { Decorator } from "@storybook/react-vite";
-import React, { ComponentProps, ReactNode, SVGProps, useState } from "react";
+import React, {
+  ComponentProps,
+  ReactNode,
+  SVGProps,
+  createContext,
+  useContext,
+  useState,
+} from "react";
 import { type Placement as AriaPlacement, RouterProvider } from "react-aria";
 import { getThemeTokenAliases } from "../Theme";
 import { getTokenAliases } from "./tokens";
@@ -464,6 +471,57 @@ export function FakeClientSideRouter({
     </RouterProvider>
   );
 }
+
+const StoryPageContext = createContext<string | undefined>(undefined);
+const StoryNavigateContext = createContext<(page: string) => void>(() => {});
+
+/**
+ * A fake router for whole-page stories. Following a link makes its `href`
+ * the current page, in React state, rather than loading it, as an app's
+ * client-side router would; `useStoryPage()` reads it. The page's content
+ * doesn't change, but what marks the current page does.
+ */
+export function StoryPages({
+  initialPage,
+  children,
+}: {
+  initialPage?: string;
+  children: ReactNode;
+}) {
+  const [page, setPage] = useState(initialPage);
+  return (
+    <RouterProvider navigate={(to) => setPage(String(to))}>
+      <StoryNavigateContext.Provider value={setPage}>
+        <StoryPageContext.Provider value={page}>
+          {children}
+        </StoryPageContext.Provider>
+      </StoryNavigateContext.Provider>
+    </RouterProvider>
+  );
+}
+
+/** The page the nearest `<StoryPages />` is on. */
+export function useStoryPage() {
+  return useContext(StoryPageContext);
+}
+
+/**
+ * Moves the nearest `<StoryPages />` to a page, as an app's router would, for
+ * what isn't a link, such as closing a drawer kept in the URL.
+ */
+export function useStoryNavigate() {
+  return useContext(StoryNavigateContext);
+}
+
+/**
+ * Wraps a story in `<StoryPages />`, starting on the story's `initialPage`
+ * parameter.
+ */
+export const StoryPagesDecorator: Decorator = (Story, { parameters }) => (
+  <StoryPages initialPage={parameters.initialPage}>
+    <Story />
+  </StoryPages>
+);
 
 export function helpMenuItems() {
   return [

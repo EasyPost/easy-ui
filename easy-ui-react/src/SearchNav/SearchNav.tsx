@@ -114,6 +114,11 @@ export type SearchNavProps<T> = {
 *  );
 * }
 ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved. Its small-screen
+ * folding into menus isn't built in; see "What doesn't carry over" in
+ * `AppShell`'s docs.
  */
 export function SearchNav<T>(props: SearchNavProps<T>) {
   const {

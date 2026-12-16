@@ -73,6 +73,11 @@ export type ProductLayoutProps = {
  *   }
  * />
  * ```
+ *
+ * @deprecated Use `AppShell` instead; this will be removed in a
+ * major release once apps have moved. Its small-screen
+ * header swap isn't built in; see "What doesn't carry over" in `AppShell`'s
+ * docs.
  */
 export function ProductLayout(props: ProductLayoutProps) {
   const { sidebar, header, content } = props;

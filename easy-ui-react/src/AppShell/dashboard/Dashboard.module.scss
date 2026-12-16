@@ -1,0 +1,530 @@
+@use "../../styles/common" as *;
+
+// What goes in the example dashboard's pages: the app's own content, not the page's
+// layout
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.2");
+}
+
+// A white card on the grey page, as the dashboard's are
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: design-token("space.1.5");
+  padding: design-token("space.3");
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+  // Sections linked to stop clear of the top bar
+  scroll-margin-top: calc(
+    var(--ezui-app-shell-top-bar-height) + #{design-token("space.2")}
+  );
+
+  > :not(h2, p, a, span, button) {
+    align-self: stretch;
+  }
+
+  a {
+    color: design-token("color.primary.700");
+  }
+}
+
+// Tabs in the sticky bar, on its own background
+.barTabs > div {
+  --ezui-c-tab-nav-background-color: transparent;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: design-token("space.2");
+
+  @include breakpoint-md-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// A main column beside a side one, from lg
+.withSide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: design-token("space.2");
+
+  @include breakpoint-lg-up {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+// A record's sections, beside links to them stuck under the top bar
+.withAside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: design-token("space.3");
+
+  @include breakpoint-lg-up {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: start;
+  }
+}
+
+.aside {
+  display: none;
+
+  @include breakpoint-lg-up {
+    position: sticky;
+    top: calc(
+      var(--ezui-app-shell-top-bar-height) + #{design-token("space.3")}
+    );
+    display: flex;
+    flex-direction: column;
+    gap: design-token("space.1");
+  }
+
+  a {
+    @include font-style("body2");
+
+    color: design-token("color.neutral.700");
+    text-decoration: none;
+
+    &:hover {
+      color: design-token("color.primary.700");
+    }
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: design-token("space.1") design-token("space.3");
+  margin: 0;
+
+  dt {
+    color: design-token("color.neutral.600");
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: design-token("space.2");
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  padding: design-token("space.2");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+
+  // Inside a card, it's a figure on the card's own white
+  .panel & {
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+.placeholder {
+  height: 160px;
+  border-radius: design-token("shape.border_radius.md");
+  background: design-token("color.neutral.025");
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: design-token("space.1");
+  height: 220px;
+
+  span {
+    flex: 1;
+    border-radius: design-token("shape.border_radius.sm")
+      design-token("shape.border_radius.sm") 0 0;
+    background: design-token("color.primary.300");
+  }
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: design-token("space.2");
+}
+
+.drawerTitle {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The flow's steps in the top bar, where there's room for them
+.barStepper {
+  display: none;
+
+  @include breakpoint-lg-up {
+    display: block;
+  }
+}
+
+.chatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: design-token("space.1.5") design-token("space.2");
+}
+
+.chatMessages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: design-token("space.1.5");
+  min-height: 0;
+  padding: design-token("space.2");
+  overflow-y: auto;
+
+  p {
+    @include font-style("body1");
+
+    max-width: 85%;
+    margin: 0;
+    padding: design-token("space.1") design-token("space.1.5");
+    border-radius: design-token("shape.border_radius.lg");
+  }
+}
+
+.fromMe {
+  align-self: flex-end;
+  color: design-token("color.neutral.000");
+  background: design-token("color.primary.600");
+}
+
+.fromLuma {
+  align-self: flex-start;
+  background: design-token("color.neutral.050");
+}
+
+.chatInput {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: design-token("space.2");
+}
+
+// A place to drop a file, or choose one
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: design-token("space.1");
+  padding: design-token("space.4") design-token("space.3");
+  border: design-token("shape.border_width.1") dashed
+    design-token("color.neutral.300");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.025");
+  text-align: center;
+}
+
+// A file's columns, each beside the shipment field it fills
+.mapping {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 1.5fr);
+  align-items: center;
+  gap: design-token("space.1") design-token("space.3");
+
+  > [role="row"] {
+    display: contents;
+  }
+}
+
+.mappingHead {
+  @include font-style("caption");
+
+  color: design-token("color.neutral.600");
+}
+
+// Another app's page, in a frame
+.embed {
+  // What the frame's page lines up with: the card's tabs
+  --embed-gutter: #{design-token("space.3")};
+
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: design-token("color.neutral.000");
+}
+
+// A white card filling a workspace under the top bar, in the gutter, with the
+// dashboards' tabs and the dashboard
+.embedCard {
+  display: flex;
+  flex-direction: column;
+  margin: var(--ezui-app-shell-gutter);
+  overflow: hidden;
+  border-radius: design-token("shape.border_radius.xl");
+  background: design-token("color.neutral.000");
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, #{design-token("color.neutral.900")} 4%, transparent);
+
+  > .barTabs {
+    padding: design-token("space.1") design-token("space.3") 0;
+  }
+}
+
+// A form's width, at the page's start, for a form among tabs that are full
+// width, so the tabs hold still as they're switched
+.form {
+  max-width: 720px;
+}
+
+// A form's buttons, in the page's footer, ending where the form does
+.formActions {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: design-token("space.1");
+  max-width: 720px;
+  margin-inline-end: auto;
+}
+
+// A switch in a box the size of a button beside it: its height, corners, and
+// padding, lightly tinted
+// The environment menu's button, in the top bar, like Clerk's: no box until
+// it's hovered or open, and its dot in a soft ring of its own color
+.environment {
+  --ezui-environment-color: #{design-token("color.primary.500")};
+
+  display: inline-flex;
+  align-items: center;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  height: 32px;
+  // Its dot lines up with the page's edge, with the box showing past it
+  margin-left: calc(-1 * #{design-token("space.1.5")});
+  padding-inline: design-token("space.1.5") design-token("space.1");
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.900");
+  cursor: pointer;
+
+  &[data-environment="test"] {
+    --ezui-environment-color: #{design-token("color.orange.600")};
+  }
+
+  // On a page that's always in one environment, it still says which, dimmed
+  // as a disabled control is, with no box, as there's nothing to choose
+  &[aria-disabled="true"] {
+    color: design-token("color.neutral.500");
+    cursor: not-allowed;
+
+    .environmentDot {
+      opacity: 0.5;
+    }
+
+    .environmentChevrons {
+      opacity: 0.5;
+    }
+  }
+
+  // A short rule after it, between it and a title handed up from the page
+  // (20px tall, 12px each side, counting the bar's gap)
+  & + * {
+    margin-left: design-token("space.0.5");
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: design-token("shape.border_width.1");
+      height: calc(#{design-token("space.2")} + #{design-token("space.0.5")});
+      margin-right: design-token("space.0.5");
+      background: color-mix(
+        in srgb,
+        #{design-token("color.neutral.900")} 10%,
+        transparent
+      );
+    }
+  }
+
+  // Its hover fill eases, as a ghost IconButton's does
+  transition: background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:hover:not([aria-disabled="true"]),
+  &[aria-expanded="true"] {
+    background: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 5%,
+      transparent
+    );
+  }
+
+  &[data-focus-visible] {
+    @include focus-ring;
+  }
+}
+
+.environmentChevrons {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.environmentDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ezui-environment-color);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--ezui-environment-color) 25%, transparent);
+}
+
+// Test's orange, from under the top bar down the page, fading out. It fades
+// in and out as the environment switches.
+.environmentGlow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  background: linear-gradient(
+    in oklab to bottom,
+    var(--ezui-environment-glow),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+
+  &[data-shown="true"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Orange, as Clerk's and Stripe's are: a yellow fading into the grey page
+// goes muddy
+.testGlow {
+  --ezui-environment-glow: color-mix(
+    in srgb,
+    #{design-token("color.orange.100")} 50%,
+    transparent
+  );
+}
+
+// The search button: a search field's look, as wide as the nav, which opens
+// the site's search
+// 12px from the nav under it, as from the header above, rather than the
+// content's 24px between sections, so it reads as the nav's own. On the rail
+// it's a row in a section of its own, kept the same 12px off, so the icons
+// under it don't move as the sidebar narrows.
+.searchButton,
+.searchSection {
+  margin-bottom: calc(
+    #{design-token("space.1.5")} - #{design-token("space.3")}
+  );
+}
+
+.searchButton {
+  @include font-style("body2");
+
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  width: 100%;
+  height: design-token("space.4");
+  padding: 0 design-token("space.1");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.300");
+  border-radius: design-token("shape.border_radius.lg");
+  color: design-token("color.neutral.600");
+  background: design-token("color.neutral.000");
+  cursor: pointer;
+
+  &:hover {
+    border-color: design-token("color.neutral.400");
+  }
+
+  &[data-focus-visible] {
+    @include focus-ring;
+  }
+}
+
+.searchLabel {
+  flex: 1;
+  text-align: left;
+}
+
+.searchKey {
+  @include font-style("caption");
+
+  padding: 0 design-token("space.0.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.sm");
+  color: design-token("color.neutral.600");
+  font-family: inherit;
+}
+
+// The promo card: a light card on its own line in the footer, above its nav
+.promo {
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: design-token("space.1");
+  box-sizing: border-box;
+  margin-bottom: design-token("space.1");
+  padding: design-token("space.1.5");
+  border: design-token("shape.border_width.1") solid
+    design-token("color.neutral.200");
+  border-radius: design-token("shape.border_radius.lg");
+  background: design-token("color.neutral.025");
+}
+
+.promoHeader {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+
+  > :nth-child(2) {
+    flex: 1;
+  }
+
+  // The dismiss button sits in the card's corner, past its padding's edge
+  > :last-child {
+    margin: calc(#{design-token("space.0.5")} * -1);
+  }
+}
+
+.promoIcon {
+  display: inline-flex;
+  color: design-token("color.primary.500");
+}

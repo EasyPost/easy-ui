@@ -56,6 +56,13 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
 
 .Tabs {
   @include Tabs.border-tokens;
+  // a black tint rather than a gray, so the line reads on any surface, as
+  // the fill does
+  @include component-token(
+    "tab-nav",
+    "border-color",
+    color-mix(in srgb, #{design-token("color.neutral.900")} 10%, transparent)
+  );
   @include component-token("tab-nav", "indicator-height", 2px);
   @include component-token("tab-nav", "indicator-width", 0px);
   @include component-token("tab-nav", "indicator-position", 0);
@@ -138,6 +145,10 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
 .list {
   @include unstyled.list;
   @include Tabs.border;
+  // the line itself is the bar's, drawn beneath. this one keeps its width
+  // for the nav's height, unseen, as a see-through line drawn twice would
+  // show darker
+  border-bottom-color: transparent;
   display: flex;
   align-items: center;
   // with the tabs' 6px padding, this keeps the labels 24px apart
