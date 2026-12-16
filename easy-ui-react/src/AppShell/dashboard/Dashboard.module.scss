@@ -398,16 +398,17 @@
     color-mix(in srgb, var(--ezui-environment-color) 25%, transparent);
 }
 
-// Test's orange, from under the top bar down the page, fading out
-.testGlow {
+// The environment's color, from under the top bar down the page, fading out:
+// production's blue, faintly, and test's orange, more strongly, so test is the
+// one that stands out. Each fades in and out on its own, so switching
+// crossfades them.
+.environmentGlow {
   position: absolute;
   inset: 0 0 auto;
   height: 360px;
-  // Orange, as Clerk's and Stripe's are: a yellow fading into the grey page
-  // goes muddy
   background: linear-gradient(
     in oklab to bottom,
-    color-mix(in srgb, #{design-token("color.orange.100")} 70%, transparent),
+    var(--ezui-environment-glow),
     transparent
   );
   opacity: 0;
@@ -420,6 +421,24 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+.productionGlow {
+  --ezui-environment-glow: color-mix(
+    in srgb,
+    #{design-token("color.primary.100")} 45%,
+    transparent
+  );
+}
+
+// Orange, as Clerk's and Stripe's are: a yellow fading into the grey page
+// goes muddy
+.testGlow {
+  --ezui-environment-glow: color-mix(
+    in srgb,
+    #{design-token("color.orange.100")} 70%,
+    transparent
+  );
 }
 
 // The search button: a search field's look, as wide as the nav, which opens

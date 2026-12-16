@@ -132,7 +132,14 @@ function AppFrame({
       <AppShell.Backdrop>
         <span className={shellStyles.artTop} />
         <span className={shellStyles.artBottom} />
-        <span className={styles.testGlow} data-shown={isTest} />
+        <span
+          className={`${styles.environmentGlow} ${styles.productionGlow}`}
+          data-shown={hasEnvironment && environment === "production"}
+        />
+        <span
+          className={`${styles.environmentGlow} ${styles.testGlow}`}
+          data-shown={isTest}
+        />
       </AppShell.Backdrop>
       <AppShell.Sidebar>
         <DashboardSidebar />
