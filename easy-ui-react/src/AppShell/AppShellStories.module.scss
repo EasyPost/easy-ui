@@ -237,6 +237,8 @@ nav[data-rail="true"] .docsBrand {
   border-radius: design-token("shape.border_radius.lg");
   color: design-token("color.neutral.800");
   text-decoration: none;
+  // A button as well as a link, as for the dashboard's Help menu
+  cursor: pointer;
 
   &:hover,
   &[aria-expanded="true"] {

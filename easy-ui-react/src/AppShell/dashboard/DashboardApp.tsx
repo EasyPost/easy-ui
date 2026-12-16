@@ -28,6 +28,7 @@ import { TabNav } from "../../TabNav";
 import { Text } from "../../Text";
 import { TextField } from "../../TextField";
 import { Toggle } from "../../Toggle";
+import { Tooltip } from "../../Tooltip";
 import { UnstyledButton } from "../../UnstyledButton";
 import { classNames } from "../../utilities/css";
 import { useStoryNavigate, useStoryPage } from "../../utilities/storybook";
@@ -67,13 +68,50 @@ const EnvironmentContext = createContext<{
 function EnvironmentSwitcher({
   environment,
   onChange,
-  isDisabled = false,
+  lockedReason,
 }: {
   environment: Environment;
   onChange: (environment: Environment) => void;
-  /** For a page that's always in one environment, which can't be changed there */
-  isDisabled?: boolean;
+  /**
+   * For a page that's always in one environment: why, in a tooltip. Its menu
+   * is disabled, and it's dimmed, but stays focusable, so the reason can be
+   * read.
+   */
+  lockedReason?: string;
 }) {
+  const content = (
+    <>
+      <span className={styles.environmentDot} aria-hidden="true" />
+      <Text
+        variant="body2"
+        weight="medium"
+        color={lockedReason ? "neutral.500" : "neutral.900"}
+      >
+        {environments[environment]}
+      </Text>
+      <svg
+        className={styles.environmentChevrons}
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+      >
+        <path d="M5.25 6.25 8 3.5l2.75 2.75M5.25 9.75 8 12.5l2.75-2.75" />
+      </svg>
+    </>
+  );
+  if (lockedReason) {
+    return (
+      <Tooltip content={lockedReason} placement="bottom start" isImmediate>
+        <UnstyledButton
+          className={styles.environment}
+          data-environment={environment}
+          aria-label={`Environment: ${environments[environment]}`}
+          aria-disabled="true"
+        >
+          {content}
+        </UnstyledButton>
+      </Tooltip>
+    );
+  }
   return (
     <Menu>
       <Menu.Trigger>
@@ -81,19 +119,8 @@ function EnvironmentSwitcher({
           className={styles.environment}
           data-environment={environment}
           aria-label={`Environment: ${environments[environment]}`}
-          isDisabled={isDisabled}
         >
-          <span className={styles.environmentDot} aria-hidden="true" />
-          <Text variant="body2" weight="medium" color="neutral.900">
-            {environments[environment]}
-          </Text>
-          <svg
-            className={styles.environmentChevrons}
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-          >
-            <path d="M5.25 6.25 8 3.5l2.75 2.75M5.25 9.75 8 12.5l2.75-2.75" />
-          </svg>
+          {content}
         </UnstyledButton>
       </Menu.Trigger>
       <Menu.Overlay
@@ -165,7 +192,10 @@ function AppFrame({
           <EnvironmentSwitcher
             environment={environment}
             onChange={context.setEnvironment}
-            isDisabled={Boolean(lockedEnvironment)}
+            lockedReason={
+              lockedEnvironment &&
+              `Luma uses ${environments[lockedEnvironment].toLowerCase()} data`
+            }
           />
         </AppShell.TopBarStart>
         <AppShell.TopBarEnd>

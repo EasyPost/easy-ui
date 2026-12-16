@@ -345,13 +345,18 @@
     --ezui-environment-color: #{design-token("color.orange.600")};
   }
 
-  // On a page that's always in one environment, it still says which, but
-  // its chevrons fade and it has no box, as there's nothing to choose
-  &:disabled {
-    cursor: default;
+  // On a page that's always in one environment, it still says which, dimmed
+  // as a disabled control is, with no box, as there's nothing to choose
+  &[aria-disabled="true"] {
+    color: design-token("color.neutral.500");
+    cursor: not-allowed;
+
+    .environmentDot {
+      opacity: 0.5;
+    }
 
     .environmentChevrons {
-      opacity: 0.35;
+      opacity: 0.5;
     }
   }
 
@@ -374,7 +379,7 @@
     }
   }
 
-  &:hover:not(:disabled),
+  &:hover:not([aria-disabled="true"]),
   &[aria-expanded="true"] {
     background: color-mix(
       in srgb,
