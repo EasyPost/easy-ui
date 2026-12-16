@@ -665,9 +665,16 @@ $ezui-fade: 150ms;
 }
 
 // On a group's row a badge, pill or dot, sits by the chevron, as one mark
-// with it. Without a chevron it ends at the row's padding.
+// with it. Without a chevron it takes the chevron's place: one narrower than
+// the chevron's icon, as a dot, centers on where the icon would be, and a
+// wider one ends at the row's padding, as the icon does.
 .badge:has(+ .chevron) {
   margin-right: calc(#{design-token("space.1")} * -1);
+}
+
+.badge:not(:has(+ .chevron)) {
+  justify-content: center;
+  min-width: design-token("space.2");
 }
 
 // The caret takes the toggle's box, at its inset from the row's end, so the

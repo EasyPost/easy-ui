@@ -217,13 +217,23 @@ export function DashboardSidebar() {
               Exceptions
             </NavItem>
           </Sidebar.Group>
-          <NavItem href="#insurance" icon={ShieldIcon}>
+          <NavItem
+            href="#insurance"
+            icon={ShieldIcon}
+            badge={
+              <Sidebar.Badge variant="primary" aria-label="New coverage" />
+            }
+          >
             Guard Insurance
           </NavItem>
           <NavItem href="#reports" icon={LeaderboardIcon}>
             Reports
           </NavItem>
-          <NavItem href="#billing" icon={AccountBalanceIcon}>
+          <NavItem
+            href="#billing"
+            icon={AccountBalanceIcon}
+            badge={<Sidebar.Badge>Due</Sidebar.Badge>}
+          >
             Billing
           </NavItem>
           <NavItem href="#carriers" icon={LocalShippingIcon}>
