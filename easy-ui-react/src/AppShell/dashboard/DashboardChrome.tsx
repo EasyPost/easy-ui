@@ -1,9 +1,11 @@
 import HelpIcon from "@easypost/easy-ui-icons/Help";
 import SettingsIcon from "@easypost/easy-ui-icons/Settings";
-import React, { ReactNode } from "react";
+import React, { ReactElement, ReactNode, Ref, cloneElement } from "react";
+import { mergeProps, mergeRefs } from "react-aria";
 import { IconButton } from "../../IconButton";
 import { Menu } from "../../Menu";
 import { Sidebar, useSidebar } from "../../Sidebar";
+import { Tooltip } from "../../Tooltip";
 import { UnstyledButton } from "../../UnstyledButton";
 import { EasyPostMark } from "../../utilities/EasyPostMark";
 
@@ -14,6 +16,60 @@ import styles from "../AppShellStories.module.scss";
  * and its example dashboard. For stories only.
  */
 
+type Forwarded = Record<string, unknown> & {
+  children: ReactElement;
+  ref?: Ref<HTMLElement>;
+};
+
+/**
+ * A menu's trigger with a tooltip naming it, as for an icon-only button.
+ * `Tooltip` and `Menu.Trigger` each set the trigger's ref and props, so each
+ * hands them to a part of its own here, and the last puts both on the button.
+ */
+function MenuTriggerWithTooltip({
+  tooltip,
+  children,
+}: {
+  tooltip: string;
+  children: ReactElement;
+}) {
+  return (
+    <Tooltip content={tooltip} placement="bottom">
+      <FromTooltip>{children}</FromTooltip>
+    </Tooltip>
+  );
+}
+
+function FromTooltip({ children, ref, ...tooltipProps }: Forwarded) {
+  return (
+    <Menu.Trigger>
+      <FromMenu tooltipProps={tooltipProps} tooltipRef={ref}>
+        {children}
+      </FromMenu>
+    </Menu.Trigger>
+  );
+}
+
+function FromMenu({
+  children,
+  ref,
+  tooltipProps,
+  tooltipRef,
+  ...menuProps
+}: Forwarded & {
+  tooltipProps: Record<string, unknown>;
+  tooltipRef?: Ref<HTMLElement>;
+}) {
+  return cloneElement(children as ReactElement<Record<string, unknown>>, {
+    ...mergeProps(
+      tooltipProps,
+      menuProps,
+      children.props as Record<string, unknown>,
+    ),
+    ref: mergeRefs(tooltipRef, ref),
+  });
+}
+
 /**
  * Help, settings, and the account menu, at the top bar's end. When a page
  * hands its actions up to the bar, a short rule sits between them and these.
@@ -22,7 +78,7 @@ export function DashboardMenus() {
   return (
     <div className={styles.dashboardMenus}>
       <Menu>
-        <Menu.Trigger>
+        <MenuTriggerWithTooltip tooltip="Help">
           <IconButton
             icon={HelpIcon}
             accessibilityLabel="Help"
@@ -30,7 +86,7 @@ export function DashboardMenus() {
             size="sm"
             color="support"
           />
-        </Menu.Trigger>
+        </MenuTriggerWithTooltip>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Item key="docs" href="#docs">
             Documentation
@@ -41,7 +97,7 @@ export function DashboardMenus() {
         </Menu.Overlay>
       </Menu>
       <Menu>
-        <Menu.Trigger>
+        <MenuTriggerWithTooltip tooltip="Settings">
           <IconButton
             icon={SettingsIcon}
             accessibilityLabel="Settings"
@@ -49,7 +105,7 @@ export function DashboardMenus() {
             size="sm"
             color="support"
           />
-        </Menu.Trigger>
+        </MenuTriggerWithTooltip>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Section title="Settings">
             <Menu.Item key="account" href="#settings/administration">
@@ -62,11 +118,11 @@ export function DashboardMenus() {
         </Menu.Overlay>
       </Menu>
       <Menu>
-        <Menu.Trigger>
+        <MenuTriggerWithTooltip tooltip="Account">
           <UnstyledButton className={styles.avatar} aria-label="Account menu">
             <span aria-hidden="true">S</span>
           </UnstyledButton>
-        </Menu.Trigger>
+        </MenuTriggerWithTooltip>
         <Menu.Overlay placement="bottom right" onAction={() => {}}>
           <Menu.Section title="stephen@example.com">
             <Menu.Item key="user">User settings</Menu.Item>
