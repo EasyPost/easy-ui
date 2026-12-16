@@ -67,9 +67,12 @@ const EnvironmentContext = createContext<{
 function EnvironmentSwitcher({
   environment,
   onChange,
+  isDisabled = false,
 }: {
   environment: Environment;
   onChange: (environment: Environment) => void;
+  /** For a page that's always in one environment, which can't be changed there */
+  isDisabled?: boolean;
 }) {
   return (
     <Menu>
@@ -78,6 +81,7 @@ function EnvironmentSwitcher({
           className={styles.environment}
           data-environment={environment}
           aria-label={`Environment: ${environments[environment]}`}
+          isDisabled={isDisabled}
         >
           <span className={styles.environmentDot} aria-hidden="true" />
           <Text variant="body2" weight="medium" color="neutral.900">
@@ -113,20 +117,25 @@ function EnvironmentSwitcher({
 
 /**
  * The app's frame: the sidebar, and a top bar with the environment at its
- * start and the app's menus at its end. In test, the top bar is a soft
- * orange, and so is the top of the page, fading down.
+ * start and the app's menus at its end. The top bar and the top of the page
+ * take on the environment's color: a faint blue in production, a soft orange
+ * in test.
  */
 function AppFrame({
-  hasEnvironment,
+  lockedEnvironment,
   children,
 }: {
-  /** Pages whose data doesn't depend on the environment, such as Luma's, leave it out */
-  hasEnvironment: boolean;
+  /**
+   * For pages that only work in one environment, such as Luma's, which is
+   * production only: it shows, and its menu is disabled there
+   */
+  lockedEnvironment?: Environment;
   children: ReactNode;
 }) {
-  const { environment, setEnvironment } = useContext(EnvironmentContext);
-  const isTest = hasEnvironment && environment === "test";
-  const isProduction = hasEnvironment && environment === "production";
+  const context = useContext(EnvironmentContext);
+  const environment = lockedEnvironment ?? context.environment;
+  const isTest = environment === "test";
+  const isProduction = environment === "production";
   return (
     <AppShell
       className={classNames(
@@ -153,12 +162,11 @@ function AppFrame({
       <AppShell.TopBar>
         <AppShell.TopBarStart>
           <TopBarBrand href="#home" label="EasyPost home" />
-          {hasEnvironment && (
-            <EnvironmentSwitcher
-              environment={environment}
-              onChange={setEnvironment}
-            />
-          )}
+          <EnvironmentSwitcher
+            environment={environment}
+            onChange={context.setEnvironment}
+            isDisabled={Boolean(lockedEnvironment)}
+          />
         </AppShell.TopBarStart>
         <AppShell.TopBarEnd>
           <DashboardMenus />
@@ -1146,7 +1154,11 @@ export function DashboardApp(props: DashboardAppProps) {
         {section === "#import" ? (
           <ImportShipments />
         ) : (
-          <AppFrame hasEnvironment={!section.startsWith("#luma")}>
+          <AppFrame
+            lockedEnvironment={
+              section.startsWith("#luma") ? "production" : undefined
+            }
+          >
             {/* A new page starts afresh, as it would on a route change */}
             <Fragment key={section}>
               <DashboardPage section={section} />

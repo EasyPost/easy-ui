@@ -345,6 +345,16 @@
     --ezui-environment-color: #{design-token("color.orange.600")};
   }
 
+  // On a page that's always in one environment, it still says which, but
+  // its chevrons fade and it has no box, as there's nothing to choose
+  &:disabled {
+    cursor: default;
+
+    .environmentChevrons {
+      opacity: 0.35;
+    }
+  }
+
   // A short rule after it, between it and a title handed up from the page
   // (20px tall, 12px each side, counting the bar's gap)
   & + * {
@@ -364,7 +374,7 @@
     }
   }
 
-  &:hover,
+  &:hover:not(:disabled),
   &[aria-expanded="true"] {
     background: color-mix(
       in srgb,
