@@ -365,6 +365,13 @@
     }
   }
 
+  // Its hover fill eases, as a ghost IconButton's does
+  transition: background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
   &:hover:not([aria-disabled="true"]),
   &[aria-expanded="true"] {
     background: color-mix(

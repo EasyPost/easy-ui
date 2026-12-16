@@ -240,6 +240,13 @@ nav[data-rail="true"] .docsBrand {
   // A button as well as a link, as for the dashboard's Help menu
   cursor: pointer;
 
+  // Its hover fill eases, as a ghost IconButton's does
+  transition: background-color 100ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
   &:hover,
   &[aria-expanded="true"] {
     background: color-mix(

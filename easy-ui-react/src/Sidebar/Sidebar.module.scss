@@ -219,6 +219,13 @@ $ezui-fade: 150ms;
     visibility 0s linear $ezui-slide-duration;
 }
 
+// While the content scrolls, hover's fill comes and goes at once: eased,
+// every row the pointer crossed would animate at the same time, and the
+// scroll stutters
+.content[data-scrolling="true"] .item {
+  transition: gap $ezui-slide;
+}
+
 /* On the rail each row is its icon. Its label stays, unseen, as its name. */
 @include docked('.Sidebar[data-rail="true"]') {
   width: var(--_sidebar-rail-width);
@@ -461,9 +468,12 @@ $ezui-fade: 150ms;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  // Hover's fill comes and goes at once: eased, every row the pointer crossed
-  // while scrolling would animate at the same time, and the scroll stutters
-  transition: gap $ezui-slide;
+  // Hover's fill eases on the 100ms buttons and menu items use, except while
+  // the content scrolls, below
+  transition:
+    gap $ezui-slide,
+    background-color 100ms ease-out,
+    color 100ms ease-out;
 
   &:hover {
     color: var(--_sidebar-item-hover-color);

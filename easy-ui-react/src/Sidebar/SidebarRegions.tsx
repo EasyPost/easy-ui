@@ -44,10 +44,38 @@ function markScrolledEdges(instance: OverlayScrollbars) {
   }
 }
 
+// How long after the last scroll event the content counts as still
+// scrolling
+const SCROLL_SETTLE_MS = 150;
+const scrollTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+
+/**
+ * Marks the content as scrolling until it settles, so rows passing under the
+ * pointer fill at once rather than easing: eased, every row crossed would
+ * animate at the same time, and the scroll stutters. Written only as it
+ * starts and stops.
+ */
+function markScrolling(instance: OverlayScrollbars) {
+  const { host } = instance.elements();
+  if (host.dataset.scrolling !== "true") {
+    host.dataset.scrolling = "true";
+  }
+  clearTimeout(scrollTimers.get(host));
+  scrollTimers.set(
+    host,
+    setTimeout(() => {
+      delete host.dataset.scrolling;
+    }, SCROLL_SETTLE_MS),
+  );
+}
+
 const SCROLL_EVENTS: EventListeners = {
   initialized: markScrolledEdges,
   updated: markScrolledEdges,
-  scroll: markScrolledEdges,
+  scroll: (instance) => {
+    markScrolledEdges(instance);
+    markScrolling(instance);
+  },
 };
 
 /**
