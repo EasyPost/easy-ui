@@ -118,7 +118,9 @@ export type FocusedProductLayoutProps = HeaderProps & {
  * ```
  *
  * @deprecated Use `AppShell` instead; this will be removed in a
- * major release once apps have moved.
+ * major release once apps have moved. Its separate
+ * small-screen header isn't built in; see "What doesn't carry over" in
+ * `AppShell`'s docs.
  */
 export function FocusedProductLayout(props: FocusedProductLayoutProps) {
   const { content, sidePanel, sidePanelPosition, title, ...headerProps } =

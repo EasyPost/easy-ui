@@ -92,7 +92,7 @@ const [isCollapsed, setCollapsed] =
 
 A server-rendered page can't read the browser's storage, so it renders the full sidebar and collapses it, without animating, once it hydrates. To render it collapsed on the server, keep the choice where the server can read it, such as a cookie, and pass it to `isCollapsed`.
 
-The sidebar's docked and undocked layouts come from CSS media queries, so the server's render matches the client's at any screen size.
+The sidebar's docked and undocked layouts come from CSS media queries, so the server's render lays out the same as the client's at any screen size. `isDocked` and `state` can't know the screen on the server, though: there, and while the page hydrates, they read as undocked, and they update once it has. Branching on them in JavaScript swaps what's rendered after hydration. For content that differs docked and undocked, as a search field that only fits while docked, render both and show the right one with a media query at the same breakpoint as `dockAt`. A page rendered only in the browser reads them from its first render.
 
 ## Parts
 
