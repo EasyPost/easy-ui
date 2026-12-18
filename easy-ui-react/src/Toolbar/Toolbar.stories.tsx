@@ -869,16 +869,11 @@ function MultiSelectFilter({
       onInputChange={list.setFilterText}
       selectedItems={selectedItems}
       onSelectionChange={setSelectedItems}
-      disabledKeys={selectedItems.map((item) => item.key)}
       placeholder={placeholder}
       pillOverflow="collapse"
       renderPill={(item) => <MultiSelect.Pill label={item.label} />}
     >
-      {(item) => (
-        <MultiSelect.Option textValue={item.label}>
-          <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-        </MultiSelect.Option>
-      )}
+      {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
     </MultiSelect>
   );
 }

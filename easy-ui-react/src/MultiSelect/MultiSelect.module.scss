@@ -47,12 +47,14 @@
   pointer-events: none;
 }
 
-.comboBoxContainer {
-  display: flex;
-  flex: 1 1 0%;
+// The combo box and its value wrap the pills, input, and button for React
+// Aria, but leave them laid out as the field's own flex items.
+.comboBox,
+.value {
+  display: contents;
 }
 
-.comboBox {
+.comboBoxContainer {
   display: flex;
   flex: 1 1 0%;
 }
