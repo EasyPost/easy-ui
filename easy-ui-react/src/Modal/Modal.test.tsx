@@ -842,6 +842,34 @@ describe("<Modal />", () => {
       expect(screen.getByRole("textbox")).toHaveValue("Row B");
     });
 
+    it.each([
+      ["an element", false],
+      ["a function", true],
+    ])(
+      "should show a closing Modal.Trigger modal given as %s as it was when it closed",
+      async (_, asFunction) => {
+        const { user } = render(
+          <ClearedOnCloseModal asFunction={asFunction} />,
+        );
+        await userClick(
+          user,
+          screen.getByRole("button", { name: "Edit item" }),
+        );
+        expect(
+          screen.getByRole("heading", { name: "Update Box" }),
+        ).toBeInTheDocument();
+        mockExitAnimations(() => null);
+
+        // closing clears the item being edited
+        await userKeyboard(user, "{Escape}");
+
+        expect(document.querySelector("[data-exiting]")).not.toBeNull();
+        expect(
+          screen.getByRole("heading", { name: "Update Box" }),
+        ).toBeInTheDocument();
+      },
+    );
+
     it("should take no input while exiting", async () => {
       const [{ user }, mocks] = await renderAndOpenModal();
       mockExitAnimations(() => null);
@@ -887,6 +915,27 @@ describe("<Modal />", () => {
 function ClickCounter() {
   const [count, setCount] = useState(0);
   return <Button onPress={() => setCount(count + 1)}>Clicked {count}</Button>;
+}
+
+// Clears the item being edited on close, so the modal's title changes as it
+// closes unless Modal.Trigger holds the closing modal.
+function ClearedOnCloseModal({ asFunction }: { asFunction: boolean }) {
+  const [item, setItem] = useState<string | null>(null);
+  const modal = (
+    <Modal>
+      <Modal.Header>{item ? `Update ${item}` : "Add item"}</Modal.Header>
+      <Modal.Body>Item details</Modal.Body>
+    </Modal>
+  );
+  return (
+    <Modal.Trigger
+      isOpen={item !== null}
+      onOpenChange={(isOpen) => setItem(isOpen ? "Box" : null)}
+    >
+      <Button>Edit item</Button>
+      {asFunction ? () => modal : modal}
+    </Modal.Trigger>
+  );
 }
 
 // Seeds its state from props, like an edit form opened for a table row.
