@@ -1,6 +1,7 @@
-import React, { ReactElement, cloneElement } from "react";
+import React, { ReactElement, cloneElement, useRef } from "react";
 import { useOverlayTrigger } from "react-aria";
 import { useOverlayTriggerState } from "react-stately";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 import { ModalUnderlay, useModalPresence } from "./ModalUnderlay";
 import { ModalNestingBehavior, ModalTriggerProvider } from "./context";
 
@@ -86,6 +87,27 @@ export function ModalTrigger(props: ModalTriggerProps) {
 
   const [trigger, modal] = children;
 
+  // While the modal animates closed, keep showing it as it was when it closed,
+  // as `ModalContainer` does with its last child. Otherwise what the parent
+  // changes on close (clearing the item being edited, say, or a pending flag
+  // turning false) would show in the closing modal. The closing modal is
+  // `inert`, so holding its old callbacks is safe. A reopen renders fresh.
+  const openModal = state.isOpen
+    ? typeof modal === "function"
+      ? modal(state.close)
+      : modal
+    : null;
+  const lastOpenModalRef = useRef<ReactElement | null>(openModal);
+  useIsomorphicLayoutEffect(() => {
+    if (openModal) {
+      lastOpenModalRef.current = openModal;
+    }
+  });
+  // Reading the ref in render is deliberate: it holds the last committed
+  // open render's element, which is exactly what the exit should show.
+  // eslint-disable-next-line react-hooks/refs
+  const shownModal = openModal ?? lastOpenModalRef.current;
+
   return (
     <ModalTriggerProvider
       state={state}
@@ -103,10 +125,7 @@ export function ModalTrigger(props: ModalTriggerProps) {
           underlayRef={underlayRef}
           isExiting={isExiting}
         >
-          {cloneElement(
-            typeof modal === "function" ? modal(state.close) : modal,
-            overlayProps,
-          )}
+          {shownModal && cloneElement(shownModal, overlayProps)}
         </ModalUnderlay>
       )}
     </ModalTriggerProvider>
