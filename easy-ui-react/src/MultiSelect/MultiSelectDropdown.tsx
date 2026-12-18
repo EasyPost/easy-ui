@@ -102,7 +102,11 @@ export type MultiSelectOptionProps = {
   id?: Key;
   /** An accessibility label for the option. */
   "aria-label"?: string;
-  /** Rendered contents of the option. */
+  /**
+   * Rendered contents of the option. Text is styled and truncated for you.
+   * Anything else renders as it is; use `<MultiSelect.OptionText />` for the
+   * text inside it.
+   */
   children: ReactNode;
   /** Secondary text shown under the main option text. */
   description?: ReactNode;
@@ -144,9 +148,13 @@ export function MultiSelectDropdownOption(props: MultiSelectOptionProps) {
                 />
               </span>
             )}
-            <Text variant={variants.label} truncate>
-              {children}
-            </Text>
+            {typeof children === "string" || typeof children === "number" ? (
+              <Text variant={variants.label} truncate>
+                {children}
+              </Text>
+            ) : (
+              <span className={styles.optionCustom}>{children}</span>
+            )}
             <span className={styles.optionCheck}>
               {isSelected && <Icon symbol={CheckIcon} size="sm" />}
             </span>
@@ -165,11 +173,12 @@ export function MultiSelectDropdownOption(props: MultiSelectOptionProps) {
 }
 
 /**
- * @deprecated `<MultiSelect.Option />` styles its own text now; pass the text
- * to it directly. This renders its children as they are.
+ * Option text in the menu's style, for options with content of their own,
+ * such as an icon beside the text. Options given only text don't need it.
  */
-export function MultiSelectDropdownOptionText({ children }: TextProps) {
-  return <>{children}</>;
+export function MultiSelectDropdownOptionText(props: TextProps) {
+  const variants = getMenuTextVariants(useMenuDensity());
+  return <Text variant={variants.label} {...props} />;
 }
 
 function ScrollContainer({

@@ -159,6 +159,17 @@ describe("<MultiSelect />", () => {
     expect(screen.getByText("Apple description")).toBeInTheDocument();
   });
 
+  it("should render custom option content as it is", async () => {
+    const { user } = render(getMultiSelect({ withCustomOptions: true }));
+    await userClick(user, getDropdownButton());
+    const option = screen.getByRole("option", { name: "Apple" });
+    expect(option.querySelector("[data-testid='custom']")).toHaveTextContent(
+      "Apple",
+    );
+    await userClick(user, option);
+    expect(getSelectedItem("Apple")).toBeInTheDocument();
+  });
+
   it("should render iconAtStart", async () => {
     render(getMultiSelect({ iconAtStart: CalendarMonthIcon }));
     // The dropdown-arrow icon renders by default; iconAtStart adds a second.
@@ -245,12 +256,14 @@ const getMultiSelect = ({
   size,
   disabledKeys,
   withDescriptions = false,
+  withCustomOptions = false,
 }: {
   initialSelectedItems?: Item[];
   iconAtStart?: IconSymbol;
   size?: MultiSelectSize;
   disabledKeys?: Key[];
   withDescriptions?: boolean;
+  withCustomOptions?: boolean;
 } = {}) => {
   function MultiSelectTest() {
     const [selectedItems, setSelectedItems] =
@@ -281,15 +294,23 @@ const getMultiSelect = ({
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
-        {(item) => (
-          <MultiSelect.Option
-            description={
-              withDescriptions ? `${item.label} description` : undefined
-            }
-          >
-            {item.label}
-          </MultiSelect.Option>
-        )}
+        {(item) =>
+          withCustomOptions ? (
+            <MultiSelect.Option textValue={item.label}>
+              <span data-testid="custom">
+                <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
+              </span>
+            </MultiSelect.Option>
+          ) : (
+            <MultiSelect.Option
+              description={
+                withDescriptions ? `${item.label} description` : undefined
+              }
+            >
+              {item.label}
+            </MultiSelect.Option>
+          )
+        }
       </MultiSelect>
     );
   }

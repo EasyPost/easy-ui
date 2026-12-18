@@ -56,6 +56,14 @@
   width: 100%;
 }
 
+// Content of the consumer's own, such as an icon beside the text, takes
+// the room up to the check.
+.optionCustom {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .optionIcon {
   display: flex;
   flex-shrink: 0;

@@ -548,7 +548,8 @@ MultiSelect.Pill = PillGroup.Pill;
 MultiSelect.Option = MultiSelectDropdownOption;
 
 /**
- * Represents the default text in a dropdown option in a `<MultiSelect />`.
+ * Option text in the menu's style, for a `<MultiSelect.Option />` with
+ * content of its own, such as an icon beside the text.
  */
 MultiSelect.OptionText = MultiSelectDropdownOptionText;
 
