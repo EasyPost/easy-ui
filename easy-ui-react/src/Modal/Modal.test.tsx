@@ -792,6 +792,56 @@ describe("<Modal />", () => {
       expect(document.querySelector("[inert]")).toBeNull();
     });
 
+    it("should give a modal reopened mid-exit fresh content", async () => {
+      const { user } = render(
+        <Modal.Trigger>
+          <Button>Open modal</Button>
+          <Modal>
+            <Modal.Header>Counter</Modal.Header>
+            <Modal.Body>
+              <ClickCounter />
+            </Modal.Body>
+          </Modal>
+        </Modal.Trigger>,
+      );
+      await userClick(user, screen.getByRole("button", { name: "Open modal" }));
+      await userClick(user, screen.getByRole("button", { name: "Clicked 0" }));
+      expect(
+        screen.getByRole("button", { name: "Clicked 1" }),
+      ).toBeInTheDocument();
+      mockExitAnimations(() => null);
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      await userClick(user, screen.getByRole("button", { name: "Open modal" }));
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Clicked 0" }),
+      ).toBeInTheDocument();
+    });
+
+    it("should give a ModalContainer's next modal fresh content mid-exit", async () => {
+      const { rerender } = render(
+        <ModalContainer onDismiss={noop}>
+          <SeededModal name="Row A" />
+        </ModalContainer>,
+      );
+      expect(screen.getByRole("textbox")).toHaveValue("Row A");
+      mockExitAnimations(() => null);
+
+      rerender(<ModalContainer onDismiss={noop}>{null}</ModalContainer>);
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      rerender(
+        <ModalContainer onDismiss={noop}>
+          <SeededModal name="Row B" />
+        </ModalContainer>,
+      );
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(screen.getByRole("textbox")).toHaveValue("Row B");
+    });
+
     it("should take no input while exiting", async () => {
       const [{ user }, mocks] = await renderAndOpenModal();
       mockExitAnimations(() => null);
@@ -831,6 +881,30 @@ describe("<Modal />", () => {
     });
   });
 });
+
+// Holds state set up on mount, standing in for modal content (a form, say)
+// that would leak between openings if it weren't remounted.
+function ClickCounter() {
+  const [count, setCount] = useState(0);
+  return <Button onPress={() => setCount(count + 1)}>Clicked {count}</Button>;
+}
+
+// Seeds its state from props, like an edit form opened for a table row.
+function SeededModal({ name }: { name: string }) {
+  const [value, setValue] = useState(name);
+  return (
+    <Modal>
+      <Modal.Header>Edit</Modal.Header>
+      <Modal.Body>
+        <input
+          aria-label="Name"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </Modal.Body>
+    </Modal>
+  );
+}
 
 // Appends a node to <body> after the modals are open (mimicking a third-party
 // script like Stripe) and lets react-aria's `ariaHideOutside` MutationObserver
