@@ -1,6 +1,9 @@
 import CalendarMonthIcon from "@easypost/easy-ui-icons/CalendarMonth";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useCallback } from "react";
+import { HorizontalStack } from "../HorizontalStack";
+import { Icon } from "../Icon";
+import { Text } from "../Text";
 import {
   FedExLogoImg,
   InlineStoryDecorator,
@@ -199,6 +202,55 @@ export const WithIcons: Story = {
         {(item) => (
           <MultiSelect.Option iconAtStart={item.icon}>
             {item.label}
+          </MultiSelect.Option>
+        )}
+      </MultiSelect>
+    );
+  },
+};
+
+/**
+ * An option can hold content of its own, such as a logo beside its text and
+ * a count after it. `MultiSelect.OptionText` gives the text the menu's style.
+ */
+export const CustomOptions: Story = {
+  render: () => {
+    const carriers = [
+      { key: 1, label: "UPS", icon: UPSLogoImg, accounts: 3 },
+      { key: 2, label: "FedEx", icon: FedExLogoImg, accounts: 1 },
+    ] satisfies (Item & { accounts: number })[];
+    const [selectedItems, setSelectedItems] = React.useState<
+      (typeof carriers)[number][]
+    >([carriers[0]]);
+    const { contains } = useFilter({ sensitivity: "base" });
+    const filter = useCallback(
+      (item: Item, filterText: string) => contains(item.label, filterText),
+      [contains],
+    );
+    const list = useListData({ initialItems: carriers, filter });
+    return (
+      <MultiSelect
+        dropdownItems={list.items}
+        inputValue={list.filterText}
+        onInputChange={list.setFilterText}
+        selectedItems={selectedItems}
+        onSelectionChange={setSelectedItems}
+        placeholder="Select a carrier"
+        renderPill={(item) => (
+          <MultiSelect.Pill icon={item.icon} label={item.label} />
+        )}
+      >
+        {(item) => (
+          <MultiSelect.Option textValue={item.label}>
+            <HorizontalStack gap="1" blockAlign="center">
+              <Icon symbol={item.icon} />
+              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
+              <Text variant="caption" color="neutral.600">
+                {item.accounts === 1
+                  ? "1 account"
+                  : `${item.accounts} accounts`}
+              </Text>
+            </HorizontalStack>
           </MultiSelect.Option>
         )}
       </MultiSelect>
