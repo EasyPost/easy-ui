@@ -1,7 +1,19 @@
 import ExpandMoreIcon400 from "@easypost/easy-ui-icons/ExpandMore400";
-import React, { KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
-import { Key, useFilter, useFocusWithin, VisuallyHidden } from "react-aria";
-import { Button, ComboBox, ComboBoxProps, Input } from "react-aria-components";
+import React, {
+  KeyboardEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Key, useFilter, useFocusWithin } from "react-aria";
+import {
+  Button,
+  ComboBox,
+  ComboBoxProps,
+  ComboBoxValue,
+  Input,
+} from "react-aria-components";
 import { AsyncListData, useAsyncList, useListData } from "react-stately";
 import { Icon } from "../Icon";
 import { mapIconSize } from "../InputField/utilities";
@@ -39,16 +51,17 @@ export type MultiSelectProps<T extends object> = {
   children: React.ReactNode | ((item: T) => React.ReactNode);
 
   /**
-   * A list of keys representing disabled items in the dropdown. These items will be
-   * non-selectable in the multi-select input.
+   * Keys of options that can't be selected or deselected. Selected options
+   * don't need to be disabled: they show a check, and selecting one again
+   * deselects it.
    */
-  disabledKeys?: ComboBoxProps<T>["disabledKeys"];
+  disabledKeys?: ComboBoxProps<T, "multiple">["disabledKeys"];
 
   /**
    * The list of items to display in the dropdown. These items are typically passed down
    * from a ComboBox component and represent the available options for selection.
    */
-  dropdownItems: ComboBoxProps<T>["items"];
+  dropdownItems: ComboBoxProps<T, "multiple">["items"];
 
   /**
    * Left aligned icon on the multi-select field.
@@ -59,7 +72,7 @@ export type MultiSelectProps<T extends object> = {
    * The current input value in the multi-select input field. This is used to filter or search
    * for items within the dropdown list.
    */
-  inputValue: ComboBoxProps<T>["inputValue"];
+  inputValue: ComboBoxProps<T, "multiple">["inputValue"];
 
   /**
    * A boolean flag that indicates whether the dropdown is in a loading state.
@@ -78,7 +91,7 @@ export type MultiSelectProps<T extends object> = {
    * Handler that is triggered whenever the input value changes. It is typically used to
    * filter or update the available dropdown items based on the input.
    */
-  onInputChange: ComboBoxProps<T>["onInputChange"];
+  onInputChange: ComboBoxProps<T, "multiple">["onInputChange"];
 
   /**
    * A callback handler that is invoked when the selection changes. It receives the updated
@@ -136,12 +149,16 @@ export type MultiSelectProps<T extends object> = {
 /**
  * An input and dropdown that allows users to select multiple options from a list.
  *
+ * @remarks
+ * Selecting an option adds it as a pill and keeps the list open, so several
+ * can be picked in a row; selecting a checked option again removes it.
+ * Backspace in an empty input removes the last pill.
+ *
  * @privateRemarks
- * Some inspiration from
- * https://github.com/irsyadadl/justd/blob/2.x/components/ui/multiple-select.tsx
- * Note that there are some limitations to this component until React Aria
- * builds a dedicated component:
- * https://github.com/adobe/react-spectrum/issues/2140
+ * Built on React Aria's `ComboBox` with `selectionMode="multiple"`. The pills
+ * render inside its `ComboBoxValue`, which describes the input with them, but
+ * from `selectedItems` rather than `ComboBoxValue`'s own items: those are
+ * looked up in the current collection, so a filtered-out pill would vanish.
  *
  * @example
  * _Sync list:_
@@ -163,7 +180,6 @@ export type MultiSelectProps<T extends object> = {
  *   dropdownItems={list.items}
  *   inputValue={list.filterText}
  *   onInputChange={list.setFilterText}
- *   disabledKeys={selectedItems.map((item) => item.key)}
  *   selectedItems={selectedItems}
  *   onSelectionChange={setSelectedItems}
  *   placeholder="Select a fruit"
@@ -173,9 +189,7 @@ export type MultiSelectProps<T extends object> = {
  *   )}
  * >
  *   {(item) => (
- *     <MultiSelect.Option textValue={item.label}>
- *       <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
- *     </MultiSelect.Option>
+ *     <MultiSelect.Option>{item.label}</MultiSelect.Option>
  *   )}
  * </MultiSelect>
  * ```
@@ -213,11 +227,7 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
   const [restHeight, setRestHeight] = useState<number | undefined>(undefined);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const clearComboBoxButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-
-  // ComboBox needs a temporary selected key to handle changes properly
-  const [tempSelectedKey, setTempSelectedKey] = useState<Key | null>(null);
 
   const rootWidth = useElementWidth(rootRef);
 
@@ -277,61 +287,41 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
     return () => observer.disconnect();
   }, [isOpenedOut, restHeight]);
 
-  const onRemoveSelectedItem = (keys: Set<Key>) => {
-    const key = keys.values().next().value;
-    if (key) {
-      onSelectionChange(selectedItems.filter((k) => k.key !== key));
-      onInputChange("");
-      setTempSelectedKey(null);
-    }
-  };
+  const selectedKeys = useMemo(
+    () => selectedItems.map((item) => item.key),
+    [selectedItems],
+  );
 
-  const onComboBoxSelectionChange = (key: Key | null) => {
-    if (!key) {
+  const setSelectedKeys = (keys: Key[]) => {
+    const unchanged =
+      keys.length === selectedKeys.length &&
+      keys.every((key, i) => key === selectedKeys[i]);
+    if (unchanged) {
       return;
     }
-
-    const item = [...dropdownItems].find((i) => i.key === key);
-    if (!item) {
-      return;
-    }
-
-    if (!selectedItems.map((i) => i.key).includes(key)) {
-      onSelectionChange([...selectedItems, item]);
-      setTempSelectedKey(key);
-    }
-
-    onInputChange("");
-  };
-
-  const onComboBoxInputChange = (value: string) => {
-    onInputChange(value);
-    setTempSelectedKey((prevSelectedKey) =>
-      value === "" ? null : prevSelectedKey,
+    // A selected item may be filtered out of `dropdownItems`, so look in the
+    // current selection first.
+    const known = [...selectedItems, ...dropdownItems];
+    onSelectionChange(
+      keys
+        .map((key) => known.find((item) => item.key === key))
+        .filter((item): item is T => item !== undefined),
     );
   };
 
-  const onComboBoxInputKeyDownCapture = (
-    e: KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (e.key === "Backspace" && inputValue === "") {
-      if (selectedItems.length === 0) {
-        return;
-      }
-
-      if (selectedItems.length > 0) {
-        const endItem = selectedItems[selectedItems.length - 1];
-        onSelectionChange(selectedItems.filter((k) => k.key !== endItem.key));
-      }
-
-      onInputChange("");
-      setTempSelectedKey(null);
-    }
+  const onComboBoxChange = (keys: Key[]) => {
+    setSelectedKeys(keys);
+    onInputChange("");
   };
 
-  const onComboBoxInputBlur = () => {
-    onInputChange("");
-    setTempSelectedKey(null);
+  const onRemoveSelectedItem = (keys: Set<Key>) => {
+    setSelectedKeys(selectedKeys.filter((key) => !keys.has(key)));
+  };
+
+  const onInputKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && inputValue === "" && selectedKeys.length > 0) {
+      setSelectedKeys(selectedKeys.slice(0, -1));
+    }
   };
 
   const field = (
@@ -366,67 +356,68 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
           <Icon symbol={iconAtStart} size={mapIconSize(size)} />
         </span>
       )}
-      {selectedItems.length > 0 ? (
-        <PillGroup
-          items={selectedItems}
-          horizontalStackContainerProps={{ gap: "1" }}
-          onRemove={onRemoveSelectedItem}
-          label="Selected items"
-          background={pillBackground}
-          isBorderless={isPillBorderless}
-          size={size === "sm" ? "sm" : "md"}
-          isFlattened
-        >
-          {renderPill}
-        </PillGroup>
-      ) : (
-        <VisuallyHidden>
-          <Text>No selected items</Text>
-        </VisuallyHidden>
-      )}
-      {isCollapsing && selectedItems.length > 0 && (
-        // Always rendered while collapsing, so it can be measured; hidden
-        // and out of the flow when nothing's collapsed. Pressing it, like the
-        // rest of the field, opens the field out to show every pill.
-        // Styled as one of the pills: their background, border, and text.
-        <span
-          className={classNames(
-            styles.overflowCount,
-            isPillBorderless && styles.overflowCountBorderless,
+      <ComboBox<T, "multiple">
+        className={styles.comboBox}
+        selectionMode="multiple"
+        menuTrigger="focus"
+        allowsEmptyCollection
+        aria-label="Available items"
+        value={selectedKeys}
+        onChange={onComboBoxChange}
+        items={dropdownItems}
+        inputValue={inputValue}
+        onInputChange={onInputChange}
+        disabledKeys={disabledKeys}
+      >
+        <ComboBoxValue className={styles.value}>
+          {selectedItems.length > 0 ? (
+            <PillGroup
+              items={selectedItems}
+              horizontalStackContainerProps={{ gap: "1" }}
+              onRemove={onRemoveSelectedItem}
+              label="Selected items"
+              background={pillBackground}
+              isBorderless={isPillBorderless}
+              size={size === "sm" ? "sm" : "md"}
+              isFlattened
+            >
+              {renderPill}
+            </PillGroup>
+          ) : (
+            <Text visuallyHidden>No selected items</Text>
           )}
-          style={
-            getComponentThemeToken(
-              "pill",
-              "background",
-              "color",
-              pillBackground,
-            ) as React.CSSProperties
-          }
-          data-empty={hiddenCount === 0 || undefined}
-          aria-hidden={hiddenCount === 0 || undefined}
-        >
-          <Text
-            color="primary.800"
-            variant={size === "sm" ? "caption" : "subtitle2"}
+        </ComboBoxValue>
+        {isCollapsing && selectedItems.length > 0 && (
+          // Always rendered while collapsing, so it can be measured; hidden
+          // and out of the flow when nothing's collapsed. Pressing it, like
+          // the rest of the field, opens the field out to show every pill.
+          // Styled as one of the pills: their background, border, and text.
+          <span
+            className={classNames(
+              styles.overflowCount,
+              isPillBorderless && styles.overflowCountBorderless,
+            )}
+            style={
+              getComponentThemeToken(
+                "pill",
+                "background",
+                "color",
+                pillBackground,
+              ) as React.CSSProperties
+            }
+            data-empty={hiddenCount === 0 || undefined}
+            aria-hidden={hiddenCount === 0 || undefined}
           >
-            +{hiddenCount}
-          </Text>
-          <Text visuallyHidden> more selected</Text>
-        </span>
-      )}
-      <div className={styles.comboBoxContainer}>
-        <ComboBox
-          className={styles.comboBox}
-          menuTrigger="focus"
-          allowsEmptyCollection
-          aria-label="Available items"
-          selectedKey={tempSelectedKey}
-          onSelectionChange={onComboBoxSelectionChange}
-          items={dropdownItems}
-          inputValue={inputValue}
-          onInputChange={onComboBoxInputChange}
-          disabledKeys={disabledKeys}
-        >
+            <Text
+              color="primary.800"
+              variant={size === "sm" ? "caption" : "subtitle2"}
+            >
+              +{hiddenCount}
+            </Text>
+            <Text visuallyHidden> more selected</Text>
+          </span>
+        )}
+        <div className={styles.comboBoxContainer}>
           <div
             className={classNames(
               styles.inputContainer,
@@ -436,39 +427,27 @@ export function MultiSelect<T extends Item>(props: MultiSelectProps<T>) {
             <Input
               placeholder={placeholder}
               className={styles.input}
-              onBlur={onComboBoxInputBlur}
-              onKeyDownCapture={onComboBoxInputKeyDownCapture}
+              onBlur={() => onInputChange("")}
+              onKeyDown={onInputKeyDown}
             />
-            <VisuallyHidden>
-              <Button
-                type="button"
-                slot="remove"
-                aria-label="Clear"
-                ref={clearComboBoxButtonRef}
-              />
-            </VisuallyHidden>
           </div>
-          <MultiSelectDropdown
-            triggerRef={rootRef}
-            menuRef={menuRef}
-            maxItemsUntilScroll={maxItemsUntilScroll}
-            isLoading={isLoading}
-            width={rootWidth}
-            density={getMenuDensity(size)}
-          >
-            {children}
-          </MultiSelectDropdown>
-        </ComboBox>
-        <button
-          type="button"
-          className={styles.dropdownArrowButton}
-          onClick={() => clearComboBoxButtonRef.current?.click()}
-          tabIndex={-1}
+          {/* React Aria labels this button and keeps it out of the tab order;
+              the input's own arrow keys open the list for keyboard users. */}
+          <Button className={styles.dropdownArrowButton}>
+            <Icon symbol={ExpandMoreIcon400} size={mapIconSize(size)} />
+          </Button>
+        </div>
+        <MultiSelectDropdown
+          triggerRef={rootRef}
+          menuRef={menuRef}
+          maxItemsUntilScroll={maxItemsUntilScroll}
+          isLoading={isLoading}
+          width={rootWidth}
+          density={getMenuDensity(size)}
         >
-          <Text visuallyHidden>Open dropdown</Text>
-          <Icon symbol={ExpandMoreIcon400} size={mapIconSize(size)} />
-        </button>
-      </div>
+          {children}
+        </MultiSelectDropdown>
+      </ComboBox>
     </div>
   );
 
@@ -569,9 +548,11 @@ MultiSelect.Pill = PillGroup.Pill;
 MultiSelect.Option = MultiSelectDropdownOption;
 
 /**
- * Represents the default text in a dropdown option in a `<MultiSelect />`.
+ * Option text in the menu's style, for a `<MultiSelect.Option />` with
+ * content of its own, such as an icon beside the text.
  */
 MultiSelect.OptionText = MultiSelectDropdownOptionText;
 
 export { useAsyncList, useFilter, useListData };
 export type { Key };
+export type { MultiSelectOptionProps } from "./MultiSelectDropdown";
