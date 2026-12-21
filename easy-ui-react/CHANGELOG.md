@@ -1,5 +1,26 @@
 # @easypost/easy-ui
 
+## 1.0.0-alpha.165
+
+### Minor Changes
+
+- d1a3285: feat(MultiSelect): build on React Aria's multi-select `ComboBox`
+
+  - Selecting an option keeps the dropdown open, so several can be picked in a row. Selected options show a check, and selecting one again removes it.
+  - **Drop `disabledKeys={selectedItems.map((item) => item.key)}`**, which the docs used to recommend. Selected options no longer need it, and keeping it now stops users deselecting from the list. Use `disabledKeys` only for options that can't be selected.
+  - The dropdown matches `ComboBox` and `Select`: the same surface, sizing, and options. `MultiSelect.Option` styles and truncates text passed as `children`, and gains `description` and `iconAtStart`. Other content, such as an icon beside `MultiSelect.OptionText`, renders as it did.
+  - **Type break:** `MultiSelect.Option`'s props now match `ComboBox.Option`'s: `id`, `aria-label`, `children`, `description`, `iconAtStart`, `textValue`, and `isDisabled`. The rest of React Aria's `ListBoxItemProps`, such as `onAction`, `href`, `value`, and `className`, are no longer accepted.
+  - The input is described by the selected pills, and the dropdown button is labeled by React Aria.
+
+### Patch Changes
+
+- 43af68b: fix(DataGrid): the row actions column with a `custom` action covers the grid's last pixel, so columns scrolling under it no longer show through along the right edge
+- ae3c598: fix(Modal): keep a closing modal as it closed, and give a reopened one fresh content
+
+  A modal closed and opened again within its exit animation stayed mounted, so its content kept the state it set up during the last opening (a form could reopen holding the item just saved). `Modal.Trigger` and `ModalContainer` now remount the modal's content on each opening, while the surface animates straight back open.
+
+  A closing `Modal.Trigger` modal also now shows what it showed when it closed, as `ModalContainer`'s already did, so what the parent changes on close (clearing the item being edited, or a pending flag turning false) no longer shows in the modal as it animates out. Content that reads changing state through its own hooks or context still re-renders as it closes.
+
 ## 1.0.0-alpha.164
 
 ### Minor Changes
