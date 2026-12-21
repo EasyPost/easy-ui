@@ -6,7 +6,9 @@ import * as MultiSelectStories from "./MultiSelect.stories";
 
 # MultiSelect
 
-The `<MultiSelect />` component is an input with a dropdown that allows users to select multiple options from a list. It's customizable with various props such as `placeholder`, `maxItemsUntilScroll`, and `onSelectionChange`.
+The `<MultiSelect />` component is an input with a dropdown that allows users to select multiple options from a list. Each selection adds a pill and keeps the dropdown open, so several options can be picked in a row. Selected options show a check, and selecting one again removes it. Backspace in an empty input removes the last pill.
+
+The dropdown matches `<ComboBox />` and `<Select />`: the same surface, sizing, and options, including `description`.
 
 <Canvas of={MultiSelectStories.StandardDropdown} />
 
@@ -18,9 +20,15 @@ The `<MultiSelect />` component can also support asynchronous loading of dropdow
 
 ## With Icons
 
-This variant of the `<MultiSelect />` includes icons next to each option. It uses the `renderPill` prop to customize how selected items are displayed, and it can render custom content in the dropdown items.
+Use `iconAtStart` on `MultiSelect.Option` to show an icon ahead of an option's text, and `renderPill` to show it in the selected item's pill.
 
 <Canvas of={MultiSelectStories.WithIcons} />
+
+## Custom Options
+
+An option can hold content of its own, such as a logo beside its text and a count after it. Wrap the text in `MultiSelect.OptionText` to give it the menu's style.
+
+<Canvas of={MultiSelectStories.CustomOptions} />
 
 ## Start Icon
 
@@ -42,7 +50,7 @@ Set `size="lg"` for a large `<MultiSelect />`.
 
 ## Disabled Keys
 
-You can disable specific items from being selected by using the `disabledKeys` prop. This is useful when some options should be unselectable.
+Use `disabledKeys` for options that can't be selected. Selected options don't need it: they show a check, and selecting one again deselects it.
 
 <Canvas of={MultiSelectStories.DisabledKeys} />
 
@@ -84,12 +92,12 @@ The `MultiSelect.Pill` component represents a selected item in the multi-select 
 
 ### MultiSelect.Option
 
-The `MultiSelect.Option` component represents a single option in the dropdown.
+The `MultiSelect.Option` component represents a single option in the dropdown. Text passed as `children` is styled and truncated for you. Other content renders as it is.
 
 <ArgTypes of={MultiSelect.Option} />
 
 ### MultiSelect.OptionText
 
-The `MultiSelect.OptionText` component represents the default text inside a dropdown option.
+The `MultiSelect.OptionText` component renders option text in the menu's style. Use it for options with content of their own, such as an icon beside the text. Options given only text don't need it.
 
 <ArgTypes of={MultiSelect.OptionText} />

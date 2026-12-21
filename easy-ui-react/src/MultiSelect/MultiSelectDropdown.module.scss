@@ -1,63 +1,97 @@
 @use "../styles/common" as *;
 @use "../Menu/mixins" as Menu;
 
+// The surface, list, and options match `ComboBox`'s.
 .popover {
-  @include Menu.tokens;
+  @include Menu.root;
   @include Menu.transition;
-
-  display: flex;
-  flex-direction: column;
   max-width: none;
-
-  background: component-token("menu", "color.background");
-  border-radius: component-token("menu", "border_radius");
-  box-shadow: component-token("menu", "shadow");
 }
 
-.menu {
+.scrollContainer {
   @include Menu.menu;
 }
 
-.option,
-.listEmptyState {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: component-token("menu", "item_height");
-  padding: 0 component-token("menu", "padding.x");
+.listbox {
+  outline: none;
 }
 
 .option {
-  @include Menu.itemContentColor;
-  position: relative;
-  cursor: pointer;
-  @include Menu.itemTransition;
+  text-decoration: none;
+  outline: none;
 
-  &[data-hovered],
-  &[data-focused] {
+  &:not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  &[data-focused] .optionContent {
     @include Menu.itemDataFocused;
   }
 
-  &[data-disabled] {
+  &[data-disabled] .optionContent {
     @include Menu.itemDataDisabled;
   }
 }
 
-.listEmptyState {
-  align-items: center;
+.optionContent {
+  @include Menu.itemContent;
+  @include Menu.itemContentColor;
+  @include Menu.itemContentWithDescription;
 }
 
-.spinnerContainer {
+// The label, with its icon ahead of it and its check after it, as in `Menu`.
+.optionLabel {
+  @include component-token("menu", "icon.size", design-token("size.icon.sm"));
+  @include component-token("menu", "icon.gap", design-token("space.1"));
+  @include component-token(
+    "menu",
+    "color.check",
+    design-token("color.primary.500")
+  );
+
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: component-token("menu", "padding.y") 0;
+  gap: component-token("menu", "icon.gap");
+  min-width: 0;
+  width: 100%;
 }
 
-.spinner {
+// Content of the consumer's own, such as an icon beside the text, takes
+// the room up to the check.
+.optionCustom {
   display: flex;
-  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.optionIcon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+// Every option keeps the check's space, so labels truncate the same whether
+// or not they're selected.
+.optionCheck {
+  display: flex;
+  flex-shrink: 0;
+  width: component-token("menu", "icon.size");
+  margin-left: auto;
+  color: component-token("menu", "color.check");
+}
+
+.option[data-disabled] .optionCheck {
+  color: inherit;
+}
+
+.optionDescription {
+  display: flex;
+  width: 100%;
+  white-space: nowrap;
+}
+
+// The loading indicator and "No results found", centered in an option's row.
+.listState {
+  display: flex;
   justify-content: center;
   align-items: center;
   height: component-token("menu", "item_height");

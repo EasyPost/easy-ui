@@ -3,6 +3,7 @@ import { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useCallback } from "react";
 import { HorizontalStack } from "../HorizontalStack";
 import { Icon } from "../Icon";
+import { Text } from "../Text";
 import {
   FedExLogoImg,
   InlineStoryDecorator,
@@ -89,11 +90,7 @@ export const StandardDropdown: Story = {
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
-        {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-          </MultiSelect.Option>
-        )}
+        {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
       </MultiSelect>
     );
   },
@@ -123,16 +120,11 @@ export const CollapsedPills: Story = {
           onInputChange={list.setFilterText}
           selectedItems={selectedItems}
           onSelectionChange={setSelectedItems}
-          disabledKeys={selectedItems.map((item) => item.key)}
           placeholder="Select a fruit"
           pillOverflow="collapse"
           renderPill={(item) => <MultiSelect.Pill label={item.label} />}
         >
-          {(item) => (
-            <MultiSelect.Option textValue={item.label}>
-              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-            </MultiSelect.Option>
-          )}
+          {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
         </MultiSelect>
         <p>Content below the field stays put as it opens out.</p>
       </div>
@@ -169,11 +161,7 @@ export const AsyncDropdown: Story = {
         maxItemsUntilScroll={10}
         renderPill={(item) => <MultiSelect.Pill label={item.label} />}
       >
-        {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-          </MultiSelect.Option>
-        )}
+        {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
       </MultiSelect>
     );
   },
@@ -212,10 +200,56 @@ export const WithIcons: Story = {
         )}
       >
         {(item) => (
+          <MultiSelect.Option iconAtStart={item.icon}>
+            {item.label}
+          </MultiSelect.Option>
+        )}
+      </MultiSelect>
+    );
+  },
+};
+
+/**
+ * An option can hold content of its own, such as a logo beside its text and
+ * a count after it. `MultiSelect.OptionText` gives the text the menu's style.
+ */
+export const CustomOptions: Story = {
+  render: () => {
+    const carriers = [
+      { key: 1, label: "UPS", icon: UPSLogoImg, accounts: 3 },
+      { key: 2, label: "FedEx", icon: FedExLogoImg, accounts: 1 },
+    ] satisfies (Item & { accounts: number })[];
+    const [selectedItems, setSelectedItems] = React.useState<
+      (typeof carriers)[number][]
+    >([carriers[0]]);
+    const { contains } = useFilter({ sensitivity: "base" });
+    const filter = useCallback(
+      (item: Item, filterText: string) => contains(item.label, filterText),
+      [contains],
+    );
+    const list = useListData({ initialItems: carriers, filter });
+    return (
+      <MultiSelect
+        dropdownItems={list.items}
+        inputValue={list.filterText}
+        onInputChange={list.setFilterText}
+        selectedItems={selectedItems}
+        onSelectionChange={setSelectedItems}
+        placeholder="Select a carrier"
+        renderPill={(item) => (
+          <MultiSelect.Pill icon={item.icon} label={item.label} />
+        )}
+      >
+        {(item) => (
           <MultiSelect.Option textValue={item.label}>
             <HorizontalStack gap="1" blockAlign="center">
-              {item.icon && <Icon symbol={item.icon} />}
+              <Icon symbol={item.icon} />
               <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
+              <Text variant="caption" color="neutral.600">
+                {item.accounts === 1
+                  ? "1 account"
+                  : `${item.accounts} accounts`}
+              </Text>
             </HorizontalStack>
           </MultiSelect.Option>
         )}
@@ -253,11 +287,7 @@ export const WithStartIcon: Story = {
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
-        {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-          </MultiSelect.Option>
-        )}
+        {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
       </MultiSelect>
     );
   },
@@ -293,11 +323,7 @@ export const SmallMultiSelect: Story = {
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
-        {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-          </MultiSelect.Option>
-        )}
+        {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
       </MultiSelect>
     );
   },
@@ -333,11 +359,7 @@ export const LargeMultiSelect: Story = {
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
-        {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-          </MultiSelect.Option>
-        )}
+        {(item) => <MultiSelect.Option>{item.label}</MultiSelect.Option>}
       </MultiSelect>
     );
   },
@@ -363,21 +385,19 @@ export const DisabledKeys: Story = {
         dropdownItems={list.items}
         inputValue={list.filterText}
         onInputChange={list.setFilterText}
-        disabledKeys={selectedItems.map((item) => item.key)}
         selectedItems={selectedItems}
         onSelectionChange={setSelectedItems}
         placeholder="Select a fruit"
         maxItemsUntilScroll={10}
+        // Cherry and Elderberry can't be selected.
+        disabledKeys={[3, 5]}
         renderPill={(item) => (
           <MultiSelect.Pill icon={item.icon} label={item.label} />
         )}
       >
         {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <HorizontalStack gap="1" blockAlign="center">
-              {item.icon && <Icon symbol={item.icon} />}
-              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-            </HorizontalStack>
+          <MultiSelect.Option iconAtStart={item.icon}>
+            {item.label}
           </MultiSelect.Option>
         )}
       </MultiSelect>
@@ -405,7 +425,6 @@ export const MaxItemsUntilScroll: Story = {
         dropdownItems={list.items}
         inputValue={list.filterText}
         onInputChange={list.setFilterText}
-        disabledKeys={selectedItems.map((item) => item.key)}
         selectedItems={selectedItems}
         onSelectionChange={setSelectedItems}
         placeholder="Select a fruit"
@@ -415,11 +434,8 @@ export const MaxItemsUntilScroll: Story = {
         )}
       >
         {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <HorizontalStack gap="1" blockAlign="center">
-              {item.icon && <Icon symbol={item.icon} />}
-              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-            </HorizontalStack>
+          <MultiSelect.Option iconAtStart={item.icon}>
+            {item.label}
           </MultiSelect.Option>
         )}
       </MultiSelect>
@@ -450,7 +466,6 @@ export const PillBackground: Story = {
         dropdownItems={list.items}
         inputValue={list.filterText}
         onInputChange={list.setFilterText}
-        disabledKeys={selectedItems.map((item) => item.key)}
         selectedItems={selectedItems}
         onSelectionChange={setSelectedItems}
         placeholder="Select a fruit"
@@ -460,11 +475,8 @@ export const PillBackground: Story = {
         pillBackground="neutral.050"
       >
         {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <HorizontalStack gap="1" blockAlign="center">
-              {item.icon && <Icon symbol={item.icon} />}
-              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-            </HorizontalStack>
+          <MultiSelect.Option iconAtStart={item.icon}>
+            {item.label}
           </MultiSelect.Option>
         )}
       </MultiSelect>
@@ -492,7 +504,6 @@ export const PillBorder: Story = {
         dropdownItems={list.items}
         inputValue={list.filterText}
         onInputChange={list.setFilterText}
-        disabledKeys={selectedItems.map((item) => item.key)}
         selectedItems={selectedItems}
         onSelectionChange={setSelectedItems}
         placeholder="Select a fruit"
@@ -503,11 +514,8 @@ export const PillBorder: Story = {
         isPillBorderless
       >
         {(item) => (
-          <MultiSelect.Option textValue={item.label}>
-            <HorizontalStack gap="1" blockAlign="center">
-              {item.icon && <Icon symbol={item.icon} />}
-              <MultiSelect.OptionText>{item.label}</MultiSelect.OptionText>
-            </HorizontalStack>
+          <MultiSelect.Option iconAtStart={item.icon}>
+            {item.label}
           </MultiSelect.Option>
         )}
       </MultiSelect>
