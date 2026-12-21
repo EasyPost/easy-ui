@@ -34,19 +34,6 @@ const config: StorybookConfig = {
     "../easy-ui-react/src/**/*.stories.tsx",
   ],
 
-  async viteFinal(config) {
-    const { mergeConfig } = await import("vite");
-    return mergeConfig(config, {
-      css: {
-        preprocessorOptions: {
-          scss: {
-            silenceDeprecations: ["legacy-js-api"],
-          },
-        },
-      },
-    });
-  },
-
   // Component docs come from Storybook 11's server-side docgen, which reads
   // props with the TypeScript API and replaces the builder-side
   // react-docgen-typescript setup (and its tsconfigPath workaround) we used on
