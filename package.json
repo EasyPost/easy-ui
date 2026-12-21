@@ -63,7 +63,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remark-gfm": "^4.0.1",
-    "sass": "^1.109.0",
+    "sass": "^2.1.0",
     "storybook": "^11.0.7",
     "stylelint": "^18.2.0",
     "turbo": "^2.4.4",
