@@ -1,4 +1,5 @@
 import React, {
+  Fragment,
   ReactNode,
   RefObject,
   useEffect,
@@ -141,15 +142,37 @@ type ModalUnderlayContentProps = {
 };
 
 export function ModalUnderlay(props: ModalUnderlayProps) {
+  const openingKey = useOpeningKey(props.state.isOpen);
+  // Each opening gets fresh content. A modal reopened while it animates
+  // closed is still mounted, so without the key its content would keep the
+  // state it set up during the last opening. Only the content remounts; the
+  // underlay stays put so the surface animates straight back open.
+  const children = <Fragment key={openingKey}>{props.children}</Fragment>;
+
   // Branch into sibling components so each calls its hooks unconditionally. The
   // branch keys off the stable `allowsThirdPartyOverlays` prop only, so a modal
   // never swaps variants at runtime (which would remount its children — and any
   // third-party overlay).
   return props.allowsThirdPartyOverlays ? (
-    <ThirdPartyOverlayUnderlay {...props} />
+    <ThirdPartyOverlayUnderlay {...props}>{children}</ThirdPartyOverlayUnderlay>
   ) : (
-    <FocusTrappingUnderlay {...props} />
+    <FocusTrappingUnderlay {...props}>{children}</FocusTrappingUnderlay>
   );
+}
+
+/**
+ * Counts each time `isOpen` turns true while the underlay is mounted.
+ */
+function useOpeningKey(isOpen: boolean) {
+  const [openingKey, setOpeningKey] = useState(0);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setOpeningKey(openingKey + 1);
+    }
+  }
+  return openingKey;
 }
 
 /**
