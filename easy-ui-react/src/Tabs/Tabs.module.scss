@@ -185,6 +185,9 @@ $ezui-tabs-indicator-easing: cubic-bezier(0.33, 1, 0.68, 1);
     calc(#{design-token("space.1")} + #{design-token("space.0.25")})
   );
   background: component-token("tab-nav", "background-color");
+  // the background stops inside the see-through border, so the bar's line,
+  // drawn beneath, shows through it
+  background-clip: padding-box;
 }
 
 .indicator {
