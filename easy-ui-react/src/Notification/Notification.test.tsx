@@ -272,6 +272,48 @@ describe("<Notification />", () => {
       expect(newest).not.toHaveAttribute("data-exiting");
     });
 
+    it("should show a notification that arrives as another's exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const finishers = new Map<Element, () => void>();
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const finished = new Promise<void>((resolve) => {
+          finishers.set(this, resolve);
+        });
+        return [
+          { effect: { target: this }, playState: "running", finished },
+        ] as unknown as Animation[];
+      };
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      const [second, first] = screen.getAllByRole("alertdialog");
+
+      // the first exit finishes in the same batch as a third notification
+      // replaces the second
+      await act(async () => {
+        finishers.get(first)!();
+        trigger.click();
+      });
+
+      const [third, ...rest] = screen.getAllByRole("alertdialog");
+      expect(first).not.toBeInTheDocument();
+      expect(rest).toEqual([second]);
+      expect(second).toHaveAttribute("data-exiting");
+      expect(third).not.toHaveAttribute("data-exiting");
+
+      await act(async () => {
+        finishers.get(second)!();
+      });
+      expect(screen.getAllByRole("alertdialog")).toEqual([third]);
+    });
+
     it("should remove a notification whose exit animation is canceled", async () => {
       const { user } = render(
         <NotificationProvider>

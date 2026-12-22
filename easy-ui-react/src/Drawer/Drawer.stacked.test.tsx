@@ -80,19 +80,19 @@ describe("<Drawer /> stacked exits", () => {
   let closeAll = () => {};
 
   function StackedDrawers() {
-    const [isOuterOpen, setOuterOpen] = useState(false);
-    const [isInnerOpen, setInnerOpen] = useState(false);
+    const [isOuterOpen, setIsOuterOpen] = useState(false);
+    const [isInnerOpen, setIsInnerOpen] = useState(false);
     closeAll = () => {
-      setOuterOpen(false);
-      setInnerOpen(false);
+      setIsOuterOpen(false);
+      setIsInnerOpen(false);
     };
     return (
-      <Drawer.Trigger isOpen={isOuterOpen} onOpenChange={setOuterOpen}>
+      <Drawer.Trigger isOpen={isOuterOpen} onOpenChange={setIsOuterOpen}>
         <Button>Open outer</Button>
         <Drawer>
           <Drawer.Body>
             <Drawer.Title>Outer</Drawer.Title>
-            <Drawer.Trigger isOpen={isInnerOpen} onOpenChange={setInnerOpen}>
+            <Drawer.Trigger isOpen={isInnerOpen} onOpenChange={setIsInnerOpen}>
               <Button>Open inner</Button>
               <Drawer>
                 <Drawer.Body>

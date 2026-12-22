@@ -1,4 +1,5 @@
-import { Key, useCallback, useState } from "react";
+import { Key, useCallback, useMemo, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../utilities/react";
 import { QueuedNotification } from "./Notification";
 
 export type PresentNotification = {
@@ -27,17 +28,31 @@ export type PresentNotification = {
 export function useNotificationPresence(
   visibleToasts: readonly QueuedNotification[],
 ) {
-  const [notifications, setNotifications] = useState<PresentNotification[]>(
-    () => visibleToasts.map((toast) => ({ toast, isExiting: false })),
+  // What was last committed, including notifications still exiting.
+  const [committed, setCommitted] = useState<PresentNotification[]>(() =>
+    visibleToasts.map((toast) => ({ toast, isExiting: false })),
   );
-  const [lastVisibleToasts, setLastVisibleToasts] = useState(visibleToasts);
-  if (visibleToasts !== lastVisibleToasts) {
-    setLastVisibleToasts(visibleToasts);
-    setNotifications((previous) => merge(previous, visibleToasts));
-  }
+
+  // Shown straight from the current queue snapshot, so a queue update always
+  // shows its notifications in the render that sees it, rather than through
+  // a render-phase state update React could drop when it skips a pending
+  // exit removal.
+  const notifications = useMemo(
+    () => merge(committed, visibleToasts),
+    [committed, visibleToasts],
+  );
+
+  // Commit the merge as a normal update, which React replays in order with
+  // exit removals, so notifications that start exiting are remembered.
+  useIsomorphicLayoutEffect(() => {
+    setCommitted((previous) => {
+      const next = merge(previous, visibleToasts);
+      return isSameList(previous, next) ? previous : next;
+    });
+  }, [visibleToasts]);
 
   const onExited = useCallback((key: Key) => {
-    setNotifications((previous) =>
+    setCommitted((previous) =>
       previous.filter(
         (notification) =>
           !(notification.isExiting && notification.toast.key === key),
@@ -72,4 +87,15 @@ function merge(
   }
   next.push(...exiting);
   return next;
+}
+
+function isSameList(a: PresentNotification[], b: PresentNotification[]) {
+  return (
+    a.length === b.length &&
+    a.every(
+      (notification, index) =>
+        notification.toast === b[index].toast &&
+        notification.isExiting === b[index].isExiting,
+    )
+  );
 }
