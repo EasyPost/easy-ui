@@ -83,9 +83,16 @@
 }
 
 // With reduced motion, the drawer fades without sliding.
+// Opacity-only keyframes, rather than a zero slide, since any running
+// `transform` animation makes the box a containing block for fixed-position
+// content.
 @media (prefers-reduced-motion: reduce) {
-  .underlayBg {
-    @include component-token("drawer", "slide-distance", 0px);
+  .underlayBox {
+    animation-name: drawer-fade-in;
+  }
+
+  .underlayBg[data-exiting] .underlayBox {
+    animation-name: drawer-fade-out;
   }
 }
 

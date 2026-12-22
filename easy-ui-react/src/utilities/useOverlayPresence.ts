@@ -96,13 +96,19 @@ function continueFrom(
     const keyframes = effect.getKeyframes();
     // CSS animations carry their timing function on each keyframe.
     const easing = keyframes[0]?.easing ?? "linear";
+    // Carry over only the properties the animation animates. Adding a
+    // `transform` to an opacity-only animation, such as a reduced-motion
+    // fade, would make the element a containing block for fixed-position
+    // content while it runs.
+    const start: Keyframe = { offset: 0, easing };
+    if (keyframes.some((keyframe) => "opacity" in keyframe)) {
+      start.opacity = frame.opacity;
+    }
+    if (keyframes.some((keyframe) => "transform" in keyframe)) {
+      start.transform = frame.transform;
+    }
     effect.setKeyframes([
-      {
-        offset: 0,
-        easing,
-        opacity: frame.opacity,
-        transform: frame.transform,
-      },
+      start,
       ...keyframes
         .filter((keyframe) => keyframe.offset !== 0)
         .map(({ computedOffset: _computedOffset, ...keyframe }) => keyframe),

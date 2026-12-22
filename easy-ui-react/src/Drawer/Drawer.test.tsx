@@ -174,6 +174,24 @@ describe("<Drawer />", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    it("should keep the page scroll-locked until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      expect(document.documentElement.style.overflow).toBe("hidden");
+      const finishExit = mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.documentElement.style.overflow).toBe("");
+    });
+
     it("should cancel the exit when reopened mid-animation", async () => {
       const [{ user }] = await renderAndOpenDrawer();
       mockExitAnimations();

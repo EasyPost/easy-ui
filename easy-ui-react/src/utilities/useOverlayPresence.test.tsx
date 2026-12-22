@@ -53,7 +53,8 @@ function fakeAnimation(
 const ENTER_EASING = "cubic-bezier(0.2, 0, 0, 1)";
 const EXIT_EASING = "cubic-bezier(0.4, 0, 1, 1)";
 
-function enterKeyframes(): ComputedKeyframe[] {
+// The backdrop only fades; the box also slides.
+function enterKeyframes(slides: boolean): ComputedKeyframe[] {
   return [
     {
       offset: 0,
@@ -61,11 +62,12 @@ function enterKeyframes(): ComputedKeyframe[] {
       easing: ENTER_EASING,
       composite: "auto",
       opacity: "0",
+      ...(slides ? { transform: "translateY(16px)" } : {}),
     },
   ];
 }
 
-function exitKeyframes(): ComputedKeyframe[] {
+function exitKeyframes(slides: boolean): ComputedKeyframe[] {
   return [
     {
       offset: 1,
@@ -73,6 +75,7 @@ function exitKeyframes(): ComputedKeyframe[] {
       easing: EXIT_EASING,
       composite: "auto",
       opacity: "0",
+      ...(slides ? { transform: "translateY(16px)" } : {}),
     },
   ];
 }
@@ -105,8 +108,8 @@ describe("useOverlayPresence", () => {
         startedFor = state;
         const keyframes = state === "exit" ? exitKeyframes : enterKeyframes;
         animations = [
-          fakeAnimation(this, "::before", keyframes()),
-          fakeAnimation(this.firstElementChild!, null, keyframes()),
+          fakeAnimation(this, "::before", keyframes(false)),
+          fakeAnimation(this.firstElementChild!, null, keyframes(true)),
         ];
       }
       return animations.filter(
@@ -154,7 +157,7 @@ describe("useOverlayPresence", () => {
 
   function expectStartedFrom(
     animation: FakeAnimation,
-    frame: { opacity: string; transform: string },
+    frame: { opacity: string; transform?: string },
     easing: string,
   ) {
     const [first] = animation.effect.setKeyframes.mock.calls[0][0];
@@ -169,11 +172,23 @@ describe("useOverlayPresence", () => {
 
     expect(getOverlay()).toHaveAttribute("data-exiting");
     const [backdrop, box] = animations;
-    expectStartedFrom(backdrop, BACKDROP_FRAME, EXIT_EASING);
+    // the backdrop only fades, so it gets no `transform`, which would make it
+    // a containing block for fixed-position content while it runs
+    expectStartedFrom(
+      backdrop,
+      { opacity: BACKDROP_FRAME.opacity },
+      EXIT_EASING,
+    );
     expectStartedFrom(box, BOX_FRAME, EXIT_EASING);
     // the rest of the exit is kept, without the computed offsets
     expect(box.effect.setKeyframes.mock.calls[0][0].slice(1)).toEqual([
-      { offset: 1, easing: EXIT_EASING, composite: "auto", opacity: "0" },
+      {
+        offset: 1,
+        easing: EXIT_EASING,
+        composite: "auto",
+        opacity: "0",
+        transform: "translateY(16px)",
+      },
     ]);
     // an exit holds its frames through any delay and until it unmounts
     expect(backdrop.effect.updateTiming).toHaveBeenCalledWith({ fill: "both" });
@@ -194,7 +209,11 @@ describe("useOverlayPresence", () => {
 
     expect(getOverlay()).not.toHaveAttribute("data-exiting");
     const [backdrop, box] = animations;
-    expectStartedFrom(backdrop, BACKDROP_FRAME, ENTER_EASING);
+    expectStartedFrom(
+      backdrop,
+      { opacity: BACKDROP_FRAME.opacity },
+      ENTER_EASING,
+    );
     expectStartedFrom(box, BOX_FRAME, ENTER_EASING);
     // the enter keeps its own fill, so no transform stays once it settles
     expect(backdrop.effect.updateTiming).not.toHaveBeenCalled();

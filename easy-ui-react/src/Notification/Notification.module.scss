@@ -75,9 +75,28 @@
     }
   }
 
-  // With reduced motion, notifications fade without moving.
+  // With reduced motion, notifications fade without moving. Opacity-only
+  // keyframes, rather than a zero slide, since any running `transform`
+  // animation makes the notification a containing block for fixed-position
+  // content.
   @media (prefers-reduced-motion: reduce) {
-    @include component-token("notification", "slide-distance", 0px);
+    animation-name: notification-fade-in;
+
+    &[data-exiting] {
+      animation-name: notification-fade-out;
+    }
+  }
+}
+
+@keyframes notification-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes notification-fade-out {
+  to {
+    opacity: 0;
   }
 }
 

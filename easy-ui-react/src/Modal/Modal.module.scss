@@ -72,9 +72,16 @@
 }
 
 // With reduced motion, the modal fades without sliding.
+// Opacity-only keyframes, rather than a zero slide, since any running
+// `transform` animation makes the box a containing block for fixed-position
+// content.
 @media (prefers-reduced-motion: reduce) {
-  .underlayBg {
-    @include component-token("modal", "slide-distance", 0px);
+  .underlayBox {
+    animation-name: modal-fade-in;
+  }
+
+  .underlayBg[data-exiting] .underlayBox {
+    animation-name: modal-fade-out;
   }
 }
 
