@@ -10,6 +10,25 @@ import {
 } from "../utilities/test";
 import { Drawer } from "./Drawer";
 
+// JSDOM has no native `inert`, so React Aria's `ariaHideOutside` would fall
+// back to `aria-hidden`. Give it an `inert` property that reflects the
+// attribute, as a browser's does, before React Aria checks for one.
+vi.hoisted(() => {
+  Object.defineProperty(HTMLElement.prototype, "inert", {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.hasAttribute("inert");
+    },
+    set(this: HTMLElement, value: boolean) {
+      if (value) {
+        this.setAttribute("inert", "");
+      } else {
+        this.removeAttribute("inert");
+      }
+    },
+  });
+});
+
 describe("<Drawer /> stacked exits", () => {
   let restoreGetComputedStyle: () => void;
   let restoreIntersectionObserver: () => void;
@@ -107,32 +126,62 @@ describe("<Drawer /> stacked exits", () => {
     expect(screen.getByRole("button", { name: "Open outer" })).toHaveFocus();
   }
 
-  it.each([
-    ["inner first", ["Inner", "Outer"]],
-    ["outer first", ["Outer", "Inner"]],
-  ])(
-    "should restore the page when both close at once and the %s finishes",
-    async (_, order) => {
-      await openBoth();
+  function getPanel(title: string) {
+    return screen.getByText(title).closest("[role=dialog]")!;
+  }
 
-      act(() => closeAll());
+  function closeBoth() {
+    act(() => closeAll());
+    expect(getUnderlay("Inner")).not.toBeNull();
+    expect(getUnderlay("Outer")).not.toBeNull();
+  }
 
-      // both exit at once, and stay scroll-locked while they do
-      const underlays = order.map(getUnderlay);
-      expect(underlays.every(Boolean)).toBe(true);
-      expect(document.documentElement.style.overflow).toBe("hidden");
+  async function finish(title: string) {
+    await act(async () => {
+      finishers.get(getUnderlay(title)!)!();
+    });
+    // React Aria restores focus in an animation frame
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+  }
 
-      for (const underlay of underlays) {
-        await act(async () => {
-          finishers.get(underlay!)!();
-        });
-        // React Aria restores focus in an animation frame
-        act(() => {
-          vi.advanceTimersByTime(50);
-        });
-      }
+  it("should keep both drawers inert and the page locked while they exit together", async () => {
+    await openBoth();
 
-      expectPageRestored();
-    },
-  );
+    closeBoth();
+
+    // the inner drawer's cleanup un-inerts the outer underlay, which mustn't
+    // let the outer panel take input again
+    expect(getPanel("Inner").closest("[inert]")).not.toBeNull();
+    expect(getPanel("Outer").closest("[inert]")).not.toBeNull();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+  });
+
+  it("should restore the page when the inner exit finishes first, then the outer", async () => {
+    await openBoth();
+    closeBoth();
+
+    await finish("Inner");
+
+    // the outer drawer is still exiting, still inert, and still locks scroll
+    expect(screen.queryByText("Inner")).not.toBeInTheDocument();
+    expect(getUnderlay("Outer")).not.toBeNull();
+    expect(getPanel("Outer").closest("[inert]")).not.toBeNull();
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    await finish("Outer");
+
+    expectPageRestored();
+  });
+
+  it("should restore the page when the outer exit finishes first, cutting the inner one short", async () => {
+    await openBoth();
+    closeBoth();
+
+    // the inner drawer renders inside the outer one, so it unmounts with it
+    await finish("Outer");
+
+    expectPageRestored();
+  });
 });

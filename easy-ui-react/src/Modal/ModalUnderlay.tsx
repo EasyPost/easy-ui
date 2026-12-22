@@ -263,14 +263,20 @@ function ModalUnderlayContent({
   // Confirm, say) lands on the page rather than firing `onPress` again, and a
   // click on the page isn't pulled back into the modal. It's set on the DOM
   // node because React before 19 doesn't support the `inert` prop.
+  //
+  // It goes on the box, not the underlay. A modal stacked on this one hides
+  // the rest of the page with `ariaHideOutside`, which sets `inert` on this
+  // underlay and clears it when that modal closes. If both close together,
+  // that cleanup would clear this `inert` too. The backdrop instead stops
+  // taking clicks with `pointer-events: none` (see `.underlayBg[data-exiting]`).
   useIsomorphicLayoutEffect(() => {
-    const underlay = underlayRef.current;
-    if (!isExiting || !underlay) {
+    const box = modalRef.current;
+    if (!isExiting || !box) {
       return;
     }
-    underlay.setAttribute("inert", "");
-    return () => underlay.removeAttribute("inert");
-  }, [isExiting, underlayRef]);
+    box.setAttribute("inert", "");
+    return () => box.removeAttribute("inert");
+  }, [isExiting, modalRef]);
 
   return (
     // We manage focus with our own `FocusScope` instead of `Overlay`'s, because

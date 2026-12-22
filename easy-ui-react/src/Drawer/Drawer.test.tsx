@@ -125,7 +125,7 @@ describe("<Drawer />", () => {
 
       const underlay = document.querySelector(`.${styles.underlayBg}`);
       expect(underlay).toHaveAttribute("data-exiting");
-      expect(underlay).toHaveAttribute("inert");
+      expect(underlay?.firstElementChild).toHaveAttribute("inert");
       expect(screen.getByText("Drawer content")).toBeInTheDocument();
 
       await act(async () => {

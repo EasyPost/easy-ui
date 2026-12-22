@@ -64,8 +64,14 @@ export function DrawerUnderlay(props: DrawerUnderlayProps) {
   // through the exit so the page's scrollbar doesn't return mid-animation.
   usePreventScroll();
 
-  // A closing drawer is done taking input, so clicks land on the page.
-  useInert(underlayRef, isExiting);
+  // A closing drawer is done taking input, so clicks land on the page. `inert`
+  // goes on the panel's box, not the underlay. A drawer stacked on this one
+  // hides the rest of the page with `ariaHideOutside`, which sets `inert` on
+  // this underlay and clears it when that drawer closes, so if both close
+  // together, that cleanup would clear this `inert` too. The backdrop instead
+  // stops taking clicks with `pointer-events: none` (see
+  // `.underlayBg[data-exiting]`).
+  useInert(ref, isExiting);
 
   return (
     <Overlay isExiting={isExiting}>

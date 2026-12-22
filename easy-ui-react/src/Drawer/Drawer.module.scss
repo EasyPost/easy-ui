@@ -67,9 +67,11 @@
     backwards;
 }
 
-// The exiting underlay is also `inert` (set in `DrawerUnderlay`), so it takes
-// no pointer or keyboard input and clicks fall through to the page.
+// The exiting drawer takes no input: its box is `inert` (set in
+// `DrawerUnderlay`) and the backdrop lets clicks fall through to the page.
 .underlayBg[data-exiting] {
+  pointer-events: none;
+
   &::before {
     animation: drawer-fade-out component-token("drawer", "exit-duration")
       design-token("motion.easing.exit") component-token("drawer", "stagger")

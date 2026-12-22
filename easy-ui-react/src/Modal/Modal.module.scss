@@ -39,9 +39,11 @@
     cubic-bezier(0.2, 0, 0, 1) component-token("modal", "stagger") backwards;
 }
 
-// The exiting underlay is also `inert` (set in `ModalUnderlay`), so it takes no
-// pointer or keyboard input and clicks fall through to the page.
+// The exiting modal takes no input: its box is `inert` (set in
+// `ModalUnderlay`) and the backdrop lets clicks fall through to the page.
 .underlayBg[data-exiting] {
+  pointer-events: none;
+
   &::before {
     animation: modal-fade-out component-token("modal", "exit-duration")
       cubic-bezier(0.4, 0, 1, 1) component-token("modal", "stagger") forwards;
