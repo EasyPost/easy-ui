@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react";
 import React from "react";
+import { createPortal } from "react-dom";
 import { vi } from "vitest";
 import { useOverlayPresence } from "./useOverlayPresence";
 
@@ -257,6 +258,42 @@ describe("useOverlayPresence", () => {
       backdrop.finish();
     });
     expect(getOverlay()).toBeNull();
+  });
+
+  it("should resume animations of an overlay rendered into an iframe", () => {
+    const iframe = document.createElement("iframe");
+    document.body.appendChild(iframe);
+    const frameWindow = iframe.contentWindow! as Window & {
+      KeyframeEffect?: unknown;
+    };
+    // Only the iframe's window has the animation classes its elements use.
+    vi.stubGlobal("KeyframeEffect", undefined);
+    frameWindow.KeyframeEffect = FakeKeyframeEffect;
+    frameWindow.Element.prototype.getAnimations =
+      Element.prototype.getAnimations;
+    frameWindow.getComputedStyle = window.getComputedStyle;
+
+    function FramedOverlay({ isOpen }: { isOpen: boolean }) {
+      return createPortal(
+        <Overlay isOpen={isOpen} />,
+        iframe.contentDocument!.body,
+      );
+    }
+    const { rerender } = render(<FramedOverlay isOpen />);
+    const framed = iframe.contentDocument!.querySelector("[data-overlay]")!;
+    framed.getAnimations({ subtree: true });
+
+    rerender(<FramedOverlay isOpen={false} />);
+
+    expect(framed).toHaveAttribute("data-exiting");
+    const [backdrop, box] = animations;
+    expectStartedFrom(
+      backdrop,
+      { opacity: BACKDROP_FRAME.opacity },
+      EXIT_EASING,
+    );
+    expectStartedFrom(box, BOX_FRAME, EXIT_EASING);
+    iframe.remove();
   });
 
   it("should leave without waiting when the browser can't animate", () => {

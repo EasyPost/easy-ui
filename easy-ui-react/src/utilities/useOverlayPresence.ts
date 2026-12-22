@@ -58,7 +58,10 @@ export function waitForExitAnimations(
 
 function readFrames(layers: AnimatedLayer[]): LayerFrame[] {
   return layers.map((layer) => {
-    const style = getComputedStyle(layer.target, layer.pseudoElement);
+    // The element's own window, which differs from this one when the overlay
+    // renders into an iframe.
+    const view = layer.target.ownerDocument.defaultView ?? window;
+    const style = view.getComputedStyle(layer.target, layer.pseudoElement);
     return { ...layer, opacity: style.opacity, transform: style.transform };
   });
 }
@@ -74,14 +77,20 @@ function continueFrom(
   frames: LayerFrame[],
   isExit: boolean,
 ) {
-  if (typeof KeyframeEffect === "undefined") {
+  // Use the element's own window's `KeyframeEffect`, since an overlay
+  // rendered into an iframe has effects from that window, which fail an
+  // `instanceof` check against this one's.
+  const view = element.ownerDocument.defaultView as
+    (Window & { KeyframeEffect?: typeof KeyframeEffect }) | null;
+  const ViewKeyframeEffect = view?.KeyframeEffect;
+  if (!ViewKeyframeEffect) {
     return;
   }
   for (const animation of element.getAnimations({ subtree: true })) {
     const effect = animation.effect;
     if (
       animation.playState !== "running" ||
-      !(effect instanceof KeyframeEffect)
+      !(effect instanceof ViewKeyframeEffect)
     ) {
       continue;
     }
