@@ -229,6 +229,45 @@ describe("<Drawer />", () => {
       );
     });
 
+    it("should let a drawer reopened mid-exit autofocus its content", async () => {
+      const { user } = render(
+        <Drawer.Trigger>
+          <Button>Open drawer</Button>
+          <Drawer>
+            <Drawer.Body>
+              <input aria-label="Name" autoFocus />
+            </Drawer.Body>
+          </Drawer>
+        </Drawer.Trigger>,
+      );
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[inert]")).not.toBeNull();
+      // Stand in for a browser, which ignores focus() inside an inert subtree.
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (this: HTMLElement, ...args) {
+        if (this.closest("[inert]")) {
+          return;
+        }
+        focus.apply(this, args);
+      };
+      try {
+        await userClick(
+          user,
+          screen.getByRole("button", { name: "Open drawer" }),
+        );
+      } finally {
+        HTMLElement.prototype.focus = focus;
+      }
+
+      expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    });
+
     it("should give a DrawerContainer's next drawer fresh content mid-exit", () => {
       const { rerender } = render(
         <DrawerContainer>

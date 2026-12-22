@@ -231,6 +231,38 @@ describe("<Notification />", () => {
       expect(screen.getAllByRole("alertdialog")).toEqual([alerts[0]]);
     });
 
+    it("should remove a notification whose exit animation is canceled", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      const first = screen.getByRole("alertdialog");
+      // canceling an animation rejects its `finished`
+      const canceled = Promise.reject(new DOMException("", "AbortError"));
+      canceled.catch(() => {});
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          {
+            effect: { target: this },
+            playState: "running",
+            finished: canceled,
+          },
+        ] as unknown as Animation[];
+      };
+
+      await clickNotification(user, trigger);
+      await act(async () => {});
+
+      expect(first).not.toBeInTheDocument();
+      expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+    });
+
     it("should remove a toast and its region once its timeout exit finishes", async () => {
       const { user } = render(
         <NotificationProvider>

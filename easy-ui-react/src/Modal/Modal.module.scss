@@ -61,6 +61,12 @@
   animation: none;
 }
 
+// A parent that reappears after a replacing child closes takes the dim back
+// without fading in, but still fades out when it closes.
+.underlayBg[data-restored-backdrop]:not([data-exiting])::before {
+  animation: none;
+}
+
 // With reduced motion, the modal fades without sliding.
 @media (prefers-reduced-motion: reduce) {
   .underlayBg {

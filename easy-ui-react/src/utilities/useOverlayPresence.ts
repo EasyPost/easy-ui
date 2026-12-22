@@ -1,5 +1,4 @@
-import { RefObject, useCallback, useRef, useState } from "react";
-import { useExitAnimation } from "@react-aria/utils";
+import { RefObject, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "./react";
 
 const EXITING_ATTRIBUTE = "data-exiting";
@@ -70,7 +69,11 @@ function readFrames(layers: AnimatedLayer[]): LayerFrame[] {
  * this, a surface closed before its enter animation finishes jumps to fully
  * open before it leaves, and one reopened mid-exit jumps to fully hidden.
  */
-function continueFrom(element: HTMLElement, frames: LayerFrame[]) {
+function continueFrom(
+  element: HTMLElement,
+  frames: LayerFrame[],
+  isExit: boolean,
+) {
   if (typeof KeyframeEffect === "undefined") {
     return;
   }
@@ -104,9 +107,15 @@ function continueFrom(element: HTMLElement, frames: LayerFrame[]) {
         .filter((keyframe) => keyframe.offset !== 0)
         .map(({ computedOffset: _computedOffset, ...keyframe }) => keyframe),
     ]);
-    // Hold the interrupted frame through any delay, rather than the resting
-    // style, so a staggered layer doesn't jump while it waits.
-    effect.updateTiming({ fill: "both" });
+    // An exit holds the interrupted frame through any delay, rather than the
+    // resting style, so a staggered layer doesn't jump while it waits, and
+    // keeps its last frame until the element unmounts. An enter keeps its
+    // backwards-only fill, so nothing animated, like a `transform` that
+    // would anchor fixed-position content to the overlay, stays once it
+    // settles.
+    if (isExit) {
+      effect.updateTiming({ fill: "both" });
+    }
   }
 }
 
@@ -135,18 +144,44 @@ export function usePresenceAnimation(
     getLayersRef.current = getLayers;
   });
 
-  // Runs from react-aria's layout effect when the exit begins, before
-  // anything has restyled the element since it closed.
-  const onExit = useCallback((element: HTMLElement) => {
-    if (!("getAnimations" in element)) {
+  // Exiting from the moment `isOpen` turns false until the exit animations
+  // settle. A reopen ends the exit right away.
+  const [isExiting, setIsExiting] = useState(false);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    setIsExiting(!isOpen);
+  }
+
+  // Runs before anything has restyled the element since it closed, so the
+  // frame it was showing can still be read. This waits on the animations
+  // itself, rather than through react-aria's `useExitAnimation`, which also
+  // waits on the element's own animations and never finishes the exit if one
+  // of them is canceled.
+  useIsomorphicLayoutEffect(() => {
+    const element = ref.current;
+    if (!isExiting) {
+      return;
+    }
+    // JSDOM doesn't implement the Web Animations API, so there's nothing to
+    // wait for.
+    if (!element || !("getAnimations" in element)) {
+      setIsExiting(false);
       return;
     }
     const frames = readFrames(getLayersRef.current(element));
     element.setAttribute(EXITING_ATTRIBUTE, "");
-    continueFrom(element, frames);
-    return waitForExitAnimations(element);
-  }, []);
-  const isExiting = useExitAnimation(ref, isOpen, onExit);
+    continueFrom(element, frames, true);
+    let isCurrent = true;
+    void Promise.resolve(waitForExitAnimations(element)).then(() => {
+      if (isCurrent) {
+        setIsExiting(false);
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [isExiting, ref]);
 
   // Reopened mid-exit: drop the exit and play the enter from where it was.
   useIsomorphicLayoutEffect(() => {
@@ -156,7 +191,7 @@ export function usePresenceAnimation(
     }
     const frames = readFrames(getLayersRef.current(element));
     element.removeAttribute(EXITING_ATTRIBUTE);
-    continueFrom(element, frames);
+    continueFrom(element, frames, false);
   }, [isOpen, ref]);
 
   return isExiting;

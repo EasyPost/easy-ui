@@ -293,11 +293,15 @@ function ModalUnderlayContent({
           // Keeps the backdrop still where it hands off to another modal's, so
           // the page stays dimmed (see `.underlayBg[data-static-backdrop]`). A
           // replacing child takes over its parent's backdrop on open and hands
-          // it back on close. A parent that reappears after a replacing child
-          // closes picks the dim back up, but still fades out when it closes.
-          data-static-backdrop={
-            replacesParent || (wasReplaced && !isExiting) || undefined
-          }
+          // it back on close.
+          data-static-backdrop={replacesParent || undefined}
+          // A parent that reappears after a replacing child closes picks the
+          // dim back up, but still fades out when it closes. The stylesheet
+          // scopes this to `:not([data-exiting])` rather than this dropping it
+          // on close: `useModalPresence` sets `data-exiting` a moment after
+          // React commits, and dropping the marker first would restart the
+          // backdrop's fade-in, so the exit would start from transparent.
+          data-restored-backdrop={wasReplaced || undefined}
         >
           <div
             {...modalProps}
