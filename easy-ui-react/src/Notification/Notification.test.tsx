@@ -9,19 +9,12 @@ import {
   NotificationProvider,
 } from "./Notification";
 import { TOAST_TIMEOUT_DURATION } from "./NotificationQueue";
-import {
-  disableReactTransitionGroup,
-  enableReactTransitionGroup,
-  mockGetComputedStyle,
-  render,
-  userClick,
-} from "../utilities/test";
+import { mockGetComputedStyle, render, userClick } from "../utilities/test";
 
 describe("<Notification />", () => {
   let restoreGetComputedStyle: () => void;
 
   beforeEach(() => {
-    disableReactTransitionGroup();
     restoreGetComputedStyle = mockGetComputedStyle();
     vi.useFakeTimers();
   });
@@ -29,7 +22,6 @@ describe("<Notification />", () => {
   afterEach(() => {
     vi.useRealTimers();
     restoreGetComputedStyle();
-    enableReactTransitionGroup();
   });
 
   it("should render an alert notification", async () => {
@@ -153,6 +145,229 @@ describe("<Notification />", () => {
     await clickNotification(user, screen.getByRole("button"));
     await clickNotification(user, screen.getAllByRole("button")[1]);
     expect(effect).toHaveBeenCalledTimes(mountCalls);
+  });
+
+  describe("exit animation", () => {
+    // JSDOM has no Web Animations API, so a notification normally unmounts as
+    // soon as it leaves the queue. Fake `getAnimations` to stand in for the
+    // CSS exit animation a browser would report.
+    const originalGetAnimations = Element.prototype.getAnimations;
+
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
+
+    function mockExitAnimations() {
+      let finishExit = () => {};
+      const finished = new Promise<void>((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          { effect: { target: this }, playState: "running", finished },
+        ] as unknown as Animation[];
+      };
+      return finishExit;
+    }
+
+    it("should keep a replaced notification after the new one until its exit animation finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      await clickNotification(user, screen.getByRole("button"));
+      const first = screen.getByRole("alertdialog");
+      const finishExit = mockExitAnimations();
+
+      await clickNotification(
+        user,
+        screen.getByRole("button", { name: "Trigger" }),
+      );
+
+      expect(first).toHaveAttribute("data-exiting");
+      expect(first).toHaveAttribute("inert");
+      const incoming = first.previousElementSibling;
+      expect(incoming).not.toBeNull();
+      expect(incoming).not.toHaveAttribute("data-exiting");
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(first).not.toBeInTheDocument();
+      expect(screen.getByRole("alertdialog")).toBe(incoming);
+    });
+
+    it("should keep each rapidly replaced notification, newest first, until its exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      const finishExit = mockExitAnimations();
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+
+      const alerts = screen.getAllByRole("alertdialog");
+      expect(alerts).toHaveLength(3);
+      expect(alerts.map((alert) => alert.hasAttribute("data-exiting"))).toEqual(
+        [false, true, true],
+      );
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.getAllByRole("alertdialog")).toEqual([alerts[0]]);
+    });
+
+    it("should let overlapping exits finish independently, in any order", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      // each exiting notification gets its own animation to finish
+      const finishers = new Map<Element, () => void>();
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const finished = new Promise<void>((resolve) => {
+          finishers.set(this, resolve);
+        });
+        return [
+          { effect: { target: this }, playState: "running", finished },
+        ] as unknown as Animation[];
+      };
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      const [newest, second, oldest] = screen.getAllByRole("alertdialog");
+      expect(finishers.size).toBe(2);
+
+      // the newer exit finishes first, out of the order they started
+      await act(async () => {
+        finishers.get(second)!();
+      });
+      expect(second).not.toBeInTheDocument();
+      expect(oldest).toHaveAttribute("data-exiting");
+      expect(screen.getAllByRole("alertdialog")).toEqual([newest, oldest]);
+
+      await act(async () => {
+        finishers.get(oldest)!();
+      });
+      expect(screen.getAllByRole("alertdialog")).toEqual([newest]);
+      expect(newest).not.toHaveAttribute("data-exiting");
+    });
+
+    it("should show a notification that arrives as another's exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const finishers = new Map<Element, () => void>();
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const finished = new Promise<void>((resolve) => {
+          finishers.set(this, resolve);
+        });
+        return [
+          { effect: { target: this }, playState: "running", finished },
+        ] as unknown as Animation[];
+      };
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      const [second, first] = screen.getAllByRole("alertdialog");
+
+      // the first exit finishes in the same batch as a third notification
+      // replaces the second
+      await act(async () => {
+        finishers.get(first)!();
+        trigger.click();
+      });
+
+      const [third, ...rest] = screen.getAllByRole("alertdialog");
+      expect(first).not.toBeInTheDocument();
+      expect(rest).toEqual([second]);
+      expect(second).toHaveAttribute("data-exiting");
+      expect(third).not.toHaveAttribute("data-exiting");
+
+      await act(async () => {
+        finishers.get(second)!();
+      });
+      expect(screen.getAllByRole("alertdialog")).toEqual([third]);
+    });
+
+    it("should remove a notification whose exit animation is canceled", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      const first = screen.getByRole("alertdialog");
+      // canceling an animation rejects its `finished`
+      const canceled = Promise.reject(new DOMException("", "AbortError"));
+      canceled.catch(() => {});
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          {
+            effect: { target: this },
+            playState: "running",
+            finished: canceled,
+          },
+        ] as unknown as Animation[];
+      };
+
+      await clickNotification(user, trigger);
+      await act(async () => {});
+
+      expect(first).not.toBeInTheDocument();
+      expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
+    });
+
+    it("should remove a toast and its region once its timeout exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="toast" message="Hello World" />
+        </NotificationProvider>,
+      );
+      await clickNotification(user, screen.getByRole("button"));
+      const toast = screen.getByRole("status");
+      const finishExit = mockExitAnimations();
+
+      act(() => {
+        vi.advanceTimersByTime(TOAST_TIMEOUT_DURATION);
+      });
+      expect(toast).toHaveAttribute("data-exiting");
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(toast).not.toBeInTheDocument();
+      expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    });
   });
 
   it("should not loop when an effect keyed on useNotification() shows and closes an alert", () => {

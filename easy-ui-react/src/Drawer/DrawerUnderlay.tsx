@@ -1,7 +1,8 @@
-import React, { ReactNode } from "react";
-import { Overlay, useModalOverlay } from "react-aria";
+import React, { Fragment, ReactNode, RefObject } from "react";
+import { Overlay, useModalOverlay, usePreventScroll } from "react-aria";
 import { OverlayTriggerState } from "react-stately";
-import { CSSTransition } from "react-transition-group";
+import { useInert } from "../utilities/useInert";
+import { useOpeningKey } from "../utilities/useOverlayPresence";
 
 import styles from "./Drawer.module.scss";
 
@@ -17,83 +18,74 @@ type DrawerUnderlayProps = {
   isDismissable?: boolean;
 
   /**
-   * Handler that is called when the overlay's animation exits.
-   */
-  setAnimationExited: React.Dispatch<React.SetStateAction<boolean>>;
-
-  /**
    * Modal state.
    */
   state: OverlayTriggerState;
+
+  /**
+   * Ref for the underlay element, from `useOverlayPresence`.
+   */
+  underlayRef: RefObject<HTMLDivElement | null>;
+
+  /**
+   * Whether the drawer has closed and is playing its exit animation, from
+   * `useOverlayPresence`.
+   */
+  isExiting: boolean;
 };
 
 export function DrawerUnderlay(props: DrawerUnderlayProps) {
-  const { state, children, setAnimationExited, ...overlayProps } = props;
-  const { isDismissable = true } = overlayProps;
+  const {
+    state,
+    children,
+    underlayRef,
+    isExiting,
+    isDismissable = true,
+  } = props;
+
+  // Each opening gets fresh content. A drawer reopened while it animates
+  // closed is still mounted, so without the key its content would keep the
+  // state it set up during the last opening, and focus wouldn't move back
+  // into it. Only the content remounts; the underlay stays put so the drawer
+  // animates straight back open.
+  const openingKey = useOpeningKey(state.isOpen);
 
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const underlayBgRef = React.useRef<HTMLDivElement | null>(null);
   const { modalProps, underlayProps } = useModalOverlay(
     {
-      ...overlayProps,
-      isDismissable: isDismissable,
+      isDismissable,
       isKeyboardDismissDisabled: !isDismissable,
     },
     state,
     ref,
   );
 
-  // Each layer's active class sets its open state. That makes the layer run its
-  // own transition, and the transitionend from that transition finishes opening.
-  // Without active classes, opening would wait for some other transition inside
-  // the drawer to end, and the drawer would stay transparent and shifted to the
-  // side until one did.
+  // The underlay is only mounted while open or exiting. Keep scrolling locked
+  // through the exit so the page's scrollbar doesn't return mid-animation.
+  usePreventScroll();
+
+  // A closing drawer is done taking input, so clicks land on the page. `inert`
+  // goes on the panel's box, not the underlay. A drawer stacked on this one
+  // hides the rest of the page with `ariaHideOutside`, which sets `inert` on
+  // this underlay and clears it when that drawer closes, so if both close
+  // together, that cleanup would clear this `inert` too. The backdrop instead
+  // stops taking clicks with `pointer-events: none` (see
+  // `.underlayBg[data-exiting]`).
+  useInert(ref, isExiting);
+
   return (
-    <Overlay>
-      <CSSTransition
-        in={state.isOpen}
-        appear
-        onEntered={() => setAnimationExited(false)}
-        onExited={() => setAnimationExited(true)}
-        nodeRef={underlayBgRef}
-        addEndListener={(done) =>
-          underlayBgRef.current?.addEventListener("transitionend", done, false)
-        }
-        classNames={{
-          appear: styles.underlayBgEnter,
-          appearActive: styles.underlayBgEnterDone,
-          appearDone: styles.underlayBgEnterDone,
-          enter: styles.underlayBgEnter,
-          enterActive: styles.underlayBgEnterDone,
-          enterDone: styles.underlayBgEnterDone,
-          exit: styles.underlayBgExit,
-        }}
+    <Overlay isExiting={isExiting}>
+      <div
+        ref={underlayRef}
+        className={styles.underlayBg}
+        // `useOverlayPresence` sets `data-exiting` here while it holds the
+        // closed drawer open (see `.underlayBg[data-exiting]`).
+        {...underlayProps}
       >
-        <div
-          ref={underlayBgRef}
-          className={styles.underlayBg}
-          {...underlayProps}
-        >
-          <CSSTransition
-            in={state.isOpen}
-            appear
-            nodeRef={ref}
-            addEndListener={(done) =>
-              ref.current?.addEventListener("transitionend", done, false)
-            }
-            classNames={{
-              appear: styles.underlayBoxAppear,
-              appearActive: styles.underlayBoxAppearDone,
-              appearDone: styles.underlayBoxAppearDone,
-              exit: styles.underlayBoxExit,
-            }}
-          >
-            <div {...modalProps} ref={ref} className={styles.underlayBox}>
-              {children}
-            </div>
-          </CSSTransition>
+        <div {...modalProps} ref={ref} className={styles.underlayBox}>
+          <Fragment key={openingKey}>{children}</Fragment>
         </div>
-      </CSSTransition>
+      </div>
     </Overlay>
   );
 }
