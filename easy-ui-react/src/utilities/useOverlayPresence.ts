@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useExitAnimation } from "@react-aria/utils";
 
 /**
@@ -45,4 +45,25 @@ export function useOverlayPresence(isOpen: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const isExiting = useExitAnimation(ref, isOpen, waitForExitAnimations);
   return { ref, isExiting, isMounted: isOpen || isExiting };
+}
+
+/**
+ * Counts each time `isOpen` turns true while an overlay is mounted.
+ *
+ * @remarks
+ * Key an overlay's content on it so each opening gets fresh content. An
+ * overlay reopened while it animates closed is still mounted, so without the
+ * key its content would keep the state it set up during the last opening, and
+ * a dialog wouldn't move focus back into itself.
+ */
+export function useOpeningKey(isOpen: boolean) {
+  const [openingKey, setOpeningKey] = useState(0);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setOpeningKey(openingKey + 1);
+    }
+  }
+  return openingKey;
 }

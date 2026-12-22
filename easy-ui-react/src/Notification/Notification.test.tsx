@@ -205,6 +205,54 @@ describe("<Notification />", () => {
       expect(first).not.toBeInTheDocument();
       expect(screen.getByRole("alertdialog")).toBe(incoming);
     });
+
+    it("should keep each rapidly replaced notification, newest first, until its exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      const finishExit = mockExitAnimations();
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+
+      const alerts = screen.getAllByRole("alertdialog");
+      expect(alerts).toHaveLength(3);
+      expect(alerts.map((alert) => alert.hasAttribute("data-exiting"))).toEqual(
+        [false, true, true],
+      );
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.getAllByRole("alertdialog")).toEqual([alerts[0]]);
+    });
+
+    it("should remove a toast and its region once its timeout exit finishes", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="toast" message="Hello World" />
+        </NotificationProvider>,
+      );
+      await clickNotification(user, screen.getByRole("button"));
+      const toast = screen.getByRole("status");
+      const finishExit = mockExitAnimations();
+
+      act(() => {
+        vi.advanceTimersByTime(TOAST_TIMEOUT_DURATION);
+      });
+      expect(toast).toHaveAttribute("data-exiting");
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(toast).not.toBeInTheDocument();
+      expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    });
   });
 
   it("should not loop when an effect keyed on useNotification() shows and closes an alert", () => {

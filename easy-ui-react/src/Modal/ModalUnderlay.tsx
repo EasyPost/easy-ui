@@ -14,7 +14,10 @@ import { DOMAttributes } from "@react-types/shared";
 import { OverlayTriggerState } from "react-stately";
 import { classNames } from "../utilities/css";
 import { useIsomorphicLayoutEffect } from "../utilities/react";
-import { useOverlayPresence } from "../utilities/useOverlayPresence";
+import {
+  useOpeningKey,
+  useOverlayPresence,
+} from "../utilities/useOverlayPresence";
 import { useModalTriggerContext } from "./context";
 
 import styles from "./Modal.module.scss";
@@ -121,21 +124,6 @@ export function ModalUnderlay(props: ModalUnderlayProps) {
   ) : (
     <FocusTrappingUnderlay {...props}>{children}</FocusTrappingUnderlay>
   );
-}
-
-/**
- * Counts each time `isOpen` turns true while the underlay is mounted.
- */
-function useOpeningKey(isOpen: boolean) {
-  const [openingKey, setOpeningKey] = useState(0);
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) {
-      setOpeningKey(openingKey + 1);
-    }
-  }
-  return openingKey;
 }
 
 /**

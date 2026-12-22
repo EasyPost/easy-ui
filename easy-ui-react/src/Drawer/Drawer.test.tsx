@@ -1,5 +1,5 @@
 import { act, screen } from "@testing-library/react";
-import React from "react";
+import React, { useState } from "react";
 import { vi } from "vitest";
 import { Button } from "../Button";
 import {
@@ -152,6 +152,64 @@ describe("<Drawer />", () => {
       expect(document.querySelector("[data-exiting]")).toBeNull();
       expect(document.querySelector("[inert]")).toBeNull();
     });
+
+    it("should give a drawer reopened mid-exit fresh content and focus", async () => {
+      const { user } = render(
+        <Drawer.Trigger>
+          <Button>Open drawer</Button>
+          <Drawer>
+            <Drawer.Body>
+              <ClickCounter />
+            </Drawer.Body>
+          </Drawer>
+        </Drawer.Trigger>,
+      );
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+      await userClick(user, screen.getByRole("button", { name: "Clicked 0" }));
+      expect(
+        screen.getByRole("button", { name: "Clicked 1" }),
+      ).toBeInTheDocument();
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Clicked 0" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(
+        true,
+      );
+    });
+
+    it("should give a DrawerContainer's next drawer fresh content mid-exit", () => {
+      const { rerender } = render(
+        <DrawerContainer>
+          <SeededDrawer name="Row A" />
+        </DrawerContainer>,
+      );
+      expect(screen.getByRole("textbox")).toHaveValue("Row A");
+      mockExitAnimations();
+
+      rerender(<DrawerContainer>{null}</DrawerContainer>);
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      rerender(
+        <DrawerContainer>
+          <SeededDrawer name="Row B" />
+        </DrawerContainer>,
+      );
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(screen.getByRole("textbox")).toHaveValue("Row B");
+    });
   });
 
   it("should support rendering in a container", async () => {
@@ -232,4 +290,25 @@ async function renderAndOpenDrawer(args = {}) {
   await userClick(user, openButton);
   expect(screen.queryByRole("dialog")).toBeInTheDocument();
   return response;
+}
+
+function ClickCounter() {
+  const [count, setCount] = useState(0);
+  return <Button onPress={() => setCount(count + 1)}>Clicked {count}</Button>;
+}
+
+// Seeds its state from props, as a drawer for a table row might.
+function SeededDrawer({ name }: { name: string }) {
+  const [value, setValue] = useState(name);
+  return (
+    <Drawer>
+      <Drawer.Body>
+        <input
+          aria-label="Name"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </Drawer.Body>
+    </Drawer>
+  );
 }

@@ -1,7 +1,8 @@
-import React, { ReactNode, RefObject } from "react";
+import React, { Fragment, ReactNode, RefObject } from "react";
 import { Overlay, useModalOverlay, usePreventScroll } from "react-aria";
 import { OverlayTriggerState } from "react-stately";
 import { useInert } from "../utilities/useInert";
+import { useOpeningKey } from "../utilities/useOverlayPresence";
 
 import styles from "./Drawer.module.scss";
 
@@ -42,6 +43,13 @@ export function DrawerUnderlay(props: DrawerUnderlayProps) {
     isDismissable = true,
   } = props;
 
+  // Each opening gets fresh content. A drawer reopened while it animates
+  // closed is still mounted, so without the key its content would keep the
+  // state it set up during the last opening, and focus wouldn't move back
+  // into it. Only the content remounts; the underlay stays put so the drawer
+  // animates straight back open.
+  const openingKey = useOpeningKey(state.isOpen);
+
   const ref = React.useRef<HTMLDivElement | null>(null);
   const { modalProps, underlayProps } = useModalOverlay(
     {
@@ -70,7 +78,7 @@ export function DrawerUnderlay(props: DrawerUnderlayProps) {
         data-exiting={isExiting || undefined}
       >
         <div {...modalProps} ref={ref} className={styles.underlayBox}>
-          {children}
+          <Fragment key={openingKey}>{children}</Fragment>
         </div>
       </div>
     </Overlay>
