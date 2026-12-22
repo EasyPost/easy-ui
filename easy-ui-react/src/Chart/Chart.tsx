@@ -24,7 +24,11 @@ echarts.use([AriaComponent, GridComponent, TooltipComponent, CanvasRenderer]);
 export const DEFAULT_CHART_HEIGHT = 280;
 
 export type ChartOption =
-  EChartsCoreOption | ((theme: ChartTheme) => EChartsCoreOption);
+  | EChartsCoreOption
+  | ((theme: ChartTheme, size: ChartSize) => EChartsCoreOption);
+
+/** The chart's rendered size, for options that adapt to space. */
+export type ChartSize = { width: number; height: number };
 
 export type ChartEventHandler = (params: unknown) => void;
 
@@ -32,7 +36,8 @@ export type ChartProps = {
   /**
    * An ECharts option object, or a function that receives the resolved
    * chart theme and returns one. Use the function form to color series with
-   * chart roles such as `theme.resolve("categorical.2")`.
+   * chart roles such as `theme.resolve("categorical.2")`, or to adapt to
+   * the chart's measured size (the function re-runs when it resizes).
    *
    * Memoize it: a new option object re-applies it to the chart.
    */
@@ -152,6 +157,11 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
   const [instance, setInstance] = useState<ECharts | null>(null);
   const [theme, setTheme] = useState<ChartTheme | null>(null);
   const [themeVersion, setThemeVersion] = useState(0);
+  const [size, setSize] = useState<ChartSize>({ width: 0, height: 0 });
+  // Only option functions depend on size; objects shouldn't re-apply on
+  // every resize.
+  const sizeKey =
+    typeof props.option === "function" ? `${size.width}x${size.height}` : "";
 
   useImperativeHandle(ref, () => instance as ECharts, [instance]);
 
@@ -191,7 +201,15 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
 
     const observer =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => chart.resize())
+        ? new ResizeObserver(() => {
+            chart.resize();
+            setSize((prev) =>
+              prev.width === element.clientWidth &&
+              prev.height === element.clientHeight
+                ? prev
+                : { width: element.clientWidth, height: element.clientHeight },
+            );
+          })
         : null;
     observer?.observe(element);
 
@@ -204,7 +222,13 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
 
   useEffect(() => {
     if (!instance || !theme) return;
-    const resolved = typeof option === "function" ? option(theme) : option;
+    const resolved =
+      typeof option === "function"
+        ? option(theme, {
+            width: size.width || containerRef.current?.clientWidth || 0,
+            height: size.height || containerRef.current?.clientHeight || 0,
+          })
+        : option;
     instance.setOption(
       {
         ...resolved,
@@ -218,7 +242,9 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     );
     // A tooltip open over the old data would describe points that are gone.
     instance.dispatchAction({ type: "hideTip" });
-  }, [instance, theme, option, ariaLabel, setOptionOptions]);
+    // `size` is read through `sizeKey` so object options skip resizes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instance, theme, option, ariaLabel, setOptionOptions, sizeKey]);
 
   useEffect(() => {
     if (!instance || !onEvents) return;

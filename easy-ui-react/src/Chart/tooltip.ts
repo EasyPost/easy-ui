@@ -13,7 +13,8 @@ type RenderTooltipOptions = {
   params: unknown;
   exclude?: string;
   reverse?: boolean;
-  formatTimestamp: (timestamp: number) => string;
+  /** Formats the axis value at the top: a timestamp or a category. */
+  formatTitle: (axisValue: number | string) => string;
   formatValue: (value: number) => string;
   footer?: string;
 };
@@ -21,14 +22,14 @@ type RenderTooltipOptions = {
 const encode = (value: string) => echarts.format.encodeHTML(value);
 
 /**
- * Renders an axis tooltip for a time series. ECharts takes the tooltip as an
+ * Renders an axis tooltip: a title, then one row per series. ECharts takes the tooltip as an
  * HTML string, so every dynamic value is escaped before it's interpolated.
  */
 export function renderTooltip({
   params,
   exclude,
   reverse,
-  formatTimestamp,
+  formatTitle,
   formatValue,
   footer,
 }: RenderTooltipOptions) {
@@ -37,7 +38,7 @@ export function renderTooltip({
   if (!items.length) return "";
   if (reverse) items.reverse();
 
-  const timestamp = Number(items[0].axisValue);
+  const title = formatTitle(items[0].axisValue ?? "");
   const rows = items.map((item) => {
     const raw = Array.isArray(item.value) ? item.value[1] : item.value;
     const value =
@@ -51,8 +52,35 @@ export function renderTooltip({
   });
 
   return `<div class="${styles.tooltip}">
-    <div class="${styles.tooltipTitle}">${encode(formatTimestamp(timestamp))}</div>
+    <div class="${styles.tooltipTitle}">${encode(title)}</div>
     ${rows.join("")}
     ${footer ? `<div class="${styles.tooltipFooter}">${encode(footer)}</div>` : ""}
+  </div>`;
+}
+
+type ItemTooltipOptions = {
+  title?: string;
+  name: string;
+  color?: string;
+  value: string;
+  detail?: string;
+};
+
+/** Renders a tooltip for a single mark, like a donut slice or heatmap cell. */
+export function renderItemTooltip({
+  title,
+  name,
+  color,
+  value,
+  detail,
+}: ItemTooltipOptions) {
+  return `<div class="${styles.tooltip}">
+    ${title ? `<div class="${styles.tooltipTitle}">${encode(title)}</div>` : ""}
+    <div class="${styles.tooltipRow}">
+      ${color ? `<span class="${styles.tooltipDot}" style="background:${encode(color)}"></span>` : ""}
+      <span class="${styles.tooltipName}">${encode(name)}</span>
+      <span class="${styles.tooltipValue}">${encode(value)}</span>
+    </div>
+    ${detail ? `<div class="${styles.tooltipTitle}">${encode(detail)}</div>` : ""}
   </div>`;
 }

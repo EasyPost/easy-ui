@@ -13,10 +13,17 @@
   width: 100%;
   height: 100%;
   fill: design-token("color.neutral.100");
+  stroke: design-token("color.neutral.100");
   animation: pulse 1.6s ease-in-out infinite;
 }
 
+.skeleton circle {
+  fill: none;
+}
+
 .empty {
+  padding: design-token("space.2");
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -16,7 +16,6 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Text } from "../Text";
 import { Chart, ChartEventHandler, DEFAULT_CHART_HEIGHT } from "./Chart";
 import {
   ChartColor,
@@ -24,9 +23,9 @@ import {
   getCategoricalColor,
   withAlpha,
 } from "./palette";
+import { ChartPlaceholder } from "./ChartPlaceholder";
 import { renderTooltip } from "./tooltip";
-
-import styles from "./TimeseriesChart.module.scss";
+import { useSeriesHighlight } from "./useSeriesHighlight";
 
 echarts.use([
   LineChart,
@@ -210,7 +209,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
       highlightedSeries,
       onTimeRangeChange,
       loading = false,
-      emptyMessage = "No data for this time range",
+      emptyMessage,
     } = props;
 
     const [instance, setInstance] = useState<ECharts | null>(null);
@@ -249,6 +248,8 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
           timestampFormatter ?? getDefaultTimestampFormatter(getStep(data));
 
         const isBar = type === "bar";
+        const dense =
+          Math.max(0, ...visibleSeries.map((s) => s.data.length)) > 45;
         const topIndex = visibleSeries.length - 1;
 
         const series: object[] = visibleSeries.map((s, index) => {
@@ -274,7 +275,9 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
                 // A hairline of surface between stacked segments keeps
                 // neighboring colors from bleeding together.
                 borderColor: theme.surface,
-                borderWidth: stacked ? 1 : 0,
+                // Dense bars are only a few pixels wide; a gap would wash
+                // out their color, so drop it past ~45 bars.
+                borderWidth: stacked && !dense ? 1 : 0,
                 borderRadius: rounded ? [4, 4, 0, 0] : 0,
               },
             };
@@ -282,6 +285,9 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
           return {
             ...common,
             type: "line",
+            // Thousands of points can't all fit in the pixels available.
+            // LTTB downsampling keeps the peaks and dips that matter.
+            sampling: "lttb",
             itemStyle: { color },
             lineStyle: { color, width: 2 },
             showSymbol: s.data.length === 1,
@@ -421,7 +427,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
                 exclude: ANNOTATIONS,
                 // Stacked bars read top-down, so list the top segment first.
                 reverse: isBar && stacked,
-                formatTimestamp,
+                formatTitle: (value) => formatTimestamp(Number(value)),
                 formatValue: formatTooltipValue,
                 footer: tooltipFooter,
               }),
@@ -490,48 +496,18 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
       [onTimeRangeChange, instance],
     );
 
-    useEffect(() => {
-      if (!instance) return;
-      const names = visibleSeries.map((s) => s.name);
-      if (names.length) {
-        instance.dispatchAction({ type: "downplay", seriesName: names });
-      }
-      if (highlightedSeries && names.includes(highlightedSeries)) {
-        instance.dispatchAction({
-          type: "highlight",
-          seriesName: highlightedSeries,
-        });
-      }
-    }, [instance, highlightedSeries, visibleSeries]);
+    useSeriesHighlight(instance, highlightedSeries, {
+      names: visibleSeries.map((s) => s.name),
+    });
 
-    if (loading) {
+    if (loading || data.every((s) => s.data.length === 0)) {
       return (
-        <div
-          className={styles.placeholder}
-          style={{ height }}
-          role="img"
-          aria-label={`${ariaLabel} (loading)`}
-          aria-busy="true"
-        >
-          <ChartSkeleton type={type} />
-        </div>
-      );
-    }
-
-    if (data.every((s) => s.data.length === 0)) {
-      return (
-        <div
-          className={styles.placeholder}
-          style={{ height }}
-          role="img"
+        <ChartPlaceholder
           aria-label={ariaLabel}
-        >
-          <div className={styles.empty}>
-            <Text variant="body2" color="neutral.600">
-              {emptyMessage}
-            </Text>
-          </div>
-        </div>
+          height={height}
+          loadingShape={loading ? type : undefined}
+          emptyMessage={emptyMessage}
+        />
       );
     }
 
@@ -548,33 +524,3 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
 );
 
 TimeseriesChart.displayName = "TimeseriesChart";
-
-const SKELETON_BARS = [38, 52, 45, 61, 57, 70, 64, 48, 55, 73, 66, 80].map(
-  (height, i) => ({ x: i * 10 + 2, height: height * 0.6 }),
-);
-
-function ChartSkeleton({ type }: { type: "line" | "area" | "bar" }) {
-  return (
-    <svg
-      className={styles.skeleton}
-      viewBox="0 0 120 50"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {type === "bar" ? (
-        SKELETON_BARS.map(({ x, height }) => (
-          <rect
-            key={x}
-            x={x}
-            y={50 - height}
-            width={6}
-            height={height}
-            rx={1}
-          />
-        ))
-      ) : (
-        <path d="M0 38 C 12 30, 20 34, 30 26 S 50 30, 60 20 S 80 24, 90 14 S 110 18, 120 10 L 120 50 L 0 50 Z" />
-      )}
-    </svg>
-  );
-}

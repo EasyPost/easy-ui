@@ -1,0 +1,41 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.Sparkline {
+  @include chart-tokens;
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 48px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.bar {
+  fill: currentColor;
+}
+
+// Drawn in HTML so it stays round when the SVG stretches.
+.dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px component-token("chart", "surface");
+}

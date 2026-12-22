@@ -9,7 +9,11 @@ import {
   readChartTheme,
   withAlpha,
 } from "./palette";
-import { TimeseriesChart } from "./TimeseriesChart";
+import { foldSeries, foldSlices } from "./fold";
+import { ProportionBar } from "./ProportionBar";
+import { Sparkline } from "./Sparkline";
+import { StatTile } from "./StatTile";
+import { TimeseriesChart, TimeseriesPoint } from "./TimeseriesChart";
 
 describe("chart palette", () => {
   it("should assign categorical slots in order, then fold into muted", () => {
@@ -106,5 +110,125 @@ describe("<TimeseriesChart />", () => {
     );
     expect(screen.getByRole("img", { name: "Returns" })).toBeInTheDocument();
     expect(screen.getByText("No returns yet")).toBeInTheDocument();
+  });
+});
+
+describe("folding into Other", () => {
+  it("should keep the largest slices, fold the rest and color in order", () => {
+    const folded = foldSlices(
+      [
+        { name: "C", value: 5 },
+        { name: "A", value: 50 },
+        { name: "B", value: 20 },
+        { name: "D", value: 3 },
+        { name: "E", value: 2 },
+      ],
+      3,
+    );
+    expect(folded.map((d) => [d.name, d.value, d.color])).toEqual([
+      ["A", 50, "categorical.1"],
+      ["B", 20, "categorical.2"],
+      ["Other", 10, "muted"],
+    ]);
+  });
+
+  it("should not fold when everything fits", () => {
+    expect(foldSlices([{ name: "A", value: 1 }], 3)).toHaveLength(1);
+  });
+
+  it("should sum folded series point by point", () => {
+    const series = [
+      {
+        name: "Big",
+        data: [
+          [1, 100],
+          [2, 100],
+        ] as TimeseriesPoint[],
+      },
+      {
+        name: "Small",
+        data: [
+          [1, 1],
+          [2, 2],
+        ] as TimeseriesPoint[],
+      },
+      {
+        name: "Tiny",
+        data: [
+          [1, 3],
+          [2, null],
+        ] as TimeseriesPoint[],
+      },
+    ];
+    const folded = foldSeries(series, 2);
+    expect(folded.map((s) => s.name)).toEqual(["Big", "Other"]);
+    expect(folded[1].data).toEqual([
+      [1, 4],
+      [2, 2],
+    ]);
+    expect(folded[1].color).toBe("muted");
+  });
+});
+
+describe("<StatTile />", () => {
+  it("should announce direction in words, not color alone", () => {
+    render(
+      <StatTile
+        label="Exceptions"
+        value="1,904"
+        change={0.182}
+        increaseIs="bad"
+      />,
+    );
+    expect(screen.getByText("1,904")).toBeInTheDocument();
+    expect(screen.getByText(/Up/)).toBeInTheDocument();
+    expect(screen.getByText("18.2%")).toBeInTheDocument();
+  });
+
+  it("should show a busy placeholder while loading", () => {
+    const { container } = render(<StatTile label="Labels" value="" loading />);
+    expect(container.querySelector("[aria-busy='true']")).toBeInTheDocument();
+  });
+});
+
+describe("<ProportionBar />", () => {
+  it("should name each part with its share", () => {
+    render(
+      <ProportionBar
+        aria-label="Status"
+        data={[
+          { name: "Delivered", value: 3 },
+          { name: "Exception", value: 1 },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Status" })).toBeInTheDocument();
+    expect(screen.getByText("75%")).toBeInTheDocument();
+    expect(screen.getByText("25%")).toBeInTheDocument();
+  });
+
+  it("should describe itself as an image without a legend", () => {
+    render(
+      <ProportionBar
+        aria-label="Quota"
+        showLegend={false}
+        data={[
+          { name: "Used", value: 1 },
+          { name: "Left", value: 1 },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole("img", { name: "Quota: Used 50%, Left 50%" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("<Sparkline />", () => {
+  it("should be decorative unless labeled", () => {
+    const { container, rerender } = render(<Sparkline data={[1, 2, 3]} />);
+    expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
+    rerender(<Sparkline data={[1, 2, 3]} aria-label="Rising" />);
+    expect(screen.getByRole("img", { name: "Rising" })).toBeInTheDocument();
   });
 });

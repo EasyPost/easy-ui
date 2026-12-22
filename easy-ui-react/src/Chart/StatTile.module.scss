@@ -1,0 +1,110 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.StatTile {
+  @include chart-tokens;
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  min-width: 0;
+}
+
+.label {
+  @include font-style("body2");
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  color: component-token("chart", "text-subdued");
+  min-width: 0;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.value {
+  @include font-style("heading3");
+  color: component-token("chart", "text");
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unit {
+  @include font-style("body1");
+  margin-inline-start: design-token("space.0.5");
+  color: component-token("chart", "text-subdued");
+}
+
+.changeRow {
+  @include font-style("caption");
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: design-token("space.1");
+  row-gap: 0;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  font-weight: design-token("font.weight.semibold");
+  font-variant-numeric: tabular-nums;
+
+  // The arrow glyph carries optical padding; pull it toward the number.
+  > :first-child:not(.visuallyHidden) {
+    margin-inline: -4px -1px;
+  }
+}
+
+.good {
+  color: design-token("color.positive.800");
+}
+
+.bad {
+  color: design-token("color.negative.700");
+}
+
+.neutral {
+  color: component-token("chart", "text-subdued");
+}
+
+.comparison {
+  color: component-token("chart", "text-subdued");
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.sparkline {
+  display: block;
+  margin-top: design-token("space.1");
+}
+
+.skeleton {
+  display: block;
+  border-radius: design-token("shape.border_radius.sm");
+  background: design-token("color.neutral.100");
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

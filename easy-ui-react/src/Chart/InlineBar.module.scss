@@ -1,0 +1,33 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.InlineBar {
+  @include chart-tokens;
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  width: 100%;
+  min-width: 160px;
+}
+
+.track {
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 8px;
+  border-radius: 4px;
+  background: component-token("chart", "grid");
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.label {
+  flex: 0 0 auto;
+  min-width: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

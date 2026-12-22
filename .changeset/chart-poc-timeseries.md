@@ -2,8 +2,10 @@
 "@easypost/easy-ui": minor
 ---
 
-feat(Chart): add `Chart`, `TimeseriesChart` and `ChartLegend`, built on Apache ECharts
+feat(Chart): add a chart set built on Apache ECharts
 
-- `echarts@^6` is a new optional peer dependency. Install it only if you render charts.
-- Chart colors are `--ezui-c-chart-*` component tokens, read at runtime, so themes restyle charts too.
-- `useChartLegend()` lets a legend highlight and hide series on a chart.
+- `TimeseriesChart`, `BarChart`, `DonutChart` and `Heatmap` draw on canvas through `Chart`, a low-level ECharts wrapper.
+- `StatTile`, `Sparkline`, `ProportionBar` and `InlineBar` are plain HTML and SVG, cheap enough to render in table cells.
+- `ChartLegend` and `useChartLegend()` let a legend highlight and hide series. `foldSlices()` and `foldSeries()` fold the tail into "Other".
+- `echarts@^6` is a new optional peer dependency. Install it only if you use the canvas charts.
+- Chart colors are `--ezui-c-chart-*` component tokens read at runtime, so themes restyle charts too.
