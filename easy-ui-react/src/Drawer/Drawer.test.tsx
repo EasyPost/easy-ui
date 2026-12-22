@@ -1,10 +1,8 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
 import { Button } from "../Button";
 import {
-  disableReactTransitionGroup,
-  enableReactTransitionGroup,
   mockGetComputedStyle,
   mockIntersectionObserver,
   render,
@@ -30,14 +28,12 @@ describe("<Drawer />", () => {
     vi.useFakeTimers();
     restoreGetComputedStyle = mockGetComputedStyle();
     restoreIntersectionObserver = mockIntersectionObserver();
-    disableReactTransitionGroup();
   });
 
   afterEach(() => {
     restoreIntersectionObserver();
     restoreGetComputedStyle();
     vi.useRealTimers();
-    enableReactTransitionGroup();
   });
 
   it("should render a Drawer", async () => {
@@ -82,22 +78,80 @@ describe("<Drawer />", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("should move to its open state without waiting on a transition inside it", () => {
-    enableReactTransitionGroup();
-    renderDrawer({ isOpen: true });
-    const dialog = screen.getByRole("dialog");
-    const box = dialog.closest(`.${styles.underlayBox}`) as HTMLElement;
-    const underlay = dialog.closest(`.${styles.underlayBg}`) as HTMLElement;
+  describe("exit animation", () => {
+    // JSDOM has no Web Animations API, so the drawer normally unmounts as soon
+    // as it closes. Fake `getAnimations` to stand in for the CSS exit
+    // animations a browser would report.
+    const originalGetAnimations = Element.prototype.getAnimations;
 
-    // Nothing inside the drawer has fired a transitionend yet
-    expect(box).toHaveClass(styles.underlayBoxAppearDone);
-    expect(underlay).toHaveClass(styles.underlayBgEnterDone);
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
 
-    fireEvent.transitionEnd(box);
-    expect(box).not.toHaveClass(styles.underlayBoxAppear);
-    expect(box).toHaveClass(styles.underlayBoxAppearDone);
-    expect(underlay).toHaveClass(styles.underlayBgEnterDone);
-    expect(underlay).not.toHaveClass("undefined");
+    function mockExitAnimations() {
+      let finishExit = () => {};
+      const finished = new Promise<void>((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        // only the subtree query sees the underlay's `::before` and its box
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [this, this.firstElementChild].map(
+          (target) =>
+            ({
+              effect: { target },
+              playState: "running",
+              finished,
+            }) as unknown as Animation,
+        );
+      };
+      return finishExit;
+    }
+
+    it("should stay mounted until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      const finishExit = mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+
+      const underlay = document.querySelector(`.${styles.underlayBg}`);
+      expect(underlay).toHaveAttribute("data-exiting");
+      expect(underlay).toHaveAttribute("inert");
+      expect(screen.getByText("Drawer content")).toBeInTheDocument();
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should cancel the exit when reopened mid-animation", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // the exiting underlay lets clicks through to the trigger
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(document.querySelector("[inert]")).toBeNull();
+    });
   });
 
   it("should support rendering in a container", async () => {

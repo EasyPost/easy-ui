@@ -44,6 +44,7 @@
   @include component-token("notification", "border_radius", design-token("shape.border_radius.lg"));
   @include component-token("notification", "max-width", 1200px);
   @include component-token("notification", "margin-x", design-token("space.6"));
+  @include component-token("notification", "slide-distance", -8px);
   align-items: center;
   justify-content: space-between;
   margin: auto;
@@ -54,6 +55,44 @@
   color: component-token("notification", "color");
   background-color: component-token("notification", "color.background");
   pointer-events: auto;
+
+  // Notifications drop into place as they appear and rise as they leave, on
+  // the same timing as popups. Enter fills backwards only, so no transform
+  // stays on once the notification is in place. `useNotificationPresence`
+  // keeps a leaving notification rendered, with `data-exiting`, until its
+  // exit animation finishes.
+  animation: notification-enter design-token("motion.duration.medium")
+    design-token("motion.easing.enter") backwards;
+
+  &[data-exiting] {
+    animation: notification-exit design-token("motion.duration.fast")
+      design-token("motion.easing.exit") forwards;
+
+    // When one notification replaces another, the outgoing one comes second.
+    // Taking it out of the flow keeps the incoming one from shifting.
+    &:not(:first-child) {
+      position: absolute;
+    }
+  }
+
+  // With reduced motion, notifications fade without moving.
+  @media (prefers-reduced-motion: reduce) {
+    @include component-token("notification", "slide-distance", 0px);
+  }
+}
+
+@keyframes notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(component-token("notification", "slide-distance"));
+  }
+}
+
+@keyframes notification-exit {
+  to {
+    opacity: 0;
+    transform: translateY(component-token("notification", "slide-distance"));
+  }
 }
 
 .iconText {

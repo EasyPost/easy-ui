@@ -2,7 +2,10 @@
 @use "../styles/unstyled";
 
 .underlayBg {
-  @include component-token("drawer", "animation-duration", 150ms);
+  @include component-token("drawer", "enter-duration", 250ms);
+  @include component-token("drawer", "exit-duration", 150ms);
+  @include component-token("drawer", "stagger", 60ms);
+  @include component-token("drawer", "slide-distance", 25%);
   @include component-token("drawer", "max-width", 608px);
   @include component-token("drawer", "height", 100svh);
 
@@ -10,16 +13,13 @@
   z-index: design-token("z-index.drawer");
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  transition-property: opacity, backdrop-filter;
-  transition-timing-function: ease-in-out;
-  transition-duration: component-token("drawer", "animation-duration");
 
   &::before {
     content: "";
     position: absolute;
     background: design-token("color.primary.800");
     opacity: design-token("opacity.underlay");
+    backdrop-filter: blur(1px);
   }
 }
 
@@ -31,49 +31,82 @@
   bottom: 0;
 }
 
-.underlayBgEnter {
-  opacity: 0;
-}
-
-.underlayBgEnterDone {
-  opacity: 1;
-  backdrop-filter: blur(1px);
-}
-
-.underlayBgExit {
-  opacity: 0;
-  backdrop-filter: blur(0);
-}
-
 .underlayBox {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   pointer-events: none;
-  transition-property: transform;
-  transition-timing-function: ease-in-out;
-  transition-duration: component-token("drawer", "animation-duration");
 }
 
-// The drawer jumps to its starting position without a transition. Content
-// that measures itself while mounting, such as Tabs, can make the browser
-// place the drawer at its open position first, and a transition here would
-// then slide the drawer out to its starting position before it slides in.
-.underlayBoxAppear {
-  transform: translateX(25%);
-  transition-property: none;
+// Open and close are staggered, as in Modal. On open, the backdrop fades in
+// and the drawer slides in from the end just behind it. On close, the drawer
+// slides out first and the backdrop fades out behind it. The enter animations
+// run when the underlay mounts. On close, `useOverlayPresence` keeps the
+// underlay mounted and sets `data-exiting` until the exit animations finish.
+//
+// Enter animations fill backwards only, so nothing animated stays on the box
+// once it's open. A lingering `transform` would make the box the containing
+// block for any fixed-position content in the drawer. Since keyframes start
+// from their first frame on mount, content that measures itself while
+// mounting, such as Tabs, can't make the drawer slide from the wrong place.
+.underlayBg::before {
+  animation: drawer-fade-in component-token("drawer", "enter-duration")
+    design-token("motion.easing.enter") backwards;
 }
 
-// This is also the appear transition's active class, so it turns the
-// transition back on for the slide in.
-.underlayBoxAppearDone {
-  transform: translateX(0);
-  transition-property: transform;
+.underlayBox {
+  animation: drawer-slide-in component-token("drawer", "enter-duration")
+    design-token("motion.easing.enter") component-token("drawer", "stagger")
+    backwards;
 }
 
-.underlayBoxExit {
-  transform: translateX(25%);
+// The exiting underlay is also `inert` (set in `DrawerUnderlay`), so it takes
+// no pointer or keyboard input and clicks fall through to the page.
+.underlayBg[data-exiting] {
+  &::before {
+    animation: drawer-fade-out component-token("drawer", "exit-duration")
+      design-token("motion.easing.exit") component-token("drawer", "stagger")
+      forwards;
+  }
+
+  .underlayBox {
+    animation: drawer-slide-out component-token("drawer", "exit-duration")
+      design-token("motion.easing.exit") forwards;
+  }
+}
+
+// With reduced motion, the drawer fades without sliding.
+@media (prefers-reduced-motion: reduce) {
+  .underlayBg {
+    @include component-token("drawer", "slide-distance", 0px);
+  }
+}
+
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(component-token("drawer", "slide-distance"));
+  }
+}
+
+@keyframes drawer-slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(component-token("drawer", "slide-distance"));
+  }
 }
 
 .Drawer {

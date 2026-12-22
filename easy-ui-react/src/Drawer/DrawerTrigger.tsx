@@ -1,6 +1,7 @@
-import React, { ReactElement, cloneElement, useMemo, useState } from "react";
+import React, { ReactElement, cloneElement, useMemo } from "react";
 import { useOverlayTrigger } from "react-aria";
 import { useOverlayTriggerState } from "react-stately";
+import { useOverlayPresence } from "../utilities/useOverlayPresence";
 import { DrawerUnderlay } from "./DrawerUnderlay";
 import { DrawerTriggerContext } from "./context";
 
@@ -41,7 +42,11 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
     { type: "dialog" },
     state,
   );
-  const [animationExited, setAnimationExited] = useState(!state.isOpen);
+  const {
+    ref: underlayRef,
+    isExiting,
+    isMounted,
+  } = useOverlayPresence(state.isOpen);
 
   if (children.length !== 2) {
     throw new Error(
@@ -58,9 +63,10 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
   return (
     <DrawerTriggerContext.Provider value={context}>
       {cloneElement(trigger, triggerProps)}
-      {(state.isOpen || !animationExited) && (
+      {isMounted && (
         <DrawerUnderlay
-          setAnimationExited={setAnimationExited}
+          underlayRef={underlayRef}
+          isExiting={isExiting}
           {...props}
           state={state}
         >

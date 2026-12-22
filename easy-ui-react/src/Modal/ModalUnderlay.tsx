@@ -7,7 +7,6 @@ import React, {
   useState,
 } from "react";
 import { FocusScope, Overlay, useOverlay, usePreventScroll } from "react-aria";
-import { useExitAnimation } from "@react-aria/utils";
 // `react-aria` doesn't re-export `ariaHideOutside`; the relaxable variant calls
 // it directly so it can gate page-hiding on an open third-party descendant.
 import { ariaHideOutside } from "@react-aria/overlays";
@@ -15,6 +14,7 @@ import { DOMAttributes } from "@react-types/shared";
 import { OverlayTriggerState } from "react-stately";
 import { classNames } from "../utilities/css";
 import { useIsomorphicLayoutEffect } from "../utilities/react";
+import { useOverlayPresence } from "../utilities/useOverlayPresence";
 import { useModalTriggerContext } from "./context";
 
 import styles from "./Modal.module.scss";
@@ -30,50 +30,13 @@ function shouldCloseOnInteractOutside(target: Element) {
 }
 
 /**
- * Resolves once the underlay's own exit animations finish: the backdrop fade
- * (on the underlay's `::before`) and the box slide (on its direct child).
- * Animations deeper in the modal's content, such as an infinite spinner, are
- * ignored so they can't hold the modal open. So are paused ones, matching
- * react-aria's own check, since a paused animation would never finish and
- * would leave the scroll lock and the modal in place.
- */
-function waitForExitAnimations(underlay: HTMLElement): Promise<void> | void {
-  // JSDOM doesn't implement the Web Animations API. Return nothing so the
-  // modal unmounts right away, as it did before exit animations.
-  if (!("getAnimations" in underlay)) {
-    return;
-  }
-  const animations = underlay
-    .getAnimations({ subtree: true })
-    .filter((animation) => {
-      if (animation.playState !== "running") {
-        return false;
-      }
-      const target = (animation.effect as KeyframeEffect | null)?.target;
-      return target === underlay || target?.parentElement === underlay;
-    });
-  return Promise.all(animations.map((animation) => animation.finished)).then(
-    () => {},
-  );
-}
-
-/**
  * Keeps a modal mounted after it closes until its exit animation finishes.
  * Callers render `ModalUnderlay` only while `isMounted`, and pass `underlayRef`
  * and `isExiting` to it.
  */
 export function useModalPresence(state: OverlayTriggerState) {
-  const underlayRef = useRef<HTMLDivElement>(null);
-  const isExiting = useExitAnimation(
-    underlayRef,
-    state.isOpen,
-    waitForExitAnimations,
-  );
-  return {
-    underlayRef,
-    isExiting,
-    isMounted: state.isOpen || isExiting,
-  };
+  const { ref, isExiting, isMounted } = useOverlayPresence(state.isOpen);
+  return { underlayRef: ref, isExiting, isMounted };
 }
 
 type ModalUnderlayProps = {

@@ -1,12 +1,13 @@
 import { AriaToastRegionProps, useToastRegion } from "react-aria";
-import React from "react";
-import { TransitionGroup } from "react-transition-group";
-import { Notification, NotificationInternalState } from "./Notification";
-import styles from "./Notification.module.scss";
+import { useExitAnimation } from "@react-aria/utils";
+import React, { Key, useEffect, useRef } from "react";
 import {
-  NotificationTransition,
-  NotificationTransitionProps,
-} from "./NotificationTransition";
+  Notification,
+  NotificationInternalState,
+  QueuedNotification,
+} from "./Notification";
+import { PresentNotification } from "./useNotificationPresence";
+import styles from "./Notification.module.scss";
 
 export type NotificationRegionProps = AriaToastRegionProps & {
   /**
@@ -16,9 +17,15 @@ export type NotificationRegionProps = AriaToastRegionProps & {
   state: NotificationInternalState;
 
   /**
-   * Callback function used to track the transition state of the notification.
+   * The notifications to render, including ones playing their exit animation,
+   * from `useNotificationPresence`.
    */
-  onTransitionPendingChange: NotificationTransitionProps["onTransitionPendingChange"];
+  notifications: PresentNotification[];
+
+  /**
+   * Called when a notification's exit animation finishes.
+   */
+  onExited: (key: Key) => void;
 };
 
 /**
@@ -27,7 +34,7 @@ export type NotificationRegionProps = AriaToastRegionProps & {
  * a region.
  */
 export function NotificationRegion(props: NotificationRegionProps) {
-  const { state, onTransitionPendingChange } = props;
+  const { state, notifications, onExited } = props;
   const ref = React.useRef(null);
   const { regionProps } = useToastRegion(props, state, ref);
   /**
@@ -37,19 +44,39 @@ export function NotificationRegion(props: NotificationRegionProps) {
    */
   return (
     <div {...regionProps} ref={ref} className={styles.region}>
-      <TransitionGroup component={null}>
-        {state.visibleToasts.map((toast) => (
-          <NotificationTransition
-            key={toast.key}
-            transitionKey={toast.key}
-            onTransitionPendingChange={onTransitionPendingChange}
-          >
-            {({ nodeRef }) => (
-              <Notification ref={nodeRef} toast={toast} state={state} />
-            )}
-          </NotificationTransition>
-        ))}
-      </TransitionGroup>
+      {notifications.map(({ toast, isExiting }) => (
+        <PresentNotificationItem
+          key={toast.key}
+          toast={toast}
+          state={state}
+          isExiting={isExiting}
+          onExited={onExited}
+        />
+      ))}
     </div>
+  );
+}
+
+function PresentNotificationItem({
+  toast,
+  state,
+  isExiting,
+  onExited,
+}: {
+  toast: QueuedNotification;
+  state: NotificationInternalState;
+  isExiting: boolean;
+  onExited: (key: Key) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isAnimatingOut = useExitAnimation(ref, !isExiting);
+  const isDone = isExiting && !isAnimatingOut;
+  useEffect(() => {
+    if (isDone) {
+      onExited(toast.key);
+    }
+  }, [isDone, onExited, toast.key]);
+  return (
+    <Notification ref={ref} toast={toast} state={state} isExiting={isExiting} />
   );
 }

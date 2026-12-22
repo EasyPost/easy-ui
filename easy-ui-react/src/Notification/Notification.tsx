@@ -13,6 +13,7 @@ import { Icon } from "../Icon";
 import { Text } from "../Text";
 import { Offset } from "../types";
 import { classNames, variationName } from "../utilities/css";
+import { useInert } from "../utilities/useInert";
 import { UnstyledButton } from "../UnstyledButton";
 import styles from "./Notification.module.scss";
 
@@ -91,6 +92,11 @@ export type NotificationItemStateProps = AriaToastProps<NotificationProps> & {
    * interact with the queue object. Consumers do not see this state.
    */
   state: NotificationInternalState;
+  /**
+   * Whether the notification has left the queue and is playing its exit
+   * animation.
+   */
+  isExiting?: boolean;
 };
 
 /**
@@ -106,7 +112,7 @@ export const Notification = React.forwardRef<
   NotificationItemStateProps
 >((props, forwardedRef) => {
   const ref = useObjectRef(forwardedRef);
-  const { state, toast: notification } = props;
+  const { state, toast: notification, isExiting = false } = props;
   const {
     type = "toast",
     message,
@@ -120,6 +126,10 @@ export const Notification = React.forwardRef<
     titleProps,
     closeButtonProps,
   } = useToast(props, state, ref);
+
+  // A notification on its way out takes no more input, so a second click on
+  // its close button lands on whatever is behind it.
+  useInert(ref, isExiting);
 
   // default role alert
   const notificationPropsWithAdjustedAriaRole =
@@ -142,6 +152,8 @@ export const Notification = React.forwardRef<
     <div
       {...notificationPropsWithAdjustedAriaRole}
       ref={ref}
+      // Plays the exit animation (see `.Notification[data-exiting]`).
+      data-exiting={isExiting || undefined}
       className={classNames(
         styles.Notification,
         styles[variationName("status", status)],
