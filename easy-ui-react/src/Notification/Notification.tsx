@@ -152,8 +152,6 @@ export const Notification = React.forwardRef<
     <div
       {...notificationPropsWithAdjustedAriaRole}
       ref={ref}
-      // Plays the exit animation (see `.Notification[data-exiting]`).
-      data-exiting={isExiting || undefined}
       className={classNames(
         styles.Notification,
         styles[variationName("status", status)],

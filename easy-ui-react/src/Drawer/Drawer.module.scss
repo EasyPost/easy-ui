@@ -17,8 +17,14 @@
   &::before {
     content: "";
     position: absolute;
-    background: design-token("color.primary.800");
-    opacity: design-token("opacity.underlay");
+    // The underlay's alpha goes on the color rather than `opacity`, which
+    // would also thin the blur. The fade animates `opacity` from 0 to 1.
+    background: color-mix(
+      in srgb,
+      #{design-token("color.primary.800")}
+        calc(#{design-token("opacity.underlay")} * 100%),
+      transparent
+    );
     backdrop-filter: blur(1px);
   }
 }

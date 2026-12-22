@@ -290,9 +290,6 @@ function ModalUnderlayContent({
           className={className}
           {...underlayProps}
           ref={underlayRef}
-          // Reverses the enter stagger while `useModalPresence` holds the
-          // closed modal open (see `.underlayBg[data-exiting]`).
-          data-exiting={isExiting || undefined}
           // Keeps the backdrop still where it hands off to another modal's, so
           // the page stays dimmed (see `.underlayBg[data-static-backdrop]`). A
           // replacing child takes over its parent's backdrop on open and hands

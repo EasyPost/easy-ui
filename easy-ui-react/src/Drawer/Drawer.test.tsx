@@ -135,6 +135,45 @@ describe("<Drawer />", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    it("should still unmount when one layer's exit animation is canceled", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      let finishBackdrop = () => {};
+      const backdropFinished = new Promise<void>((resolve) => {
+        finishBackdrop = resolve;
+      });
+      // the panel's animation is canceled, which rejects its `finished`
+      const panelCanceled = Promise.reject(new DOMException("", "AbortError"));
+      panelCanceled.catch(() => {});
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          [this, backdropFinished],
+          [this.firstElementChild, panelCanceled],
+        ].map(
+          ([target, finished]) =>
+            ({
+              effect: { target },
+              playState: "running",
+              finished,
+            }) as unknown as Animation,
+        );
+      };
+
+      await userKeyboard(user, "{Escape}");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      await act(async () => {
+        finishBackdrop();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
     it("should cancel the exit when reopened mid-animation", async () => {
       const [{ user }] = await renderAndOpenDrawer();
       mockExitAnimations();

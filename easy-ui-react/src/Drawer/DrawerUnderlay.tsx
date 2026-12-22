@@ -72,10 +72,9 @@ export function DrawerUnderlay(props: DrawerUnderlayProps) {
       <div
         ref={underlayRef}
         className={styles.underlayBg}
-        {...underlayProps}
-        // Plays the exit animations while `useOverlayPresence` holds the
+        // `useOverlayPresence` sets `data-exiting` here while it holds the
         // closed drawer open (see `.underlayBg[data-exiting]`).
-        data-exiting={isExiting || undefined}
+        {...underlayProps}
       >
         <div {...modalProps} ref={ref} className={styles.underlayBox}>
           <Fragment key={openingKey}>{children}</Fragment>

@@ -1,5 +1,30 @@
-import { useRef, useState } from "react";
+import { RefObject, useCallback, useRef, useState } from "react";
 import { useExitAnimation } from "@react-aria/utils";
+import { useIsomorphicLayoutEffect } from "./react";
+
+const EXITING_ATTRIBUTE = "data-exiting";
+
+/**
+ * A part of an animated element that runs its own enter and exit
+ * animations: the element itself, one of its pseudo-elements, or a child.
+ */
+type AnimatedLayer = { target: Element; pseudoElement: string | null };
+
+type LayerFrame = AnimatedLayer & { opacity: string; transform: string };
+
+/**
+ * An overlay's layers: the backdrop on its `::before` and the surface or
+ * surfaces among its direct children.
+ */
+function getOverlayLayers(element: HTMLElement): AnimatedLayer[] {
+  return [
+    { target: element, pseudoElement: "::before" },
+    ...Array.from(element.children, (target) => ({
+      target,
+      pseudoElement: null,
+    })),
+  ];
+}
 
 /**
  * Resolves once an overlay's own exit animations finish: those on the
@@ -7,7 +32,8 @@ import { useExitAnimation } from "@react-aria/utils";
  * children. Animations deeper in the overlay's content, such as an infinite
  * spinner, are ignored so they can't hold the overlay open. So are paused
  * ones, matching react-aria's own check, since a paused animation would never
- * finish and would leave the overlay in place.
+ * finish and would leave the overlay in place. A canceled animation settles
+ * like a finished one, so canceling one layer can't strand the overlay.
  */
 export function waitForExitAnimations(
   element: HTMLElement,
@@ -26,24 +52,128 @@ export function waitForExitAnimations(
       const target = (animation.effect as KeyframeEffect | null)?.target;
       return target === element || target?.parentElement === element;
     });
-  return Promise.all(animations.map((animation) => animation.finished)).then(
-    () => {},
-  );
+  return Promise.allSettled(
+    animations.map((animation) => animation.finished),
+  ).then(() => {});
+}
+
+function readFrames(layers: AnimatedLayer[]): LayerFrame[] {
+  return layers.map((layer) => {
+    const style = getComputedStyle(layer.target, layer.pseudoElement);
+    return { ...layer, opacity: style.opacity, transform: style.transform };
+  });
+}
+
+/**
+ * Starts each layer's newly started animation from the frame the layer was
+ * showing when it was interrupted, instead of its first keyframe. Without
+ * this, a surface closed before its enter animation finishes jumps to fully
+ * open before it leaves, and one reopened mid-exit jumps to fully hidden.
+ */
+function continueFrom(element: HTMLElement, frames: LayerFrame[]) {
+  if (typeof KeyframeEffect === "undefined") {
+    return;
+  }
+  for (const animation of element.getAnimations({ subtree: true })) {
+    const effect = animation.effect;
+    if (
+      animation.playState !== "running" ||
+      !(effect instanceof KeyframeEffect)
+    ) {
+      continue;
+    }
+    const frame = frames.find(
+      (frame) =>
+        frame.target === effect.target &&
+        frame.pseudoElement === effect.pseudoElement,
+    );
+    if (!frame) {
+      continue;
+    }
+    const keyframes = effect.getKeyframes();
+    // CSS animations carry their timing function on each keyframe.
+    const easing = keyframes[0]?.easing ?? "linear";
+    effect.setKeyframes([
+      {
+        offset: 0,
+        easing,
+        opacity: frame.opacity,
+        transform: frame.transform,
+      },
+      ...keyframes
+        .filter((keyframe) => keyframe.offset !== 0)
+        .map(({ computedOffset: _computedOffset, ...keyframe }) => keyframe),
+    ]);
+    // Hold the interrupted frame through any delay, rather than the resting
+    // style, so a staggered layer doesn't jump while it waits.
+    effect.updateTiming({ fill: "both" });
+  }
+}
+
+/**
+ * Keeps an element mounted after it closes until its exit animation
+ * finishes, and lets an interrupted animation pick up where the last one
+ * left off.
+ *
+ * @remarks
+ * Manages the element's `data-exiting` attribute itself, so don't render it.
+ * Enter animations are plain CSS `@keyframes` that run when the element
+ * mounts, and exit animations key on `[data-exiting]`. The attribute is set
+ * and cleared just before the browser restyles, so the frame showing at that
+ * moment can be read and the next animation started from it.
+ *
+ * @param getLayers - the element's animated layers
+ * @returns whether the element is playing its exit animation
+ */
+export function usePresenceAnimation(
+  ref: RefObject<HTMLElement | null>,
+  isOpen: boolean,
+  getLayers: (element: HTMLElement) => AnimatedLayer[],
+) {
+  const getLayersRef = useRef(getLayers);
+  useIsomorphicLayoutEffect(() => {
+    getLayersRef.current = getLayers;
+  });
+
+  // Runs from react-aria's layout effect when the exit begins, before
+  // anything has restyled the element since it closed.
+  const onExit = useCallback((element: HTMLElement) => {
+    if (!("getAnimations" in element)) {
+      return;
+    }
+    const frames = readFrames(getLayersRef.current(element));
+    element.setAttribute(EXITING_ATTRIBUTE, "");
+    continueFrom(element, frames);
+    return waitForExitAnimations(element);
+  }, []);
+  const isExiting = useExitAnimation(ref, isOpen, onExit);
+
+  // Reopened mid-exit: drop the exit and play the enter from where it was.
+  useIsomorphicLayoutEffect(() => {
+    const element = ref.current;
+    if (!isOpen || !element?.hasAttribute(EXITING_ATTRIBUTE)) {
+      return;
+    }
+    const frames = readFrames(getLayersRef.current(element));
+    element.removeAttribute(EXITING_ATTRIBUTE);
+    continueFrom(element, frames);
+  }, [isOpen, ref]);
+
+  return isExiting;
 }
 
 /**
  * Keeps an overlay mounted after it closes until its exit animation finishes.
  *
  * @remarks
- * Render the overlay only while `isMounted`, attach `ref` to its outermost
- * element, and set `data-exiting` on that element while `isExiting`. Enter
- * animations are plain CSS `@keyframes` that run when the overlay mounts. Exit
- * animations key on `[data-exiting]`, and the overlay stays mounted until the
- * ones on that element and its direct children finish.
+ * Render the overlay only while `isMounted`, and attach `ref` to its
+ * outermost element. `data-exiting` is set on that element while the exit
+ * animations play; see `usePresenceAnimation`. The overlay stays mounted until
+ * the animations on that element and its direct children finish.
  */
 export function useOverlayPresence(isOpen: boolean) {
   const ref = useRef<HTMLDivElement>(null);
-  const isExiting = useExitAnimation(ref, isOpen, waitForExitAnimations);
+  const isExiting = usePresenceAnimation(ref, isOpen, getOverlayLayers);
   return { ref, isExiting, isMounted: isOpen || isExiting };
 }
 

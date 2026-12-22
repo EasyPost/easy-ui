@@ -1,11 +1,11 @@
 import { AriaToastRegionProps, useToastRegion } from "react-aria";
-import { useExitAnimation } from "@react-aria/utils";
 import React, { Key, useEffect, useRef } from "react";
 import {
   Notification,
   NotificationInternalState,
   QueuedNotification,
 } from "./Notification";
+import { usePresenceAnimation } from "../utilities/useOverlayPresence";
 import { PresentNotification } from "./useNotificationPresence";
 import styles from "./Notification.module.scss";
 
@@ -69,7 +69,9 @@ function PresentNotificationItem({
   onExited: (key: Key) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const isAnimatingOut = useExitAnimation(ref, !isExiting);
+  // Sets `data-exiting` on the notification while it plays its exit
+  // animation (see `.Notification[data-exiting]`).
+  const isAnimatingOut = usePresenceAnimation(ref, !isExiting, getLayers);
   const isDone = isExiting && !isAnimatingOut;
   useEffect(() => {
     if (isDone) {
@@ -79,4 +81,8 @@ function PresentNotificationItem({
   return (
     <Notification ref={ref} toast={toast} state={state} isExiting={isExiting} />
   );
+}
+
+function getLayers(element: HTMLElement) {
+  return [{ target: element, pseudoElement: null }];
 }
