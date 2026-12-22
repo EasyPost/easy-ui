@@ -1,5 +1,11 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
-import React, { ReactNode, useMemo, useState } from "react";
+import React, {
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { DataGrid } from "../DataGrid";
@@ -229,6 +235,23 @@ function buildDashboard(period: Period, empty: boolean) {
   };
 }
 
+type ContainerStyle = "panel" | "card";
+const ContainerStyleContext = createContext<ContainerStyle>("panel");
+
+/**
+ * The container around each chart. Charts draw no chrome of their own, so
+ * any container works; `panel` is the AppShell dashboard's borderless white
+ * panel, `card` is today's `<Card>`.
+ */
+function Surface({ children }: { children: ReactNode }) {
+  const style = useContext(ContainerStyleContext);
+  return style === "card" ? (
+    <Card>{children}</Card>
+  ) : (
+    <section className="ezui-dash-panel">{children}</section>
+  );
+}
+
 function Panel({
   title,
   description,
@@ -244,7 +267,7 @@ function Panel({
 }) {
   return (
     <div className={wide ? "ezui-dash-wide" : undefined}>
-      <Card>
+      <Surface>
         <VerticalStack gap="2">
           <HorizontalStack align="space-between" blockAlign="start" gap="2">
             <VerticalStack gap="0.5">
@@ -259,7 +282,7 @@ function Panel({
           </HorizontalStack>
           {children}
         </VerticalStack>
-      </Card>
+      </Surface>
     </div>
   );
 }
@@ -278,6 +301,15 @@ const DASHBOARD_CSS = `
 .ezui-dash-wide { grid-column: span 2; }
 .ezui-dash-full { grid-column: 1 / -1; }
 .ezui-dash > * { min-width: 0; }
+/* The AppShell dashboard's panel: white, borderless, a whisper of shadow */
+.ezui-dash-panel {
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--ezui-space-3);
+  border-radius: var(--ezui-shape-border-radius-xl);
+  background: var(--ezui-color-neutral-000);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ezui-color-neutral-900) 4%, transparent);
+}
 .ezui-dash > * > * { height: 100%; }
 @container dash (max-width: 1080px) {
   .ezui-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -302,6 +334,7 @@ export const ShippingOverview: StoryObj = {
     const [loading, setLoading] = useState(false);
     const [empty, setEmpty] = useState(false);
     const [narrow, setNarrow] = useState(false);
+    const [container, setContainer] = useState<ContainerStyle>("panel");
 
     const data = useMemo(() => buildDashboard(period, empty), [period, empty]);
     const carriers = useMemo(
@@ -329,448 +362,465 @@ export const ShippingOverview: StoryObj = {
           containerType: "inline-size",
           containerName: "dash",
           padding: 24,
-          background: "var(--ezui-color-neutral-025)",
+          background:
+            container === "panel"
+              ? "color-mix(in srgb, var(--ezui-color-neutral-025), var(--ezui-color-neutral-050))"
+              : "var(--ezui-color-neutral-025)",
           maxWidth: narrow ? 420 : 1440,
           margin: "0 auto",
           transition: "max-width 200ms ease",
         }}
       >
         <style>{DASHBOARD_CSS}</style>
-        <VerticalStack gap="3">
-          <HorizontalStack
-            align="space-between"
-            blockAlign="center"
-            gap="2"
-            wrap
-          >
-            <VerticalStack gap="0.5">
-              <Text variant="heading4" as="h1">
-                Shipping overview
-              </Text>
-              <Text variant="body2" color="neutral.600">
-                {rangeLabel} · sample data
-              </Text>
-            </VerticalStack>
-            <HorizontalStack gap="2" blockAlign="center" wrap>
-              <HorizontalStack gap="1">
-                {([7, 30, 90] as Period[]).map((p) => (
-                  <Button
-                    key={p}
-                    size="sm"
-                    variant={p === period ? "filled" : "outlined"}
-                    color={p === period ? "primary" : "support"}
-                    onPress={() => setPeriod(p)}
-                  >
-                    {p}D
-                  </Button>
-                ))}
-              </HorizontalStack>
-              <Toggle isSelected={loading} onChange={setLoading}>
-                Loading
-              </Toggle>
-              <Toggle isSelected={empty} onChange={setEmpty}>
-                Empty
-              </Toggle>
-              <Toggle isSelected={narrow} onChange={setNarrow}>
-                Narrow
-              </Toggle>
-            </HorizontalStack>
-          </HorizontalStack>
-
-          <div className="ezui-dash-stats">
-            <Card>
-              <StatTile
-                loading={loading}
-                label="Labels purchased"
-                value={empty ? "—" : compact.format(data.labels)}
-                change={empty ? null : 0.124}
-                comparisonLabel={`vs. prior ${period} days`}
-                sparkline={data.labelTrend}
-                sparklineType="area"
-              />
-            </Card>
-            <Card>
-              <StatTile
-                loading={loading}
-                label="Postage spend"
-                value={empty ? "—" : compactCurrency.format(data.labels * 9.12)}
-                change={empty ? null : 0.031}
-                increaseIs="neutral"
-                comparisonLabel={`vs. prior ${period} days`}
-                sparkline={data.labelTrend.map((v) =>
-                  v === null ? null : v * 9.12,
-                )}
-                color="categorical.4"
-              />
-            </Card>
-            <Card>
-              <StatTile
-                loading={loading}
-                label="On-time delivery"
-                value={empty ? "—" : "94.2"}
-                unit={empty ? undefined : "%"}
-                change={empty ? null : -1.3}
-                changeFormatter={(c) => `${c.toFixed(1)} pts`}
-                comparisonLabel={`vs. prior ${period} days`}
-              />
-            </Card>
-            <Card>
-              <StatTile
-                loading={loading}
-                label="Exceptions"
-                value={
-                  empty ? "—" : number.format(Math.round(1904 * (period / 30)))
-                }
-                change={empty ? null : 0.182}
-                increaseIs="bad"
-                comparisonLabel={`vs. prior ${period} days`}
-                sparkline={
-                  empty
-                    ? undefined
-                    : buildPoints({
-                        seed: 91,
-                        base: 60,
-                        count: period,
-                        step: DAY,
-                        trend: 0.4,
-                      }).map(([, v]) => v)
-                }
-                sparklineType="bar"
-                color="negative"
-              />
-            </Card>
-          </div>
-
-          <div className="ezui-dash">
-            <Panel
-              wide
-              title="Shipments by carrier"
-              description={`${rangeLabel}, by label purchase date. Smaller carriers fold into Other.`}
+        <ContainerStyleContext.Provider value={container}>
+          <VerticalStack gap="3">
+            <HorizontalStack
+              align="space-between"
+              blockAlign="center"
+              gap="2"
+              wrap
             >
-              <ChartLegend aria-label="Carriers">
-                {carriers.map((s) =>
-                  loading ? (
-                    <ChartLegend.Item key={s.name} loading />
-                  ) : (
-                    <ChartLegend.Item
-                      key={s.name}
-                      color={s.color}
-                      value={compact.format(sum(s))}
-                      {...carrierLegend.getItemProps(s.name)}
-                    />
-                  ),
-                )}
-              </ChartLegend>
-              <TimeseriesChart
-                aria-label={`Shipments per day by carrier, ${rangeLabel.toLowerCase()}`}
-                data={carriers}
-                type="bar"
-                height={260}
-                yAxisMinInterval={1}
-                incompleteAfter={TODAY - DAY}
-                loading={loading}
-                emptyMessage="No shipments in this period"
-                {...carrierLegend.chartProps}
-              />
-            </Panel>
+              <VerticalStack gap="0.5">
+                <Text variant="heading4" as="h1">
+                  Shipping overview
+                </Text>
+                <Text variant="body2" color="neutral.600">
+                  {rangeLabel} · sample data
+                </Text>
+              </VerticalStack>
+              <HorizontalStack gap="2" blockAlign="center" wrap>
+                <HorizontalStack gap="1">
+                  {([7, 30, 90] as Period[]).map((p) => (
+                    <Button
+                      key={p}
+                      size="sm"
+                      variant={p === period ? "filled" : "outlined"}
+                      color={p === period ? "primary" : "support"}
+                      onPress={() => setPeriod(p)}
+                    >
+                      {p}D
+                    </Button>
+                  ))}
+                </HorizontalStack>
+                <Toggle isSelected={loading} onChange={setLoading}>
+                  Loading
+                </Toggle>
+                <Toggle isSelected={empty} onChange={setEmpty}>
+                  Empty
+                </Toggle>
+                <Toggle isSelected={narrow} onChange={setNarrow}>
+                  Narrow
+                </Toggle>
+                <Toggle
+                  isSelected={container === "card"}
+                  onChange={(on) => setContainer(on ? "card" : "panel")}
+                >
+                  Card style
+                </Toggle>
+              </HorizontalStack>
+            </HorizontalStack>
 
-            <Panel title="Service mix" description={rangeLabel}>
-              <HorizontalStack gap="3" blockAlign="center" wrap>
-                <DonutChart
-                  aria-label={`Shipments by service, ${rangeLabel.toLowerCase()}`}
-                  data={data.services}
-                  size={168}
-                  centerValue={compact.format(
-                    data.services.reduce((t, s) => t + s.value, 0),
+            <div className="ezui-dash-stats">
+              <Surface>
+                <StatTile
+                  loading={loading}
+                  label="Labels purchased"
+                  value={empty ? "—" : compact.format(data.labels)}
+                  change={empty ? null : 0.124}
+                  comparisonLabel={`vs. prior ${period} days`}
+                  sparkline={data.labelTrend}
+                  sparklineType="area"
+                />
+              </Surface>
+              <Surface>
+                <StatTile
+                  loading={loading}
+                  label="Postage spend"
+                  value={
+                    empty ? "—" : compactCurrency.format(data.labels * 9.12)
+                  }
+                  change={empty ? null : 0.031}
+                  increaseIs="neutral"
+                  comparisonLabel={`vs. prior ${period} days`}
+                  sparkline={data.labelTrend.map((v) =>
+                    v === null ? null : v * 9.12,
                   )}
-                  centerLabel="shipments"
+                  color="categorical.4"
+                />
+              </Surface>
+              <Surface>
+                <StatTile
+                  loading={loading}
+                  label="On-time delivery"
+                  value={empty ? "—" : "94.2"}
+                  unit={empty ? undefined : "%"}
+                  change={empty ? null : -1.3}
+                  changeFormatter={(c) => `${c.toFixed(1)} pts`}
+                  comparisonLabel={`vs. prior ${period} days`}
+                />
+              </Surface>
+              <Surface>
+                <StatTile
+                  loading={loading}
+                  label="Exceptions"
+                  value={
+                    empty
+                      ? "—"
+                      : number.format(Math.round(1904 * (period / 30)))
+                  }
+                  change={empty ? null : 0.182}
+                  increaseIs="bad"
+                  comparisonLabel={`vs. prior ${period} days`}
+                  sparkline={
+                    empty
+                      ? undefined
+                      : buildPoints({
+                          seed: 91,
+                          base: 60,
+                          count: period,
+                          step: DAY,
+                          trend: 0.4,
+                        }).map(([, v]) => v)
+                  }
+                  sparklineType="bar"
+                  color="negative"
+                />
+              </Surface>
+            </div>
+
+            <div className="ezui-dash">
+              <Panel
+                wide
+                title="Shipments by carrier"
+                description={`${rangeLabel}, by label purchase date. Smaller carriers fold into Other.`}
+              >
+                <ChartLegend aria-label="Carriers">
+                  {carriers.map((s) =>
+                    loading ? (
+                      <ChartLegend.Item key={s.name} loading />
+                    ) : (
+                      <ChartLegend.Item
+                        key={s.name}
+                        color={s.color}
+                        value={compact.format(sum(s))}
+                        {...carrierLegend.getItemProps(s.name)}
+                      />
+                    ),
+                  )}
+                </ChartLegend>
+                <TimeseriesChart
+                  aria-label={`Shipments per day by carrier, ${rangeLabel.toLowerCase()}`}
+                  data={carriers}
+                  type="bar"
+                  height={260}
+                  yAxisMinInterval={1}
+                  incompleteAfter={TODAY - DAY}
+                  loading={loading}
+                  emptyMessage="No shipments in this period"
+                  {...carrierLegend.chartProps}
+                />
+              </Panel>
+
+              <Panel title="Service mix" description={rangeLabel}>
+                <HorizontalStack gap="3" blockAlign="center" wrap>
+                  <DonutChart
+                    aria-label={`Shipments by service, ${rangeLabel.toLowerCase()}`}
+                    data={data.services}
+                    size={168}
+                    centerValue={compact.format(
+                      data.services.reduce((t, s) => t + s.value, 0),
+                    )}
+                    centerLabel="shipments"
+                    loading={loading}
+                    emptyMessage="No shipments"
+                    {...serviceLegend.chartProps}
+                  />
+                  <div style={{ flex: "1 1 160px", minWidth: 0 }}>
+                    <ChartLegend aria-label="Services">
+                      <VerticalStack gap="1">
+                        {data.services.map((s) =>
+                          loading ? (
+                            <ChartLegend.Item key={s.name} loading />
+                          ) : (
+                            <ChartLegend.Item
+                              key={s.name}
+                              color={s.color}
+                              value={compact.format(s.value)}
+                              {...serviceLegend.getItemProps(s.name)}
+                            />
+                          ),
+                        )}
+                      </VerticalStack>
+                    </ChartLegend>
+                  </div>
+                </HorizontalStack>
+              </Panel>
+
+              <Panel title="Top destinations" description={rangeLabel}>
+                <BarChart
+                  aria-label={`Shipments by destination country, ${rangeLabel.toLowerCase()}`}
+                  orientation="horizontal"
+                  categories={empty ? [] : data.destinations.map((d) => d.name)}
+                  series={[
+                    {
+                      name: "Shipments",
+                      data: data.destinations.map((d) => d.value),
+                    },
+                  ]}
+                  valueFormatter={(v) => compact.format(v)}
+                  categoryLabelWidth={120}
                   loading={loading}
                   emptyMessage="No shipments"
-                  {...serviceLegend.chartProps}
                 />
-                <div style={{ flex: "1 1 160px", minWidth: 0 }}>
-                  <ChartLegend aria-label="Services">
-                    <VerticalStack gap="1">
-                      {data.services.map((s) =>
-                        loading ? (
-                          <ChartLegend.Item key={s.name} loading />
-                        ) : (
-                          <ChartLegend.Item
-                            key={s.name}
-                            color={s.color}
-                            value={compact.format(s.value)}
-                            {...serviceLegend.getItemProps(s.name)}
-                          />
-                        ),
-                      )}
-                    </VerticalStack>
-                  </ChartLegend>
-                </div>
-              </HorizontalStack>
-            </Panel>
+              </Panel>
 
-            <Panel title="Top destinations" description={rangeLabel}>
-              <BarChart
-                aria-label={`Shipments by destination country, ${rangeLabel.toLowerCase()}`}
-                orientation="horizontal"
-                categories={empty ? [] : data.destinations.map((d) => d.name)}
-                series={[
-                  {
-                    name: "Shipments",
-                    data: data.destinations.map((d) => d.value),
-                  },
-                ]}
-                valueFormatter={(v) => compact.format(v)}
-                categoryLabelWidth={120}
-                loading={loading}
-                emptyMessage="No shipments"
-              />
-            </Panel>
+              <Panel
+                title="Average label cost"
+                description="This period vs. prior"
+              >
+                <ChartLegend aria-label="Periods">
+                  <ChartLegend.Item name="This period" color="categorical.1" />
+                  <ChartLegend.Item name="Prior period" color="muted" />
+                </ChartLegend>
+                <BarChart
+                  aria-label="Average label cost by carrier, this period vs. prior"
+                  categories={empty ? [] : data.costCarriers}
+                  series={[
+                    {
+                      name: "This period",
+                      data: data.costThis,
+                      color: "categorical.1",
+                    },
+                    {
+                      name: "Prior period",
+                      data: data.costPrior,
+                      color: "muted",
+                    },
+                  ]}
+                  valueFormatter={(v) => currency.format(v)}
+                  height={240}
+                  loading={loading}
+                  emptyMessage="No labels purchased"
+                />
+              </Panel>
 
-            <Panel
-              title="Average label cost"
-              description="This period vs. prior"
-            >
-              <ChartLegend aria-label="Periods">
-                <ChartLegend.Item name="This period" color="categorical.1" />
-                <ChartLegend.Item name="Prior period" color="muted" />
-              </ChartLegend>
-              <BarChart
-                aria-label="Average label cost by carrier, this period vs. prior"
-                categories={empty ? [] : data.costCarriers}
-                series={[
-                  {
-                    name: "This period",
-                    data: data.costThis,
-                    color: "categorical.1",
-                  },
-                  {
-                    name: "Prior period",
-                    data: data.costPrior,
-                    color: "muted",
-                  },
-                ]}
-                valueFormatter={(v) => currency.format(v)}
-                height={240}
-                loading={loading}
-                emptyMessage="No labels purchased"
-              />
-            </Panel>
-
-            <Panel title="Delivery health" description={rangeLabel}>
-              <VerticalStack gap="3">
-                <VerticalStack gap="1">
-                  <Text variant="body2" weight="semibold">
-                    Tracking status
-                  </Text>
-                  <ProportionBar
-                    aria-label="Trackers by status"
-                    data={statusMix}
-                    legendValue="percent"
-                    loading={loading}
-                    emptyMessage="No trackers yet"
-                    highlightedSeries={statusLegend.highlightedSeries}
-                    getItemProps={(name) => ({
-                      onHoverChange:
-                        statusLegend.getItemProps(name).onHoverChange,
-                    })}
-                  />
-                </VerticalStack>
-                <VerticalStack gap="1">
-                  <Text variant="body2" weight="semibold">
-                    Address verification
-                  </Text>
-                  <ProportionBar
-                    aria-label="Addresses by verification result"
-                    size="sm"
-                    data={
-                      empty
-                        ? []
-                        : [
-                            {
-                              name: "Verified",
-                              value: 9420,
-                              color: "positive",
-                            },
-                            {
-                              name: "Corrected",
-                              value: 1210,
-                              color: "neutral",
-                            },
-                            { name: "Failed", value: 186, color: "negative" },
-                          ]
-                    }
-                    legendValue="both"
-                    valueFormatter={(v) => compact.format(v)}
-                    loading={loading}
-                  />
-                </VerticalStack>
-                <VerticalStack gap="1">
-                  <HorizontalStack align="space-between">
+              <Panel title="Delivery health" description={rangeLabel}>
+                <VerticalStack gap="3">
+                  <VerticalStack gap="1">
                     <Text variant="body2" weight="semibold">
-                      Monthly label quota
+                      Tracking status
                     </Text>
-                    <Text variant="body2" color="neutral.600">
-                      {empty ? "0" : "184K"} of 250K
-                    </Text>
-                  </HorizontalStack>
-                  <ProportionBar
-                    aria-label="Monthly label quota used"
-                    size="sm"
-                    showLegend={false}
-                    data={[
-                      {
-                        name: "Used",
-                        value: empty ? 0 : 184000,
-                        color: "categorical.1",
-                      },
-                      {
-                        name: "Remaining",
-                        value: empty ? 250000 : 66000,
-                        color: "var(--ezui-c-chart-grid)",
-                      },
-                    ]}
-                    loading={loading}
-                  />
-                </VerticalStack>
-              </VerticalStack>
-            </Panel>
-
-            <Panel
-              wide
-              title="Rate API latency"
-              description={`${rangeLabel}, hourly percentiles. A metrics outage leaves a gap.`}
-            >
-              <ChartLegend aria-label="Percentiles">
-                {data.latency.map((s) =>
-                  loading ? (
-                    <ChartLegend.Item key={s.name} loading />
-                  ) : (
-                    <ChartLegend.Item
-                      key={s.name}
-                      name={s.name}
-                      color={s.color}
-                      value={`${s.data[s.data.length - 1]?.[1] ?? "—"} ms`}
+                    <ProportionBar
+                      aria-label="Trackers by status"
+                      data={statusMix}
+                      legendValue="percent"
+                      loading={loading}
+                      emptyMessage="No trackers yet"
+                      highlightedSeries={statusLegend.highlightedSeries}
+                      getItemProps={(name) => ({
+                        onHoverChange:
+                          statusLegend.getItemProps(name).onHoverChange,
+                      })}
                     />
-                  ),
-                )}
-              </ChartLegend>
-              <TimeseriesChart
-                aria-label={`Rate API latency percentiles, ${rangeLabel.toLowerCase()}`}
-                data={data.latency}
-                height={240}
-                valueFormatter={(v) => `${number.format(v)} ms`}
-                thresholds={[{ value: 1000, label: "SLA · 1,000 ms" }]}
-                markers={[
-                  {
-                    timestamp: NOW - Math.round(period * 0.7) * DAY,
-                    label: "Deploy v4.18",
-                  },
-                  {
-                    timestamp: NOW - Math.round(period * 0.2) * DAY,
-                    label: "Carrier API degraded",
-                    color: "alert",
-                  },
-                ]}
-                tooltipFooter="Hourly percentiles of rate requests."
-                loading={loading}
-                emptyMessage="No requests in this period"
-              />
-            </Panel>
-
-            <Panel
-              title="Label purchases by hour"
-              description="Local time, all warehouses"
-            >
-              <Heatmap
-                aria-label="Label purchases by day of week and hour"
-                xCategories={HOURS}
-                yCategories={DAYS}
-                data={data.heatmap}
-                valueLabel="Labels"
-                loading={loading}
-                emptyMessage="No purchases in this period"
-              />
-            </Panel>
-
-            <div className="ezui-dash-full">
-              <Card>
-                <VerticalStack gap="2">
-                  <VerticalStack gap="0.5">
-                    <Text variant="subtitle1">Warehouses</Text>
-                    <Text variant="body2" color="neutral.600">
-                      {rangeLabel}. Sparklines show the last 14 days.
-                    </Text>
                   </VerticalStack>
-                  <DataGrid
-                    aria-label="Warehouse performance"
-                    columns={[
-                      { key: "warehouse", name: "Warehouse" },
-                      { key: "shipped", name: "Shipped" },
-                      { key: "trend", name: "14-day trend" },
-                      { key: "onTime", name: "On time" },
-                      { key: "exceptions", name: "Exceptions" },
-                    ]}
-                    rows={loading ? [] : data.warehouses}
-                    renderColumnCell={(column) => column.name as string}
-                    renderRowCell={(cell, columnKey, row) => {
-                      if (columnKey === "shipped") {
-                        return (
-                          <InlineBar
-                            value={row.shipped as number}
-                            max={maxShipped}
-                            label={number.format(row.shipped as number)}
-                          />
-                        );
-                      }
-                      if (columnKey === "trend") {
-                        const trend = row.trend as (number | null)[];
-                        const rising =
-                          (trend[trend.length - 1] ?? 0) >= (trend[0] ?? 0);
-                        return (
-                          <div style={{ width: 120 }}>
-                            <Sparkline
-                              data={trend}
-                              height={28}
-                              color={rising ? "categorical.1" : "categorical.2"}
-                            />
-                          </div>
-                        );
-                      }
-                      if (columnKey === "onTime") {
-                        return percent.format(cell as number);
-                      }
-                      if (columnKey === "exceptions") {
-                        return number.format(cell as number);
-                      }
-                      return String(cell);
-                    }}
-                  />
-                  {loading && (
-                    <Text variant="body2" color="neutral.600">
-                      Loading warehouses…
+                  <VerticalStack gap="1">
+                    <Text variant="body2" weight="semibold">
+                      Address verification
                     </Text>
-                  )}
-                  {!loading && empty && (
-                    <Text variant="body2" color="neutral.600">
-                      No warehouse activity in this period.
-                    </Text>
-                  )}
+                    <ProportionBar
+                      aria-label="Addresses by verification result"
+                      size="sm"
+                      data={
+                        empty
+                          ? []
+                          : [
+                              {
+                                name: "Verified",
+                                value: 9420,
+                                color: "positive",
+                              },
+                              {
+                                name: "Corrected",
+                                value: 1210,
+                                color: "neutral",
+                              },
+                              { name: "Failed", value: 186, color: "negative" },
+                            ]
+                      }
+                      legendValue="both"
+                      valueFormatter={(v) => compact.format(v)}
+                      loading={loading}
+                    />
+                  </VerticalStack>
+                  <VerticalStack gap="1">
+                    <HorizontalStack align="space-between">
+                      <Text variant="body2" weight="semibold">
+                        Monthly label quota
+                      </Text>
+                      <Text variant="body2" color="neutral.600">
+                        {empty ? "0" : "184K"} of 250K
+                      </Text>
+                    </HorizontalStack>
+                    <ProportionBar
+                      aria-label="Monthly label quota used"
+                      size="sm"
+                      showLegend={false}
+                      data={[
+                        {
+                          name: "Used",
+                          value: empty ? 0 : 184000,
+                          color: "categorical.1",
+                        },
+                        {
+                          name: "Remaining",
+                          value: empty ? 250000 : 66000,
+                          color: "var(--ezui-c-chart-grid)",
+                        },
+                      ]}
+                      loading={loading}
+                    />
+                  </VerticalStack>
                 </VerticalStack>
-              </Card>
+              </Panel>
+
+              <Panel
+                wide
+                title="Rate API latency"
+                description={`${rangeLabel}, hourly percentiles. A metrics outage leaves a gap.`}
+              >
+                <ChartLegend aria-label="Percentiles">
+                  {data.latency.map((s) =>
+                    loading ? (
+                      <ChartLegend.Item key={s.name} loading />
+                    ) : (
+                      <ChartLegend.Item
+                        key={s.name}
+                        name={s.name}
+                        color={s.color}
+                        value={`${s.data[s.data.length - 1]?.[1] ?? "—"} ms`}
+                      />
+                    ),
+                  )}
+                </ChartLegend>
+                <TimeseriesChart
+                  aria-label={`Rate API latency percentiles, ${rangeLabel.toLowerCase()}`}
+                  data={data.latency}
+                  height={240}
+                  valueFormatter={(v) => `${number.format(v)} ms`}
+                  thresholds={[{ value: 1000, label: "SLA · 1,000 ms" }]}
+                  markers={[
+                    {
+                      timestamp: NOW - Math.round(period * 0.7) * DAY,
+                      label: "Deploy v4.18",
+                    },
+                    {
+                      timestamp: NOW - Math.round(period * 0.2) * DAY,
+                      label: "Carrier API degraded",
+                      color: "alert",
+                    },
+                  ]}
+                  tooltipFooter="Hourly percentiles of rate requests."
+                  loading={loading}
+                  emptyMessage="No requests in this period"
+                />
+              </Panel>
+
+              <Panel
+                title="Label purchases by hour"
+                description="Local time, all warehouses"
+              >
+                <Heatmap
+                  aria-label="Label purchases by day of week and hour"
+                  xCategories={HOURS}
+                  yCategories={DAYS}
+                  data={data.heatmap}
+                  valueLabel="Labels"
+                  loading={loading}
+                  emptyMessage="No purchases in this period"
+                />
+              </Panel>
+
+              <div className="ezui-dash-full">
+                <Surface>
+                  <VerticalStack gap="2">
+                    <VerticalStack gap="0.5">
+                      <Text variant="subtitle1">Warehouses</Text>
+                      <Text variant="body2" color="neutral.600">
+                        {rangeLabel}. Sparklines show the last 14 days.
+                      </Text>
+                    </VerticalStack>
+                    <DataGrid
+                      aria-label="Warehouse performance"
+                      columns={[
+                        { key: "warehouse", name: "Warehouse" },
+                        { key: "shipped", name: "Shipped" },
+                        { key: "trend", name: "14-day trend" },
+                        { key: "onTime", name: "On time" },
+                        { key: "exceptions", name: "Exceptions" },
+                      ]}
+                      rows={loading ? [] : data.warehouses}
+                      renderColumnCell={(column) => column.name as string}
+                      renderRowCell={(cell, columnKey, row) => {
+                        if (columnKey === "shipped") {
+                          return (
+                            <InlineBar
+                              value={row.shipped as number}
+                              max={maxShipped}
+                              label={number.format(row.shipped as number)}
+                            />
+                          );
+                        }
+                        if (columnKey === "trend") {
+                          const trend = row.trend as (number | null)[];
+                          const rising =
+                            (trend[trend.length - 1] ?? 0) >= (trend[0] ?? 0);
+                          return (
+                            <div style={{ width: 120 }}>
+                              <Sparkline
+                                data={trend}
+                                height={28}
+                                color={
+                                  rising ? "categorical.1" : "categorical.2"
+                                }
+                              />
+                            </div>
+                          );
+                        }
+                        if (columnKey === "onTime") {
+                          return percent.format(cell as number);
+                        }
+                        if (columnKey === "exceptions") {
+                          return number.format(cell as number);
+                        }
+                        return String(cell);
+                      }}
+                    />
+                    {loading && (
+                      <Text variant="body2" color="neutral.600">
+                        Loading warehouses…
+                      </Text>
+                    )}
+                    {!loading && empty && (
+                      <Text variant="body2" color="neutral.600">
+                        No warehouse activity in this period.
+                      </Text>
+                    )}
+                  </VerticalStack>
+                </Surface>
+              </div>
             </div>
-          </div>
-          <HorizontalStack gap="1" blockAlign="center">
-            <Text variant="caption" color="neutral.600">
-              Generated {new Date(NOW).toUTCString()} ·{" "}
-              {number.format(
-                data.latency.reduce((t, s) => t + s.data.length, 0) +
-                  data.carrierSeries.reduce((t, s) => t + s.data.length, 0),
-              )}{" "}
-              points plotted
-            </Text>
-          </HorizontalStack>
-        </VerticalStack>
+            <HorizontalStack gap="1" blockAlign="center">
+              <Text variant="caption" color="neutral.600">
+                Generated {new Date(NOW).toUTCString()} ·{" "}
+                {number.format(
+                  data.latency.reduce((t, s) => t + s.data.length, 0) +
+                    data.carrierSeries.reduce((t, s) => t + s.data.length, 0),
+                )}{" "}
+                points plotted
+              </Text>
+            </HorizontalStack>
+          </VerticalStack>
+        </ContainerStyleContext.Provider>
       </div>
     );
   },
