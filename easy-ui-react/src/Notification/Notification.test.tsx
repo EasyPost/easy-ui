@@ -231,6 +231,47 @@ describe("<Notification />", () => {
       expect(screen.getAllByRole("alertdialog")).toEqual([alerts[0]]);
     });
 
+    it("should let overlapping exits finish independently, in any order", async () => {
+      const { user } = render(
+        <NotificationProvider>
+          <SimulatedNotificationTrigger type="alert" message="Hello World" />
+        </NotificationProvider>,
+      );
+      // each exiting notification gets its own animation to finish
+      const finishers = new Map<Element, () => void>();
+      Element.prototype.getAnimations = function (this: Element) {
+        if (!this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        const finished = new Promise<void>((resolve) => {
+          finishers.set(this, resolve);
+        });
+        return [
+          { effect: { target: this }, playState: "running", finished },
+        ] as unknown as Animation[];
+      };
+      const trigger = screen.getByRole("button", { name: "Trigger" });
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      await clickNotification(user, trigger);
+      const [newest, second, oldest] = screen.getAllByRole("alertdialog");
+      expect(finishers.size).toBe(2);
+
+      // the older exit finishes first, the newer one after
+      await act(async () => {
+        finishers.get(oldest)!();
+      });
+      expect(oldest).not.toBeInTheDocument();
+      expect(second).toHaveAttribute("data-exiting");
+      expect(screen.getAllByRole("alertdialog")).toEqual([newest, second]);
+
+      await act(async () => {
+        finishers.get(second)!();
+      });
+      expect(screen.getAllByRole("alertdialog")).toEqual([newest]);
+      expect(newest).not.toHaveAttribute("data-exiting");
+    });
+
     it("should remove a notification whose exit animation is canceled", async () => {
       const { user } = render(
         <NotificationProvider>
