@@ -263,9 +263,8 @@ describe("useOverlayPresence", () => {
   it("should resume animations of an overlay rendered into an iframe", () => {
     const iframe = document.createElement("iframe");
     document.body.appendChild(iframe);
-    const frameWindow = iframe.contentWindow! as Window & {
-      KeyframeEffect?: unknown;
-    };
+    const frameWindow = iframe.contentWindow! as Window &
+      typeof globalThis & { KeyframeEffect?: unknown };
     // Only the iframe's window has the animation classes its elements use.
     vi.stubGlobal("KeyframeEffect", undefined);
     frameWindow.KeyframeEffect = FakeKeyframeEffect;
