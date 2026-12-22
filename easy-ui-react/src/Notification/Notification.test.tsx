@@ -257,16 +257,16 @@ describe("<Notification />", () => {
       const [newest, second, oldest] = screen.getAllByRole("alertdialog");
       expect(finishers.size).toBe(2);
 
-      // the older exit finishes first, the newer one after
-      await act(async () => {
-        finishers.get(oldest)!();
-      });
-      expect(oldest).not.toBeInTheDocument();
-      expect(second).toHaveAttribute("data-exiting");
-      expect(screen.getAllByRole("alertdialog")).toEqual([newest, second]);
-
+      // the newer exit finishes first, out of the order they started
       await act(async () => {
         finishers.get(second)!();
+      });
+      expect(second).not.toBeInTheDocument();
+      expect(oldest).toHaveAttribute("data-exiting");
+      expect(screen.getAllByRole("alertdialog")).toEqual([newest, oldest]);
+
+      await act(async () => {
+        finishers.get(oldest)!();
       });
       expect(screen.getAllByRole("alertdialog")).toEqual([newest]);
       expect(newest).not.toHaveAttribute("data-exiting");
