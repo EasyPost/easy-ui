@@ -1,0 +1,138 @@
+import { act, screen } from "@testing-library/react";
+import React, { useState } from "react";
+import { vi } from "vitest";
+import { Button } from "../Button";
+import {
+  mockGetComputedStyle,
+  mockIntersectionObserver,
+  render,
+  userClick,
+} from "../utilities/test";
+import { Drawer } from "./Drawer";
+
+describe("<Drawer /> stacked exits", () => {
+  let restoreGetComputedStyle: () => void;
+  let restoreIntersectionObserver: () => void;
+  const originalGetAnimations = Element.prototype.getAnimations;
+  const originalFocus = HTMLElement.prototype.focus;
+  const finishers = new Map<Element, () => void>();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    restoreGetComputedStyle = mockGetComputedStyle();
+    restoreIntersectionObserver = mockIntersectionObserver();
+    finishers.clear();
+    // Each exiting drawer gets its own exit animation to finish.
+    Element.prototype.getAnimations = function (
+      this: Element,
+      options?: GetAnimationsOptions,
+    ) {
+      if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+        return [];
+      }
+      const finished = new Promise<void>((resolve) => {
+        finishers.set(this, resolve);
+      });
+      return [
+        { effect: { target: this }, playState: "running", finished },
+      ] as unknown as Animation[];
+    };
+    // Stand in for a browser, which ignores focus() inside an inert subtree.
+    HTMLElement.prototype.focus = function (this: HTMLElement, ...args) {
+      if (this.closest("[inert]")) {
+        return;
+      }
+      originalFocus.apply(this, args);
+    };
+  });
+
+  afterEach(() => {
+    HTMLElement.prototype.focus = originalFocus;
+    if (originalGetAnimations) {
+      Element.prototype.getAnimations = originalGetAnimations;
+    } else {
+      delete (Element.prototype as Partial<Element>).getAnimations;
+    }
+    restoreIntersectionObserver();
+    restoreGetComputedStyle();
+    vi.useRealTimers();
+  });
+
+  let closeAll = () => {};
+
+  function StackedDrawers() {
+    const [isOuterOpen, setOuterOpen] = useState(false);
+    const [isInnerOpen, setInnerOpen] = useState(false);
+    closeAll = () => {
+      setOuterOpen(false);
+      setInnerOpen(false);
+    };
+    return (
+      <Drawer.Trigger isOpen={isOuterOpen} onOpenChange={setOuterOpen}>
+        <Button>Open outer</Button>
+        <Drawer>
+          <Drawer.Body>
+            <Drawer.Title>Outer</Drawer.Title>
+            <Drawer.Trigger isOpen={isInnerOpen} onOpenChange={setInnerOpen}>
+              <Button>Open inner</Button>
+              <Drawer>
+                <Drawer.Body>
+                  <Drawer.Title>Inner</Drawer.Title>
+                </Drawer.Body>
+              </Drawer>
+            </Drawer.Trigger>
+          </Drawer.Body>
+        </Drawer>
+      </Drawer.Trigger>
+    );
+  }
+
+  function getUnderlay(title: string) {
+    return screen.getByText(title).closest("[data-exiting]");
+  }
+
+  async function openBoth() {
+    const { user } = render(<StackedDrawers />);
+    await userClick(user, screen.getByRole("button", { name: "Open outer" }));
+    await userClick(user, screen.getByRole("button", { name: "Open inner" }));
+    expect(document.querySelectorAll("[role=dialog]")).toHaveLength(2);
+    return user;
+  }
+
+  function expectPageRestored() {
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.querySelector("[inert]")).toBeNull();
+    expect(document.querySelector("[aria-hidden=true]")).toBeNull();
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(screen.getByRole("button", { name: "Open outer" })).toHaveFocus();
+  }
+
+  it.each([
+    ["inner first", ["Inner", "Outer"]],
+    ["outer first", ["Outer", "Inner"]],
+  ])(
+    "should restore the page when both close at once and the %s finishes",
+    async (_, order) => {
+      await openBoth();
+
+      act(() => closeAll());
+
+      // both exit at once, and stay scroll-locked while they do
+      const underlays = order.map(getUnderlay);
+      expect(underlays.every(Boolean)).toBe(true);
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      for (const underlay of underlays) {
+        await act(async () => {
+          finishers.get(underlay!)!();
+        });
+        // React Aria restores focus in an animation frame
+        act(() => {
+          vi.advanceTimersByTime(50);
+        });
+      }
+
+      expectPageRestored();
+    },
+  );
+});
