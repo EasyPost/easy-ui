@@ -161,22 +161,20 @@ export function usePresenceAnimation(
 
   // Exiting from the moment `isOpen` turns false until the exit animations
   // settle. A reopen ends the exit right away.
-  // Each exit gets its own ID, and 0 means none. A finished exit clears only
-  // its own ID, so an earlier exit's completion that React applies late, after
-  // the element reopens and closes again, can't end the later exit.
-  const [exitId, setExitId] = useState(0);
-  const [lastExitId, setLastExitId] = useState(0);
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
+  // Count each opening, and the latest opening whose exit has finished. The
+  // element is exiting while it's closed and its last opening's exit hasn't
+  // finished. Both counts change only through functional updates outside
+  // render, which React always replays in order, so an earlier exit's
+  // completion that it applies late, after the element reopens and closes
+  // again, can't end the later exit.
+  const [openings, setOpenings] = useState(0);
+  const [finishedOpening, setFinishedOpening] = useState(0);
+  useIsomorphicLayoutEffect(() => {
     if (isOpen) {
-      setExitId(0);
-    } else {
-      setLastExitId(lastExitId + 1);
-      setExitId(lastExitId + 1);
+      setOpenings((count) => count + 1);
     }
-  }
-  const isExiting = exitId !== 0;
+  }, [isOpen]);
+  const isExiting = !isOpen && finishedOpening < openings;
 
   // Runs before anything has restyled the element since it closed, so the
   // frame it was showing can still be read. This waits on the animations
@@ -185,11 +183,12 @@ export function usePresenceAnimation(
   // of them is canceled.
   useIsomorphicLayoutEffect(() => {
     const element = ref.current;
-    if (exitId === 0) {
+    if (!isExiting) {
       return;
     }
+    const opening = openings;
     const finishExit = () =>
-      setExitId((current) => (current === exitId ? 0 : current));
+      setFinishedOpening((finished) => Math.max(finished, opening));
     // JSDOM doesn't implement the Web Animations API, so there's nothing to
     // wait for.
     if (!element || !("getAnimations" in element)) {
@@ -208,7 +207,7 @@ export function usePresenceAnimation(
     return () => {
       isCurrent = false;
     };
-  }, [exitId, ref]);
+  }, [isExiting, openings, ref]);
 
   // Reopened mid-exit: drop the exit and play the enter from where it was.
   useIsomorphicLayoutEffect(() => {
