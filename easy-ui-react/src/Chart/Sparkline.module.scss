@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .Sparkline {
-  @include chart-tokens;
   position: relative;
   display: block;
   width: 100%;
@@ -37,5 +36,5 @@
   margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 1.5px component-token("chart", "surface");
+  box-shadow: 0 0 0 1.5px chart-token("surface");
 }

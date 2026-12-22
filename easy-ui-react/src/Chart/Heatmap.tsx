@@ -108,7 +108,7 @@ export const Heatmap = forwardRef<ECharts | null, HeatmapProps>(
             textStyle: {
               color: theme.textSubdued,
               fontFamily: theme.fontFamily,
-              fontSize: 12,
+              fontSize: theme.fontSize.axis,
             },
             inRange: { color: theme.sequential },
           },

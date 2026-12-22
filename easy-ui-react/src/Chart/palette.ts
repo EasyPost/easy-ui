@@ -1,4 +1,5 @@
 import tokens from "@easypost/easy-ui-tokens/js/tokens";
+import { tokenSafeKebabCase } from "../utilities/css";
 
 /**
  * Chart color roles.
@@ -27,8 +28,9 @@ export const CHART_CATEGORICAL_COUNT = 6;
 type TokenKey = keyof typeof tokens;
 
 /**
- * Every chart role, the component token it reads at runtime, and the design
- * token it falls back to when CSS isn't available (tests, SSR).
+ * Every chart role and the design token it defaults to. Each role is read
+ * as `--ezui-c-chart-{role}` first, then the design token's CSS variable,
+ * then the token's static value when CSS isn't available (tests, SSR).
  *
  * Keep in sync with `_chart-tokens.scss`.
  *
@@ -82,8 +84,14 @@ export function isChartColor(value: string): value is ChartColor {
   return CHART_COLOR_ROLES.has(value);
 }
 
-function roleVariable(role: ChartRole) {
+function roleVariable(role: string) {
   return `--ezui-c-chart-${role.replace(/\./g, "-")}`;
+}
+
+// "theme.light.color.primary.100" is themed as --ezui-color-primary-100.
+function tokenVariable(role: ChartRole) {
+  const key = ROLE_TOKENS[role].replace(/^theme\.light\./, "");
+  return `--ezui-${tokenSafeKebabCase(key)}`;
 }
 
 /**
@@ -91,7 +99,9 @@ function roleVariable(role: ChartRole) {
  * tiles). Raw CSS colors pass through.
  */
 export function getChartColorCss(color: ChartColor | string) {
-  return isChartColor(color) ? `var(${roleVariable(color)})` : color;
+  return isChartColor(color)
+    ? `var(${roleVariable(color)}, var(${tokenVariable(color)}))`
+    : color;
 }
 
 /** Categorical slot for the nth series, or `muted` past the last slot. */
@@ -112,15 +122,17 @@ export type ChartTheme = {
   grid: string;
   incompleteFill: string;
   fontFamily: string;
+  /** Canvas type sizes in pixels. */
+  fontSize: { axis: number; annotation: number; valueLabel: number };
   /** Resolves a chart color role (or passes a raw CSS color through). */
   resolve: (color: ChartColor | string) => string;
 };
 
 /**
- * Reads the chart component tokens off an element. Canvas can't resolve CSS
+ * Reads the chart tokens off an element. Canvas can't resolve CSS
  * variables, so the chart resolves them once here. Because the values come
- * from CSS, a theme that overrides `--ezui-c-chart-*` (or the design tokens
- * beneath them) restyles the chart too.
+ * from CSS, a `--ezui-c-chart-*` override on any ancestor (or a theme that
+ * changes the design tokens beneath them) restyles the chart too.
  */
 export function readChartTheme(element: Element | null): ChartTheme {
   const computed =
@@ -128,9 +140,22 @@ export function readChartTheme(element: Element | null): ChartTheme {
       ? window.getComputedStyle(element)
       : null;
 
-  const read = (role: ChartRole) => {
-    const value = computed?.getPropertyValue(roleVariable(role)).trim();
-    return value || String(tokens[ROLE_TOKENS[role]]);
+  const read = (role: ChartRole) =>
+    computed?.getPropertyValue(roleVariable(role)).trim() ||
+    computed?.getPropertyValue(tokenVariable(role)).trim() ||
+    String(tokens[ROLE_TOKENS[role]]);
+
+  const rootSize = () =>
+    typeof document !== "undefined"
+      ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      : 16;
+  // Canvas needs pixels; accept px or rem.
+  const readSize = (name: string, fallback: number) => {
+    const raw = computed?.getPropertyValue(roleVariable(name)).trim();
+    if (!raw) return fallback;
+    const n = parseFloat(raw);
+    if (!Number.isFinite(n)) return fallback;
+    return raw.endsWith("rem") ? n * rootSize() : n;
   };
 
   const resolve = (color: ChartColor | string) =>
@@ -150,6 +175,11 @@ export function readChartTheme(element: Element | null): ChartTheme {
     grid: read("grid"),
     incompleteFill: read("incomplete-fill"),
     fontFamily: read("font-family"),
+    fontSize: {
+      axis: readSize("axis-font-size", 12),
+      annotation: readSize("annotation-font-size", 11),
+      valueLabel: readSize("value-label-font-size", 12),
+    },
     resolve,
   };
 }

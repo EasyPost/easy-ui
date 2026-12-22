@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .Chart {
-  @include chart-tokens;
   position: relative;
   width: 100%;
   min-width: 0;
@@ -15,20 +14,20 @@
   flex-direction: column;
   gap: design-token("space.0.5");
   min-width: 160px;
-  font-family: design-token("font.family");
+  font-family: chart-token("font-family");
 }
 
 .tooltipTitle {
-  @include font-style("caption");
-  color: component-token("chart", "text-subdued");
+  @include chart-font("tooltip-title", "caption");
+  color: chart-token("text-subdued");
 }
 
 .tooltipRow {
   display: flex;
   align-items: center;
   gap: design-token("space.1");
-  @include font-style("body2");
-  color: component-token("chart", "text");
+  @include chart-font("tooltip-row", "body2");
+  color: chart-token("text");
 }
 
 .tooltipDot {
@@ -44,14 +43,17 @@
 }
 
 .tooltipValue {
-  font-weight: design-token("font.weight.semibold");
+  font-weight: var(
+    --ezui-c-chart-tooltip-value-font-weight,
+    #{design-token("font.weight.semibold")}
+  );
   font-variant-numeric: tabular-nums;
 }
 
 .tooltipFooter {
   margin-top: design-token("space.0.5");
   padding-top: design-token("space.1");
-  border-top: 1px solid component-token("chart", "grid");
-  @include font-style("caption");
-  color: component-token("chart", "text-subdued");
+  border-top: 1px solid chart-token("grid");
+  @include chart-font("tooltip-footer", "caption");
+  color: chart-token("text-subdued");
 }

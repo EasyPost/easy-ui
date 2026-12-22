@@ -247,7 +247,7 @@ export const BarChart = forwardRef<ECharts | null, BarChartProps>(
                   position: horizontal ? "right" : "top",
                   color: theme.text,
                   fontFamily: theme.fontFamily,
-                  fontSize: 12,
+                  fontSize: theme.fontSize.valueLabel,
                   formatter: (p: { value: number | null }) =>
                     p.value === null ? "" : formatValue(p.value),
                 }

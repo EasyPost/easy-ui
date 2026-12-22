@@ -13,6 +13,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useMediaQuery } from "../utilities/useMediaQuery";
 import { ChartTheme, readChartTheme } from "./palette";
 
 import styles from "./Chart.module.scss";
@@ -73,7 +74,7 @@ export function createEChartsTheme(theme: ChartTheme) {
   const axisLabel = {
     color: theme.textSubdued,
     fontFamily: theme.fontFamily,
-    fontSize: 12,
+    fontSize: theme.fontSize.axis,
   };
   const axisCommon = {
     axisLabel,
@@ -162,6 +163,9 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
   // every resize.
   const sizeKey =
     typeof props.option === "function" ? `${size.width}x${size.height}` : "";
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   useImperativeHandle(ref, () => instance as ECharts, [instance]);
 
@@ -232,6 +236,9 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     instance.setOption(
       {
         ...resolved,
+        // Reduced motion outranks the option: series draw in place. Set
+        // explicitly both ways, since setOption merges into the last value.
+        animation: prefersReducedMotion ? false : (resolved.animation ?? true),
         aria: {
           enabled: true,
           ...(ariaLabel ? { label: { description: ariaLabel } } : {}),
@@ -244,7 +251,15 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     instance.dispatchAction({ type: "hideTip" });
     // `size` is read through `sizeKey` so object options skip resizes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [instance, theme, option, ariaLabel, setOptionOptions, sizeKey]);
+  }, [
+    instance,
+    theme,
+    option,
+    ariaLabel,
+    setOptionOptions,
+    sizeKey,
+    prefersReducedMotion,
+  ]);
 
   useEffect(() => {
     if (!instance || !onEvents) return;

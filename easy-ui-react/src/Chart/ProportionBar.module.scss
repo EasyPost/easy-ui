@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .ProportionBar {
-  @include chart-tokens;
   @include component-token("proportion-bar", "height", 12px);
   display: flex;
   flex-direction: column;
@@ -41,12 +40,12 @@
 }
 
 .empty {
-  @include font-style("body2");
+  @include chart-font("empty", "body2");
   display: flex;
   align-items: center;
   height: component-token("proportion-bar", "height");
   min-height: 20px;
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
 }
 
 @media (prefers-reduced-motion: reduce) {

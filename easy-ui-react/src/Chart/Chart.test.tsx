@@ -24,9 +24,11 @@ describe("chart palette", () => {
 
   it("should map chart roles to component tokens and pass CSS through", () => {
     expect(getChartColorCss("categorical.2")).toBe(
-      "var(--ezui-c-chart-categorical-2)",
+      "var(--ezui-c-chart-categorical-2, var(--ezui-color-orange-600))",
     );
-    expect(getChartColorCss("positive")).toBe("var(--ezui-c-chart-positive)");
+    expect(getChartColorCss("positive")).toBe(
+      "var(--ezui-c-chart-positive, var(--ezui-color-positive-700))",
+    );
     expect(getChartColorCss("#123456")).toBe("#123456");
   });
 
@@ -36,6 +38,20 @@ describe("chart palette", () => {
     expect(theme.categorical[0]).toBe("#4571FF");
     expect(theme.resolve("categorical.1")).toBe("#4571FF");
     expect(theme.resolve("rebeccapurple")).toBe("rebeccapurple");
+  });
+
+  it("should read overrides set on an ancestor", () => {
+    const outer = document.createElement("div");
+    outer.style.setProperty("--ezui-c-chart-categorical-1", "#123456");
+    outer.style.setProperty("--ezui-c-chart-axis-font-size", "0.75rem");
+    const inner = document.createElement("div");
+    outer.appendChild(inner);
+    document.body.appendChild(outer);
+    const theme = readChartTheme(inner);
+    expect(theme.categorical[0]).toBe("#123456");
+    expect(theme.fontSize.axis).toBe(12);
+    expect(theme.fontSize.annotation).toBe(11);
+    outer.remove();
   });
 
   it("should apply alpha to hex colors only", () => {

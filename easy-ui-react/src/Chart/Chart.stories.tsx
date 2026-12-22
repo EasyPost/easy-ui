@@ -9,6 +9,9 @@ import { Text } from "../Text";
 import { VerticalStack } from "../VerticalStack";
 import { Chart, ChartOption } from "./Chart";
 import { ChartLegend } from "./ChartLegend";
+import { StatTile } from "./StatTile";
+import { buildPoints, DAY, TODAY } from "./storyData";
+import { TimeseriesChart } from "./TimeseriesChart";
 import {
   ChartColor,
   ChartTheme,
@@ -25,7 +28,11 @@ type Story = StoryObj<typeof Chart>;
 const meta: Meta<typeof Chart> = {
   title: "Components/Charts/Chart",
   component: Chart,
-  parameters: { controls: { include: ["height"] } },
+  parameters: {
+    controls: { include: ["height"] },
+    // Reduced motion turns off chart animation, so snapshots are stable.
+    chromatic: { prefersReducedMotion: "reduce" },
+  },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: 880 }}>
@@ -345,5 +352,100 @@ export const Palette: Story = {
         </VerticalStack>
       ))}
     </VerticalStack>
+  ),
+};
+
+const THEMED_TOKENS = {
+  "--ezui-c-chart-categorical-1": "var(--ezui-color-purple-500)",
+  "--ezui-c-chart-categorical-2": "var(--ezui-color-green-600)",
+  "--ezui-c-chart-grid": "var(--ezui-color-neutral-050)",
+  "--ezui-c-chart-axis-font-size": "11px",
+  "--ezui-c-chart-annotation-font-size": "10px",
+  "--ezui-c-chart-legend-name-font-size": "12px",
+  "--ezui-c-chart-legend-value-font-size": "12px",
+  "--ezui-c-chart-legend-value-font-weight": "700",
+  "--ezui-c-chart-stat-label-font-size": "12px",
+  "--ezui-c-chart-stat-label-letter-spacing": "0.04em",
+  "--ezui-c-chart-stat-value-font-size": "24px",
+  "--ezui-c-chart-stat-value-font-weight": "600",
+} as React.CSSProperties;
+
+function ThemingSample({ title }: { title: string }) {
+  const series = [
+    {
+      name: "Shipments",
+      data: buildPoints({
+        seed: 5,
+        base: 1800,
+        count: 30,
+        step: DAY,
+        end: TODAY,
+        weekendDip: 0.5,
+      }),
+    },
+    {
+      name: "Returns",
+      data: buildPoints({
+        seed: 9,
+        base: 420,
+        count: 30,
+        step: DAY,
+        end: TODAY,
+        weekendDip: 0.5,
+      }),
+    },
+  ];
+  return (
+    <Card>
+      <VerticalStack gap="2">
+        <Text variant="overline">{title}</Text>
+        <StatTile
+          label="Labels purchased"
+          value="48.2K"
+          change={0.124}
+          comparisonLabel="vs. prior 30 days"
+        />
+        <ChartLegend>
+          <ChartLegend.Item
+            name="Shipments"
+            color="categorical.1"
+            value="48.2K"
+          />
+          <ChartLegend.Item
+            name="Returns"
+            color="categorical.2"
+            value="11.3K"
+          />
+        </ChartLegend>
+        <TimeseriesChart
+          aria-label="Shipments and returns per day"
+          data={series}
+          height={200}
+          markers={[{ timestamp: TODAY - 9 * DAY, label: "Holiday cutoff" }]}
+        />
+      </VerticalStack>
+    </Card>
+  );
+}
+
+/**
+ * Every chart reads `--ezui-c-chart-*` tokens, so setting them on any
+ * ancestor restyles the charts inside: here, a plain `div` on the right.
+ * Colors, the canvas type sizes and each HTML text role are all tokens.
+ */
+export const Theming: Story = {
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+        gap: 16,
+      }}
+    >
+      <ThemingSample title="Defaults" />
+      <div style={THEMED_TOKENS}>
+        <ThemingSample title="Overridden on a wrapper" />
+      </div>
+    </div>
   ),
 };

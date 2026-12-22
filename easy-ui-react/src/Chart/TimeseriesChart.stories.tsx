@@ -39,6 +39,7 @@ const meta: Meta<typeof TimeseriesChart> = {
     data: { control: false },
   },
   parameters: {
+    chromatic: { prefersReducedMotion: "reduce" },
     controls: {
       include: ["type", "stacked", "height", "yAxisLabel", "loading"],
     },

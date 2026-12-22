@@ -3,7 +3,6 @@
 @use "chart-tokens" as *;
 
 .ChartLegend {
-  @include chart-tokens;
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
@@ -18,7 +17,7 @@
 
   .item {
     padding-inline: design-token("space.2");
-    border-inline-start: 1px solid component-token("chart", "grid");
+    border-inline-start: 1px solid chart-token("grid");
   }
 
   .item:first-child {
@@ -57,7 +56,7 @@
 
   .dot {
     background: transparent !important;
-    box-shadow: inset 0 0 0 1.5px component-token("chart", "muted");
+    box-shadow: inset 0 0 0 1.5px chart-token("muted");
   }
 }
 
@@ -76,30 +75,33 @@
 }
 
 .name {
-  @include font-style("body2");
-  color: component-token("chart", "text-subdued");
+  @include chart-font("legend-name", "body2");
+  color: chart-token("text-subdued");
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .value {
-  @include font-style("body2");
-  font-weight: design-token("font.weight.semibold");
-  color: component-token("chart", "text");
+  @include chart-font(
+    "legend-value",
+    "body2",
+    design-token("font.weight.semibold")
+  );
+  color: chart-token("text");
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .sizeLg .value {
-  @include font-style("heading4");
+  @include chart-font("legend-value-lg", "heading4");
   font-variant-numeric: tabular-nums;
 }
 
 .unit {
-  @include font-style("caption");
+  @include chart-font("legend-unit", "caption");
   margin-inline-start: design-token("space.0.5");
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
 }
 
 .skeletonBlock {

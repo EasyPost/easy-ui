@@ -1,0 +1,159 @@
+import React from "react";
+import { Canvas, Meta, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Chart } from "./Chart";
+import * as ChartStories from "./Chart.stories";
+
+<Meta of={ChartStories} />
+
+# Charts
+
+Easy UI's charts cover the data viz most product screens need: a headline number, a trend, a comparison, a share of a whole. They share one color system, one type system and one set of legend, loading and empty patterns, so a dashboard built from them reads as one thing.
+
+<Canvas of={ChartStories.Theming} />
+
+## Installing
+
+Canvas charts are drawn by [Apache ECharts](https://echarts.apache.org), an optional peer dependency. Install it only if you use them:
+
+```sh
+npm install echarts@^6
+```
+
+`StatTile`, `Sparkline`, `ProportionBar`, `InlineBar` and `ChartLegend` are plain HTML and SVG and don't need it. Each canvas chart registers the ECharts modules it uses, so an app bundles only what it renders.
+
+## Choosing a chart
+
+Start from the job the data does. Sometimes the answer isn't a chart.
+
+| The question                    | Use                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| How are we doing?               | `StatTile`, with a `Sparkline` for recent trend                                 |
+| How did it change over time?    | `TimeseriesChart`: lines for a few measures, `type="bar"` for counts per period |
+| How do categories compare?      | `BarChart`; `orientation="horizontal"` for ranked lists and long names          |
+| What share does each part have? | `ProportionBar`; `DonutChart` for one headline split of five parts or fewer     |
+| Where does it concentrate?      | `Heatmap`, such as hour by weekday                                              |
+| How do rows in a table compare? | `InlineBar` and `Sparkline` in the cells                                        |
+| Anything else                   | `Chart`, with any ECharts option                                                |
+
+Keep to one value axis. Two measures on different scales belong in two charts.
+
+## Color
+
+Colors are picked by the job they do. The roles are exposed as `ChartColor` strings, like `"categorical.2"` or `"negative"`, and any prop that takes a color also takes a raw CSS color.
+
+<Canvas of={ChartStories.Palette} />
+
+- **Categorical** (`categorical.1`–`categorical.6`) tells unordered series apart. Slots are assigned in order and never cycled. A seventh series folds into "Other": use `foldSlices()` or `foldSeries()`. The order was validated for color vision deficiency on white (worst neighboring ΔE 11.4 colorblind, 23.6 normal vision).
+- **Sequential** (`sequential.1`–`sequential.5`) encodes magnitude with one hue.
+- **Status** (`positive`, `warning`, `alert`, `negative`) carries polarity only. Always pair it with a label.
+- **Context**: `neutral` for a calm baseline, `muted` for "Other" and comparison periods.
+
+Colors follow the series, not its position: hiding a series never repaints the others.
+
+## Theming
+
+Every color and text style is a `--ezui-c-chart-*` custom property with an Easy UI design token as its default. Components only read them, so setting one on any ancestor, whether a theme, a page or a single wrapper, restyles every chart inside. Canvas charts read them when they're drawn, so the canvas follows CSS too.
+
+```tsx
+<div
+  style={{
+    "--ezui-c-chart-categorical-1": "var(--ezui-color-purple-500)",
+    "--ezui-c-chart-axis-font-size": "11px",
+    "--ezui-c-chart-stat-value-font-size": "24px",
+  }}
+>
+  <StatTile ... />
+  <TimeseriesChart ... />
+</div>
+```
+
+### Color tokens
+
+| Token                                                           | Default                                                                      |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--ezui-c-chart-categorical-{1-6}`                              | `blue.400`, `orange.600`, `green.600`, `purple.400`, `yellow.600`, `red.600` |
+| `--ezui-c-chart-sequential-{1-5}`                               | `primary.100`, `200`, `400`, `600`, `800`                                    |
+| `--ezui-c-chart-positive` / `-negative` / `-warning` / `-alert` | `positive.700`, `negative.500`, `warning.500`, `alert.500`                   |
+| `--ezui-c-chart-neutral` / `-muted`                             | `primary.200`, `neutral.300`                                                 |
+| `--ezui-c-chart-text` / `-text-subdued`                         | `neutral.800`, `neutral.600`                                                 |
+| `--ezui-c-chart-axis` / `-grid`                                 | `neutral.200`, `neutral.100`                                                 |
+| `--ezui-c-chart-surface`                                        | `neutral.000`, used for gaps between segments                                |
+| `--ezui-c-chart-incomplete-fill`                                | `neutral.050`                                                                |
+| `--ezui-c-chart-font-family`                                    | `font.family`                                                                |
+
+### Type tokens
+
+Canvas text takes sizes in `px` or `rem`:
+
+| Token                                  | Default | Covers                                  |
+| -------------------------------------- | ------- | --------------------------------------- |
+| `--ezui-c-chart-axis-font-size`        | `12px`  | Axis labels, heatmap scale              |
+| `--ezui-c-chart-annotation-font-size`  | `11px`  | Marker, threshold and incomplete labels |
+| `--ezui-c-chart-value-label-font-size` | `12px`  | Values written on bars                  |
+
+HTML text is set by role. Each role takes `--ezui-c-chart-{role}-font-family`, `-font-size`, `-font-weight`, `-line-height` and `-letter-spacing`, and defaults to an Easy UI type style:
+
+| Role                            | Default style          | Where                                                                    |
+| ------------------------------- | ---------------------- | ------------------------------------------------------------------------ |
+| `legend-name`                   | `body2`                | Legend series names                                                      |
+| `legend-value`                  | `body2`, semibold      | Legend values                                                            |
+| `legend-value-lg`               | `heading4`             | Values in `size="lg"` legends                                            |
+| `legend-unit`                   | `caption`              | Legend units                                                             |
+| `stat-label`                    | `body2`                | `StatTile` label                                                         |
+| `stat-value`                    | `heading3`             | `StatTile` value                                                         |
+| `stat-unit`                     | `body1`                | `StatTile` unit                                                          |
+| `stat-change`                   | `caption`              | `StatTile` change and comparison                                         |
+| `tooltip-title`                 | `caption`              | Tooltip heading                                                          |
+| `tooltip-row`                   | `body2`                | Tooltip rows; `--ezui-c-chart-tooltip-value-font-weight` sets the values |
+| `tooltip-footer`                | `caption`              | Tooltip footnote                                                         |
+| `center-value` / `center-label` | `heading4` / `caption` | `DonutChart` center                                                      |
+| `empty`                         | `body2`                | `ProportionBar` empty message                                            |
+
+## Containers
+
+Charts draw no container of their own. Put them in whatever your page uses, like a `Card` or a panel, and title them with `Text`. See the [dashboard](?path=/story/components-charts-dashboard--shipping-overview) for a full page.
+
+## Legends
+
+Legends are HTML beside the chart, not drawn inside it, so they're real text that can be focused. `useChartLegend()` connects them: hovering an item brings its series forward, pressing it hides or shows the series, and the last visible series can't be hidden.
+
+```tsx
+const legend = useChartLegend(series.map((s) => s.name));
+
+<ChartLegend aria-label="Carriers">
+  {series.map((s, i) => (
+    <ChartLegend.Item key={s.name} color={getCategoricalColor(i)} {...legend.getItemProps(s.name)} />
+  ))}
+</ChartLegend>
+<TimeseriesChart data={series} {...legend.chartProps} />
+```
+
+## Accessibility
+
+- Every chart takes an `aria-label`. Canvas charts add ECharts' generated summary of the series after it.
+- Identity is never color alone: legends name series, `StatTile` says "up" or "down", and status colors come with labels.
+- Tooltip text is escaped. Keep it that way in custom tooltips with `echarts.format.encodeHTML`.
+- Under `prefers-reduced-motion`, canvas charts draw without animation and skeletons stop pulsing.
+
+## Custom charts
+
+`Chart` renders any ECharts option with Easy UI's theme applied: type, axes, grid and tooltip. Register the chart type you need from `echarts/core` first. Pass `option` as a function to color data with chart roles, or to adapt to the chart's measured size.
+
+<Canvas of={ChartStories.Donut} />
+
+```tsx
+import * as echarts from "echarts/core";
+import { PieChart } from "echarts/charts";
+echarts.use([PieChart]);
+
+<Chart
+  aria-label="Shipments by service"
+  option={(theme, size) => ({
+    series: [{ type: "pie", data, color: theme.categorical }],
+  })}
+/>;
+```
+
+## Properties
+
+<ArgTypes of={Chart} />

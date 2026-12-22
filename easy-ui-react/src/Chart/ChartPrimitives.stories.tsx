@@ -15,6 +15,7 @@ import { buildPoints, DAY, TODAY } from "./storyData";
 
 const meta: Meta = {
   title: "Components/Charts/Primitives",
+  parameters: { chromatic: { prefersReducedMotion: "reduce" } },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: 880 }}>

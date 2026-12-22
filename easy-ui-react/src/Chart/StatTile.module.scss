@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .StatTile {
-  @include chart-tokens;
   display: flex;
   flex-direction: column;
   gap: design-token("space.0.5");
@@ -10,11 +9,11 @@
 }
 
 .label {
-  @include font-style("body2");
+  @include chart-font("stat-label", "body2");
   display: flex;
   align-items: center;
   gap: design-token("space.1");
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
   min-width: 0;
 }
 
@@ -26,8 +25,8 @@
 }
 
 .value {
-  @include font-style("heading3");
-  color: component-token("chart", "text");
+  @include chart-font("stat-value", "heading3");
+  color: chart-token("text");
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -35,13 +34,13 @@
 }
 
 .unit {
-  @include font-style("body1");
+  @include chart-font("stat-unit", "body1");
   margin-inline-start: design-token("space.0.5");
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
 }
 
 .changeRow {
-  @include font-style("caption");
+  @include chart-font("stat-change", "caption");
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -70,11 +69,11 @@
 }
 
 .neutral {
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
 }
 
 .comparison {
-  color: component-token("chart", "text-subdued");
+  color: chart-token("text-subdued");
 }
 
 .visuallyHidden {

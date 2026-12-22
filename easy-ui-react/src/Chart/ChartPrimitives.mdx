@@ -1,0 +1,81 @@
+import React from "react";
+import { Canvas, Meta, ArgTypes } from "@storybook/addon-docs/blocks";
+import { BarChart } from "./BarChart";
+import { ChartLegend } from "./ChartLegend";
+import { DonutChart } from "./DonutChart";
+import { Heatmap } from "./Heatmap";
+import { InlineBar } from "./InlineBar";
+import { ProportionBar } from "./ProportionBar";
+import { Sparkline } from "./Sparkline";
+import { StatTile } from "./StatTile";
+import * as PrimitivesStories from "./ChartPrimitives.stories";
+
+<Meta of={PrimitivesStories} />
+
+# Chart primitives
+
+The pieces beyond the time series. See [Charts](?path=/docs/components-charts-chart--docs) for choosing between them, color and theming.
+
+## StatTile
+
+A headline number: the value, how it changed and, optionally, its trend. `change` is a fraction (`0.124` is +12.4%); `changeFormatter` handles percentage points or absolute changes. `increaseIs` says whether a rise is good news, so exceptions going up read as bad and spend going up reads as neither. Direction is carried by an arrow and the words "up" or "down", never color alone.
+
+<Canvas of={PrimitivesStories.StatTiles} />
+
+<ArgTypes of={StatTile} />
+
+## Sparkline
+
+A word-sized trend with no axes, for table cells and stat tiles. It's plain SVG, so a column of them is cheap. It shows shape only: put the number it describes in text beside it, or give it an `aria-label`.
+
+<Canvas of={PrimitivesStories.Sparklines} />
+
+<ArgTypes of={Sparkline} />
+
+## ProportionBar
+
+Parts of a whole in one bar, like a status mix, a carrier share or a quota used. It reads faster than a donut and fits anywhere a line of text does. Its legend names each part with its share; without a legend it describes itself as an image.
+
+<Canvas of={PrimitivesStories.ProportionBars} />
+
+<ArgTypes of={ProportionBar} />
+
+## InlineBar
+
+A bar behind a number in a table cell, so a column of values compares at a glance. The bar is decorative; the label carries the value.
+
+<Canvas of={PrimitivesStories.InlineBars} />
+
+<ArgTypes of={InlineBar} />
+
+## BarChart
+
+Values across categories. One series is a ranked list, with values written at the bar ends; several are grouped or `stacked`. Go `horizontal` for long names or more than a handful of categories. Vertical labels truncate to fit their category.
+
+<Canvas of={PrimitivesStories.BarsRanked} />
+
+<Canvas of={PrimitivesStories.BarsGrouped} />
+
+<Canvas of={PrimitivesStories.BarsStacked} />
+
+<ArgTypes of={BarChart} />
+
+## DonutChart
+
+One headline split with the total in the middle. People compare lengths better than angles, so prefer a `ProportionBar` or `BarChart` unless the split is the point. Keep it to five parts plus "Other" with `foldSlices()`.
+
+<Canvas of={PrimitivesStories.Donut} />
+
+<ArgTypes of={DonutChart} />
+
+## Heatmap
+
+Magnitude across two dimensions, like hour by weekday, on the sequential ramp.
+
+<ArgTypes of={Heatmap} />
+
+## ChartLegend
+
+Names the series on a chart and can carry each one's value. `size="lg"` gives each series a headline value. Wire it to a chart with `useChartLegend()`.
+
+<ArgTypes of={ChartLegend} />

@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .InlineBar {
-  @include chart-tokens;
   display: flex;
   align-items: center;
   gap: design-token("space.1");
@@ -15,7 +14,7 @@
   min-width: 80px;
   height: 8px;
   border-radius: 4px;
-  background: component-token("chart", "grid");
+  background: chart-token("grid");
   overflow: hidden;
 }
 

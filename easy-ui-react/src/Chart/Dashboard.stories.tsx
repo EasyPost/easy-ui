@@ -27,7 +27,10 @@ import { TimeseriesChart, TimeseriesSeries } from "./TimeseriesChart";
 
 const meta: Meta = {
   title: "Components/Charts/Dashboard",
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    layout: "fullscreen",
+    chromatic: { prefersReducedMotion: "reduce" },
+  },
 };
 
 export default meta;

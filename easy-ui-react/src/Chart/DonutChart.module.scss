@@ -2,7 +2,6 @@
 @use "chart-tokens" as *;
 
 .DonutChart {
-  @include chart-tokens;
   position: relative;
   flex: 0 0 auto;
   max-width: 100%;
@@ -20,12 +19,12 @@
 }
 
 .centerValue {
-  @include font-style("heading4");
-  color: component-token("chart", "text");
+  @include chart-font("center-value", "heading4");
+  color: chart-token("text");
   font-variant-numeric: tabular-nums;
 }
 
 .centerLabel {
-  @include font-style("caption");
-  color: component-token("chart", "text-subdued");
+  @include chart-font("center-label", "caption");
+  color: chart-token("text-subdued");
 }

@@ -341,7 +341,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
                     position: "insideEndTop",
                     color: theme.textSubdued,
                     fontFamily: theme.fontFamily,
-                    fontSize: 11,
+                    fontSize: theme.fontSize.annotation,
                   },
                 })),
                 ...(thresholds ?? []).map((t) => ({
@@ -356,7 +356,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
                     position: "insideEndTop",
                     color: theme.textSubdued,
                     fontFamily: theme.fontFamily,
-                    fontSize: 11,
+                    fontSize: theme.fontSize.annotation,
                   },
                 })),
               ],
@@ -371,7 +371,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
                     formatter: "Incomplete",
                     color: theme.textSubdued,
                     fontFamily: theme.fontFamily,
-                    fontSize: 11,
+                    fontSize: theme.fontSize.annotation,
                   },
                   data: [
                     [
