@@ -90,6 +90,9 @@ export default defineConfig({
           "vitest",
           "@testing-library/react",
           "@testing-library/user-event",
+          // Optional peer: apps that render charts install it themselves,
+          // so it must never be bundled into Easy UI.
+          "echarts",
         ].some((pkg) => id === pkg || id.startsWith(`${pkg}/`)),
       output: [
         {

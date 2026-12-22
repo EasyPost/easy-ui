@@ -1,0 +1,106 @@
+@use "../styles/common" as *;
+
+/// Chart color roles as component tokens. Included on every chart surface
+/// (the canvas container and legends) so the canvas and the HTML around it
+/// read the same values. Keep in sync with `palette.ts`.
+@mixin chart-tokens {
+  @include component-token(
+    "chart",
+    "categorical-1",
+    design-token("color.blue.400")
+  );
+  @include component-token(
+    "chart",
+    "categorical-2",
+    design-token("color.orange.600")
+  );
+  @include component-token(
+    "chart",
+    "categorical-3",
+    design-token("color.green.600")
+  );
+  @include component-token(
+    "chart",
+    "categorical-4",
+    design-token("color.purple.400")
+  );
+  @include component-token(
+    "chart",
+    "categorical-5",
+    design-token("color.yellow.600")
+  );
+  @include component-token(
+    "chart",
+    "categorical-6",
+    design-token("color.red.600")
+  );
+
+  @include component-token(
+    "chart",
+    "sequential-1",
+    design-token("color.primary.100")
+  );
+  @include component-token(
+    "chart",
+    "sequential-2",
+    design-token("color.primary.200")
+  );
+  @include component-token(
+    "chart",
+    "sequential-3",
+    design-token("color.primary.400")
+  );
+  @include component-token(
+    "chart",
+    "sequential-4",
+    design-token("color.primary.600")
+  );
+  @include component-token(
+    "chart",
+    "sequential-5",
+    design-token("color.primary.800")
+  );
+
+  @include component-token(
+    "chart",
+    "positive",
+    design-token("color.positive.700")
+  );
+  @include component-token(
+    "chart",
+    "negative",
+    design-token("color.negative.500")
+  );
+  @include component-token(
+    "chart",
+    "warning",
+    design-token("color.warning.500")
+  );
+  @include component-token("chart", "alert", design-token("color.alert.500"));
+  @include component-token(
+    "chart",
+    "neutral",
+    design-token("color.primary.200")
+  );
+  @include component-token("chart", "muted", design-token("color.neutral.300"));
+
+  @include component-token(
+    "chart",
+    "surface",
+    design-token("color.neutral.000")
+  );
+  @include component-token("chart", "text", design-token("color.neutral.800"));
+  @include component-token(
+    "chart",
+    "text-subdued",
+    design-token("color.neutral.600")
+  );
+  @include component-token("chart", "axis", design-token("color.neutral.200"));
+  @include component-token("chart", "grid", design-token("color.neutral.100"));
+  @include component-token(
+    "chart",
+    "incomplete-fill",
+    design-token("color.neutral.050")
+  );
+  @include component-token("chart", "font-family", design-token("font.family"));
+}

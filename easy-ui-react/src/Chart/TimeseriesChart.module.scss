@@ -1,0 +1,42 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.placeholder {
+  @include chart-tokens;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.skeleton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: design-token("color.neutral.100");
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: 1px dashed component-token("chart", "axis");
+  border-radius: design-token("shape.border_radius.lg");
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
