@@ -62,9 +62,13 @@
 }
 
 // A parent that reappears after a replacing child closes takes the dim back
-// without fading in, but still fades out when it closes.
+// without fading in, but still fades out when it closes. It holds at the
+// resting dim with an animation rather than `animation: none`, so a parent
+// reopened mid-fade-out has an enter animation to resume from its current
+// opacity (see `usePresenceAnimation`) instead of snapping back to full dim.
 .underlayBg[data-restored-backdrop]:not([data-exiting])::before {
-  animation: none;
+  animation: modal-backdrop-hold component-token("modal", "enter-duration")
+    linear backwards;
 }
 
 // With reduced motion, the modal fades without sliding.
@@ -77,6 +81,12 @@
 @keyframes modal-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes modal-backdrop-hold {
+  from {
+    opacity: design-token("opacity.underlay");
   }
 }
 
