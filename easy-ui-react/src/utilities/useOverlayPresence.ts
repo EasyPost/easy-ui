@@ -161,12 +161,22 @@ export function usePresenceAnimation(
 
   // Exiting from the moment `isOpen` turns false until the exit animations
   // settle. A reopen ends the exit right away.
-  const [isExiting, setIsExiting] = useState(false);
+  // Each exit gets its own ID, and 0 means none. A finished exit clears only
+  // its own ID, so an earlier exit's completion that React applies late, after
+  // the element reopens and closes again, can't end the later exit.
+  const [exitId, setExitId] = useState(0);
+  const [lastExitId, setLastExitId] = useState(0);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
-    setIsExiting(!isOpen);
+    if (isOpen) {
+      setExitId(0);
+    } else {
+      setLastExitId(lastExitId + 1);
+      setExitId(lastExitId + 1);
+    }
   }
+  const isExiting = exitId !== 0;
 
   // Runs before anything has restyled the element since it closed, so the
   // frame it was showing can still be read. This waits on the animations
@@ -175,13 +185,15 @@ export function usePresenceAnimation(
   // of them is canceled.
   useIsomorphicLayoutEffect(() => {
     const element = ref.current;
-    if (!isExiting) {
+    if (exitId === 0) {
       return;
     }
+    const finishExit = () =>
+      setExitId((current) => (current === exitId ? 0 : current));
     // JSDOM doesn't implement the Web Animations API, so there's nothing to
     // wait for.
     if (!element || !("getAnimations" in element)) {
-      setIsExiting(false);
+      finishExit();
       return;
     }
     const frames = readFrames(getLayersRef.current(element));
@@ -190,13 +202,13 @@ export function usePresenceAnimation(
     let isCurrent = true;
     void Promise.resolve(waitForExitAnimations(element)).then(() => {
       if (isCurrent) {
-        setIsExiting(false);
+        finishExit();
       }
     });
     return () => {
       isCurrent = false;
     };
-  }, [isExiting, ref]);
+  }, [exitId, ref]);
 
   // Reopened mid-exit: drop the exit and play the enter from where it was.
   useIsomorphicLayoutEffect(() => {
