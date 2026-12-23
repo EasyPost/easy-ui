@@ -1,0 +1,30 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.DonutChart {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.centerValue {
+  @include chart-font("center-value", "heading4");
+  color: chart-token("text");
+  font-variant-numeric: tabular-nums;
+}
+
+.centerLabel {
+  @include chart-font("center-label", "caption");
+  color: chart-token("text-subdued");
+}

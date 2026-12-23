@@ -1,0 +1,117 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.StatTile {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  min-width: 0;
+}
+
+.label {
+  @include chart-font("stat-label", "body2");
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  color: chart-token("text-subdued");
+  min-width: 0;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.value {
+  @include chart-font("stat-value", "heading4");
+  color: chart-token("text");
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unit {
+  @include chart-font("stat-unit", "body2");
+  margin-inline-start: design-token("space.0.5");
+  color: chart-token("text-subdued");
+}
+
+.changeRow {
+  @include chart-font("stat-change", "caption");
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: design-token("space.1");
+  row-gap: 0;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  font-weight: design-token("font.weight.semibold");
+  font-variant-numeric: tabular-nums;
+
+  // The arrow glyph carries optical padding; pull it toward the number.
+  > :first-child:not(.visuallyHidden) {
+    margin-inline: -4px -1px;
+  }
+}
+
+.good {
+  color: chart-token("change-good");
+}
+
+.bad {
+  color: chart-token("change-bad");
+}
+
+.neutral {
+  color: chart-token("text-subdued");
+}
+
+.comparison {
+  color: chart-token("text-subdued");
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.sparkline {
+  display: block;
+  margin-top: design-token("space.1");
+}
+
+// Each block takes its line's full height, so nothing shifts when the
+// real text arrives, and draws a bar about cap height within it.
+.skeleton {
+  display: block;
+  box-sizing: border-box;
+  background-clip: content-box;
+  border-radius: design-token("shape.border_radius.sm");
+  @include chart-skeleton;
+}
+
+.skeletonLabel {
+  height: design-token("font.style.body2.line_height");
+  padding-block: design-token("space.0.5");
+}
+
+.skeletonValue {
+  height: design-token("font.style.heading4.line_height");
+  padding-block: design-token("space.0.5");
+}
+
+.skeletonChange {
+  height: design-token("font.style.caption.line_height");
+  padding-block: design-token("space.0.25");
+}
+
+.skeletonSparkline {
+  width: 100%;
+  height: 36px;
+  margin-top: design-token("space.1");
+}

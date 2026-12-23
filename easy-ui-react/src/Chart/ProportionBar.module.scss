@@ -1,0 +1,55 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.ProportionBar {
+  @include component-token("proportion-bar", "height", 12px);
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.1.5");
+  min-width: 0;
+}
+
+.sm {
+  @include component-token("proportion-bar", "height", 8px);
+}
+
+.lg {
+  @include component-token("proportion-bar", "height", 20px);
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  height: component-token("proportion-bar", "height");
+  border-radius: design-token("shape.border_radius.md");
+  overflow: hidden;
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 3px;
+  transition: opacity 150ms ease-out;
+}
+
+.dimmed {
+  opacity: chart-token("dimmed-opacity");
+}
+
+.loading {
+  @include chart-skeleton;
+}
+
+.empty {
+  @include chart-font("empty", "body2");
+  display: flex;
+  align-items: center;
+  height: component-token("proportion-bar", "height");
+  min-height: 20px;
+  color: chart-token("text-subdued");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    transition: none;
+  }
+}
