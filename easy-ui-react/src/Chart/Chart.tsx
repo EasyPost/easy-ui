@@ -25,6 +25,16 @@ echarts.use([AriaComponent, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export const DEFAULT_CHART_HEIGHT = 280;
 
+/** How long a chart waits for web fonts before drawing in the fallback. */
+const FONT_WAIT_MS = 1000;
+
+/** The CSS font shorthand canvas text is drawn in, for `document.fonts`. */
+function getCanvasFont(element: Element | null) {
+  if (!element) return undefined;
+  const theme = readChartTheme(element);
+  return `${theme.fontSize.axis}px ${theme.fontFamily}`;
+}
+
 export type ChartOption =
   | EChartsCoreOption
   | ((theme: ChartTheme, size: ChartSize) => EChartsCoreOption);
@@ -197,29 +207,56 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  // Canvas text drawn before the web font loads stays in the fallback font,
-  // so redraw once fonts are ready.
+  // Canvas text keeps whatever font it was drawn in. Rather than draw in the
+  // fallback and redraw (a visible flash, and a replayed entry animation),
+  // wait for web fonts before the first draw, up to a second.
+  // `document.fonts.status` can read "loaded" before the page has asked for
+  // the font at all, so ask for the chart's own font.
+  const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    if (!fonts || fonts.status === "loaded") return;
+    const font = getCanvasFont(containerRef.current);
+    if (!fonts || !font || fonts.check(font)) {
+      setFontsReady(true);
+      return;
+    }
     let active = true;
-    fonts.ready.then(() => {
-      if (active) setThemeVersion((v) => v + 1);
-    });
+    const done = () => {
+      if (active) setFontsReady(true);
+    };
+    fonts.load(font).then(done, done);
+    const timeout = setTimeout(done, FONT_WAIT_MS);
     return () => {
       active = false;
+      clearTimeout(timeout);
     };
   }, []);
 
   useEffect(() => {
     const element = containerRef.current;
-    if (!element) return;
+    if (!element || !fontsReady) return;
     const resolvedTheme = readChartTheme(element);
     const chart = echarts.init(element, createEChartsTheme(resolvedTheme), {
       renderer: "canvas",
     });
+    // Measure now, so the first option applies at the real size instead of
+    // applying once and again when the observer first reports.
+    setSize({ width: element.clientWidth, height: element.clientHeight });
     setTheme(resolvedTheme);
     setInstance(chart);
+
+    // If the wait timed out and the chart drew in the fallback font, re-lay
+    // it out in place once the font arrives: no new canvas, no replayed
+    // animation.
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    const font = getCanvasFont(element);
+    const drewInFallback = !!fonts && !!font && !fonts.check(font);
+    const onFontsLoaded = () => {
+      if (chart.isDisposed() || !font || !fonts?.check(font)) return;
+      fonts.removeEventListener("loadingdone", onFontsLoaded);
+      chart.resize();
+    };
+    if (drewInFallback) fonts?.addEventListener("loadingdone", onFontsLoaded);
 
     const observer =
       typeof ResizeObserver !== "undefined"
@@ -237,11 +274,12 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
 
     return () => {
       observer?.disconnect();
+      fonts?.removeEventListener("loadingdone", onFontsLoaded);
       chart.dispose();
       setInstance(null);
     };
     // The canvas unmounts while the table is shown, so it's rebuilt after.
-  }, [themeVersion, tableShown]);
+  }, [themeVersion, tableShown, fontsReady]);
 
   useEffect(() => {
     if (!instance || instance.isDisposed()) return;
@@ -260,12 +298,18 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
             height: size.height || containerRef.current?.clientHeight || 0,
           })
         : option;
+    // The hook only reports after mount; read the query directly so the
+    // first draw already honors it.
+    const reduceMotion =
+      prefersReducedMotion ||
+      (typeof window !== "undefined" &&
+        !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     instance.setOption(
       {
         ...resolved,
         // Reduced motion outranks the option: series draw in place. Set
         // explicitly both ways, since setOption merges into the last value.
-        animation: prefersReducedMotion ? false : (resolved.animation ?? true),
+        animation: reduceMotion ? false : (resolved.animation ?? true),
         aria: {
           // With a data table, screen readers read that instead.
           enabled: !dataTable,

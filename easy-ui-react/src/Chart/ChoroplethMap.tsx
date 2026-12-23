@@ -3,7 +3,12 @@ import { VisualMapComponent } from "echarts/components";
 import type { ECharts, EChartsCoreOption } from "echarts/core";
 import * as echarts from "echarts/core";
 import React, { forwardRef, ReactNode, useCallback, useMemo } from "react";
-import { Chart, ChartEventHandler, DEFAULT_CHART_HEIGHT } from "./Chart";
+import {
+  Chart,
+  ChartEventHandler,
+  ChartSize,
+  DEFAULT_CHART_HEIGHT,
+} from "./Chart";
 import { ChartTableData } from "./ChartDataTable";
 import {
   ChartErrorProps,
@@ -99,6 +104,36 @@ const IDENTITY_PROJECTION = {
   unproject: (point: number[]) => point,
 };
 
+/** Width over height of the geometry's bounding box. */
+function getAspectRatio(geoJson: ChoroplethGeoJSON) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const visit = (coords: unknown): void => {
+    if (!Array.isArray(coords)) return;
+    if (typeof coords[0] === "number") {
+      const [x, y] = coords as number[];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      return;
+    }
+    coords.forEach(visit);
+  };
+  geoJson.features.forEach((f) =>
+    visit((f.geometry as { coordinates?: unknown } | null)?.coordinates),
+  );
+  const width = maxX - minX;
+  const height = maxY - minY;
+  return width > 0 && height > 0 ? width / height : 1;
+}
+
+// Room below the map for the color scale.
+const SCALE_SPACE = 44;
+const INSET = 4;
+
 // ECharts keeps maps in a global registry by name.
 const registered = new Map<string, ChoroplethGeoJSON>();
 
@@ -162,14 +197,28 @@ export const ChoroplethMap = forwardRef<ECharts | null, ChoroplethMapProps>(
 
     ensureMap(mapName, geoJson);
 
+    // ECharts squashes raw longitude and latitude to 0.75 height as a rough
+    // projection. Projected geometry already has its shape.
+    const aspectScale = projected ? 1 : 0.75;
+    const aspect = useMemo(
+      () => getAspectRatio(geoJson) * aspectScale,
+      [geoJson, aspectScale],
+    );
+
     const format = useMemo(
       () => valueFormatter ?? ((v: number) => groupedNumber.format(v)),
       [valueFormatter],
     );
 
     const option = useCallback(
-      (theme: ChartTheme): EChartsCoreOption => {
+      (theme: ChartTheme, size: ChartSize): EChartsCoreOption => {
         const values = data.map((d) => d.value);
+        // Given a box, ECharts stretches the map to fill it. Fit it inside
+        // instead, keeping its shape: ECharts sizes a map by its larger side.
+        const boxWidth = Math.max(1, size.width - INSET * 2);
+        const boxHeight = Math.max(1, size.height - INSET - SCALE_SPACE);
+        const mapWidth = Math.min(boxWidth, boxHeight * aspect);
+        const layoutSize = Math.max(mapWidth, mapWidth / aspect);
         return {
           animation: false,
           tooltip: {
@@ -210,12 +259,11 @@ export const ChoroplethMap = forwardRef<ECharts | null, ChoroplethMapProps>(
               map: mapName,
               nameProperty,
               projection: projected ? IDENTITY_PROJECTION : undefined,
+              aspectScale,
               roam: false,
               selectedMode: false,
-              top: 4,
-              bottom: 44,
-              left: 4,
-              right: 4,
+              layoutCenter: [size.width / 2, INSET + boxHeight / 2],
+              layoutSize,
               data,
               label: { show: false },
               itemStyle: {
@@ -237,7 +285,17 @@ export const ChoroplethMap = forwardRef<ECharts | null, ChoroplethMapProps>(
           ],
         };
       },
-      [data, mapName, nameProperty, projected, valueLabel, format, scaleLabels],
+      [
+        data,
+        mapName,
+        nameProperty,
+        projected,
+        aspectScale,
+        aspect,
+        valueLabel,
+        format,
+        scaleLabels,
+      ],
     );
 
     const onEvents = useMemo<Record<string, ChartEventHandler> | undefined>(
