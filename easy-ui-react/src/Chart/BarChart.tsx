@@ -9,8 +9,18 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Chart, ChartSize, DEFAULT_CHART_HEIGHT } from "./Chart";
-import { ChartPlaceholder } from "./ChartPlaceholder";
+import {
+  Chart,
+  ChartEventHandler,
+  ChartSize,
+  DEFAULT_CHART_HEIGHT,
+} from "./Chart";
+import { ChartTableData } from "./ChartDataTable";
+import {
+  ChartErrorProps,
+  ChartPlaceholder,
+  getErrorMessage,
+} from "./ChartPlaceholder";
 import {
   ChartColor,
   ChartTheme,
@@ -79,6 +89,22 @@ export type BarChartProps = {
   loading?: boolean;
   /** Shown when there are no categories. */
   emptyMessage?: ReactNode;
+  /**
+   * Called with the bar a user clicked, for drilling into it. Also make the
+   * drill-down reachable without a pointer, such as from a list.
+   */
+  onPress?: (event: BarChartPressEvent) => void;
+  /** Shows the data as a table in place of the chart. */
+  showDataTable?: boolean;
+  /** Charts in the same group share a crosshair and tooltip. */
+  group?: string;
+} & ChartErrorProps;
+
+/** The bar a user pressed. */
+export type BarChartPressEvent = {
+  category: string;
+  series: string;
+  value: number | null;
 };
 
 const compactNumber = new Intl.NumberFormat(undefined, {
@@ -123,6 +149,11 @@ export const BarChart = forwardRef<ECharts | null, BarChartProps>(
       highlightedSeries,
       loading = false,
       emptyMessage,
+      error,
+      onRetry,
+      onPress,
+      showDataTable,
+      group,
     } = props;
     const horizontal = orientation === "horizontal";
     const height =
@@ -229,7 +260,7 @@ export const BarChart = forwardRef<ECharts | null, BarChartProps>(
             barGap: "16%",
             barCategoryGap: single ? "36%" : "28%",
             emphasis: { focus: "series" },
-            blur: { itemStyle: { opacity: 0.2 } },
+            blur: { itemStyle: { opacity: theme.dimmedOpacity } },
             itemStyle: {
               color: theme.resolve(s.color),
               borderColor: theme.surface,
@@ -267,11 +298,60 @@ export const BarChart = forwardRef<ECharts | null, BarChartProps>(
       ],
     );
 
-    if (loading || categories.length === 0) {
+    const onEvents = useMemo<Record<string, ChartEventHandler> | undefined>(
+      () =>
+        onPress
+          ? {
+              click: (params) => {
+                const p = params as {
+                  name: string;
+                  seriesName: string;
+                  value: number | null;
+                };
+                onPress({
+                  category: p.name,
+                  series: p.seriesName,
+                  value: p.value ?? null,
+                });
+              },
+            }
+          : undefined,
+      [onPress],
+    );
+
+    const dataTable = useMemo<ChartTableData>(() => {
+      const formatValue =
+        valueFormatter ?? ((v: number) => groupedNumber.format(v));
+      return {
+        rowHeader: "Category",
+        columns: visibleSeries.map((s) => s.name),
+        rows: categories.map((category, index) => ({
+          header: category,
+          cells: visibleSeries.map((s) => {
+            const value = s.data[index];
+            return value === null || value === undefined
+              ? "–"
+              : formatValue(value);
+          }),
+        })),
+      };
+    }, [categories, visibleSeries, valueFormatter]);
+
+    const errorMessage = getErrorMessage(error);
+    if (errorMessage !== undefined || loading || categories.length === 0) {
       return (
         <ChartPlaceholder
+          error={errorMessage}
+          onRetry={onRetry}
           aria-label={ariaLabel}
-          height={props.height ?? (loading ? DEFAULT_CHART_HEIGHT : 160)}
+          height={
+            props.height ??
+            (categories.length
+              ? height
+              : loading || errorMessage !== undefined
+                ? DEFAULT_CHART_HEIGHT
+                : 160)
+          }
           loadingShape={
             loading ? (horizontal ? "barHorizontal" : "bar") : undefined
           }
@@ -286,6 +366,10 @@ export const BarChart = forwardRef<ECharts | null, BarChartProps>(
         aria-label={ariaLabel}
         height={height}
         option={option}
+        onEvents={onEvents}
+        dataTable={dataTable}
+        showDataTable={showDataTable}
+        group={group}
       />
     );
   },

@@ -14,6 +14,7 @@ import React, {
   useState,
 } from "react";
 import { useMediaQuery } from "../utilities/useMediaQuery";
+import { ChartDataTable, ChartTableData } from "./ChartDataTable";
 import { ChartTheme, readChartTheme } from "./palette";
 
 import styles from "./Chart.module.scss";
@@ -64,6 +65,20 @@ export type ChartProps = {
    * @default { lazyUpdate: true, replaceMerge: ["series"] }
    */
   setOptionOptions?: SetOptionOpts;
+  /**
+   * The chart's data as a table. Screen readers get the table in place of
+   * the canvas, which they can't read, and `showDataTable` shows it to
+   * everyone. Easy UI's charts fill this in for you.
+   */
+  dataTable?: ChartTableData;
+  /** Shows `dataTable` in place of the chart. */
+  showDataTable?: boolean;
+  /**
+   * Charts that share a group share a crosshair and tooltip: hovering one
+   * shows the same point on the others. Use it for charts over the same
+   * time range, stacked one above another.
+   */
+  group?: string;
 };
 
 /**
@@ -95,18 +110,17 @@ export function createEChartsTheme(theme: ChartTheme) {
       axisLine: { show: false },
       splitLine: { show: true, lineStyle: { color: theme.grid } },
     },
+    // The same floating surface as Menu and Popover: `shadow.popup` carries
+    // its own 1px edge, so there's no border. The tooltip is HTML inside the
+    // chart, so it can use the tokens' CSS variables; its type comes from
+    // the `.tooltip*` classes.
     tooltip: {
       backgroundColor: theme.surface,
-      borderColor: theme.axis,
-      borderWidth: 1,
+      borderWidth: 0,
       padding: [8, 12],
-      textStyle: {
-        color: theme.text,
-        fontFamily: theme.fontFamily,
-        fontSize: 13,
-      },
+      textStyle: { color: theme.text, fontFamily: theme.fontFamily },
       extraCssText:
-        "border-radius: 8px; box-shadow: 0 8px 20px -4px rgba(0, 8, 36, 0.14), 0 2px 4px -1px rgba(0, 8, 36, 0.06);",
+        "border-radius: var(--ezui-shape-border-radius-lg); box-shadow: var(--ezui-shadow-popup);",
     },
     line: {
       lineStyle: { width: 2 },
@@ -152,7 +166,11 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     "aria-label": ariaLabel,
     onEvents,
     setOptionOptions,
+    dataTable,
+    showDataTable = false,
+    group,
   } = props;
+  const tableShown = showDataTable && !!dataTable;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [instance, setInstance] = useState<ECharts | null>(null);
@@ -222,10 +240,19 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
       chart.dispose();
       setInstance(null);
     };
-  }, [themeVersion]);
+    // The canvas unmounts while the table is shown, so it's rebuilt after.
+  }, [themeVersion, tableShown]);
 
   useEffect(() => {
-    if (!instance || !theme) return;
+    if (!instance || instance.isDisposed()) return;
+    instance.group = group ?? "";
+    if (group) echarts.connect(group);
+  }, [instance, group]);
+
+  useEffect(() => {
+    // The instance can be disposed in this same commit, when the canvas
+    // unmounts for the data table.
+    if (!instance || instance.isDisposed() || !theme) return;
     const resolved =
       typeof option === "function"
         ? option(theme, {
@@ -240,7 +267,8 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
         // explicitly both ways, since setOption merges into the last value.
         animation: prefersReducedMotion ? false : (resolved.animation ?? true),
         aria: {
-          enabled: true,
+          // With a data table, screen readers read that instead.
+          enabled: !dataTable,
           ...(ariaLabel ? { label: { description: ariaLabel } } : {}),
           ...(resolved.aria as object | undefined),
         },
@@ -259,26 +287,46 @@ export const Chart = forwardRef<ECharts | null, ChartProps>((props, ref) => {
     setOptionOptions,
     sizeKey,
     prefersReducedMotion,
+    dataTable,
   ]);
 
   useEffect(() => {
-    if (!instance || !onEvents) return;
+    if (!instance || instance.isDisposed() || !onEvents) return;
     const entries = Object.entries(onEvents).filter(
       (entry): entry is [string, ChartEventHandler] => !!entry[1],
     );
     entries.forEach(([name, handler]) => instance.on(name, handler));
     return () => {
+      if (instance.isDisposed()) return;
       entries.forEach(([name, handler]) => instance.off(name, handler));
     };
   }, [instance, onEvents]);
 
-  return (
+  if (tableShown) {
+    return (
+      <ChartDataTable
+        aria-label={ariaLabel}
+        data={dataTable}
+        maxHeight={height}
+      />
+    );
+  }
+
+  const canvas = (
     <div
       ref={containerRef}
       className={styles.Chart}
       style={{ height }}
+      aria-hidden={dataTable ? true : undefined}
       data-testid="chart"
     />
+  );
+  if (!dataTable) return canvas;
+  return (
+    <div className={styles.root}>
+      {canvas}
+      <ChartDataTable aria-label={ariaLabel} data={dataTable} visuallyHidden />
+    </div>
   );
 });
 

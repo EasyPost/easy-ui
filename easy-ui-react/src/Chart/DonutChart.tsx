@@ -9,8 +9,13 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Chart } from "./Chart";
-import { ChartPlaceholder } from "./ChartPlaceholder";
+import { Chart, ChartEventHandler } from "./Chart";
+import { ChartDataTable, ChartTableData } from "./ChartDataTable";
+import {
+  ChartErrorProps,
+  ChartPlaceholder,
+  getErrorMessage,
+} from "./ChartPlaceholder";
 import { ChartDatum } from "./fold";
 import { ChartTheme, getCategoricalColor } from "./palette";
 import { renderItemTooltip } from "./tooltip";
@@ -50,7 +55,11 @@ export type DonutChartProps = {
   loading?: boolean;
   /** Shown when every slice is zero. */
   emptyMessage?: ReactNode;
-};
+  /** Called with the slice a user clicked, for drilling into it. */
+  onPress?: (event: { name: string; value: number }) => void;
+  /** Shows the data as a table in place of the chart. */
+  showDataTable?: boolean;
+} & ChartErrorProps;
 
 const groupedNumber = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
@@ -77,6 +86,10 @@ export const DonutChart = forwardRef<ECharts | null, DonutChartProps>(
       highlightedSeries,
       loading = false,
       emptyMessage = "Nothing to show yet",
+      error,
+      onRetry,
+      onPress,
+      showDataTable = false,
     } = props;
 
     const [instance, setInstance] = useState<ECharts | null>(null);
@@ -133,11 +146,12 @@ export const DonutChart = forwardRef<ECharts | null, DonutChartProps>(
             padAngle: 1,
             minAngle: 2,
             avoidLabelOverlap: false,
+            // `shape.border_radius.md`, as the bars use
             itemStyle: { borderRadius: 4 },
             label: { show: false },
             labelLine: { show: false },
             emphasis: { scale: true, scaleSize: 4, focus: "self" },
-            blur: { itemStyle: { opacity: 0.25 } },
+            blur: { itemStyle: { opacity: theme.dimmedOpacity } },
             data: slices.map((s) => ({
               name: s.name,
               value: s.value,
@@ -149,10 +163,41 @@ export const DonutChart = forwardRef<ECharts | null, DonutChartProps>(
       [slices, format],
     );
 
-    if (loading || total === 0) {
+    const onEvents = useMemo<Record<string, ChartEventHandler> | undefined>(
+      () =>
+        onPress
+          ? {
+              click: (params) => {
+                const p = params as { name: string; value: number };
+                onPress({ name: p.name, value: p.value });
+              },
+            }
+          : undefined,
+      [onPress],
+    );
+
+    const dataTable = useMemo<ChartTableData>(
+      () => ({
+        rowHeader: "Name",
+        columns: ["Value", "Share"],
+        rows: slices.map((s) => ({
+          header: s.name,
+          cells: [
+            format(s.value),
+            total ? `${Math.round((s.value / total) * 100)}%` : "–",
+          ],
+        })),
+      }),
+      [slices, format, total],
+    );
+
+    const errorMessage = getErrorMessage(error);
+    if (errorMessage !== undefined || loading || total === 0) {
       return (
         <div className={styles.DonutChart} style={{ width: size }}>
           <ChartPlaceholder
+            error={errorMessage}
+            onRetry={onRetry}
             aria-label={ariaLabel}
             height={size}
             loadingShape={loading ? "donut" : undefined}
@@ -162,6 +207,10 @@ export const DonutChart = forwardRef<ECharts | null, DonutChartProps>(
       );
     }
 
+    if (showDataTable) {
+      return <ChartDataTable aria-label={ariaLabel} data={dataTable} />;
+    }
+
     return (
       <div className={styles.DonutChart} style={{ width: size }}>
         <Chart
@@ -169,6 +218,8 @@ export const DonutChart = forwardRef<ECharts | null, DonutChartProps>(
           aria-label={ariaLabel}
           height={size}
           option={option}
+          onEvents={onEvents}
+          dataTable={dataTable}
         />
         <div className={styles.center} aria-hidden="true">
           <span className={styles.centerValue}>

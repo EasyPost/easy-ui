@@ -1,0 +1,69 @@
+@use "../styles/common" as *;
+
+// The AppShell dashboard's grey page, so its white panels read as they do
+// there.
+.page {
+  container: dash / inline-size;
+  margin: 0 auto;
+  padding: design-token("space.3");
+  background: color-mix(
+    in srgb,
+    #{design-token("color.neutral.025")},
+    #{design-token("color.neutral.050")}
+  );
+  transition: max-width 200ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.pageCards {
+  background: design-token("color.neutral.025");
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: design-token("space.2");
+
+  > * {
+    min-width: 0;
+  }
+
+  > * > * {
+    height: 100%;
+  }
+
+  @container dash (max-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container dash (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: design-token("space.2");
+}
+
+.wide {
+  grid-column: span 2;
+
+  @container dash (max-width: 720px) {
+    grid-column: auto;
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+// Fills its grid cell, so panels in a row line up.
+.panelFill {
+  box-sizing: border-box;
+  height: 100%;
+}

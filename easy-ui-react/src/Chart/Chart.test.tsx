@@ -10,6 +10,7 @@ import {
   withAlpha,
 } from "./palette";
 import { foldSeries, foldSlices } from "./fold";
+import { binValues } from "./Histogram";
 import { ProportionBar } from "./ProportionBar";
 import { Sparkline } from "./Sparkline";
 import { StatTile } from "./StatTile";
@@ -246,5 +247,20 @@ describe("<Sparkline />", () => {
     expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
     rerender(<Sparkline data={[1, 2, 3]} aria-label="Rising" />);
     expect(screen.getByRole("img", { name: "Rising" })).toBeInTheDocument();
+  });
+});
+
+describe("binValues", () => {
+  it("should bucket values on round-number edges", () => {
+    const bins = binValues([0.4, 1.2, 1.9, 2.5, 9.6], 5);
+    expect(bins[0].from).toBe(0);
+    expect(bins.every((b) => b.to - b.from === 2)).toBe(true);
+    expect(bins.reduce((n, b) => n + b.count, 0)).toBe(5);
+    expect(bins[bins.length - 1].count).toBe(1);
+  });
+
+  it("should handle no values and a single repeated value", () => {
+    expect(binValues([])).toEqual([]);
+    expect(binValues([3, 3, 3])).toEqual([{ from: 3, to: 4, count: 3 }]);
   });
 });

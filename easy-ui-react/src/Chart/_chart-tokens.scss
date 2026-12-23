@@ -32,6 +32,13 @@ $ezui-chart-defaults: (
   "grid": design-token("color.neutral.100"),
   "incomplete-fill": design-token("color.neutral.050"),
   "font-family": design-token("font.family"),
+  // Text for a change that's good or bad news, on a stat tile.
+  "change-good": design-token("color.positive.800"),
+  "change-bad": design-token("color.negative.700"),
+  // Series that fade back while another is highlighted.
+  "dimmed-opacity": 0.2,
+  // Loading placeholders.
+  "skeleton": design-token("color.neutral.100"),
 );
 
 /// A chart role: its `--ezui-c-chart-*` override, else its default.
@@ -75,5 +82,27 @@ $ezui-chart-defaults: (
     }
   } @else {
     @include -chart-font-static($role, $style, $weight);
+  }
+}
+
+/// A loading placeholder's fill and pulse, shared by every chart skeleton.
+/// Pass `fill` for SVG shapes, `background` for boxes.
+@mixin chart-skeleton($property: background) {
+  #{$property}: chart-token("skeleton");
+  animation: ezui-chart-pulse 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ezui-chart-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
   }
 }

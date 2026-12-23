@@ -21,7 +21,7 @@
   display: flex;
   gap: 2px;
   height: component-token("proportion-bar", "height");
-  border-radius: 4px;
+  border-radius: design-token("shape.border_radius.md");
   overflow: hidden;
 }
 
@@ -32,11 +32,11 @@
 }
 
 .dimmed {
-  opacity: 0.25;
+  opacity: chart-token("dimmed-opacity");
 }
 
 .loading {
-  background: design-token("color.neutral.100");
+  @include chart-skeleton;
 }
 
 .empty {

@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  CSSProperties,
   ReactNode,
   useCallback,
   useContext,
@@ -37,6 +38,11 @@ export type ChartLegendItemProps = {
   value?: ReactNode;
   /** Unit shown after the value, like `ms` or `%`. */
   unit?: string;
+  /**
+   * `dashed` matches a comparison series, like a prior period.
+   * @default "dot"
+   */
+  swatch?: "dot" | "dashed";
   /** Dims the item to show its series is hidden. */
   inactive?: boolean;
   /** Renders a placeholder while data loads. */
@@ -96,6 +102,7 @@ function ChartLegendItem(props: ChartLegendItemProps) {
   const {
     name,
     color = "muted",
+    swatch = "dot",
     value,
     unit,
     inactive = false,
@@ -110,14 +117,12 @@ function ChartLegendItem(props: ChartLegendItemProps) {
       <div className={styles.item} aria-hidden="true">
         <span className={styles.header}>
           <span
-            className={styles.skeletonBlock}
-            style={{ width: 64, height: 12 }}
+            className={classNames(styles.skeletonBlock, styles.skeletonName)}
           />
         </span>
         {size === "lg" && (
           <span
-            className={styles.skeletonBlock}
-            style={{ width: 88, height: 24 }}
+            className={classNames(styles.skeletonBlock, styles.skeletonValue)}
           />
         )}
       </div>
@@ -127,8 +132,13 @@ function ChartLegendItem(props: ChartLegendItemProps) {
   const header = (
     <span className={styles.header}>
       <span
-        className={styles.dot}
-        style={{ background: getChartColorCss(color) }}
+        className={classNames(
+          styles.swatch,
+          swatch === "dashed" && styles.dashed,
+        )}
+        style={
+          { "--ezui-chart-swatch": getChartColorCss(color) } as CSSProperties
+        }
         aria-hidden="true"
       />
       <span className={styles.name}>{name}</span>

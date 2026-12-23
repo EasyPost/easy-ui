@@ -4,6 +4,7 @@ import { Button } from "../Button";
 import { Card } from "../Card";
 import { HorizontalStack } from "../HorizontalStack";
 import { Text } from "../Text";
+import { Toggle } from "../Toggle";
 import { VerticalStack } from "../VerticalStack";
 import { ChartLegend, useChartLegend } from "./ChartLegend";
 import { getCategoricalColor } from "./palette";
@@ -14,6 +15,7 @@ import {
   HOUR,
   labelsPurchased,
   labelsPurchasedPartial,
+  labelsPurchasedPrior,
   lastValue,
   latency,
   NOW,
@@ -366,6 +368,154 @@ export const Empty: Story = {
     "aria-label": "Returns per day, last 7 days",
     data: [{ name: "Returns", data: [] }],
     emptyMessage: "No returns in the last 7 days",
+    height: 200,
+  },
+};
+
+/**
+ * `comparison: true` draws a series as a dashed line that never stacks or
+ * fills, for a prior period or a target. Shift its timestamps onto the
+ * current period so the two line up. It defaults to the muted color and
+ * doesn't use up a categorical slot; give its legend item `swatch="dashed"`.
+ */
+export const Comparison: Story = {
+  render: () => {
+    const [current] = labelsPurchased;
+    return (
+      <ChartCard title="Labels purchased" description="Last 30 days vs. prior">
+        <ChartLegend size="lg">
+          <ChartLegend.Item
+            name="Last 30 days"
+            color="categorical.1"
+            value={number.format(sumSeries(current))}
+          />
+          <ChartLegend.Item
+            name="Prior 30 days"
+            color="muted"
+            swatch="dashed"
+            value={number.format(sumSeries(labelsPurchasedPrior))}
+          />
+        </ChartLegend>
+        <TimeseriesChart
+          aria-label="Labels purchased per day, last 30 days vs. the prior 30"
+          type="area"
+          data={[current, labelsPurchasedPrior]}
+          yAxisMinInterval={1}
+        />
+      </ChartCard>
+    );
+  },
+};
+
+/**
+ * Charts with the same `group` share a crosshair and tooltip: hover one
+ * and the others show the same hour. Use it for charts over one time
+ * range, stacked one above another.
+ */
+export const SyncedCrosshair: Story = {
+  render: () => (
+    <VerticalStack gap="3">
+      <ChartCard title="API requests" description="Last 48 hours">
+        <TimeseriesChart
+          aria-label="API requests per hour"
+          data={apiRequests}
+          stacked
+          type="area"
+          height={200}
+          group="api-health"
+        />
+      </ChartCard>
+      <ChartCard title="Latency" description="Last 48 hours">
+        <TimeseriesChart
+          aria-label="Request latency percentiles per hour"
+          data={latency.map((s) => ({ ...s, data: s.data.slice(-48) }))}
+          height={200}
+          valueFormatter={(v) => `${number.format(v)} ms`}
+          group="api-health"
+        />
+      </ChartCard>
+    </VerticalStack>
+  ),
+};
+
+/**
+ * `onPress` reports the point in time nearest a click, with every visible
+ * series' value there, for drilling in. Make the drill-down reachable
+ * without a pointer too, as the table view does here.
+ */
+export const DrillDown: Story = {
+  render: function Render() {
+    const [pressed, setPressed] = useState<string | null>(null);
+    return (
+      <ChartCard
+        title="Shipments by carrier"
+        description={pressed ?? "Click a day to see its shipments"}
+      >
+        <TimeseriesChart
+          aria-label="Shipments per day by carrier"
+          data={carrierVolume}
+          type="bar"
+          onPress={({ timestamp, values }) =>
+            setPressed(
+              `${new Date(timestamp).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC",
+              })}: ${values
+                .map((v) => `${v.name} ${number.format(v.value ?? 0)}`)
+                .join(", ")}`,
+            )
+          }
+        />
+      </ChartCard>
+    );
+  },
+};
+
+/**
+ * Every chart renders its data as a table for screen readers, since they
+ * can't read a canvas. `showDataTable` shows that table to everyone: offer
+ * it as a "View as table" toggle for exact values.
+ */
+export const DataTable: Story = {
+  render: function Render() {
+    const [showTable, setShowTable] = useState(true);
+    return (
+      <ChartCard
+        title="Shipments by carrier"
+        description="Last 21 days"
+        actions={
+          <Toggle isSelected={showTable} onChange={setShowTable}>
+            View as table
+          </Toggle>
+        }
+      >
+        <TimeseriesChart
+          aria-label="Shipments per day by carrier"
+          data={carrierVolume}
+          type="bar"
+          showDataTable={showTable}
+        />
+      </ChartCard>
+    );
+  },
+};
+
+/**
+ * `error` replaces the chart with an error message: `true` for the default,
+ * or a message of your own. Add `onRetry` for a "Try again" button.
+ */
+export const ErrorState: Story = {
+  render: (args) => (
+    <ChartCard title="Labels purchased" description="Last 30 days">
+      <TimeseriesChart {...args} />
+    </ChartCard>
+  ),
+  args: {
+    "aria-label": "Labels purchased per day",
+    data: labelsPurchased,
+    error: true,
+    onRetry: () => {},
     height: 200,
   },
 };

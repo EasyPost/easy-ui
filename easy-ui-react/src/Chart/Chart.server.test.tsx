@@ -5,7 +5,9 @@ import { BarChart } from "./BarChart";
 import { Chart } from "./Chart";
 import { ChartLegend } from "./ChartLegend";
 import { DonutChart } from "./DonutChart";
+import { ChoroplethMap } from "./ChoroplethMap";
 import { Heatmap } from "./Heatmap";
+import { Histogram } from "./Histogram";
 import { InlineBar } from "./InlineBar";
 import { ProportionBar } from "./ProportionBar";
 import { Sparkline } from "./Sparkline";
@@ -38,9 +40,18 @@ describe("charts on the server", () => {
           yCategories={["9am"]}
           data={[[0, 0, 1]]}
         />
+        <Histogram aria-label="Transit" values={[1, 2, 2, 3]} />
+        <ChoroplethMap
+          aria-label="Map"
+          mapName="server-map"
+          geoJson={{ type: "FeatureCollection", features: [] }}
+          data={[{ name: "Texas", value: 1 }]}
+        />
       </>,
     );
     expect(html).toContain('data-testid="chart"');
+    // The accessible table renders on the server too.
+    expect(html).toContain("<table");
   });
 
   it("should render HTML charts in full", () => {

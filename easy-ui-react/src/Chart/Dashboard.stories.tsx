@@ -12,6 +12,7 @@ import { DataGrid } from "../DataGrid";
 import { HorizontalStack } from "../HorizontalStack";
 import { Text } from "../Text";
 import { Toggle } from "../Toggle";
+import { classNames } from "../utilities/css";
 import { VerticalStack } from "../VerticalStack";
 import { BarChart } from "./BarChart";
 import { ChartLegend, useChartLegend } from "./ChartLegend";
@@ -22,8 +23,23 @@ import { InlineBar } from "./InlineBar";
 import { ProportionBar } from "./ProportionBar";
 import { Sparkline } from "./Sparkline";
 import { StatTile } from "./StatTile";
-import { buildPoints, DAY, HOUR, NOW, TODAY } from "./storyData";
+import { ChoroplethMap } from "./ChoroplethMap";
+import { usStatesGeoJson } from "./geoData";
+import { Histogram } from "./Histogram";
+import {
+  buildPoints,
+  DAY,
+  HOUR,
+  NOW,
+  percentile,
+  stateShipments,
+  TODAY,
+  transitDays,
+} from "./storyData";
 import { TimeseriesChart, TimeseriesSeries } from "./TimeseriesChart";
+// The AppShell dashboard's own panel, so the two stay in step.
+import appShellStyles from "../AppShell/dashboard/Dashboard.module.scss";
+import styles from "./DashboardStories.module.scss";
 
 const meta: Meta = {
   title: "Components/Charts/Dashboard",
@@ -251,7 +267,9 @@ function Surface({ children }: { children: ReactNode }) {
   return style === "card" ? (
     <Card>{children}</Card>
   ) : (
-    <section className="ezui-dash-panel">{children}</section>
+    <section className={classNames(appShellStyles.panel, styles.panelFill)}>
+      {children}
+    </section>
   );
 }
 
@@ -269,7 +287,7 @@ function Panel({
   actions?: ReactNode;
 }) {
   return (
-    <div className={wide ? "ezui-dash-wide" : undefined}>
+    <div className={wide ? styles.wide : undefined}>
       <Surface>
         <VerticalStack gap="2">
           <HorizontalStack align="space-between" blockAlign="start" gap="2">
@@ -290,39 +308,6 @@ function Panel({
   );
 }
 
-const DASHBOARD_CSS = `
-.ezui-dash {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.ezui-dash-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-.ezui-dash-wide { grid-column: span 2; }
-.ezui-dash-full { grid-column: 1 / -1; }
-.ezui-dash > * { min-width: 0; }
-/* The AppShell dashboard's panel: white, borderless, a whisper of shadow */
-.ezui-dash-panel {
-  height: 100%;
-  box-sizing: border-box;
-  padding: var(--ezui-space-3);
-  border-radius: var(--ezui-shape-border-radius-xl);
-  background: var(--ezui-color-neutral-000);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--ezui-color-neutral-900) 4%, transparent);
-}
-.ezui-dash > * > * { height: 100%; }
-@container dash (max-width: 1080px) {
-  .ezui-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container dash (max-width: 720px) {
-  .ezui-dash { grid-template-columns: minmax(0, 1fr); }
-  .ezui-dash-wide { grid-column: auto; }
-}
-`;
-
 /**
  * A shipping overview that exercises every chart primitive at once.
  *
@@ -337,6 +322,8 @@ export const ShippingOverview: StoryObj = {
     const [loading, setLoading] = useState(false);
     const [empty, setEmpty] = useState(false);
     const [narrow, setNarrow] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [tables, setTables] = useState(false);
     const [container, setContainer] = useState<ContainerStyle>("panel");
 
     const data = useMemo(() => buildDashboard(period, empty), [period, empty]);
@@ -358,23 +345,29 @@ export const ShippingOverview: StoryObj = {
         ];
     const maxShipped = Math.max(...data.warehouses.map((w) => w.shipped), 1);
     const rangeLabel = `Last ${period} days`;
+    // Shared by every canvas chart: loading, a failed load, or a table view.
+    const chartState = {
+      loading,
+      error: failed,
+      onRetry: () => setFailed(false),
+      showDataTable: tables,
+    };
+    const states = empty
+      ? []
+      : stateShipments.map((d) => ({
+          ...d,
+          value: Math.round((d.value * period) / 30),
+        }));
+    const transit = empty ? [] : transitDays;
 
     return (
       <div
-        style={{
-          containerType: "inline-size",
-          containerName: "dash",
-          padding: 24,
-          background:
-            container === "panel"
-              ? "color-mix(in srgb, var(--ezui-color-neutral-025), var(--ezui-color-neutral-050))"
-              : "var(--ezui-color-neutral-025)",
-          maxWidth: narrow ? 420 : 1440,
-          margin: "0 auto",
-          transition: "max-width 200ms ease",
-        }}
+        className={classNames(
+          styles.page,
+          container === "card" && styles.pageCards,
+        )}
+        style={{ maxWidth: narrow ? 420 : 1440 }}
       >
-        <style>{DASHBOARD_CSS}</style>
         <ContainerStyleContext.Provider value={container}>
           <VerticalStack gap="3">
             <HorizontalStack
@@ -411,6 +404,12 @@ export const ShippingOverview: StoryObj = {
                 <Toggle isSelected={empty} onChange={setEmpty}>
                   Empty
                 </Toggle>
+                <Toggle isSelected={failed} onChange={setFailed}>
+                  Error
+                </Toggle>
+                <Toggle isSelected={tables} onChange={setTables}>
+                  Tables
+                </Toggle>
                 <Toggle isSelected={narrow} onChange={setNarrow}>
                   Narrow
                 </Toggle>
@@ -423,7 +422,7 @@ export const ShippingOverview: StoryObj = {
               </HorizontalStack>
             </HorizontalStack>
 
-            <div className="ezui-dash-stats">
+            <div className={styles.stats}>
               <Surface>
                 <StatTile
                   loading={loading}
@@ -491,7 +490,7 @@ export const ShippingOverview: StoryObj = {
               </Surface>
             </div>
 
-            <div className="ezui-dash">
+            <div className={styles.grid}>
               <Panel
                 wide
                 title="Shipments by carrier"
@@ -518,7 +517,7 @@ export const ShippingOverview: StoryObj = {
                   height={260}
                   yAxisMinInterval={1}
                   incompleteAfter={TODAY - DAY}
-                  loading={loading}
+                  {...chartState}
                   emptyMessage="No shipments in this period"
                   {...carrierLegend.chartProps}
                 />
@@ -534,7 +533,7 @@ export const ShippingOverview: StoryObj = {
                       data.services.reduce((t, s) => t + s.value, 0),
                     )}
                     centerLabel="shipments"
-                    loading={loading}
+                    {...chartState}
                     emptyMessage="No shipments"
                     {...serviceLegend.chartProps}
                   />
@@ -572,7 +571,7 @@ export const ShippingOverview: StoryObj = {
                   ]}
                   valueFormatter={(v) => compact.format(v)}
                   categoryLabelWidth={120}
-                  loading={loading}
+                  {...chartState}
                   emptyMessage="No shipments"
                 />
               </Panel>
@@ -602,7 +601,7 @@ export const ShippingOverview: StoryObj = {
                   ]}
                   valueFormatter={(v) => currency.format(v)}
                   height={240}
-                  loading={loading}
+                  {...chartState}
                   emptyMessage="No labels purchased"
                 />
               </Panel>
@@ -723,7 +722,7 @@ export const ShippingOverview: StoryObj = {
                     },
                   ]}
                   tooltipFooter="Hourly percentiles of rate requests."
-                  loading={loading}
+                  {...chartState}
                   emptyMessage="No requests in this period"
                 />
               </Panel>
@@ -738,12 +737,63 @@ export const ShippingOverview: StoryObj = {
                   yCategories={DAYS}
                   data={data.heatmap}
                   valueLabel="Labels"
-                  loading={loading}
+                  {...chartState}
                   emptyMessage="No purchases in this period"
                 />
               </Panel>
 
-              <div className="ezui-dash-full">
+              <Panel
+                wide
+                title="Shipments by state"
+                description={`${rangeLabel}, US destinations`}
+              >
+                <ChoroplethMap
+                  aria-label={`Shipments by destination state, ${rangeLabel.toLowerCase()}`}
+                  mapName="us-states"
+                  geoJson={usStatesGeoJson}
+                  projected
+                  data={states}
+                  valueLabel="Shipments"
+                  regionLabel="State"
+                  valueFormatter={(v) => number.format(v)}
+                  height={300}
+                  emptyMessage="No shipments in this period"
+                  {...chartState}
+                />
+              </Panel>
+
+              <Panel
+                title="Days in transit"
+                description="Delivered shipments, label to delivery"
+              >
+                <Histogram
+                  aria-label="Delivered shipments by days in transit"
+                  values={transit}
+                  binCount={14}
+                  xAxisLabel="Days"
+                  yAxisLabel="Shipments"
+                  height={300}
+                  markers={
+                    transit.length
+                      ? [
+                          {
+                            value: percentile(transit, 0.5),
+                            label: "Median",
+                          },
+                          {
+                            value: percentile(transit, 0.95),
+                            label: "p95",
+                            color: "warning",
+                          },
+                        ]
+                      : undefined
+                  }
+                  emptyMessage="No deliveries in this period"
+                  {...chartState}
+                />
+              </Panel>
+
+              <div className={styles.full}>
                 <Surface>
                   <VerticalStack gap="2">
                     <VerticalStack gap="0.5">

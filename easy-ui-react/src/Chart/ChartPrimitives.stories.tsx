@@ -11,7 +11,18 @@ import { InlineBar } from "./InlineBar";
 import { ProportionBar } from "./ProportionBar";
 import { Sparkline } from "./Sparkline";
 import { StatTile } from "./StatTile";
-import { buildPoints, DAY, TODAY } from "./storyData";
+import { ChoroplethMap } from "./ChoroplethMap";
+import { usStatesGeoJson, worldGeoJson } from "./geoData";
+import { Histogram } from "./Histogram";
+import {
+  buildPoints,
+  countryShipments,
+  DAY,
+  percentile,
+  stateShipments,
+  TODAY,
+  transitDays,
+} from "./storyData";
 
 const meta: Meta = {
   title: "Components/Charts/Primitives",
@@ -326,4 +337,84 @@ export const Donut: Story = {
       </Card>
     );
   },
+};
+
+const median = percentile(transitDays, 0.5);
+const p95 = percentile(transitDays, 0.95);
+
+/**
+ * A `<Histogram />` shows how values spread. Pass raw `values` and it
+ * buckets them on round-number edges, or pass `bins` already counted.
+ * `markers` call out points like the median or p95.
+ */
+export const Histograms: Story = {
+  render: () => (
+    <Card>
+      <VerticalStack gap="2">
+        <VerticalStack gap="0.5">
+          <Text variant="subtitle1">Days in transit</Text>
+          <Text variant="body2" color="neutral.600">
+            2,000 delivered shipments, last 30 days
+          </Text>
+        </VerticalStack>
+        <Histogram
+          aria-label="Shipments by days in transit"
+          values={transitDays}
+          binCount={14}
+          xAxisLabel="Days in transit"
+          yAxisLabel="Shipments"
+          markers={[
+            { value: median, label: `Median ${median}d` },
+            { value: p95, label: `p95 ${p95}d`, color: "warning" },
+          ]}
+        />
+      </VerticalStack>
+    </Card>
+  ),
+};
+
+const shipments = new Intl.NumberFormat("en-US");
+
+/**
+ * A `<ChoroplethMap />` shades regions on the sequential ramp. Easy UI ships
+ * no geometry: pass GeoJSON for the regions you need. These use `us-atlas`
+ * (pre-projected, so `projected`) and `world-atlas`, converted with
+ * `topojson-client`. Regions without data keep a neutral fill.
+ */
+export const Maps: Story = {
+  render: () => (
+    <VerticalStack gap="3">
+      <Card>
+        <VerticalStack gap="2">
+          <Text variant="subtitle1">Shipments by state</Text>
+          <ChoroplethMap
+            aria-label="Shipments by destination state"
+            mapName="us-states"
+            geoJson={usStatesGeoJson}
+            projected
+            data={stateShipments}
+            valueLabel="Shipments"
+            regionLabel="State"
+            valueFormatter={(v) => shipments.format(v)}
+            height={360}
+          />
+        </VerticalStack>
+      </Card>
+      <Card>
+        <VerticalStack gap="2">
+          <Text variant="subtitle1">Shipments by destination country</Text>
+          <ChoroplethMap
+            aria-label="Shipments by destination country"
+            mapName="world"
+            geoJson={worldGeoJson}
+            data={countryShipments}
+            valueLabel="Shipments"
+            regionLabel="Country"
+            valueFormatter={(v) => shipments.format(v)}
+            height={360}
+          />
+        </VerticalStack>
+      </Card>
+    </VerticalStack>
+  ),
 };

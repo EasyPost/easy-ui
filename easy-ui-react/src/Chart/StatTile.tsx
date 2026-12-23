@@ -71,21 +71,20 @@ export function StatTile({
     return (
       <div className={styles.StatTile} aria-busy="true">
         <span
-          className={styles.skeleton}
-          style={{ width: "50%", height: 14 }}
+          className={classNames(styles.skeleton, styles.skeletonLabel)}
+          style={{ width: "50%" }}
         />
         <span
-          className={styles.skeleton}
-          style={{ width: "70%", height: 28 }}
+          className={classNames(styles.skeleton, styles.skeletonValue)}
+          style={{ width: "70%" }}
         />
         <span
-          className={styles.skeleton}
-          style={{ width: "40%", height: 12 }}
+          className={classNames(styles.skeleton, styles.skeletonChange)}
+          style={{ width: "40%" }}
         />
         {sparkline && (
           <span
-            className={styles.skeleton}
-            style={{ width: "100%", height: 32 }}
+            className={classNames(styles.skeleton, styles.skeletonSparkline)}
           />
         )}
       </div>

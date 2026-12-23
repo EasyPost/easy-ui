@@ -1,6 +1,12 @@
 @use "../styles/common" as *;
 @use "chart-tokens" as *;
 
+.root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
 .Chart {
   position: relative;
   width: 100%;
@@ -53,7 +59,7 @@
 .tooltipFooter {
   margin-top: design-token("space.0.5");
   padding-top: design-token("space.1");
-  border-top: 1px solid chart-token("grid");
+  border-top: design-token("shape.border_width.1") solid chart-token("grid");
   @include chart-font("tooltip-footer", "caption");
   color: chart-token("text-subdued");
 }

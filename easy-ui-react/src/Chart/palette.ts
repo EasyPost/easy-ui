@@ -111,6 +111,9 @@ export function getCategoricalColor(index: number): ChartColor {
     : "muted";
 }
 
+/** Keep in sync with `dimmed-opacity` in `_chart-tokens.scss`. */
+const DEFAULT_DIMMED_OPACITY = 0.2;
+
 /** Chart colors resolved to concrete values, ready for the canvas. */
 export type ChartTheme = {
   categorical: string[];
@@ -124,6 +127,8 @@ export type ChartTheme = {
   fontFamily: string;
   /** Canvas type sizes in pixels. */
   fontSize: { axis: number; annotation: number; valueLabel: number };
+  /** Opacity of series that fade back while another is highlighted. */
+  dimmedOpacity: number;
   /** Resolves a chart color role (or passes a raw CSS color through). */
   resolve: (color: ChartColor | string) => string;
 };
@@ -149,13 +154,29 @@ export function readChartTheme(element: Element | null): ChartTheme {
     typeof document !== "undefined"
       ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
       : 16;
-  // Canvas needs pixels; accept px or rem.
-  const readSize = (name: string, fallback: number) => {
-    const raw = computed?.getPropertyValue(roleVariable(name)).trim();
-    if (!raw) return fallback;
+  // Canvas needs pixels; accept px or rem. Falls back through the type
+  // style's design token, as the HTML roles do.
+  const toPixels = (raw: string) => {
     const n = parseFloat(raw);
-    if (!Number.isFinite(n)) return fallback;
+    if (!Number.isFinite(n)) return undefined;
     return raw.endsWith("rem") ? n * rootSize() : n;
+  };
+  const readSize = (name: string, style: "caption" | "caption2") => {
+    const key = `font.style.${style}.size` as TokenKey;
+    return (
+      toPixels(computed?.getPropertyValue(roleVariable(name)).trim() ?? "") ??
+      toPixels(
+        computed?.getPropertyValue(`--ezui-font-style-${style}-size`).trim() ??
+          "",
+      ) ??
+      (toPixels(String(tokens[key])) as number)
+    );
+  };
+  const readNumber = (name: string, fallback: number) => {
+    const n = parseFloat(
+      computed?.getPropertyValue(roleVariable(name)).trim() ?? "",
+    );
+    return Number.isFinite(n) ? n : fallback;
   };
 
   const resolve = (color: ChartColor | string) =>
@@ -176,10 +197,11 @@ export function readChartTheme(element: Element | null): ChartTheme {
     incompleteFill: read("incomplete-fill"),
     fontFamily: read("font-family"),
     fontSize: {
-      axis: readSize("axis-font-size", 12),
-      annotation: readSize("annotation-font-size", 11),
-      valueLabel: readSize("value-label-font-size", 12),
+      axis: readSize("axis-font-size", "caption"),
+      annotation: readSize("annotation-font-size", "caption2"),
+      valueLabel: readSize("value-label-font-size", "caption"),
     },
+    dimmedOpacity: readNumber("dimmed-opacity", DEFAULT_DIMMED_OPACITY),
     resolve,
   };
 }

@@ -2,9 +2,14 @@ import { HeatmapChart } from "echarts/charts";
 import { VisualMapComponent } from "echarts/components";
 import type { ECharts, EChartsCoreOption } from "echarts/core";
 import * as echarts from "echarts/core";
-import React, { forwardRef, ReactNode, useCallback } from "react";
-import { Chart } from "./Chart";
-import { ChartPlaceholder } from "./ChartPlaceholder";
+import React, { forwardRef, ReactNode, useCallback, useMemo } from "react";
+import { Chart, ChartEventHandler } from "./Chart";
+import { ChartTableData } from "./ChartDataTable";
+import {
+  ChartErrorProps,
+  ChartPlaceholder,
+  getErrorMessage,
+} from "./ChartPlaceholder";
 import { ChartTheme } from "./palette";
 import { renderItemTooltip } from "./tooltip";
 
@@ -39,7 +44,11 @@ export type HeatmapProps = {
   loading?: boolean;
   /** Shown when there are no cells. */
   emptyMessage?: ReactNode;
-};
+  /** Called with the cell a user clicked, for drilling into it. */
+  onPress?: (event: { x: string; y: string; value: number }) => void;
+  /** Shows the data as a table in place of the chart. */
+  showDataTable?: boolean;
+} & ChartErrorProps;
 
 const groupedNumber = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
@@ -61,6 +70,10 @@ export const Heatmap = forwardRef<ECharts | null, HeatmapProps>(
       scaleLabels = ["Fewer", "More"],
       loading = false,
       emptyMessage,
+      error,
+      onRetry,
+      onPress,
+      showDataTable,
     } = props;
     const height = props.height ?? yCategories.length * 32 + 72;
 
@@ -131,9 +144,42 @@ export const Heatmap = forwardRef<ECharts | null, HeatmapProps>(
       [data, xCategories, yCategories, valueLabel, valueFormatter, scaleLabels],
     );
 
-    if (loading || data.length === 0) {
+    const onEvents = useMemo<Record<string, ChartEventHandler> | undefined>(
+      () =>
+        onPress
+          ? {
+              click: (params) => {
+                const [x, y, value] = (params as { value: HeatmapCell }).value;
+                onPress({ x: xCategories[x], y: yCategories[y], value });
+              },
+            }
+          : undefined,
+      [onPress, xCategories, yCategories],
+    );
+
+    // Rows read like the chart: one per y category, one column per x.
+    const dataTable = useMemo<ChartTableData>(() => {
+      const format = valueFormatter ?? ((v: number) => groupedNumber.format(v));
+      const cells = new Map(data.map(([x, y, v]) => [`${x}:${y}`, v]));
+      return {
+        rowHeader: "",
+        columns: xCategories,
+        rows: yCategories.map((yName, y) => ({
+          header: yName,
+          cells: xCategories.map((_, x) => {
+            const value = cells.get(`${x}:${y}`);
+            return value === undefined ? "–" : format(value);
+          }),
+        })),
+      };
+    }, [data, xCategories, yCategories, valueFormatter]);
+
+    const errorMessage = getErrorMessage(error);
+    if (errorMessage !== undefined || loading || data.length === 0) {
       return (
         <ChartPlaceholder
+          error={errorMessage}
+          onRetry={onRetry}
           aria-label={ariaLabel}
           height={height}
           loadingShape={loading ? "heatmap" : undefined}
@@ -143,7 +189,15 @@ export const Heatmap = forwardRef<ECharts | null, HeatmapProps>(
     }
 
     return (
-      <Chart ref={ref} aria-label={ariaLabel} height={height} option={option} />
+      <Chart
+        ref={ref}
+        aria-label={ariaLabel}
+        height={height}
+        option={option}
+        onEvents={onEvents}
+        dataTable={dataTable}
+        showDataTable={showDataTable}
+      />
     );
   },
 );

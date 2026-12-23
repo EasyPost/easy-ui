@@ -25,15 +25,17 @@ npm install echarts@^6
 
 Start from the job the data does. Sometimes the answer isn't a chart.
 
-| The question                    | Use                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| How are we doing?               | `StatTile`, with a `Sparkline` for recent trend                                 |
-| How did it change over time?    | `TimeseriesChart`: lines for a few measures, `type="bar"` for counts per period |
-| How do categories compare?      | `BarChart`; `orientation="horizontal"` for ranked lists and long names          |
-| What share does each part have? | `ProportionBar`; `DonutChart` for one headline split of five parts or fewer     |
-| Where does it concentrate?      | `Heatmap`, such as hour by weekday                                              |
-| How do rows in a table compare? | `InlineBar` and `Sparkline` in the cells                                        |
-| Anything else                   | `Chart`, with any ECharts option                                                |
+| The question                    | Use                                                                              |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| How are we doing?               | `StatTile`, with a `Sparkline` for recent trend                                  |
+| How did it change over time?    | `TimeseriesChart`: lines for a few measures, `type="bar"` for counts per period  |
+| How do categories compare?      | `BarChart`; `orientation="horizontal"` for ranked lists and long names           |
+| What share does each part have? | `ProportionBar`; `DonutChart` for one headline split of five parts or fewer      |
+| Where does it concentrate?      | `Heatmap`, such as hour by weekday                                               |
+| How are values spread?          | `Histogram`, such as days in transit                                             |
+| Where in the world?             | `ChoroplethMap`, such as shipments by state; a ranked `BarChart` compares closer |
+| How do rows in a table compare? | `InlineBar` and `Sparkline` in the cells                                         |
+| Anything else                   | `Chart`, with any ECharts option                                                 |
 
 Keep to one value axis. Two measures on different scales belong in two charts.
 
@@ -80,16 +82,19 @@ Every color and text style is a `--ezui-c-chart-*` custom property with an Easy 
 | `--ezui-c-chart-surface`                                        | `neutral.000`, used for gaps between segments                                |
 | `--ezui-c-chart-incomplete-fill`                                | `neutral.050`                                                                |
 | `--ezui-c-chart-font-family`                                    | `font.family`                                                                |
+| `--ezui-c-chart-change-good` / `-change-bad`                    | `positive.800`, `negative.700`, for `StatTile` change text                   |
+| `--ezui-c-chart-skeleton`                                       | `neutral.100`, the loading placeholder fill                                  |
+| `--ezui-c-chart-dimmed-opacity`                                 | `0.2`, for series that fade back while another is highlighted                |
 
 ### Type tokens
 
 Canvas text takes sizes in `px` or `rem`:
 
-| Token                                  | Default | Covers                                  |
-| -------------------------------------- | ------- | --------------------------------------- |
-| `--ezui-c-chart-axis-font-size`        | `12px`  | Axis labels, heatmap scale              |
-| `--ezui-c-chart-annotation-font-size`  | `11px`  | Marker, threshold and incomplete labels |
-| `--ezui-c-chart-value-label-font-size` | `12px`  | Values written on bars                  |
+| Token                                  | Default                | Covers                                  |
+| -------------------------------------- | ---------------------- | --------------------------------------- |
+| `--ezui-c-chart-axis-font-size`        | `caption` size (12px)  | Axis labels, color scales               |
+| `--ezui-c-chart-annotation-font-size`  | `caption2` size (11px) | Marker, threshold and incomplete labels |
+| `--ezui-c-chart-value-label-font-size` | `caption` size (12px)  | Values written on bars                  |
 
 HTML text is set by role. Each role takes `--ezui-c-chart-{role}-font-family`, `-font-size`, `-font-weight`, `-line-height` and `-letter-spacing`, and defaults to an Easy UI type style:
 
@@ -100,14 +105,15 @@ HTML text is set by role. Each role takes `--ezui-c-chart-{role}-font-family`, `
 | `legend-value-lg`               | `heading4`             | Values in `size="lg"` legends                                            |
 | `legend-unit`                   | `caption`              | Legend units                                                             |
 | `stat-label`                    | `body2`                | `StatTile` label                                                         |
-| `stat-value`                    | `heading3`             | `StatTile` value                                                         |
-| `stat-unit`                     | `body1`                | `StatTile` unit                                                          |
+| `stat-value`                    | `heading4`             | `StatTile` value, matching the AppShell dashboard's figures              |
+| `stat-unit`                     | `body2`                | `StatTile` unit                                                          |
 | `stat-change`                   | `caption`              | `StatTile` change and comparison                                         |
 | `tooltip-title`                 | `caption`              | Tooltip heading                                                          |
 | `tooltip-row`                   | `body2`                | Tooltip rows; `--ezui-c-chart-tooltip-value-font-weight` sets the values |
 | `tooltip-footer`                | `caption`              | Tooltip footnote                                                         |
 | `center-value` / `center-label` | `heading4` / `caption` | `DonutChart` center                                                      |
-| `empty`                         | `body2`                | `ProportionBar` empty message                                            |
+| `empty`                         | `body2`                | Empty and error messages                                                 |
+| `table` / `table-header`        | `body2` / `caption`    | `ChartDataTable` cells and column headers                                |
 
 ## Containers
 
@@ -128,9 +134,23 @@ const legend = useChartLegend(series.map((s) => s.name));
 <TimeseriesChart data={series} {...legend.chartProps} />
 ```
 
+## States
+
+Every chart takes `loading` for a skeleton shaped like it, shows `emptyMessage` when there's nothing to plot, and takes `error` when the data didn't load: `true` for the default message or a message of your own, with `onRetry` for a "Try again" button.
+
+## Data tables
+
+Screen readers can't read a canvas, so every canvas chart also renders its data as a visually hidden table, captioned with its `aria-label`. `showDataTable` shows that table to everyone, in place of the chart. Offer it as a "View as table" toggle for exact values. For a custom `Chart`, pass `dataTable` yourself, or render a `ChartDataTable` beside it.
+
+## Interaction
+
+- **Drill-down:** `onPress` on `TimeseriesChart`, `BarChart`, `DonutChart`, `Heatmap`, `Histogram` and `ChoroplethMap` reports what was clicked. Make the same drill-down reachable without a pointer, such as from the data table or a list.
+- **Synced crosshairs:** charts with the same `group` share a crosshair and tooltip. Use it for charts over one time range.
+- **Comparisons:** a `TimeseriesChart` series with `comparison: true` draws dashed, for a prior period or a target. Give its legend item `swatch="dashed"`.
+
 ## Accessibility
 
-- Every chart takes an `aria-label`. Canvas charts add ECharts' generated summary of the series after it.
+- Every chart takes an `aria-label`, which captions its data table. Custom `Chart`s without a `dataTable` get ECharts' generated summary of the series after it.
 - Identity is never color alone: legends name series, `StatTile` says "up" or "down", and status colors come with labels.
 - Tooltip text is escaped. Keep it that way in custom tooltips with `echarts.format.encodeHTML`.
 - Under `prefers-reduced-motion`, canvas charts draw without animation and skeletons stop pulsing.

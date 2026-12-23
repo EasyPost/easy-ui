@@ -23,7 +23,12 @@ import {
   getCategoricalColor,
   withAlpha,
 } from "./palette";
-import { ChartPlaceholder } from "./ChartPlaceholder";
+import { ChartTableData } from "./ChartDataTable";
+import {
+  ChartErrorProps,
+  ChartPlaceholder,
+  getErrorMessage,
+} from "./ChartPlaceholder";
 import { renderTooltip } from "./tooltip";
 import { useSeriesHighlight } from "./useSeriesHighlight";
 
@@ -47,9 +52,22 @@ export type TimeseriesSeries = {
   data: TimeseriesPoint[];
   /**
    * A chart color role or any CSS color.
-   * @default the next categorical slot, by the series' position in `data`
+   * @default the next categorical slot, by the series' position in `data`;
+   * `muted` for a comparison
    */
   color?: ChartColor | string;
+  /**
+   * Draws the series as a dashed line that never stacks, for a prior period
+   * or a target. Shift its timestamps onto the current period so the two
+   * line up. Comparisons don't take a categorical color slot.
+   */
+  comparison?: boolean;
+};
+
+/** The point in time a user pressed, and every visible series' value. */
+export type TimeseriesPressEvent = {
+  timestamp: number;
+  values: { name: string; value: number | null }[];
 };
 
 export type TimeseriesMarker = {
@@ -137,7 +155,20 @@ export type TimeseriesChartProps = {
    * @default "No data for this time range"
    */
   emptyMessage?: ReactNode;
-};
+  /**
+   * Called with the point in time nearest a click, for drilling into it.
+   * Also make the drill-down reachable without a pointer, such as from the
+   * data table or a list.
+   */
+  onPress?: (event: TimeseriesPressEvent) => void;
+  /** Shows the data as a table in place of the chart. */
+  showDataTable?: boolean;
+  /**
+   * Charts in the same group share a crosshair and tooltip. Use it for
+   * charts over the same time range.
+   */
+  group?: string;
+} & ChartErrorProps;
 
 const ANNOTATIONS = "__ezui_annotations__";
 const DAY = 24 * 60 * 60 * 1000;
@@ -210,6 +241,11 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
       onTimeRangeChange,
       loading = false,
       emptyMessage,
+      error,
+      onRetry,
+      onPress,
+      showDataTable,
+      group,
     } = props;
 
     const [instance, setInstance] = useState<ECharts | null>(null);
@@ -224,14 +260,15 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
 
     // Colors follow the series, not its position on screen: hiding one
     // series must not repaint the others.
-    const coloredSeries = useMemo(
-      () =>
-        data.map((series, index) => ({
-          ...series,
-          color: series.color ?? getCategoricalColor(index),
-        })),
-      [data],
-    );
+    const coloredSeries = useMemo(() => {
+      let slot = 0;
+      return data.map((series) => ({
+        ...series,
+        color:
+          series.color ??
+          (series.comparison ? "muted" : getCategoricalColor(slot++)),
+      }));
+    }, [data]);
 
     const visibleSeries = useMemo(
       () => coloredSeries.filter((s) => !(hiddenSeries ?? []).includes(s.name)),
@@ -250,22 +287,26 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
         const isBar = type === "bar";
         const dense =
           Math.max(0, ...visibleSeries.map((s) => s.data.length)) > 45;
-        const topIndex = visibleSeries.length - 1;
+        // The top of the stack gets the rounded end; comparisons don't stack.
+        const topIndex = visibleSeries.reduce(
+          (top, s, index) => (s.comparison ? top : index),
+          -1,
+        );
 
         const series: object[] = visibleSeries.map((s, index) => {
           const color = theme.resolve(s.color);
           const common = {
             name: s.name,
             data: s.data,
-            stack: stacked ? "total" : undefined,
+            stack: stacked && !s.comparison ? "total" : undefined,
             emphasis: { focus: "series" },
             blur: {
-              lineStyle: { opacity: 0.2 },
-              itemStyle: { opacity: 0.2 },
-              areaStyle: { opacity: 0.08 },
+              lineStyle: { opacity: theme.dimmedOpacity },
+              itemStyle: { opacity: theme.dimmedOpacity },
+              areaStyle: { opacity: theme.dimmedOpacity * 0.4 },
             },
           };
-          if (isBar) {
+          if (isBar && !s.comparison) {
             const rounded = !stacked || index === topIndex;
             return {
               ...common,
@@ -289,10 +330,15 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
             // LTTB downsampling keeps the peaks and dips that matter.
             sampling: "lttb",
             itemStyle: { color },
-            lineStyle: { color, width: 2 },
+            lineStyle: {
+              color,
+              width: 2,
+              type: s.comparison ? [4, 4] : "solid",
+            },
             showSymbol: s.data.length === 1,
+            z: s.comparison ? 1 : 2,
             areaStyle:
-              type === "area"
+              type === "area" && !s.comparison
                 ? {
                     color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                       { offset: 0, color: withAlpha(color, 0.28) },
@@ -469,7 +515,7 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
 
     // Arm the brush so a plain drag selects a range, no toolbox needed.
     useEffect(() => {
-      if (!instance || !onTimeRangeChange) return;
+      if (!instance || instance.isDisposed() || !onTimeRangeChange) return;
       instance.dispatchAction({
         type: "takeGlobalCursor",
         key: "brush",
@@ -500,13 +546,77 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
       names: visibleSeries.map((s) => s.name),
     });
 
-    if (loading || data.every((s) => s.data.length === 0)) {
+    // The crosshair already snaps to the nearest point in time; a click
+    // reports whichever point it's on.
+    useEffect(() => {
+      if (!instance || instance.isDisposed() || !onPress) return;
+      let timestamp: number | null = null;
+      const onAxisPointer = (params: unknown) => {
+        const value = (params as { axesInfo?: { value?: number }[] })
+          .axesInfo?.[0]?.value;
+        timestamp = typeof value === "number" ? value : null;
+      };
+      const onClick = () => {
+        if (timestamp === null) return;
+        const at = timestamp;
+        onPress({
+          timestamp: at,
+          values: visibleSeries.map((s) => ({
+            name: s.name,
+            value: s.data.find((p) => p[0] === at)?.[1] ?? null,
+          })),
+        });
+      };
+      const zr = instance.getZr();
+      instance.on("updateAxisPointer", onAxisPointer);
+      zr.on("click", onClick);
+      return () => {
+        if (instance.isDisposed()) return;
+        instance.off("updateAxisPointer", onAxisPointer);
+        zr.off("click", onClick);
+      };
+    }, [instance, onPress, visibleSeries]);
+
+    const dataTable = useMemo<ChartTableData>(() => {
+      const formatValue =
+        valueFormatter ?? ((v: number) => groupedNumber.format(v));
+      const formatTimestamp =
+        timestampFormatter ?? getDefaultTimestampFormatter(getStep(data));
+      const timestamps = Array.from(
+        new Set(visibleSeries.flatMap((s) => s.data.map((p) => p[0]))),
+      ).sort((a, b) => a - b);
+      const lookup = visibleSeries.map(
+        (s) => new Map(s.data.map(([t, v]) => [t, v])),
+      );
+      return {
+        rowHeader: getStep(data) >= DAY ? "Date" : "Time",
+        columns: visibleSeries.map((s) => s.name),
+        rows: timestamps.map((t) => ({
+          header: formatTimestamp(t),
+          cells: lookup.map((values) => {
+            const value = values.get(t);
+            return value === null || value === undefined
+              ? "–"
+              : formatValue(value);
+          }),
+        })),
+      };
+    }, [data, visibleSeries, valueFormatter, timestampFormatter]);
+
+    const errorMessage = getErrorMessage(error);
+    if (
+      errorMessage !== undefined ||
+      loading ||
+      data.every((s) => s.data.length === 0)
+    ) {
       return (
         <ChartPlaceholder
           aria-label={ariaLabel}
           height={height}
           loadingShape={loading ? type : undefined}
           emptyMessage={emptyMessage}
+          error={errorMessage}
+          onRetry={onRetry}
         />
       );
     }
@@ -518,6 +628,9 @@ export const TimeseriesChart = forwardRef<ECharts | null, TimeseriesChartProps>(
         height={height}
         option={option}
         onEvents={onEvents}
+        dataTable={dataTable}
+        showDataTable={showDataTable}
+        group={group}
       />
     );
   },

@@ -25,7 +25,7 @@
 }
 
 .value {
-  @include chart-font("stat-value", "heading3");
+  @include chart-font("stat-value", "heading4");
   color: chart-token("text");
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -34,7 +34,7 @@
 }
 
 .unit {
-  @include chart-font("stat-unit", "body1");
+  @include chart-font("stat-unit", "body2");
   margin-inline-start: design-token("space.0.5");
   color: chart-token("text-subdued");
 }
@@ -61,11 +61,11 @@
 }
 
 .good {
-  color: design-token("color.positive.800");
+  color: chart-token("change-good");
 }
 
 .bad {
-  color: design-token("color.negative.700");
+  color: chart-token("change-bad");
 }
 
 .neutral {
@@ -85,25 +85,33 @@
   margin-top: design-token("space.1");
 }
 
+// Each block takes its line's full height, so nothing shifts when the
+// real text arrives, and draws a bar about cap height within it.
 .skeleton {
   display: block;
+  box-sizing: border-box;
+  background-clip: content-box;
   border-radius: design-token("shape.border_radius.sm");
-  background: design-token("color.neutral.100");
-  animation: pulse 1.6s ease-in-out infinite;
+  @include chart-skeleton;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+.skeletonLabel {
+  height: design-token("font.style.body2.line_height");
+  padding-block: design-token("space.0.5");
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
+.skeletonValue {
+  height: design-token("font.style.heading4.line_height");
+  padding-block: design-token("space.0.5");
+}
+
+.skeletonChange {
+  height: design-token("font.style.caption.line_height");
+  padding-block: design-token("space.0.25");
+}
+
+.skeletonSparkline {
+  width: 100%;
+  height: 36px;
+  margin-top: design-token("space.1");
 }

@@ -37,6 +37,12 @@ Use status colors only for data with polarity, like delivered against exceptions
 
 <Canvas of={TimeseriesChartStories.StatusColors} />
 
+## Comparing periods
+
+A series with `comparison: true` draws as a dashed line that never stacks or fills, for a prior period or a target. Shift its timestamps onto the current period so the two line up. It defaults to `muted` and doesn't take a categorical slot.
+
+<Canvas of={TimeseriesChartStories.Comparison} />
+
 ## Markers and thresholds
 
 `markers` flag events in time, like a deploy or an outage. `thresholds` flag limits, like an SLA. A threshold above the data stays in view. `valueFormatter` formats the axis, the tooltip and threshold labels; `tooltipFooter` adds a note.
@@ -55,13 +61,33 @@ Use status colors only for data with polarity, like delivered against exceptions
 
 <Canvas of={TimeseriesChartStories.TimeRangeSelection} />
 
-## Loading and empty
+## Synced crosshairs
 
-`loading` shows a skeleton shaped like the chart. With no points, the chart shows `emptyMessage` instead of bare axes.
+Charts with the same `group` share a crosshair and tooltip, so hovering one shows the same moment on the others.
+
+<Canvas of={TimeseriesChartStories.SyncedCrosshair} />
+
+## Drilling in
+
+`onPress` is called with the point in time nearest a click and every visible series' value there.
+
+<Canvas of={TimeseriesChartStories.DrillDown} />
+
+## Data table
+
+`showDataTable` shows the chart's data as a table, which screen readers always get.
+
+<Canvas of={TimeseriesChartStories.DataTable} />
+
+## Loading, empty and error
+
+`loading` shows a skeleton shaped like the chart. With no points, the chart shows `emptyMessage` instead of bare axes. `error` replaces it with an error message, and `onRetry` adds a "Try again" button.
 
 <Canvas of={TimeseriesChartStories.Loading} />
 
 <Canvas of={TimeseriesChartStories.Empty} />
+
+<Canvas of={TimeseriesChartStories.ErrorState} />
 
 ## Large data
 

@@ -1,9 +1,12 @@
 import React from "react";
 import { Canvas, Meta, ArgTypes } from "@storybook/addon-docs/blocks";
 import { BarChart } from "./BarChart";
+import { ChartDataTable } from "./ChartDataTable";
 import { ChartLegend } from "./ChartLegend";
+import { ChoroplethMap } from "./ChoroplethMap";
 import { DonutChart } from "./DonutChart";
 import { Heatmap } from "./Heatmap";
+import { Histogram } from "./Histogram";
 import { InlineBar } from "./InlineBar";
 import { ProportionBar } from "./ProportionBar";
 import { Sparkline } from "./Sparkline";
@@ -74,8 +77,30 @@ Magnitude across two dimensions, like hour by weekday, on the sequential ramp.
 
 <ArgTypes of={Heatmap} />
 
+## Histogram
+
+How values spread, on a continuous axis with touching bars. Pass raw `values` to bucket them on round-number edges (`binValues()` does the same on its own), or `bins` already counted. `markers` call out the median or a percentile.
+
+<Canvas of={PrimitivesStories.Histograms} />
+
+<ArgTypes of={Histogram} />
+
+## ChoroplethMap
+
+Regions shaded by value on the sequential ramp, like shipments by state. Easy UI ships no geometry, so apps only pay for the maps they draw: pass GeoJSON as `geoJson`, with a unique `mapName`. [`us-atlas`](https://github.com/topojson/us-atlas) and [`world-atlas`](https://github.com/topojson/world-atlas), converted with `topojson-client`, are good sources; set `projected` for files already projected to the screen, like `us-atlas`'s Albers ones. Regions without data keep a neutral fill. Big regions draw the eye whatever their value, so reach for a ranked `BarChart` when exact comparison matters more than geography.
+
+<Canvas of={PrimitivesStories.Maps} />
+
+<ArgTypes of={ChoroplethMap} />
+
+## ChartDataTable
+
+A chart's data as a table. Every canvas chart renders one for screen readers and shows it with `showDataTable`; use it directly beside a custom `Chart`.
+
+<ArgTypes of={ChartDataTable} />
+
 ## ChartLegend
 
-Names the series on a chart and can carry each one's value. `size="lg"` gives each series a headline value. Wire it to a chart with `useChartLegend()`.
+Names the series on a chart and can carry each one's value. `size="lg"` gives each series a headline value. Wire it to a chart with `useChartLegend()`. `swatch="dashed"` names a comparison series.
 
 <ArgTypes of={ChartLegend} />

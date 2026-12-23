@@ -17,7 +17,8 @@
 
   .item {
     padding-inline: design-token("space.2");
-    border-inline-start: 1px solid chart-token("grid");
+    border-inline-start: design-token("shape.border_width.1") solid
+      chart-token("grid");
   }
 
   .item:first-child {
@@ -42,21 +43,47 @@
   gap: design-token("space.1");
 }
 
+// Pressable items get a ghost-button hit area: padding pulled back with a
+// matching margin so text stays aligned with non-interactive legends.
 .interactive {
   cursor: pointer;
-  border-radius: design-token("shape.border_radius.sm");
+  margin: calc(-1 * #{design-token("space.0.5")})
+    calc(-1 * #{design-token("space.1")});
+  padding: design-token("space.0.5") design-token("space.1");
+  border-radius: design-token("shape.border_radius.md");
+  transition:
+    opacity 150ms ease-out,
+    background-color 100ms ease-out;
+
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      #{design-token("color.neutral.900")} 5%,
+      transparent
+    );
+  }
 
   &:focus-visible {
     @include focus-ring;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
+// A hidden series: its swatch empties to an outline.
 .inactive {
   opacity: 0.45;
 
-  .dot {
-    background: transparent !important;
+  .swatch {
+    --ezui-chart-swatch: transparent;
     box-shadow: inset 0 0 0 1.5px chart-token("muted");
+  }
+
+  .dashed {
+    box-shadow: none;
+    border-top-color: chart-token("muted");
   }
 }
 
@@ -67,11 +94,21 @@
   min-width: 0;
 }
 
-.dot {
+.swatch {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  background: var(--ezui-chart-swatch);
+}
+
+// A short dashed line, like the comparison series it names.
+.dashed {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-top: 2px dashed var(--ezui-chart-swatch);
 }
 
 .name {
@@ -104,29 +141,30 @@
   color: chart-token("text-subdued");
 }
 
+// Blocks fill their line's height, so the legend doesn't shift when the
+// real text arrives, and draw a bar about cap height within it.
 .skeletonBlock {
   display: inline-block;
+  box-sizing: border-box;
+  background-clip: content-box;
   border-radius: design-token("shape.border_radius.sm");
-  background: design-token("color.neutral.100");
-  animation: pulse 1.6s ease-in-out infinite;
+  @include chart-skeleton;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+.skeletonName {
+  width: design-token("space.8");
+  height: design-token("font.style.body2.line_height");
+  padding-block: design-token("space.0.5");
+}
+
+.skeletonValue {
+  width: design-token("space.10");
+  height: design-token("font.style.heading4.line_height");
+  padding-block: design-token("space.0.5");
 }
 
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;
-  }
-
-  .skeletonBlock {
-    animation: none;
   }
 }
