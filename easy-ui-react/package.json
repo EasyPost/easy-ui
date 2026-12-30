@@ -80,7 +80,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-is": "^19.0.0",
-    "sass": "^2.2.0",
+    "sass": "^2.3.0",
     "topojson-client": "^3.1.0",
     "us-atlas": "^3.0.1",
     "vite-plugin-react-remove-attributes": "^1.0.3",
