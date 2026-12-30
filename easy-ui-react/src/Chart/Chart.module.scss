@@ -1,0 +1,65 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.Chart {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+// Tooltip markup is built by ECharts as an HTML string, so these classes are
+// referenced from `tooltip.ts` rather than from JSX.
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: design-token("space.0.5");
+  min-width: 160px;
+  font-family: chart-token("font-family");
+}
+
+.tooltipTitle {
+  @include chart-font("tooltip-title", "caption");
+  color: chart-token("text-subdued");
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  @include chart-font("tooltip-row", "body2");
+  color: chart-token("text");
+}
+
+.tooltipDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tooltipName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tooltipValue {
+  font-weight: var(
+    --ezui-c-chart-tooltip-value-font-weight,
+    #{design-token("font.weight.semibold")}
+  );
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipFooter {
+  margin-top: design-token("space.0.5");
+  padding-top: design-token("space.1");
+  border-top: design-token("shape.border_width.1") solid chart-token("grid");
+  @include chart-font("tooltip-footer", "caption");
+  color: chart-token("text-subdued");
+}

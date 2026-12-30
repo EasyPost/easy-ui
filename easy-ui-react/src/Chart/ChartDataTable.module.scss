@@ -1,0 +1,61 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.ChartDataTable {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  border: design-token("shape.border_width.1") solid chart-token("grid");
+  border-radius: design-token("shape.border_radius.md");
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  @include chart-font("table", "body2");
+  color: chart-token("text");
+
+  th,
+  td {
+    padding: design-token("space.1") design-token("space.1.5");
+    text-align: start;
+    white-space: nowrap;
+    border-bottom: design-token("shape.border_width.1") solid
+      chart-token("grid");
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    @include chart-font("table-header", "caption");
+    color: chart-token("text-subdued");
+    background: chart-token("surface");
+  }
+
+  // Long names wrap, so values stay in view; numbers never do.
+  tbody th {
+    font-weight: inherit;
+    white-space: normal;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.numeric {
+  text-align: end !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  @include visually-hidden;
+}

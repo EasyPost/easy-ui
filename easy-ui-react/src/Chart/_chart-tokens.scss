@@ -1,0 +1,108 @@
+@use "sass:map";
+@use "@easypost/easy-ui-tokens/scss/map" as *;
+@use "@easypost/easy-ui-tokens/scss/variables" as *;
+@use "../styles/common" as *;
+
+/// Chart roles and their defaults. Components read them through
+/// `chart-token()`, never define them, so a `--ezui-c-chart-*` set on any
+/// ancestor (a theme, a dashboard, one wrapper) reaches every chart inside.
+/// Keep in sync with `ROLE_TOKENS` in `palette.ts`.
+$ezui-chart-defaults: (
+  "categorical-1": design-token("color.blue.400"),
+  "categorical-2": design-token("color.orange.600"),
+  "categorical-3": design-token("color.green.600"),
+  "categorical-4": design-token("color.purple.400"),
+  "categorical-5": design-token("color.yellow.600"),
+  "categorical-6": design-token("color.red.600"),
+  "sequential-1": design-token("color.primary.100"),
+  "sequential-2": design-token("color.primary.200"),
+  "sequential-3": design-token("color.primary.400"),
+  "sequential-4": design-token("color.primary.600"),
+  "sequential-5": design-token("color.primary.800"),
+  "positive": design-token("color.positive.700"),
+  "negative": design-token("color.negative.500"),
+  "warning": design-token("color.warning.500"),
+  "alert": design-token("color.alert.500"),
+  "neutral": design-token("color.primary.200"),
+  "muted": design-token("color.neutral.300"),
+  "surface": design-token("color.neutral.000"),
+  "text": design-token("color.neutral.800"),
+  "text-subdued": design-token("color.neutral.600"),
+  "axis": design-token("color.neutral.200"),
+  "grid": design-token("color.neutral.100"),
+  "incomplete-fill": design-token("color.neutral.050"),
+  "font-family": design-token("font.family"),
+  // Text for a change that's good or bad news, on a stat tile.
+  "change-good": design-token("color.positive.800"),
+  "change-bad": design-token("color.negative.700"),
+  // Series that fade back while another is highlighted.
+  "dimmed-opacity": 0.2,
+  // Loading placeholders.
+  "skeleton": design-token("color.neutral.100"),
+);
+
+/// A chart role: its `--ezui-c-chart-*` override, else its default.
+@function chart-token($role) {
+  @return var(--ezui-c-chart-#{$role}, #{map.get($ezui-chart-defaults, $role)});
+}
+
+@mixin -chart-font-static($role, $style, $weight) {
+  $prefix: "--ezui-c-chart-#{$role}";
+  $default-weight: $weight;
+  @if not $default-weight {
+    $default-weight: map.get($ezui-tokens, "font-style-#{$style}-weight");
+  }
+  font-family: var(#{$prefix}-font-family, #{chart-token("font-family")});
+  font-size: var(
+    #{$prefix}-font-size,
+    #{map.get($ezui-tokens, "font-style-#{$style}-size")}
+  );
+  font-weight: var(#{$prefix}-font-weight, #{$default-weight});
+  line-height: var(
+    #{$prefix}-line-height,
+    #{map.get($ezui-tokens, "font-style-#{$style}-line-height")}
+  );
+  letter-spacing: var(
+    #{$prefix}-letter-spacing,
+    #{map.get($ezui-tokens, "font-style-#{$style}-letter-spacing")}
+  );
+}
+
+/// Type for one chart text role. Defaults to an Easy UI type style, and each
+/// property can be overridden with `--ezui-c-chart-{role}-font-family`,
+/// `-font-size`, `-font-weight`, `-line-height` or `-letter-spacing`.
+/// Responsive styles shrink on small screens as `font-style()` does, unless a
+/// token overrides them.
+@mixin chart-font($role, $style, $weight: null) {
+  $responsive: map.get($ezui-tokens, "font-responsive-mapping-#{$style}");
+  @if $responsive {
+    @include -chart-font-static($role, $responsive, $weight);
+    @media (min-width: #{$ezui-breakpoint-sm}) {
+      @include -chart-font-static($role, $style, $weight);
+    }
+  } @else {
+    @include -chart-font-static($role, $style, $weight);
+  }
+}
+
+/// A loading placeholder's fill and pulse, shared by every chart skeleton.
+/// Pass `fill` for SVG shapes, `background` for boxes.
+@mixin chart-skeleton($property: background) {
+  #{$property}: chart-token("skeleton");
+  animation: ezui-chart-pulse 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ezui-chart-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}

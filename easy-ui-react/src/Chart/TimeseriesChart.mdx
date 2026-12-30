@@ -1,0 +1,98 @@
+import React from "react";
+import { Canvas, Meta, ArgTypes } from "@storybook/addon-docs/blocks";
+import { TimeseriesChart } from "./TimeseriesChart";
+import * as TimeseriesChartStories from "./TimeseriesChart.stories";
+
+<Meta of={TimeseriesChartStories} />
+
+# TimeseriesChart
+
+A `<TimeseriesChart />` plots one or more measures over time as lines, areas or stacked bars. See [Charts](?path=/docs/components-charts-chart--docs) for color, theming and legends.
+
+<Canvas of={TimeseriesChartStories.Line} />
+
+Each series is a `name` and `[timestamp, value]` points, with timestamps in milliseconds. A `null` value leaves a gap rather than drawing a misleading line to zero. Series without a `color` take the next categorical slot.
+
+```tsx
+<TimeseriesChart
+  aria-label="API requests per hour by resource"
+  data={[
+    { name: "Shipments", data: [[1734048000000, 1820], ...] },
+    { name: "Trackers", data: [[1734048000000, 1104], ...] },
+  ]}
+/>
+```
+
+## Types
+
+`type="area"` softens a single headline measure. `type="bar"` stacks counts per period by default; pass `stacked={false}` to set bars side by side.
+
+<Canvas of={TimeseriesChartStories.Area} />
+
+<Canvas of={TimeseriesChartStories.StackedBars} />
+
+## Status colors
+
+Use status colors only for data with polarity, like delivered against exceptions.
+
+<Canvas of={TimeseriesChartStories.StatusColors} />
+
+## Comparing periods
+
+A series with `comparison: true` draws as a dashed line that never stacks or fills, for a prior period or a target. Shift its timestamps onto the current period so the two line up. It defaults to `muted` and doesn't take a categorical slot.
+
+<Canvas of={TimeseriesChartStories.Comparison} />
+
+## Markers and thresholds
+
+`markers` flag events in time, like a deploy or an outage. `thresholds` flag limits, like an SLA. A threshold above the data stays in view. `valueFormatter` formats the axis, the tooltip and threshold labels; `tooltipFooter` adds a note.
+
+<Canvas of={TimeseriesChartStories.MarkersAndThresholds} />
+
+## Incomplete data
+
+`incompleteAfter` shades the range after a timestamp, for data still coming in, like today.
+
+<Canvas of={TimeseriesChartStories.IncompleteData} />
+
+## Selecting a range
+
+`onTimeRangeChange` turns on click-and-drag selection across the time axis. It's called with the range in milliseconds; filter your data to zoom.
+
+<Canvas of={TimeseriesChartStories.TimeRangeSelection} />
+
+## Synced crosshairs
+
+Charts with the same `group` share a crosshair and tooltip, so hovering one shows the same moment on the others.
+
+<Canvas of={TimeseriesChartStories.SyncedCrosshair} />
+
+## Drilling in
+
+`onPress` is called with the point in time nearest a click and every visible series' value there.
+
+<Canvas of={TimeseriesChartStories.DrillDown} />
+
+## Data table
+
+`showDataTable` shows the chart's data as a table, which screen readers always get.
+
+<Canvas of={TimeseriesChartStories.DataTable} />
+
+## Loading, empty and error
+
+`loading` shows a skeleton shaped like the chart. With no points, the chart shows `emptyMessage` instead of bare axes. `error` replaces it with an error message, and `onRetry` adds a "Try again" button.
+
+<Canvas of={TimeseriesChartStories.Loading} />
+
+<Canvas of={TimeseriesChartStories.Empty} />
+
+<Canvas of={TimeseriesChartStories.ErrorState} />
+
+## Large data
+
+Lines are downsampled to the pixels available with LTTB sampling, which keeps the peaks and dips. Stacked bars drop the gap between segments once they're too thin for it. Thousands of points per series are fine.
+
+## Properties
+
+<ArgTypes of={TimeseriesChart} />

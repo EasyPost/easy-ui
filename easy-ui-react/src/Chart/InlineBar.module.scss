@@ -1,0 +1,32 @@
+@use "../styles/common" as *;
+@use "chart-tokens" as *;
+
+.InlineBar {
+  display: flex;
+  align-items: center;
+  gap: design-token("space.1");
+  width: 100%;
+  min-width: 160px;
+}
+
+.track {
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 8px;
+  border-radius: design-token("shape.border_radius.md");
+  background: chart-token("grid");
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: design-token("shape.border_radius.md");
+}
+
+.label {
+  flex: 0 0 auto;
+  min-width: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
