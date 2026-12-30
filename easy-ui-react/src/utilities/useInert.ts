@@ -13,13 +13,14 @@ import { useIsomorphicLayoutEffect } from "./react";
 export function useInert(ref: RefObject<HTMLElement | null>, isInert: boolean) {
   useIsomorphicLayoutEffect(() => {
     const element = ref.current;
-    if (!element) {
+    if (!element || !isInert) {
       return;
     }
-    if (isInert) {
-      element.setAttribute("inert", "");
-    } else {
-      element.removeAttribute("inert");
-    }
+    element.setAttribute("inert", "");
+    // Removed in the cleanup, which React runs before any layout effect of
+    // the next commit, so content that mounts as the element stops being
+    // inert (a reopened overlay's, say) can focus itself in its own layout
+    // effects.
+    return () => element.removeAttribute("inert");
   }, [ref, isInert]);
 }

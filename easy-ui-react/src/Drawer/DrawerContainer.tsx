@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { useOverlayTrigger } from "react-aria";
 import { useOverlayTriggerState } from "react-stately";
+import { useOverlayPresence } from "../utilities/useOverlayPresence";
 import { DrawerUnderlay } from "./DrawerUnderlay";
 import { DrawerTriggerContext } from "./context";
 
@@ -67,7 +68,11 @@ export function DrawerContainer(props: DrawerContainerProps) {
     },
   });
   const { overlayProps } = useOverlayTrigger({ type: "dialog" }, state);
-  const [animationExited, setAnimationExited] = useState(!state.isOpen);
+  const {
+    ref: underlayRef,
+    isExiting,
+    isMounted,
+  } = useOverlayPresence(state.isOpen);
 
   const context = useMemo(() => {
     return { state, isDismissable };
@@ -75,9 +80,10 @@ export function DrawerContainer(props: DrawerContainerProps) {
 
   return (
     <DrawerTriggerContext.Provider value={context}>
-      {(state.isOpen || !animationExited) && (
+      {isMounted && (
         <DrawerUnderlay
-          setAnimationExited={setAnimationExited}
+          underlayRef={underlayRef}
+          isExiting={isExiting}
           state={state}
           isDismissable={isDismissable}
         >

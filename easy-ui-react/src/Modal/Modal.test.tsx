@@ -880,7 +880,7 @@ describe("<Modal />", () => {
       // `inert` keeps a second press (a double-click on a confirm button, say)
       // from firing the action again while the modal animates out
       const underlay = document.querySelector("[data-exiting]");
-      expect(underlay).toHaveAttribute("inert");
+      expect(underlay?.firstElementChild).toHaveAttribute("inert");
     });
 
     it("should stop containing focus while exiting", async () => {

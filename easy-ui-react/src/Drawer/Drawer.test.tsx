@@ -1,10 +1,8 @@
-import { fireEvent, screen } from "@testing-library/react";
-import React from "react";
+import { act, screen } from "@testing-library/react";
+import React, { useState } from "react";
 import { vi } from "vitest";
 import { Button } from "../Button";
 import {
-  disableReactTransitionGroup,
-  enableReactTransitionGroup,
   mockGetComputedStyle,
   mockIntersectionObserver,
   render,
@@ -30,14 +28,12 @@ describe("<Drawer />", () => {
     vi.useFakeTimers();
     restoreGetComputedStyle = mockGetComputedStyle();
     restoreIntersectionObserver = mockIntersectionObserver();
-    disableReactTransitionGroup();
   });
 
   afterEach(() => {
     restoreIntersectionObserver();
     restoreGetComputedStyle();
     vi.useRealTimers();
-    enableReactTransitionGroup();
   });
 
   it("should render a Drawer", async () => {
@@ -82,22 +78,234 @@ describe("<Drawer />", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("should move to its open state without waiting on a transition inside it", () => {
-    enableReactTransitionGroup();
-    renderDrawer({ isOpen: true });
-    const dialog = screen.getByRole("dialog");
-    const box = dialog.closest(`.${styles.underlayBox}`) as HTMLElement;
-    const underlay = dialog.closest(`.${styles.underlayBg}`) as HTMLElement;
+  describe("exit animation", () => {
+    // JSDOM has no Web Animations API, so the drawer normally unmounts as soon
+    // as it closes. Fake `getAnimations` to stand in for the CSS exit
+    // animations a browser would report.
+    const originalGetAnimations = Element.prototype.getAnimations;
 
-    // Nothing inside the drawer has fired a transitionend yet
-    expect(box).toHaveClass(styles.underlayBoxAppearDone);
-    expect(underlay).toHaveClass(styles.underlayBgEnterDone);
+    afterEach(() => {
+      if (originalGetAnimations) {
+        Element.prototype.getAnimations = originalGetAnimations;
+      } else {
+        delete (Element.prototype as Partial<Element>).getAnimations;
+      }
+    });
 
-    fireEvent.transitionEnd(box);
-    expect(box).not.toHaveClass(styles.underlayBoxAppear);
-    expect(box).toHaveClass(styles.underlayBoxAppearDone);
-    expect(underlay).toHaveClass(styles.underlayBgEnterDone);
-    expect(underlay).not.toHaveClass("undefined");
+    function mockExitAnimations() {
+      let finishExit = () => {};
+      const finished = new Promise<void>((resolve) => {
+        finishExit = resolve;
+      });
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        // only the subtree query sees the underlay's `::before` and its box
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [this, this.firstElementChild].map(
+          (target) =>
+            ({
+              effect: { target },
+              playState: "running",
+              finished,
+            }) as unknown as Animation,
+        );
+      };
+      return finishExit;
+    }
+
+    it("should stay mounted until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      const finishExit = mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+
+      const underlay = document.querySelector(`.${styles.underlayBg}`);
+      expect(underlay).toHaveAttribute("data-exiting");
+      expect(underlay?.firstElementChild).toHaveAttribute("inert");
+      expect(screen.getByText("Drawer content")).toBeInTheDocument();
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should still unmount when one layer's exit animation is canceled", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      let finishBackdrop = () => {};
+      const backdropFinished = new Promise<void>((resolve) => {
+        finishBackdrop = resolve;
+      });
+      // the panel's animation is canceled, which rejects its `finished`
+      const panelCanceled = Promise.reject(new DOMException("", "AbortError"));
+      panelCanceled.catch(() => {});
+      Element.prototype.getAnimations = function (
+        this: Element,
+        options?: GetAnimationsOptions,
+      ) {
+        if (!options?.subtree || !this.hasAttribute("data-exiting")) {
+          return [];
+        }
+        return [
+          [this, backdropFinished],
+          [this.firstElementChild, panelCanceled],
+        ].map(
+          ([target, finished]) =>
+            ({
+              effect: { target },
+              playState: "running",
+              finished,
+            }) as unknown as Animation,
+        );
+      };
+
+      await userKeyboard(user, "{Escape}");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      await act(async () => {
+        finishBackdrop();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("should keep the page scroll-locked until its exit animation finishes", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      expect(document.documentElement.style.overflow).toBe("hidden");
+      const finishExit = mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      expect(document.documentElement.style.overflow).toBe("hidden");
+
+      await act(async () => {
+        finishExit();
+      });
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(document.documentElement.style.overflow).toBe("");
+    });
+
+    it("should cancel the exit when reopened mid-animation", async () => {
+      const [{ user }] = await renderAndOpenDrawer();
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+
+      // the exiting underlay lets clicks through to the trigger
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(document.querySelector("[inert]")).toBeNull();
+    });
+
+    it("should give a drawer reopened mid-exit fresh content and focus", async () => {
+      const { user } = render(
+        <Drawer.Trigger>
+          <Button>Open drawer</Button>
+          <Drawer>
+            <Drawer.Body>
+              <ClickCounter />
+            </Drawer.Body>
+          </Drawer>
+        </Drawer.Trigger>,
+      );
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+      await userClick(user, screen.getByRole("button", { name: "Clicked 0" }));
+      expect(
+        screen.getByRole("button", { name: "Clicked 1" }),
+      ).toBeInTheDocument();
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Clicked 0" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(
+        true,
+      );
+    });
+
+    it("should let a drawer reopened mid-exit autofocus its content", async () => {
+      const { user } = render(
+        <Drawer.Trigger>
+          <Button>Open drawer</Button>
+          <Drawer>
+            <Drawer.Body>
+              <input aria-label="Name" autoFocus />
+            </Drawer.Body>
+          </Drawer>
+        </Drawer.Trigger>,
+      );
+      await userClick(
+        user,
+        screen.getByRole("button", { name: "Open drawer" }),
+      );
+      mockExitAnimations();
+
+      await userKeyboard(user, "{Escape}");
+      expect(document.querySelector("[inert]")).not.toBeNull();
+      // Stand in for a browser, which ignores focus() inside an inert subtree.
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (this: HTMLElement, ...args) {
+        if (this.closest("[inert]")) {
+          return;
+        }
+        focus.apply(this, args);
+      };
+      try {
+        await userClick(
+          user,
+          screen.getByRole("button", { name: "Open drawer" }),
+        );
+      } finally {
+        HTMLElement.prototype.focus = focus;
+      }
+
+      expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    });
+
+    it("should give a DrawerContainer's next drawer fresh content mid-exit", () => {
+      const { rerender } = render(
+        <DrawerContainer>
+          <SeededDrawer name="Row A" />
+        </DrawerContainer>,
+      );
+      expect(screen.getByRole("textbox")).toHaveValue("Row A");
+      mockExitAnimations();
+
+      rerender(<DrawerContainer>{null}</DrawerContainer>);
+      expect(document.querySelector("[data-exiting]")).not.toBeNull();
+      rerender(
+        <DrawerContainer>
+          <SeededDrawer name="Row B" />
+        </DrawerContainer>,
+      );
+
+      expect(document.querySelector("[data-exiting]")).toBeNull();
+      expect(screen.getByRole("textbox")).toHaveValue("Row B");
+    });
   });
 
   it("should support rendering in a container", async () => {
@@ -178,4 +386,25 @@ async function renderAndOpenDrawer(args = {}) {
   await userClick(user, openButton);
   expect(screen.queryByRole("dialog")).toBeInTheDocument();
   return response;
+}
+
+function ClickCounter() {
+  const [count, setCount] = useState(0);
+  return <Button onPress={() => setCount(count + 1)}>Clicked {count}</Button>;
+}
+
+// Seeds its state from props, as a drawer for a table row might.
+function SeededDrawer({ name }: { name: string }) {
+  const [value, setValue] = useState(name);
+  return (
+    <Drawer>
+      <Drawer.Body>
+        <input
+          aria-label="Name"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </Drawer.Body>
+    </Drawer>
+  );
 }

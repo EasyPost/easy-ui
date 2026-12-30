@@ -7,6 +7,7 @@ import {
   mockIntersectionObserver,
   render,
   userClick,
+  userKeyboard,
 } from "../utilities/test";
 import { Modal, ModalContainer, ModalNestingBehavior } from "./Modal";
 
@@ -167,9 +168,17 @@ describe("<Modal /> nesting behavior", () => {
     let finishExit: () => void = () => {};
 
     beforeEach(() => {
-      const exitFinished = new Promise<void>((resolve) => {
-        finishExit = resolve;
-      });
+      // Each finish hands out a fresh exit for the next modal to close.
+      let exitFinished: Promise<void>;
+      const nextExit = () => {
+        exitFinished = new Promise<void>((resolve) => {
+          finishExit = () => {
+            resolve();
+            nextExit();
+          };
+        });
+      };
+      nextExit();
       Element.prototype.getAnimations = function (
         this: Element,
         options?: GetAnimationsOptions,
@@ -225,7 +234,17 @@ describe("<Modal /> nesting behavior", () => {
       // the parent reappears with its backdrop already in place
       expect(screen.queryByText("Inner A")).not.toBeInTheDocument();
       expect(isBackdropHidden("Outer")).toBe(false);
-      expect(getBackdrop("Outer")).toHaveAttribute("data-static-backdrop");
+      expect(getBackdrop("Outer")).toHaveAttribute("data-restored-backdrop");
+
+      // and still fades out when it closes: the stylesheet only holds a
+      // restored backdrop still while it isn't exiting
+      act(() => {
+        screen.getByRole("button", { name: "Open inner A" }).focus();
+      });
+      await userKeyboard(user, "{Escape}");
+      expect(getBackdrop("Outer")).toHaveAttribute("data-exiting");
+      expect(getBackdrop("Outer")).toHaveAttribute("data-restored-backdrop");
+      expect(getBackdrop("Outer")).not.toHaveAttribute("data-static-backdrop");
     });
   });
 });

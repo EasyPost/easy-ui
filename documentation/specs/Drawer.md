@@ -207,4 +207,4 @@ function PageWithDrawer() {
 
 - `useDialog`, `useModalOverlay` from `react-aria`
 - `IntersectionObserver` for styling when header and footer are stuck, as denoted here: https://ryanmulligan.dev/blog/sticky-header-scroll-shadow/
-- `ReactTransitionGroup` for slide in/out animations: https://reactcommunity.org/react-transition-group/
+- `useExitAnimation` from `react-aria` (through `useOverlayPresence`) to keep the drawer mounted while its CSS keyframe exit animation plays

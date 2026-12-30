@@ -6,7 +6,7 @@ import {
   NotificationPosition,
   NotificationOffset,
 } from "./Notification";
-import { useNotificationTransitionTracking } from "./NotificationTransition";
+import { useNotificationPresence } from "./useNotificationPresence";
 import style from "./Notification.module.scss";
 
 export type NotificationContainerProps = {
@@ -31,11 +31,11 @@ export type NotificationContainerProps = {
  */
 export function NotificationContainer(props: NotificationContainerProps) {
   const { getContainer = null, position = "fixed", offset, state } = props;
-  const { isTransitionPending, onTransitionPendingChange } =
-    useNotificationTransitionTracking();
+  const { notifications, onExited } = useNotificationPresence(
+    state.visibleToasts,
+  );
 
-  const showNotifications =
-    state.visibleToasts.length > 0 || isTransitionPending;
+  const showNotifications = notifications.length > 0;
   let requestFailed = false;
   let container = null;
   if (showNotifications && getContainer) {
@@ -72,7 +72,8 @@ export function NotificationContainer(props: NotificationContainerProps) {
             <div className={style.container} style={containerStyles}>
               <NotificationRegion
                 state={state}
-                onTransitionPendingChange={onTransitionPendingChange}
+                notifications={notifications}
+                onExited={onExited}
               />
             </div>,
             container ?? document.body,

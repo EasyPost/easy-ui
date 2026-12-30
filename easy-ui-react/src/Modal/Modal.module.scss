@@ -39,9 +39,11 @@
     cubic-bezier(0.2, 0, 0, 1) component-token("modal", "stagger") backwards;
 }
 
-// The exiting underlay is also `inert` (set in `ModalUnderlay`), so it takes no
-// pointer or keyboard input and clicks fall through to the page.
+// The exiting modal takes no input: its box is `inert` (set in
+// `ModalUnderlay`) and the backdrop lets clicks fall through to the page.
 .underlayBg[data-exiting] {
+  pointer-events: none;
+
   &::before {
     animation: modal-fade-out component-token("modal", "exit-duration")
       cubic-bezier(0.4, 0, 1, 1) component-token("modal", "stagger") forwards;
@@ -61,16 +63,39 @@
   animation: none;
 }
 
+// A parent that reappears after a replacing child closes takes the dim back
+// without fading in, but still fades out when it closes. It holds at the
+// resting dim with an animation rather than `animation: none`, so a parent
+// reopened mid-fade-out has an enter animation to resume from its current
+// opacity (see `usePresenceAnimation`) instead of snapping back to full dim.
+.underlayBg[data-restored-backdrop]:not([data-exiting])::before {
+  animation: modal-backdrop-hold component-token("modal", "enter-duration")
+    linear backwards;
+}
+
 // With reduced motion, the modal fades without sliding.
+// Opacity-only keyframes, rather than a zero slide, since any running
+// `transform` animation makes the box a containing block for fixed-position
+// content.
 @media (prefers-reduced-motion: reduce) {
-  .underlayBg {
-    @include component-token("modal", "slide-distance", 0px);
+  .underlayBox {
+    animation-name: modal-fade-in;
+  }
+
+  .underlayBg[data-exiting] .underlayBox {
+    animation-name: modal-fade-out;
   }
 }
 
 @keyframes modal-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes modal-backdrop-hold {
+  from {
+    opacity: design-token("opacity.underlay");
   }
 }
 
